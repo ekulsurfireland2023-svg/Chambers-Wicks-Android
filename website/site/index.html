@@ -1283,6 +1283,20 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 #hmBox img{box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .hmScale{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:700;color:#8a91a8}
 .hmScale i{flex:1;height:7px;border-radius:4px;background:linear-gradient(90deg,#ff1f4b,#b3203f 30%,#2a2f3e 50%,#0b9c68 70%,#00f0a0)}
+
+/* greens glow a little so gainers pop */
+#hmBox>button[style*="rgb(0,"],#hmBox>button[style*="rgb(1,"],#hmBox>button[style*="rgb(2,"],#hmBox>button[style*="rgb(3,"],#hmBox>button[style*="rgb(4,"],#hmBox>button[style*="rgb(5,"],#hmBox>button[style*="rgb(6,"],#hmBox>button[style*="rgb(7,"],#hmBox>button[style*="rgb(8,"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -12px 24px rgba(0,0,0,.14),0 0 14px rgba(0,255,163,.18)!important}
+.hmScale i{background:linear-gradient(90deg,#ff2856,#a01c3c 32%,#323848 50%,#07a874 68%,#00ffa3)!important;box-shadow:0 0 10px rgba(0,255,163,.15)}
+/* Market Pulse bottom dock: slick glass bar with premium buttons */
+#puP .puNav{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,calc(100% - 24px))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;display:flex!important;gap:8px!important;padding:7px!important;
+  border-radius:20px!important;background:rgba(14,16,26,.72)!important;border:1px solid rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#puP .puNav button{flex:1!important;height:50px!important;min-height:0!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;font:750 15.5px/1 -apple-system,"SF Pro Display",Inter,Segoe UI,sans-serif!important;letter-spacing:.01em!important;
+  color:#e9ecf5!important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;transition:transform .12s,filter .15s,background .15s!important}
+#puP .puNav button svg{width:19px!important;height:19px!important;stroke-width:2.1!important;opacity:.95}
+#puP .puNav button:active{transform:scale(.97)}#puP .puNav button:hover{filter:brightness(1.12)}
+#puP .puNav button.pri{color:#1b1404!important;border:0!important;background:linear-gradient(180deg,#ffe58a 0%,#f2c94c 45%,#d4a72c 100%)!important;
+  box-shadow:0 8px 22px rgba(242,201,76,.35),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.12)!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#puP .puNav button.pri svg{stroke:#1b1404!important}
 </style>
 </head>
 <body>
@@ -6140,7 +6154,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 16:40 (tap a signal → straight into it)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 16:50 (brighter greens + premium dock)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6367,8 +6381,8 @@ function hmSquarify(items,x,y,w,h){const out=[],tot=items.reduce((s,i)=>s+i.v,0)
   while(rest.length){const short=Math.min(w,h);let row=[],best=Infinity;for(const it of rest){const r=row.concat(it),s=r.reduce((a,b)=>a+b.a,0),mx=Math.max(...r.map(z=>z.a)),mn=Math.min(...r.map(z=>z.a)),worst=Math.max(short*short*mx/(s*s),(s*s)/(short*short*mn));if(worst>best)break;best=worst;row=r}
     const s=row.reduce((a,b)=>a+b.a,0);if(w>=h){const cw=s/h;let cy=y;for(const it of row){const ch=it.a/cw;out.push(Object.assign(it,{x,y:cy,w:cw,h:ch}));cy+=ch}x+=cw;w-=cw}else{const rh=s/w;let cx=x;for(const it of row){const cw=it.a/rh;out.push(Object.assign(it,{x:cx,y,w:cw,h:rh}));cx+=cw}y+=rh;h-=rh}
     rest=rest.slice(row.length)}return out}
-function hmCol(ch){const lim=HM.mode==="7d"?15:6,k=Math.min(1,Math.abs(ch)/lim);if(Math.abs(ch)<.12)return"linear-gradient(160deg,#363c4e,#262a37)";
-  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),c=ch>=0?mix([16,92,66],[0,232,150],Math.pow(k,.8)):mix([120,26,46],[255,38,82],Math.pow(k,.8)),hi=mix(c,[255,255,255],.14),lo=mix(c,[0,0,0],.18);
+function hmCol(ch){const lim=HM.mode==="7d"?14:5,k=Math.min(1,Math.abs(ch)/lim);if(Math.abs(ch)<.12)return"linear-gradient(160deg,#3a4053,#272b38)";
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),t=.18+.82*Math.pow(k,.65),c=ch>=0?mix([8,120,84],[0,255,163],t):mix([128,24,48],[255,40,86],t),hi=mix(c,[255,255,255],ch>=0?.2:.14),lo=mix(c,[0,0,0],.2);
   return`linear-gradient(160deg,rgb(${hi}),rgb(${c}) 45%,rgb(${lo}))`}
 function hmDrawMap(){const box=$("hmBox");if(!box||!HM.m)return;const W=box.clientWidth||340,H=Math.round(Math.max(280,Math.min(520,W*.62)));box.style.height=H+"px";
   const key=HM.mode==="7d"?"price_change_percentage_7d_in_currency":"price_change_percentage_24h";

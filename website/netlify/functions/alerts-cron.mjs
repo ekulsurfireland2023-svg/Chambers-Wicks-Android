@@ -1,6 +1,6 @@
 // Chambers Wicks — the alert robot's clock. Runs every minute on Netlify, even when your phone is off:
 //  • price and candle-close alerts (every minute)
-//  • Cipher B divergences on every watchlist coin — 5m, 15m, 30m, 1h, 4h, daily (every 5 minutes)
+//  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
 import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME } from "../lib/cw.mjs";
 
@@ -29,12 +29,13 @@ async function priceAlerts(st, u, now, get) {
   return fired;
 }
 
-async function divAlerts(st, u, now, get) {
+async function divAlerts(st, u, now, get, minute) {
   if (u.divs === false || !(u.wl || []).length || !(u.subs || []).length) return false;
   u.seen = u.seen || {}; const first = !u.divInit; let changed = false;
-  for (const [sym, base] of u.wl) for (const [tf, bin, lim] of DIV_TF) {
+  for (const [sym, base] of u.wl) for (const [tf, bin, lim, every] of DIV_TF) {
+    if (minute % every) continue;
     const k = await get(base, bin, lim); if (!k || k.length < 90) continue;
-    for (const d of divergences(k)) {
+    for (const d of divergences(k, 2)) {
       const key = sym + "|" + tf + "|" + (d.bull ? "b" : "s") + "|" + d.tq; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
       const word = d.bull ? "Bullish" : "Bearish", coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
       for (const sb of u.subs) { const s = await push(st, sb, { title: `${d.bull ? "🟢" : "🔴"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body: `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
@@ -49,10 +50,10 @@ export default async () => {
   const st = getStore("cw-alerts"), now = Date.now() / 1000, minute = Math.floor(now / 60), t0 = Date.now();
   const idx = (await st.get("users", { type: "json" })) || [], cache = new Map();
   const get = (sym, iv, lim) => { const k = sym + iv + lim; if (!cache.has(k)) cache.set(k, klines(sym, iv, lim)); return cache.get(k) };
-  const doDivs = minute % 5 === 0;
-  if (doDivs) { // warm the price cache for every watchlist coin in parallel so the run stays well inside the time limit
+  const doDivs = true;
+  { // warm the price cache for every watchlist coin in parallel so the run stays well inside the time limit
     const want = new Set(); for (const key of idx) { const u = await st.get("u:" + key, { type: "json" }); if (u && u.divs !== false && (u.subs || []).length) for (const [, b] of u.wl || []) want.add(b) }
-    const jobs = []; for (const b of want) for (const [, bin, lim] of DIV_TF) jobs.push([b, bin, lim]);
+    const jobs = []; for (const b of want) for (const [, bin, lim, every] of DIV_TF) if (minute % every === 0) jobs.push([b, bin, lim]);
     let i = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (i < jobs.length && Date.now() - t0 < 20000) { const j = jobs[i++]; await get(...j) } }));
   }
   for (const key of idx) {
@@ -60,7 +61,7 @@ export default async () => {
     try {
       const u = await st.get("u:" + key, { type: "json" }); if (!u) continue;
       const fired = await priceAlerts(st, u, now, get); let changed = fired.length > 0;
-      if (doDivs && await divAlerts(st, u, now, get)) changed = true;
+      if (doDivs && await divAlerts(st, u, now, get, minute)) changed = true;
       if (changed) {
         u.subs = (u.subs || []).filter(x => !x.dead); await st.setJSON("u:" + key, u);
         if (fired.length) { const f = (await st.get("f:" + key, { type: "json" })) || []; await st.setJSON("f:" + key, f.concat(fired).slice(-100)) }

@@ -6028,7 +6028,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 14:40 (bell button for alerts)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 14:55 (divergences on 11 timeframes)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6061,7 +6061,7 @@ setTimeout(()=>cwLoadLogos(),2500);
 
 /* ===== Cipher B divergence watcher: 5m · 15m · 30m · 1h · 4h · 1D on the coin you're viewing ===== */
 var CBD={sym:null,res:{},busy:false,flash:null};
-var CBD_TFS=["5m","15m","30m","1h","4h","1D"];
+var CBD_TFS=["1m","3m","5m","15m","30m","1h","2h","4h","12h","1D","1W"];
 var CBD_SEEN;try{CBD_SEEN=JSON.parse(localStorage.getItem("cbdSeen")||"{}")}catch(e){CBD_SEEN={}}
 function cbdDetect(bars){/* closed candles only — same rules as the Cipher B indicator (VuManChu): 5-bar WT2 fractals, regular divergences beyond 45/−65, 2nd pass 15/−40 */
   const d=bars.slice(0,-1),n=d.length;if(n<80)return[];const B={hlc3:d.map(b=>(b.high+b.low+b.close)/3)};
@@ -6080,7 +6080,7 @@ async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym
       const r=cbdDetect(b);CBD.res[tfk]=r;for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();cbdAlert(sym,tfk,o)}}
       cbdUI()}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
-function cbdName(tfk){return{"5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","4h":"4 hour","1D":"Daily"}[tfk]||tfk}
+function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}
 function cbdCoin(sym){return String(sym||"").replace(/^[A-Z]+:/,"").replace(/(USDT|USDC|USD)(\.P)?$/,"")}
 function cbdAlert(sym,tfk,o){const word=o.bull?"Bullish":"Bearish",coin=cbdCoin(sym);
   try{phoneNote(`${o.bull?"🟢":"🔴"} ${coin} ${word} divergence · ${cbdName(tfk)}`,`Cipher B shows ${word.toLowerCase()} divergence on the ${cbdName(tfk)} chart.`,"cbd-"+sym+"-"+tfk,sym,false)}catch(e){}
@@ -6123,12 +6123,12 @@ function cwsCalc(h4,d1,divs){const L=a=>{for(let i=a.length-1;i>=0;i--)if(isN(a[
   const W=cipherWT({hlc3:h4.map(b=>(b.high+b.low+b.close)/3)},{wtChannel:9,wtAverage:12,wtMA:3});const w1=L(W.wt1),w2=L(W.wt2),w2p=W.wt2[W.wt2.length-3];
   add(w1>w2,6,"Cipher B pointing up");add(isN(w2p)&&w2>w2p,4);
   let vs=0,vl=0;for(let i=n-6;i<n;i++)vs+=h4[i].volume;for(let i=n-56;i<n-6;i++)vl+=h4[Math.max(0,i)].volume;add(vs/6>vl/50*1.2&&p>c[n-7],5,"volume rising with price");
-  let s=1+98*pts/(max||1);const dv=divs||[];const big=t=>({"1D":10,"4h":8,"1h":6,"30m":4,"15m":3,"5m":2})[t]||2;
+  let s=1+98*pts/(max||1);const dv=divs||[];const big=t=>({"1W":12,"1D":10,"12h":9,"4h":8,"2h":7,"1h":6,"30m":4,"15m":3,"5m":2,"3m":1,"1m":1})[t]||2;
   for(const d of dv){s+=(d.bull?1:-1)*big(d.tf);why.push((d.bull?"bullish":"bearish")+" divergence "+d.tf)}
   return{s:Math.max(1,Math.min(99,Math.round(s))),why:why.slice(0,5).join(" · ")}}
 function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)&&!isPerp(x)}catch(e){return false}})}
 async function cwsK(sym,bin,lim){const k=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${bin}&limit=${lim}`,9000);return k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
-const CWS_TF=[["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["4h","4h",300],["1D","1d",300]];
+const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
   const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k])){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age});
       const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init)cbdAlert(sy,k,d)}}}
@@ -6274,7 +6274,7 @@ async function ownSrvBoot(){if(!syncOK())return;const u=location.origin+"/api/al
   try{const r=await fetch(u+"/ping",{cache:"no-store"});const j=await r.json();if(!j.ok)return;S.srv=Object.assign(S.srv||{},{url:u,own:1});srvKey();save();pushAlertsRemote(true)}catch(e){}}
 setTimeout(ownSrvBoot,5000);setInterval(()=>{if(S.srv&&S.srv.url&&!document.hidden)pushAlertsRemote(true)},600000);
 {const os=srvSetup;srvSetup=function(){const r=os.apply(this,arguments);try{if(S.srv&&S.srv.own){const u=$("srvU");if(u){const f=u.closest(".fld");if(f)f.innerHTML=`<span>1. Your alert robot</span><b style="color:var(--up);text-transform:none;letter-spacing:0">✓ Lives on your own site — nothing to set up</b>`}
-      const intro=$("mBody")&&$("mBody").firstElementChild;if(intro)intro.innerHTML=`<b style="color:var(--txt)">Get alerts even when the app is closed or your phone is locked.</b><br><br>Your alert robot checks prices every minute and Cipher B divergences on every watchlist coin every 5 minutes — 5m, 15m, 30m, 1h, 4h and daily. Just tap <b>Turn on</b> below on each phone or computer you want buzzed.`}}catch(e){}return r}}
+      const intro=$("mBody")&&$("mBody").firstElementChild;if(intro)intro.innerHTML=`<b style="color:var(--txt)">Get alerts even when the app is closed or your phone is locked.</b><br><br>Your alert robot checks prices every minute and Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily and weekly every 5 minutes. Just tap <b>Turn on</b> below on each phone or computer you want buzzed.`}}catch(e){}return r}}
 
 }
 </script>

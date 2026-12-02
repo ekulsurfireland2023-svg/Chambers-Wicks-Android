@@ -64,7 +64,7 @@ const sma = (a, n) => { const o = Array(a.length).fill(null); for (let i = n - 1
 const isN = v => v != null && isFinite(v);
 export function cipherWT(bars) { const src = bars.map(b => (b.h + b.l + b.c) / 3), esa = ema(src, 9), de = ema(src.map((v, i) => esa[i] == null ? null : Math.abs(v - esa[i])), 9);
   const ci = src.map((v, i) => esa[i] == null || de[i] == null ? null : de[i] === 0 ? 0 : (v - esa[i]) / (0.015 * de[i])), wt1 = ema(ci, 12); return { wt1, wt2: sma(wt1, 3) } }
-export function divergences(barsIn) { const d = barsIn.slice(0, -1), n = d.length; if (n < 80) return [];
+export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1), n = d.length; if (n < 80) return [];
   const wt2 = cipherWT(d).wt2, frT = [], frB = [];
   for (let i = 4; i < n; i++) { const m = wt2[i - 2]; if (!isN(m) || !isN(wt2[i - 4])) continue;
     if (wt2[i - 4] < m && wt2[i - 3] < m && m > wt2[i - 1] && m > wt2[i]) frT.push(i - 2); else if (wt2[i - 4] > m && wt2[i - 3] > m && m < wt2[i - 1] && m < wt2[i]) frB.push(i - 2) }
@@ -72,6 +72,7 @@ export function divergences(barsIn) { const d = barsIn.slice(0, -1), n = d.lengt
   const scan = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue;
       if (top ? d[q].h > d[p].h && wt2[q] < wt2[p] : d[q].l < d[p].l && wt2[q] > wt2[p]) add(p, q, !top) } };
   scan(frT, true, 45); scan(frB, false, -65); scan(frT, true, 15); scan(frB, false, -40);
-  return out.filter(o => o.age <= 2) }
-export const DIV_TF = [["5m", "5m", 200], ["15m", "15m", 200], ["30m", "30m", 200], ["1h", "1h", 200], ["4h", "4h", 300], ["1D", "1d", 300]];
-export const TFNAME = { "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "4h": "4 hour", "1D": "Daily" };
+  return out.filter(o => o.age <= maxAge) }
+export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 200, 5], ["15m", "15m", 200, 5], ["30m", "30m", 200, 5], ["1h", "1h", 200, 5], ["2h", "2h", 200, 5], ["4h", "4h", 300, 5], ["12h", "12h", 300, 5], ["1D", "1d", 300, 5], ["1W", "1w", 300, 5]];
+// [timeframe, Binance interval, candles, how often to check in minutes]
+export const TFNAME = { "1m": "1 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "2h": "2 hour", "4h": "4 hour", "12h": "12 hour", "1D": "Daily", "1W": "Weekly" };

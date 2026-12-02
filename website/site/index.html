@@ -1322,14 +1322,10 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 .pfTop{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:10px 14px 6px;padding:16px 16px 14px;border-radius:18px;background:radial-gradient(120% 140% at 0% 0%,rgba(44,245,187,.12),transparent 55%),linear-gradient(180deg,#141826,#0c0e16);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
 .pfTop .l{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.pfTop small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7f879f}
 .pfTop b{font-size:32px;font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}.pfTop span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.pfTop span em{font-style:normal;color:#7f879f;font-weight:600}
-.pfTop .up,#pfView .up{color:#2cf5bb!important}.pfTop .dn,#pfView .dn{color:#ff3f58!important}
+.pfTop .up{color:#2cf5bb!important}.pfTop .dn{color:#ff3f58!important}
 .pfBar{flex-basis:100%;display:flex;height:6px;border-radius:4px;overflow:hidden;gap:2px;margin-top:6px;background:rgba(255,255,255,.05)}.pfBar i{display:block;height:100%;min-width:3px}
 .pfBtn{min-height:0;height:34px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e8eaf2;font-weight:700;font-size:13px;cursor:pointer}
 .pfBtn.pri{background:linear-gradient(180deg,#3a74ff,#2457e8);border:0;color:#fff;box-shadow:0 6px 16px rgba(41,98,255,.35);height:42px;padding:0 20px;font-size:14px}
-#pfView .mr .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-left:auto;font-variant-numeric:tabular-nums}
-#pfView .mr .pr b{font-size:17px;font-weight:700;color:#fff}#pfView .mr .pr span{font-size:13.5px;font-weight:600}
-#pfView .mr .nm b{font-size:18px;font-weight:700;color:#fff}#pfView .mr .nm span{color:#9598a1;font-size:13.5px}
-#pfView .mr .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;position:relative;overflow:hidden}#pfView .mr .av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
 .pfFoot{padding:14px 14px 90px;display:flex;justify-content:center}
 .pfEmpty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:60px 30px;color:#9aa0b4}.pfEmpty .ic{font-size:44px}.pfEmpty b{color:#fff;font-size:18px}.pfEmpty span{font-size:13.5px;line-height:1.5;max-width:300px;margin-bottom:10px}
 .dlg .pfE{gap:8px!important}.dlg .pfE .pfc{flex:1.1;min-width:0;text-transform:uppercase;font-weight:700}.dlg .pfE .pfq{flex:1;min-width:0}.dlg .pfE button{flex:none;width:36px;height:36px;min-height:0!important;border-radius:50%!important;padding:0!important;font-size:18px;color:#ff6b81!important}
@@ -4975,6 +4971,7 @@ function vivid(hex){try{let h=String(hex);if(h[0]!=="#")return hex;h=h.slice(1);
     return`<button class="mr${sy===S.sym?" cur":""}" data-s="${esc(sy)}"><span class="mv" data-up="${esc(sy)}">↑</span>${avatar(sy)}<span class="nm"><b>${esc(SL(sy))}</b><span>${esc(subOf(sy))}</span></span>${!isStk(sy)&&!isPair(sy)?`<span class="cy" data-cy="${esc(cyBase(sy))}" title="Open in Cyclescope">${SV("M20 12a8 8 0 11-2.34-5.66M20 4v4h-4M12 8v4l3 2")}</span>`:""}
       <span class="pr"><b data-p="${esc(sy)}">${last!=null?esc(fp(last,decFor(last))):"—"}</b><span data-c="${esc(sy)}" class="${cls}">${abs!=null?`<i class="ab">`+(abs>=0?"+":"")+esc(fp(abs,decFor(last)))+"&nbsp;&nbsp;</i>"+(ch>=0?"+":"")+(ch*100).toFixed(2)+"%":""}</span></span>
       <span class="rm" data-rm="${esc(sy)}">−</span></button>`}
+  window.mhRow=row;
   /* ---- Cyclescope inside the app: Cycles tab (current coin) + a gold cycle button on each supported watchlist row ---- */
   let cyO=null,cySkip=false;
   const cyBase=sy=>baseOf(isPair(sy)?pairP(sy)[0]:sy).replace(/^1000+(?=[A-Z])/,"").replace(/^K(?=PEPE|SHIB|BONK|FLOKI)/,"");
@@ -6199,7 +6196,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 18:00 (portfolio linked to Astonishing Pegasus)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 18:10 (portfolio looks exactly like the watchlist)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6618,9 +6615,17 @@ function pfRender(){const v=$("pfView");if(!v)return;const L=pfList();
   const d=tot-prev,dp=prev?d/prev:0,cls=d>=0?"up":"dn",COLS=["#f7931a","#627eea","#26a17b","#e84142","#8247e5","#2a5ada","#00d1b2","#ff6d00","#e91e63","#3f51b5"],colOf=c=>COLS[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
   v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· from Astonishing Pegasus${PEG.at?" · "+new Date(PEG.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</i>`:""}</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
      <div class="pfBar">${rows.filter(r=>r.val>0).map(r=>`<i style="width:${(r.val/tot*100).toFixed(2)}%;background:${colOf(r.c)}" title="${esc(r.c)} ${(r.val/tot*100).toFixed(1)}%"></i>`).join("")}</div></div>`+
-   rows.map(r=>`<button class="mr pfr" data-pc="${esc(r.c)}"><span class="av" style="background:${colOf(r.c)}">${esc(r.c[0]||"?")}${cwLogoImg(r.c)}</span><span class="nm"><b>${esc(r.c)}</b><span>${esc(pfQ(r.q))} ${esc(r.c)}${r.pr?` · ${esc(fp(r.pr.p,decFor(r.pr.p)))}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}</span></span>
-     <span class="pr"><b>${r.val!=null?pf$(r.val):"—"}</b><span class="${(r.ch||0)>=0?"up":"dn"}">${r.ch!=null?((r.ch>=0?"+":"")+(r.ch*100).toFixed(2)+"%"):""}</span></span></button>`).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">${PEG?"🔗 Pegasus link · refresh":"＋ Add or change coins"}</button></div>`;
-  const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):""}
+   rows.map(r=>pfRow(r,tot)).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">${PEG?"🔗 Pegasus link · refresh":"＋ Add or change coins"}</button></div>`;
+  const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):"";
+  v.querySelectorAll(".mr[data-s]").forEach(r=>{const sy=r.dataset.s,sp=r.querySelector(".msp");if(!sp)return;if(typeof WLX!=="undefined"&&WLX.spk&&WLX.spk[sy])sp.innerHTML=wlSparkSVG(WLX.spk[sy]);else try{wlSpark(sy).then(d=>{if(d)sp.innerHTML=wlSparkSVG(d)})}catch(e){}})}
+function pfRow(r,tot){if(typeof window.mhRow!=="function")return"";const box=document.createElement("div");box.innerHTML=window.mhRow(r.c);const el=box.firstElementChild;if(!el)return"";
+  el.classList.remove("cur");el.querySelectorAll(".cy,.mv,.rm").forEach(x=>x.remove());
+  const sub=el.querySelector(".nm span");if(sub)sub.textContent=`${pfQ(r.q)} ${r.c}${r.pr?` · ${fp(r.pr.p,decFor(r.pr.p))}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}`;
+  const pr=el.querySelector(".pr");if(pr&&!pr.querySelector(".msp")){const sp=document.createElement("span");sp.className="msp";el.insertBefore(sp,pr)}
+  const pb=el.querySelector(".pr b"),pc=el.querySelector(".pr span");
+  if(pb){pb.setAttribute("data-p","pf:"+r.c);pb.textContent=r.val!=null?pf$(r.val):"—"}
+  if(pc){pc.setAttribute("data-c","pf:"+r.c);const ch=r.ch;if(ch!=null&&r.val!=null){const d=r.val-r.val/(1+ch);pc.className=ch>=0?"up":"dn";pc.innerHTML=`<i class="ab">${d>=0?"+":"−"}${pf$(Math.abs(d))}&nbsp;&nbsp;</i>${ch>=0?"+":""}${(ch*100).toFixed(2)}%`}else{pc.className="";pc.textContent=""}}
+  return el.outerHTML}
 function pfEdit(){const L=pfList().map(x=>({...x}));const row=(x,i)=>`<div class="fld pfE"><input type="text" class="pfc" data-i="${i}" value="${esc(x.c||"")}" placeholder="Coin, e.g. NEAR" autocapitalize="characters"><input class="pfq" data-i="${i}" type="number" step="any" inputmode="decimal" value="${x.q!=null&&x.q!==""?x.q:""}" placeholder="How many"><button data-del="${i}" aria-label="Remove">×</button></div>`;
   const draw_=()=>{$("mBody").innerHTML=`<div class="fld"><span>Your coins</span></div>`+L.map(row).join("")+`<div style="padding:10px 14px"><button data-add="1" class="pfBtn">＋ Add a coin</button></div><div style="padding:0 18px;color:var(--mute);font-size:12px;line-height:1.5">Type the coin's ticker (BTC, ETH, NEAR…) and how many you hold. Prices update live; your list syncs to your other devices.</div>`};
   const grab=()=>{document.querySelectorAll("#mBody .pfc").forEach(e=>L[+e.dataset.i].c=e.value.trim().toUpperCase().replace(/USDT$/,""));document.querySelectorAll("#mBody .pfq").forEach(e=>L[+e.dataset.i].q=e.value===""?"":+e.value)};
@@ -6633,7 +6638,7 @@ function pfMode(on){const h=$("mhome");if(!h)return;h.classList.toggle("pfOn",!!
   const v=document.createElement("div");v.id="pfView";list.after(v);
   const tb=document.createElement("div");tb.id="mhTabs";tb.innerHTML=`<button data-v="wl" class="on">Watchlist</button><button data-v="pf">Portfolio<em id="pfTabTot"></em></button>`;const h1=head.querySelector("h1");(h1||head).appendChild(tb);
   tb.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;e.stopPropagation();pfMode(b.dataset.v==="pf")});
-  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){if(b.dataset.pf==="peg")pegLink();else pfEdit();return}const r=e.target.closest("[data-pc]");if(!r)return;const c=r.dataset.pc;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
+  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){if(b.dataset.pf==="peg")pegLink();else pfEdit();return}const r=e.target.closest("[data-pc],.mr[data-s]");if(!r)return;const c=r.dataset.pc||r.dataset.s;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
     try{setSym(c)}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()});
   if(S.wlView==="pf")pfMode(true);setInterval(()=>{if(h.classList.contains("pfOn")&&!document.hidden&&v.offsetParent)pfFetch()},30000)})();
 

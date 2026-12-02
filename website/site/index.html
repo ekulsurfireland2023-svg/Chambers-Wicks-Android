@@ -1340,6 +1340,8 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 #mhHead h1 #mhLive{order:2;margin-left:4px}
 
 #mhHead #mhTabs button{width:auto!important;flex:none}#mhHead #mhTabs button svg{display:none}
+.pegSrc{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;color:#2cf5bb;opacity:.85}
+.pfEmpty .pfBtn{min-width:240px}
 </style>
 </head>
 <body>
@@ -6197,7 +6199,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 17:45 (portfolio tab on the watchlist)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 18:00 (portfolio linked to Astonishing Pegasus)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6611,13 +6613,13 @@ async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c
 const pf$=v=>"$"+(Math.abs(v)>=1000?Math.round(v).toLocaleString("en-US"):v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
 const pfQ=q=>q>=1000?Math.round(q).toLocaleString("en-US"):(+q.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:6});
 function pfRender(){const v=$("pfView");if(!v)return;const L=pfList();
-  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><button class="pfBtn pri" data-pf="edit">＋ Add my coins</button></div>`;return}
+  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><button class="pfBtn pri" data-pf="peg">🔗 Link Astonishing Pegasus</button><button class="pfBtn" data-pf="edit" style="margin-top:6px">＋ Type my coins in instead</button></div>`;return}
   let tot=0,prev=0;const rows=L.map(x=>{const pr=pfPrice(x.c),val=pr?pr.p*x.q:null,ch=pr?pr.ch:null;if(val!=null){tot+=val;prev+=val/(1+(ch||0))}return{...x,pr,val,ch}}).sort((a,b)=>(b.val||0)-(a.val||0));
   const d=tot-prev,dp=prev?d/prev:0,cls=d>=0?"up":"dn",COLS=["#f7931a","#627eea","#26a17b","#e84142","#8247e5","#2a5ada","#00d1b2","#ff6d00","#e91e63","#3f51b5"],colOf=c=>COLS[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
-  v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
+  v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· from Astonishing Pegasus${PEG.at?" · "+new Date(PEG.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</i>`:""}</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
      <div class="pfBar">${rows.filter(r=>r.val>0).map(r=>`<i style="width:${(r.val/tot*100).toFixed(2)}%;background:${colOf(r.c)}" title="${esc(r.c)} ${(r.val/tot*100).toFixed(1)}%"></i>`).join("")}</div></div>`+
    rows.map(r=>`<button class="mr pfr" data-pc="${esc(r.c)}"><span class="av" style="background:${colOf(r.c)}">${esc(r.c[0]||"?")}${cwLogoImg(r.c)}</span><span class="nm"><b>${esc(r.c)}</b><span>${esc(pfQ(r.q))} ${esc(r.c)}${r.pr?` · ${esc(fp(r.pr.p,decFor(r.pr.p)))}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}</span></span>
-     <span class="pr"><b>${r.val!=null?pf$(r.val):"—"}</b><span class="${(r.ch||0)>=0?"up":"dn"}">${r.ch!=null?((r.ch>=0?"+":"")+(r.ch*100).toFixed(2)+"%"):""}</span></span></button>`).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">＋ Add or change coins</button></div>`;
+     <span class="pr"><b>${r.val!=null?pf$(r.val):"—"}</b><span class="${(r.ch||0)>=0?"up":"dn"}">${r.ch!=null?((r.ch>=0?"+":"")+(r.ch*100).toFixed(2)+"%"):""}</span></span></button>`).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">${PEG?"🔗 Pegasus link · refresh":"＋ Add or change coins"}</button></div>`;
   const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):""}
 function pfEdit(){const L=pfList().map(x=>({...x}));const row=(x,i)=>`<div class="fld pfE"><input type="text" class="pfc" data-i="${i}" value="${esc(x.c||"")}" placeholder="Coin, e.g. NEAR" autocapitalize="characters"><input class="pfq" data-i="${i}" type="number" step="any" inputmode="decimal" value="${x.q!=null&&x.q!==""?x.q:""}" placeholder="How many"><button data-del="${i}" aria-label="Remove">×</button></div>`;
   const draw_=()=>{$("mBody").innerHTML=`<div class="fld"><span>Your coins</span></div>`+L.map(row).join("")+`<div style="padding:10px 14px"><button data-add="1" class="pfBtn">＋ Add a coin</button></div><div style="padding:0 18px;color:var(--mute);font-size:12px;line-height:1.5">Type the coin's ticker (BTC, ETH, NEAR…) and how many you hold. Prices update live; your list syncs to your other devices.</div>`};
@@ -6631,9 +6633,45 @@ function pfMode(on){const h=$("mhome");if(!h)return;h.classList.toggle("pfOn",!!
   const v=document.createElement("div");v.id="pfView";list.after(v);
   const tb=document.createElement("div");tb.id="mhTabs";tb.innerHTML=`<button data-v="wl" class="on">Watchlist</button><button data-v="pf">Portfolio<em id="pfTabTot"></em></button>`;const h1=head.querySelector("h1");(h1||head).appendChild(tb);
   tb.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;e.stopPropagation();pfMode(b.dataset.v==="pf")});
-  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){pfEdit();return}const r=e.target.closest("[data-pc]");if(!r)return;const c=r.dataset.pc;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
+  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){if(b.dataset.pf==="peg")pegLink();else pfEdit();return}const r=e.target.closest("[data-pc]");if(!r)return;const c=r.dataset.pc;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
     try{setSym(c)}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()});
   if(S.wlView==="pf")pfMode(true);setInterval(()=>{if(h.classList.contains("pfOn")&&!document.hidden&&v.offsetParent)pfFetch()},30000)})();
+
+/* ===================== Link to the Astonishing Pegasus tracker (reads its encrypted Firebase sync) ===================== */
+var PEG=null;try{PEG=JSON.parse(localStorage.getItem("cwPeg")||"null")}catch(e){PEG=null}let PEGK=null,PEGB=false;
+const pegB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pegKeys(pass){if(PEGK&&PEGK.pass===pass)return PEGK;const enc=new TextEncoder(),base=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("crypto-tracker-sync-v1"),iterations:150000,hash:"SHA-256"},base,512));
+  const key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-GCM",false,["decrypt"]),id=[...bits.slice(32)].map(b=>b.toString(16).padStart(2,"0")).join("");PEGK={pass,key,id};return PEGK}
+async function pegPull(cfg){const{key,id}=await pegKeys(cfg.pass);const r=await fetch(cfg.url.replace(/\/+$/,"")+"/portfolios/"+id+".json",{cache:"no-store"});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?"Firebase is blocking access (check its rules)":"Firebase error "+r.status);const rec=await r.json();
+  if(!rec||!rec.data)throw new Error("No portfolio found — check the passphrase is exactly the same as in Pegasus");
+  let st;try{st=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:pegB64(rec.iv)},key,pegB64(rec.data))))}catch(e){throw new Error("Couldn't unlock it — the passphrase doesn't match")}
+  const m={};for(const h of st.holdings||[]){const c=String(h.symbol||"").toUpperCase().trim();const q=+h.quantity||0;if(!c||!(q>0))continue;if(!m[c])m[c]={c,q:0,cg:h.id||null,name:h.name||c,where:[]};m[c].q+=q;if(h.location)m[c].where.push(h.location)}
+  return{hold:Object.values(m),at:Date.now(),upd:rec.updatedAt||0}}
+async function pegRefresh(quiet){if(!PEG||PEGB)return;PEGB=true;try{const r=await pegPull(PEG);PEG=Object.assign(PEG,r,{err:""});localStorage.setItem("cwPeg",JSON.stringify(PEG));pfRender();pfFetch()}
+  catch(e){PEG.err=String(e.message||e);if(!quiet)toast("Pegasus: "+PEG.err)}finally{PEGB=false}}
+function pegLink(){const cur=PEG||{};openModal("🔗 Link Astonishing Pegasus",`<div class="fld"><span>Your Pegasus sync details</span></div>
+   <div class="fld" style="display:block"><span>Firebase database URL</span><input type="text" id="pegU" value="${esc(cur.url||"")}" placeholder="https://yourapp-default-rtdb.firebaseio.com" style="width:100%;margin-top:8px" autocomplete="off"></div>
+   <div class="fld" style="display:block"><span>Sync passphrase</span><input type="password" id="pegP" value="${esc(cur.pass||"")}" placeholder="The same passphrase you use in Pegasus" style="width:100%;margin-top:8px" autocomplete="off"></div>
+   <div style="padding:8px 18px;color:var(--mute);font-size:12.5px;line-height:1.55">Use exactly what you typed into Pegasus's <b>Sync across devices</b> card. Chambers Wicks only <b>reads</b> your coins — add or change them in Pegasus and they update here. The passphrase stays on this device.</div><div id="pegSt" style="padding:0 18px;font-size:13px"></div>`,
+   `${PEG?`<button id="pegOff" style="color:var(--dn)">Unlink</button>`:""}<span class="grow"></span><button class="pri" id="pegOk">${PEG?"Save":"Link"}</button>`);
+  $("pegOk").onclick=async()=>{const url=$("pegU").value.trim(),pass=$("pegP").value;const st=$("pegSt");if(!/^https:\/\/[^ ]+$/.test(url)||!pass){st.innerHTML='<span style="color:var(--dn)">Fill in both boxes.</span>';return}
+    st.textContent="Unlocking your portfolio…";$("pegOk").disabled=true;try{const r=await pegPull({url,pass});PEG=Object.assign({url,pass},r);localStorage.setItem("cwPeg",JSON.stringify(PEG));closeModal();toast(`🔗 Linked · ${r.hold.length} coin${r.hold.length===1?"":"s"} from Pegasus`);pfMode(true);pfRender();pfFetch()}
+    catch(e){st.innerHTML=`<span style="color:var(--dn)">${esc(String(e.message||e))}</span>`}finally{const b=$("pegOk");if(b)b.disabled=false}};
+  const off=$("pegOff");if(off)off.onclick=()=>{PEG=null;PEGK=null;localStorage.removeItem("cwPeg");closeModal();toast("Unlinked from Pegasus");pfRender()}}
+function pegManage(){openModal("💼 Portfolio · Astonishing Pegasus",`<div class="fld"><span>Linked</span></div><div class="fld"><span>Coins<span class="hint">${PEG.hold?PEG.hold.length:0} coins · last read ${PEG.at?new Date(PEG.at).toLocaleTimeString():"—"}${PEG.err?` · <b style="color:var(--dn)">${esc(PEG.err)}</b>`:""}</span></span><button data-pg="ref">Refresh now</button></div>
+   <div class="fld"><span>Add or change coins<span class="hint">Do it in Pegasus — it shows up here within a minute</span></span><button data-pg="open">Open Pegasus</button></div>
+   <div class="fld"><span>Sync details<span class="hint">Firebase URL and passphrase</span></span><button data-pg="link">Change</button></div>`,`<span class="grow"></span><button class="pri" id="pgX">Done</button>`);
+  $("pgX").onclick=closeModal;$("mBody").onclick=async e=>{const b=e.target.closest("[data-pg]");if(!b)return;const a=b.dataset.pg;if(a==="ref"){b.textContent="Reading…";await pegRefresh();pegManage()}else if(a==="open"){closeModal();try{openPortfolio()}catch(_){}}else if(a==="link")pegLink()}}
+{const ol=pfList;pfList=function(){if(PEG&&Array.isArray(PEG.hold))return PEG.hold;return ol.apply(this,arguments)}}
+{const oe=pfEdit;pfEdit=function(){if(PEG)return pegManage();return oe.apply(this,arguments)}}
+/* coins Binance doesn't list (small caps) get their price from CoinGecko using Pegasus's own coin ids */
+{const of=pfFetch;pfFetch=async function(){await of.apply(this,arguments);try{const miss=pfList().filter(x=>!PF_STABLE.has(x.c)&&!(PFX[x.c]&&Date.now()-PFX[x.c].at<120000)&&!(TK[x.c]&&isN(TK[x.c].last)));
+  const ids=[...new Set(miss.map(x=>x.cg).filter(Boolean))];if(ids.length){const d=await cgGet(`simple/price?ids=${encodeURIComponent(ids.join(","))}&vs_currencies=usd&include_24hr_change=true`,12000);
+    for(const x of miss){const r=d&&d[x.cg];if(r&&isN(r.usd))PFX[x.c]={p:r.usd,ch:isN(r.usd_24h_change)?r.usd_24h_change/100:0,at:Date.now()}}pfRender()}}catch(e){}}}
+setInterval(()=>{const h=$("mhome");if(PEG&&!document.hidden&&h&&h.classList.contains("pfOn"))pegRefresh(true)},60000);
+setTimeout(()=>{if(PEG)pegRefresh(true)},3500);
 
 }
 </script>

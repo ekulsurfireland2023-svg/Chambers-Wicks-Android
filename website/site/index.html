@@ -1843,7 +1843,7 @@ const tdDate=t=>new Date(t*1000).toISOString().slice(0,19).replace("T"," ");
 const YHI={"1m":["1m",7],"5m":["5m",59],"15m":["15m",59],"30m":["30m",59],"1h":["60m",720],"2h":["60m",720,2],"4h":["60m",720,4],"1D":["1d",3650*3],"1W":["1wk",36500],"1M":["1mo",36500]};
 function yAgg(a,k){if(!k||k<2)return a;const s=k*3600,o=[];for(const b of a){const t=Math.floor(b.time/s)*s,l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else o.push({...b,time:t})}return o}
 async function yChart(ysym,T,end){const m=YHI[T.k];if(!m)return[];const now=Math.floor(Date.now()/1000),p2=end?end-1:now+60;let p1=p2-m[1]*86400;const lim=now-m[1]*86400;if(end&&m[0]!=="1d"&&m[0]!=="1wk"&&m[0]!=="1mo"){if(p2<lim)return[];p1=Math.max(p1,lim)}
-  const j=await getJSON(`/px/yahoo/v8/finance/chart/${encodeURIComponent(ysym)}?period1=${Math.max(0,p1)}&period2=${p2}&interval=${m[0]}&includePrePost=false&events=div%2Csplit`,12000);
+  const j=await getJSON(`/api/yf/v8/finance/chart/${encodeURIComponent(ysym)}?period1=${Math.max(0,p1)}&period2=${p2}&interval=${m[0]}&includePrePost=false&events=div%2Csplit`,12000);
   const r=j&&j.chart&&j.chart.result&&j.chart.result[0];if(!r)throw new Error((j&&j.chart&&j.chart.error&&j.chart.error.description)||"No data");const t=r.timestamp||[],q=(r.indicators&&r.indicators.quote&&r.indicators.quote[0])||{};
   const a=[];for(let i=0;i<t.length;i++){const c=q.close&&q.close[i];if(c==null||!(c>0))continue;a.push({time:t[i],open:+(q.open[i]??c),high:+(q.high[i]??c),low:+(q.low[i]??c),close:+c,volume:+(q.volume&&q.volume[i]||0)})}
   YMETA[ysym]=r.meta||{};return yAgg(a,m[2])}
@@ -1880,8 +1880,11 @@ SRC.stock={name:"Markets",live:1,supports:T=>!!YHI[T.k]||!!TDI[T.k],
       return(j.values||[]).map(v=>({time:tdTime(v.datetime),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+v.volume||0})).filter(b=>isFinite(b.time)&&b.close>0).sort((a,b)=>a.time-b.time)}
     if(err)STKERR=String(err.message||err);throw err||new Error("nodata")},
   async tickers(list){list=list.filter(isStk);const cl=list.filter(isCap);list=list.filter(s=>!isCap(s));if(cl.length)await Promise.all(cl.map(async s=>{try{const t=await capTick(s.slice(1));if(t)TK[s]=t}catch(e){}}));
-    if(!list.length)return;const now=Date.now();if(now-(SRC.stock.at||0)<45000)return;SRC.stock.at=now;
-    if(await pxCheck()){await Promise.all(list.slice(0,24).map(async s=>{try{const j=await getJSON(`/px/yahoo/v8/finance/chart/${encodeURIComponent(s.slice(1))}?range=1d&interval=1d`,8000);const m=j.chart.result[0].meta,c=+m.regularMarketPrice,pc=+(m.chartPreviousClose||m.previousClose);
+    if(!list.length)return;const now=Date.now();if(now-(SRC.stock.at||0)<12000)return;SRC.stock.at=now;
+    if(/netlify\.app$/i.test(location.hostname)||location.hostname==="localhost"){try{const j=await getJSON(`/api/quote?s=${encodeURIComponent(list.slice(0,30).map(x=>x.slice(1)).join(","))}`,9000);let got=0;
+      for(const s of list){const q=j&&j.q&&j.q[s.slice(1)];if(!q||!q.last)continue;got++;TK[s]={last:q.last,chg:q.chg||0,high:q.high||q.last,low:q.low||q.last,qv:(q.vol||0)*q.last,cur:q.cur,ext:q.ext||0,src:q.src}}
+      if(got===list.length)return}catch(e){}}
+    if(await pxCheck()){await Promise.all(list.slice(0,24).map(async s=>{try{const j=await getJSON(`/api/yf/v8/finance/chart/${encodeURIComponent(s.slice(1))}?range=1d&interval=1d`,8000);const m=j.chart.result[0].meta,c=+m.regularMarketPrice,pc=+(m.chartPreviousClose||m.previousClose);
       TK[s]={last:c,chg:pc?(c-pc)/pc:0,high:+m.regularMarketDayHigh||c,low:+m.regularMarketDayLow||c,qv:(+m.regularMarketVolume||0)*c,cur:m.currency}}catch(e){}}));return}
     if(!tdKey())return;const pl=list.filter(s=>/^\$[A-Z.]{1,8}$/.test(s)).slice(0,5);if(!pl.length)return;try{const j=await tdGet(`quote?symbol=${encodeURIComponent(pl.map(s=>s.slice(1)).join(","))}`);const one=pl.length===1?{[pl[0].slice(1)]:j}:j;
       for(const s of pl){const q=one[s.slice(1)];if(!q||q.status==="error")continue;const c=+q.close;TK[s]={last:c,chg:+q.percent_change/100,high:+q.high,low:+q.low,qv:(+q.volume||0)*c}}}catch(e){}},
@@ -1889,7 +1892,7 @@ SRC.stock={name:"Markets",live:1,supports:T=>!!YHI[T.k]||!!TDI[T.k],
 function stkLive(my){if(isCap(S.sym)){timers.push(setInterval(async()=>{if(my!==seq||RP.on)return;try{const T=tf(),p=await capNow(S.sym.slice(1)),l=lastBar();if(!p||!l||my!==seq)return;const b=capBucket(p.t,T);
     if(b===l.time)onBar({time:b,open:l.open,high:Math.max(l.high,p.v),low:Math.min(l.low,p.v),close:p.v,volume:0});else if(b>l.time)onBar({time:b,open:l.close,high:Math.max(l.close,p.v),low:Math.min(l.close,p.v),close:p.v,volume:0})}catch(e){}},60000));return}
   timers.push(setInterval(async()=>{if(my!==seq||RP.on)return;try{const T=tf(),y=S.sym.slice(1);let d;if(SRC.stock.via==="yahoo"){d=await yChart(y,{k:T.k},null);d=d.slice(-3)}else{const j=await tdGet(`time_series?symbol=${encodeURIComponent(y)}&interval=${TDI[T.k]}&outputsize=2&timezone=UTC&order=asc`);d=(j.values||[]).map(v=>({time:tdTime(v.datetime),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+v.volume||0}))}
-  for(const b of d)if(b.time>=lastBar().time)onBar(b)}catch(e){}},SRC.stock.via==="yahoo"?15000:60000))}
+  for(const b of d)if(b.time>=lastBar().time)onBar(b)}catch(e){try{const j=await getJSON(`/api/quote?s=${encodeURIComponent(S.sym.slice(1))}`,8000),q=j&&j.q&&j.q[S.sym.slice(1)],l=lastBar();if(q&&q.last&&l&&my===seq)onBar({time:l.time,open:l.open,high:Math.max(l.high,q.last),low:Math.min(l.low,q.last),close:q.last,volume:l.volume||0})}catch(_){}}},SRC.stock.via==="yahoo"?15000:60000))}
 /* market catalogue */
 const MKT=[
  {g:"Crypto market cap & dominance",L:[["TOTAL","TOTAL","Crypto total market cap"],["TOTAL2","TOTAL2","Crypto market cap excl. BTC"],["TOTAL3","TOTAL3","Crypto market cap excl. BTC & ETH"],["USDT.D","USDT.D","Tether (USDT) dominance %"],["BTC.D","BTC.D","Bitcoin dominance %"],["ETH.D","ETH.D","Ether dominance %"],["OTHERS.D","OTHERS.D","Altcoin dominance excl. BTC & ETH %"],["DX-Y.NYB","DXY","US Dollar Index"]]},
@@ -1956,7 +1959,7 @@ function stkRows(q){const u=q.toUpperCase().replace(/^\$/,"").trim(),ql=q.toLowe
     else if(PXOK)h+=`<div style="padding:10px 16px;color:var(--mute);font-size:12px">Searching…</div>`;
     const sfx=STKX?(EXCH.find(e=>e.n===STKX)||{}).sfx||"":"";if(/^[A-Z0-9.^=-]{1,12}$/.test(u))h+=row(u.includes(".")||!sfx?u:u+sfx,u,"Open "+(u.includes(".")||!sfx?u:u+sfx)+(STKX?" on "+STKX:""),"→");
     if(TDS.q!==u+"|"+(STKX||"")){clearTimeout(tdsT);tdsT=setTimeout(async()=>{const key=u+"|"+(STKX||"");let r=[];
-      if(await pxCheck()){try{const j=await getJSON(`/px/yahoo2/v1/finance/search?q=${encodeURIComponent(q.trim())}&quotesCount=25&newsCount=0&listsCount=0`,8000);r=(j.quotes||[]).filter(x=>x.symbol&&x.quoteType!=="CRYPTOCURRENCY"&&x.quoteType!=="OPTION");
+      if(await pxCheck()){try{const j=await getJSON(`/api/yf/v1/finance/search?q=${encodeURIComponent(q.trim())}&quotesCount=25&newsCount=0&listsCount=0`,8000);r=(j.quotes||[]).filter(x=>x.symbol&&x.quoteType!=="CRYPTOCURRENCY"&&x.quoteType!=="OPTION");
         if(STKX){const e=EXCH.find(e=>e.n===STKX);r=r.filter(x=>e.c.includes(x.exchange)||(e.sfx&&x.symbol.endsWith(e.sfx)))}}catch(e){}}
       else if(tdKey()){try{const j=await getJSON(`https://api.twelvedata.com/symbol_search?symbol=${encodeURIComponent(u)}&outputsize=20`,8000);r=(j.data||[]).filter(x=>/^(NASDAQ|NYSE|NYSE ARCA|BATS|CBOE|AMEX)$/i.test(x.exchange)).map(x=>({symbol:x.symbol,longname:x.instrument_name,exchDisp:x.exchange}))}catch(e){}}
       TDS={q:key,r};if($("sq")&&$("sq").dataset.mode==="stk")$("sq").oninput()},300)}
@@ -5910,7 +5913,7 @@ async function pxSecLoad(){if(PX.sec&&Date.now()-PX.secAt<300000)return PX.sec;t
   PX.sec=d;PX.secAt=Date.now();try{localStorage.setItem("cw_sec",JSON.stringify({t:PX.secAt,d}))}catch(e){}return d}
 /* watchlist health: each coin's 4-hour trend + RSI (stocks use the daily chart) */
 async function wlHealth(force){if(PX.wlBusy)return;if(!force&&PX.wl&&Date.now()-PX.wlAt<240000)return;PX.wlBusy=true;const L=(S.wl||[]).slice(0,40),out=[];
-  const one=async sy=>{try{let k=null,tf="4h";if(isStk(sy)){if(isCap(sy))return;tf="1D";const j=await getJSON(`/px/yahoo/v8/finance/chart/${encodeURIComponent(sy.slice(1))}?range=1y&interval=1d`,9000);const q=j.chart.result[0].indicators.quote[0];const c=q.close.filter(v=>v!=null);k={c,h:c,l:c}}
+  const one=async sy=>{try{let k=null,tf="4h";if(isStk(sy)){if(isCap(sy))return;tf="1D";const j=await getJSON(`/api/yf/v8/finance/chart/${encodeURIComponent(sy.slice(1))}?range=1y&interval=1d`,9000);const q=j.chart.result[0].indicators.quote[0];const c=q.close.filter(v=>v!=null);k={c,h:c,l:c}}
       else if(isPair(sy))return;else{const b=pBase(sy).replace(/^\$/,"");if(STABLE.has(b))return;const qu=/USDC$/.test(SL(sy))?"USDC":"USDT";k=await puKl(b+qu,"4h",220)}
       const t=puTrend(k);if(!t)return;const r=t.rsi,tk=TK[sy];out.push({sy,t,rsi:r,tf,ch:tk&&isN(tk.chg)?tk.chg:null})}catch(e){}};
   const Q=L.slice();await Promise.all(Array.from({length:6},async()=>{while(Q.length)await one(Q.shift())}));
@@ -5989,7 +5992,7 @@ async function bbBackup(){try{const j=await getJSON("https://api.coinpaprika.com
 async function bbLoad(){const key=BB.mk+"|"+(BB.cat||"");if(BB.data[key]&&Date.now()-(BB.at[key]||0)<180000)return BB.data[key];BB.busy=true;bbMsg("Loading…");let L=[];
   try{if(BB.mk==="crypto"){let j=null;try{j=await cgGet(`coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${BB.cat?100:200}&page=1&price_change_percentage=1h,24h,7d,30d${BB.cat?"&category="+encodeURIComponent(BB.cat):""}`,15000)}catch(e){j=null}
       L=(Array.isArray(j)?j:[]).filter(c=>c&&c.symbol&&!STABLE.has(String(c.symbol).toUpperCase())&&!/wrapped|bridged|staked/i.test(c.name)).map(c=>({s:String(c.symbol).toUpperCase(),n:c.name,p:c.current_price,mc:c.market_cap,img:c.image,ch:{"1h":c.price_change_percentage_1h_in_currency,"24h":c.price_change_percentage_24h_in_currency,"7d":c.price_change_percentage_7d_in_currency,"30d":c.price_change_percentage_30d_in_currency}}));if(!L.length&&!BB.cat){bbMsg("CoinGecko busy — using back-up prices…");L=await bbBackup();BB.src=L.length?"backup":""}else BB.src=""}
-    else{const list=BB.mk==="stocks"?BB_STK:BB_ETF;for(let i=0;i<list.length;i+=20){const part=list.slice(i,i+20);try{const j=await getJSON(`/px/yahoo/v8/finance/spark?symbols=${part.join(",")}&range=1mo&interval=1d`,12000);
+    else{const list=BB.mk==="stocks"?BB_STK:BB_ETF;for(let i=0;i<list.length;i+=20){const part=list.slice(i,i+20);try{const j=await getJSON(`/api/yf/v8/finance/spark?symbols=${part.join(",")}&range=1mo&interval=1d`,12000);
           for(const sy of part){const r=j[sy]||(j.spark&&j.spark.result||[]).find(x=>x.symbol===sy);const q=r&&(r.close||(r.response&&r.response[0]&&r.response[0].indicators.quote[0].close));if(!q)continue;const c=q.filter(v=>v!=null);if(c.length<3)continue;const last=c[c.length-1];
             L.push({s:sy,n:sy,p:last,mc:null,ch:{"24h":(last/c[c.length-2]-1)*100,"7d":c.length>5?(last/c[c.length-6]-1)*100:null,"30d":(last/c[0]-1)*100}})}}catch(e){}}}}
   catch(e){}BB.busy=false;if(!L.length){try{const c=JSON.parse(localStorage.getItem("cw_bb_"+key)||"null");if(c&&c.L&&c.L.length){L=c.L;BB.src="saved "+new Date(c.t).toLocaleTimeString("en-IE",{hour:"2-digit",minute:"2-digit"})}}catch(e){}}else if(!BB.src)try{localStorage.setItem("cw_bb_"+key,JSON.stringify({t:Date.now(),L}))}catch(e){}
@@ -6465,7 +6468,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 22:05 (swipe coin left → 𝕏 news)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 21:45 (live stock/ETF prices e.g. IGV · swipe coin left → 𝕏 news)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

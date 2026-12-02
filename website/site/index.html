@@ -4892,7 +4892,7 @@ function clearMenu(anchor){const here=dl().length,all=Object.values(draws).reduc
 
 /* ================= right-click menu on the chart (desktop) ================= */
 box.addEventListener("touchstart",()=>{window.__lastTouch=Date.now()},{passive:true,capture:true});
-box.addEventListener("contextmenu",e=>{if(e.target.closest("#legend,#plegs,#selbar,.pop,#modal"))return;e.preventDefault();e.stopPropagation();
+box.addEventListener("contextmenu",e=>{if(e.target.closest("#legend,#plegs,#selbar,.pop,#modal,#cbdStrip,#cbdCard,#cbdDel"))return;e.preventDefault();e.stopPropagation();
   const touchy=e.pointerType?e.pointerType!=="mouse":(Date.now()-(window.__lastTouch||0)<900);if(touchy&&(tool==="smart"||PEN.on||PEN.drawing||Date.now()-(PEN.endT||0)<700))return;
   if(PEN.on||PEN.drawing){try{penCancel()}catch(_){}}
   const p=loc(e),d=inPane(p)&&!S.hide?hitAt(p,8):null,xi=!d?indAt(p,10):null,here=dl().length,all=Object.values(draws).reduce((a,l)=>a+(l||[]).length,0);
@@ -6168,7 +6168,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 17:10 (hold a signal to delete it)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 17:15 (holding a signal no longer opens the chart menu)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6568,8 +6568,11 @@ function cbdHide(sym,tf,o){CBD_HIDE[cbdKey(sym,tf,o)]=Date.now();const cut=Date.
       const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),700);ask(b,tf,bull)},HOLD)}},true);
   document.addEventListener("pointermove",e=>{if(H&&Math.hypot(e.clientX-H.x,e.clientY-H.y)>8)end()},true);
   ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,end,true));
-  document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest("#cbdStrip button[data-tf]");if(!b)return;e.preventDefault();end();ask(b,b.dataset.tf,b.classList.contains("bull"))},true);
+  document.addEventListener("contextmenu",e=>{if(!(e.target.closest&&e.target.closest("#cbdStrip,#cbdCard,#cbdDel")))return;e.preventDefault();e.stopPropagation();const b=e.target.closest("#cbdStrip button[data-tf]");if(!b)return;
+    const touchy=e.pointerType?e.pointerType!=="mouse":(Date.now()-(window.__lastTouch||0)<1500);if(touchy)return;end();ask(b,b.dataset.tf,b.classList.contains("bull"))},true);
   document.addEventListener("pointerdown",e=>{const d=$("cbdDel");if(d&&d.classList.contains("on")&&!d.contains(e.target))d.classList.remove("on")},true)})();
+
+{let n=0;const iso=()=>{for(const id of["cbdStrip","cbdCard","cbdDel"]){const el=$(id);if(el&&!el.dataset.iso2){el.dataset.iso2=1;["pointerdown","mousedown","touchstart","touchend","pointerup"].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()))}}};setInterval(()=>{if(n++<600)iso()},1000)}
 
 }
 </script>

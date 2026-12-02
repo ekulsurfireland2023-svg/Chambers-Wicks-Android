@@ -1338,6 +1338,8 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 #mhHead #mhTabs button{width:auto!important;flex:none}#mhHead #mhTabs button svg{display:none}
 .pegSrc{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;color:#2cf5bb;opacity:.85}
 .pfEmpty .pfBtn{min-width:240px}
+.pfFoot{gap:8px;flex-wrap:wrap}
+label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -6196,7 +6198,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 18:10 (portfolio looks exactly like the watchlist)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 18:20 (import your Pegasus backup)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6610,12 +6612,12 @@ async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c
 const pf$=v=>"$"+(Math.abs(v)>=1000?Math.round(v).toLocaleString("en-US"):v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
 const pfQ=q=>q>=1000?Math.round(q).toLocaleString("en-US"):(+q.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:6});
 function pfRender(){const v=$("pfView");if(!v)return;const L=pfList();
-  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><button class="pfBtn pri" data-pf="peg">🔗 Link Astonishing Pegasus</button><button class="pfBtn" data-pf="edit" style="margin-top:6px">＋ Type my coins in instead</button></div>`;return}
+  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><label class="pfBtn pri" for="pfImpIn">📥 Import from Pegasus backup</label><button class="pfBtn" data-pf="edit" style="margin-top:6px">＋ Type my coins in</button><button class="pfBtn" data-pf="peg" style="margin-top:6px">🔗 Link via Firebase sync</button></div>`;return}
   let tot=0,prev=0;const rows=L.map(x=>{const pr=pfPrice(x.c),val=pr?pr.p*x.q:null,ch=pr?pr.ch:null;if(val!=null){tot+=val;prev+=val/(1+(ch||0))}return{...x,pr,val,ch}}).sort((a,b)=>(b.val||0)-(a.val||0));
   const d=tot-prev,dp=prev?d/prev:0,cls=d>=0?"up":"dn",COLS=["#f7931a","#627eea","#26a17b","#e84142","#8247e5","#2a5ada","#00d1b2","#ff6d00","#e91e63","#3f51b5"],colOf=c=>COLS[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
   v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· from Astonishing Pegasus${PEG.at?" · "+new Date(PEG.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</i>`:""}</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
      <div class="pfBar">${rows.filter(r=>r.val>0).map(r=>`<i style="width:${(r.val/tot*100).toFixed(2)}%;background:${colOf(r.c)}" title="${esc(r.c)} ${(r.val/tot*100).toFixed(1)}%"></i>`).join("")}</div></div>`+
-   rows.map(r=>pfRow(r,tot)).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">${PEG?"🔗 Pegasus link · refresh":"＋ Add or change coins"}</button></div>`;
+   rows.map(r=>pfRow(r,tot)).join("")+`<div class="pfFoot">${PEG?`<button class="pfBtn" data-pf="edit">🔗 Pegasus link · refresh</button>`:`<label class="pfBtn" for="pfImpIn">📥 Import Pegasus backup</label><button class="pfBtn" data-pf="edit">＋ Add or change</button>`}</div>`;
   const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):"";
   v.querySelectorAll(".mr[data-s]").forEach(r=>{const sy=r.dataset.s,sp=r.querySelector(".msp");if(!sp)return;if(typeof WLX!=="undefined"&&WLX.spk&&WLX.spk[sy])sp.innerHTML=wlSparkSVG(WLX.spk[sy]);else try{wlSpark(sy).then(d=>{if(d)sp.innerHTML=wlSparkSVG(d)})}catch(e){}})}
 function pfRow(r,tot){if(typeof window.mhRow!=="function")return"";const box=document.createElement("div");box.innerHTML=window.mhRow(r.c);const el=box.firstElementChild;if(!el)return"";
@@ -6638,7 +6640,7 @@ function pfMode(on){const h=$("mhome");if(!h)return;h.classList.toggle("pfOn",!!
   const v=document.createElement("div");v.id="pfView";list.after(v);
   const tb=document.createElement("div");tb.id="mhTabs";tb.innerHTML=`<button data-v="wl" class="on">Watchlist</button><button data-v="pf">Portfolio<em id="pfTabTot"></em></button>`;const h1=head.querySelector("h1");(h1||head).appendChild(tb);
   tb.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;e.stopPropagation();pfMode(b.dataset.v==="pf")});
-  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){if(b.dataset.pf==="peg")pegLink();else pfEdit();return}const r=e.target.closest("[data-pc],.mr[data-s]");if(!r)return;const c=r.dataset.pc||r.dataset.s;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
+  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){if(b.dataset.pf==="peg")pegLink();else if(b.dataset.pf==="imp")pfImport();else pfEdit();return}const r=e.target.closest("[data-pc],.mr[data-s]");if(!r)return;const c=r.dataset.pc||r.dataset.s;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
     try{setSym(c)}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()});
   if(S.wlView==="pf")pfMode(true);setInterval(()=>{if(h.classList.contains("pfOn")&&!document.hidden&&v.offsetParent)pfFetch()},30000)})();
 
@@ -6677,6 +6679,20 @@ function pegManage(){openModal("💼 Portfolio · Astonishing Pegasus",`<div cla
     for(const x of miss){const r=d&&d[x.cg];if(r&&isN(r.usd))PFX[x.c]={p:r.usd,ch:isN(r.usd_24h_change)?r.usd_24h_change/100:0,at:Date.now()}}pfRender()}}catch(e){}}}
 setInterval(()=>{const h=$("mhome");if(PEG&&!document.hidden&&h&&h.classList.contains("pfOn"))pegRefresh(true)},60000);
 setTimeout(()=>{if(PEG)pegRefresh(true)},3500);
+
+/* ===================== Import a Pegasus "Export backup" file ===================== */
+function pfImpInput(){let inp=$("pfImpIn");if(!inp){inp=document.createElement("input");inp.type="file";inp.id="pfImpIn";inp.accept="application/json,.json,text/plain";inp.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.appendChild(inp);
+    inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.value="";if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),L=Array.isArray(j)?j:j.holdings;if(!Array.isArray(L))throw 0;
+        const m={};for(const h of L){const c=String(h.symbol||h.c||"").toUpperCase().trim().replace(/USDT$/,"");const q=+(h.quantity??h.q)||0;if(!c||!(q>0))continue;if(!m[c])m[c]={c,q:0,cg:h.id||h.cg||null};m[c].q+=q}
+        const out=Object.values(m);if(!out.length)throw 0;S.pf=out.map(x=>({c:x.c,q:+x.q.toPrecision(12),cg:x.cg}));if(PEG){PEG=null;PEGK=null;localStorage.removeItem("cwPeg")}save();
+        toast(`📥 Imported ${out.length} coin${out.length===1?"":"s"} from Pegasus${j.exportedAt?" ("+new Date(j.exportedAt).toLocaleDateString()+")":""}`);pfMode(true);pfRender();pfFetch()}
+      catch(e){toast("That file isn't a Pegasus backup — in Pegasus tap Export backup, then pick that file here")}};rd.readAsText(f)}}
+  return inp}
+function pfImport(){pfImpInput().click()}
+setTimeout(pfImpInput,1000);
+/* keep the CoinGecko id when coins are edited by hand */
+{const oe=pfEdit;pfEdit=function(){const keep={};for(const x of pfList())if(x.cg)keep[x.c]=x.cg;const r=oe.apply(this,arguments);const ok=$("pfOk");if(ok&&!PEG){const f=ok.onclick;ok.onclick=()=>{f();if(Array.isArray(S.pf)){S.pf.forEach(x=>{if(!x.cg&&keep[x.c])x.cg=keep[x.c]});save()}}}
+  const bd=$("mBody");if(bd&&!PEG&&!bd.querySelector("[data-pfimp]")){const d=document.createElement("div");d.style.cssText="padding:10px 14px 0";d.innerHTML='<button class="pfBtn" data-pfimp="1" style="width:100%">📥 Import from Pegasus backup file</button>';bd.prepend(d);d.querySelector("button").onclick=e=>{e.stopPropagation();closeModal();pfImport()}}return r}}
 
 }
 </script>

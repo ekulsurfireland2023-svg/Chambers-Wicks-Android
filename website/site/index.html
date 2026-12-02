@@ -1453,6 +1453,12 @@ label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor
 .sgS{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:2px}.sgS .ag2{width:auto!important;font-size:11px!important}
 .sgR .go2{align-self:center}
 .nm2{display:none}
+
+#cbdStrip button[data-tf].form{--c1:#ffb020;--c2:#ff7a1a;--g:255,176,32;border-style:dashed!important}
+#cbdFlash.form{border-color:#ffb020!important;box-shadow:0 0 24px rgba(255,176,32,.45)!important}#cbdFlash.form i{background:rgba(255,176,32,.16)!important;color:#ffb020!important}
+.sgR.fm::before{background:#ffb020;box-shadow:0 0 10px #ffb020;animation:hmBlink 1.6s ease-in-out infinite}.sgR.fm .sgW i{color:#ffcf7a;background:rgba(255,176,32,.08);box-shadow:inset 0 0 0 1px rgba(255,176,32,.25)}
+/* filter chips wrap instead of needing a sideways scroll */
+#sgP nav{flex-wrap:wrap!important;overflow:visible!important;gap:7px!important}#sgP nav button{height:32px!important;padding:0 11px!important;font-size:12.5px!important}
 </style>
 </head>
 <body>
@@ -6311,7 +6317,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 20:30 (tidy signals list)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 20:50 (⏳ divergences forming at confluence zones)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6358,9 +6364,9 @@ function cbdDetect(bars,zones,maxAge,levels){/* closed candles only — same rul
 async function cbdBars(sym,tfk){const T=TFS.find(t=>t.k===tfk);if(!T)return null;const so=srcOf(sym);if(src==="demo"||usingDemo||!SRC[so]||!SRC[so].supports(T))return null;
   let p;TFO=tfk;try{p=SRC[so].hist(sym,null)}catch(e){p=null}finally{TFO=null}if(!p)return null;try{return await withTimeout(p,15000)}catch(e){return null}}
 async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym=S.sym;if(!sym)return;CBD.busy=true;
-  if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};cbdUI()}
+  if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};CBD.form={};cbdUI()}
   try{for(const tfk of CBD_TFS){if(S.sym!==sym)break;const b=await cbdBars(sym,tfk);if(S.sym!==sym)break;if(!b||b.length<90)continue;
-      const r=cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]);CBD.res[tfk]=r;for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
+      const r=cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]);for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
       cbdUI()}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
 function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}
@@ -6372,14 +6378,15 @@ function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]
   try{alSound(S.alSnd||"chime")}catch(e){}try{navigator.vibrate&&navigator.vibrate([90,50,90])}catch(e){}
   const onChart=sym===S.sym&&!document.body.classList.contains("mh"),box=onChart?$("chartBox"):document.body;
   if(box){let f=$("cbdFlash");if(!f){f=document.createElement("div");f.id="cbdFlash"}if(f.parentNode!==box)box.appendChild(f);
-    const cn=(o.conf&&o.conf.n)||1;f.className=(o.bull?"bull":"bear")+(cn>=2?" conf":"")+(onChart?"":" fx");f.innerHTML=`<i>${cn>=2?"⭐":o.bull?"▲":"▼"}</i><div><b>${cn>=2?`⭐ ${esc(coin)} ${word.toLowerCase()} confluence ${cbdSc(o.conf.score)}`:word+" divergence"}</b><span>${cn>=2?esc(cbdWhy(o,1))+" · ":"Cipher B · "}${esc(coin)} · ${cbdName(tfk)}${CBDQ.length?` · +${CBDQ.length} more`:""}</span></div><em>${onChart&&S.tf===tfk?"On this chart":"Tap to view"}</em>`;
-    f.onclick=()=>{f.classList.remove("on");cbdGo(sym,tfk,o.bull,o)};
+    const cn=(o.conf&&o.conf.n)||1;f.className=(o.bull?"bull":"bear")+(cn>=2?" conf":"")+(o.forming?" form":"")+(onChart?"":" fx");f.innerHTML=`<i>${o.forming?"⏳":cn>=2?"⭐":o.bull?"▲":"▼"}</i><div><b>${o.forming?`⏳ ${esc(coin)} ${word.toLowerCase()} divergence forming ${cbdSc(o.conf.score)}`:cn>=2?`⭐ ${esc(coin)} ${word.toLowerCase()} confluence ${cbdSc(o.conf.score)}`:word+" divergence"}</b><span>${cn>=2?esc(cbdWhy(o,1))+" · ":"Cipher B · "}${esc(coin)} · ${cbdName(tfk)}${CBDQ.length?` · +${CBDQ.length} more`:""}</span></div><em>${onChart&&S.tf===tfk?"On this chart":"Tap to view"}</em>`;
+    f.onclick=()=>{f.classList.remove("on");if(o.forming){try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sym!==S.sym)setSym(sym);setTimeout(()=>{if(S.tf!==tfk)setTf(tfk);setTimeout(()=>{if(CBD.sym!==S.sym){CBD.sym=S.sym;CBD.res={};CBD.form={}}CBD.form[tfk]=[o];cbdUI();cbdCard(tfk,o.bull,1)},1500)},sym!==S.sym?600:0)}catch(_){}return}cbdGo(sym,tfk,o.bull,o)};
     void f.offsetWidth;f.classList.add("on");clearTimeout(CBD.flash);CBD.flash=setTimeout(()=>f.classList.remove("on"),CBDQ.length?5000:9000)}
   CBDQT=setTimeout(cbdPump,CBDQ.length?5600:400)}
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
-    s.addEventListener("click",e=>{if(e.target.closest(".lab")){const n=Date.now();if(n-(s._lt||0)<450&&Array.isArray(S.cbdXY)){delete S.cbdXY;save();cbdPos();toast("Signal tabs back in their usual spot")}s._lt=n;return}const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdGo(S.sym,c.dataset.tf,c.classList.contains("bull"))})}
+    s.addEventListener("click",e=>{if(e.target.closest(".lab")){const n=Date.now();if(n-(s._lt||0)<450&&Array.isArray(S.cbdXY)){delete S.cbdXY;save();cbdPos();toast("Signal tabs back in their usual spot")}s._lt=n;return}const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();if(c.dataset.form){if(S.tf!==c.dataset.tf){setTf(c.dataset.tf);setTimeout(()=>cbdCard(c.dataset.tf,c.classList.contains("bull"),1),1200)}else cbdCard(c.dataset.tf,c.classList.contains("bull"),1);return}cbdGo(S.sym,c.dataset.tf,c.classList.contains("bull"))})}
   const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k&&!cbdHidden(S.sym,tfk,x));if(!o)continue;
       chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.conf&&o.conf.n>=2?" cf":""}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small>${o.conf&&o.conf.n>=2?cbdSc(o.conf.score):""}</button>`)}}
+  for(const tfk of CBD_TFS){if(!cbdTfOn(tfk)||CBD.sym!==S.sym)continue;for(const f of CBD.form[tfk]||[])chips.push(`<button data-tf="${tfk}" data-form="1" class="form ${f.bull?"bull":"bear"}" title="Divergence forming on ${cbdName(tfk)} — not confirmed yet"><i>⏳</i>${tfk}<small>${f.bull?"Bull":"Bear"} forming</small>${cbdSc(f.conf.score)}</button>`)}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
 function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(s.style.display==="none"){cbdSee(false);return}
   const br=box.getBoundingClientRect();let top=34,left=8;const lg=$("legend"),tg=lg&&lg.querySelector(".lgt"),l1=lg&&lg.querySelector(".lg");
@@ -6426,8 +6433,9 @@ async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=awai
   let lv=[];try{const cv=a=>a&&a.map(b=>({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}));lv=cwLevels({H1:cv(o["1h"]),H4:cv(o["4h"]),D:cv(o["1D"]),W:cv(o["1W"])});CWS.lv=CWS.lv||{};CWS.lv[sy]=lv}catch(e){}
   const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k],cwZones(sy),undefined,lv)){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age,cn:d.conf?d.conf.n:1,sc:d.conf?d.conf.score:null,why:d.conf?cbdWhyShort(d):"",tq:d.tq});
       const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init&&cbdWant(k,d))cbdAlert(sy,k,d)}}}
+  const forms=[];for(const k of CBD_TFS){try{const b=o[k];if(!b||b.length<90)continue;for(const f of cbdForming(b,cwZones(sy),lv)){forms.push({tf:k,bull:f.bull,sc:f.conf.score,cn:f.conf.n,why:cbdWhyShort(f),tp:f.tp});if(CWS.init)cbdFormAlert(sy,k,f);else{CBD_SEEN[sy+"|"+k+"|f"+(f.bull?"b":"s")+"|"+f.tp]=Date.now()}}}catch(e){}}
   const dots=[];for(const k of CBD_TFS){try{const b=o[k];if(!b||b.length<90)continue;dots.push(...cbdDots(b).map(x=>({tf:k,...x})))}catch(e){}}
-  const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,dots,at:Date.now(),parts:sc.parts,base:sc.base,adj:sc.adj,px:o["4h"][o["4h"].length-1].close};cwsPaint()}
+  const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,dots,forms,at:Date.now(),parts:sc.parts,base:sc.base,adj:sc.adj,px:o["4h"][o["4h"].length-1].close};cwsPaint()}
 async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)return;CWS.busy=true;CWS.init=localStorage.getItem("cwsInit")==="1";
   try{const L=cwsSyms();let i=0;const work=async()=>{while(i<L.length){const sy=L[i++];try{await cwsOne(sy)}catch(e){}}};await Promise.all([work(),work()]);CWS.at=Date.now()}
   finally{CWS.busy=false;if(!CWS.init)try{localStorage.setItem("cwsInit","1")}catch(e){}
@@ -6693,7 +6701,7 @@ SCANS.splice(3,0,["conf","⭐ Confluence (divergence + golden pocket / S&R)","A 
 {const om=scanMetric;scanMetric=function(r){if(SCN.scan==="conf"){const o=r.cbb&&r.cbb.conf&&r.cbb.conf.n>=2?r.cbb:r.cbs;return"⭐ "+(o.conf.score||"")+"/10 "+(o.bull?"bull":"bear")}return om.apply(this,arguments)}}
 
 /* ===================== Tap a chip → small summary box on the chart ===================== */
-function cbdCard(tfk,bull){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
+function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
   if(!c){c=document.createElement("div");c.id="cbdCard";box.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;e.stopPropagation();const a=b.dataset.cc;
       if(a==="x")c.classList.remove("on");else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
     document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
@@ -6702,15 +6710,15 @@ function cbdCard(tfk,bull){const box=$("chartBox");if(!box)return;let c=$("cbdCa
     h=`<div class="hd"><b class="${cwsCol(d.s)}">${d.s}</b><div><span>Setup score · ${esc(coin)}</span><small>${d.s>=70?"Strong":d.s>=50?"Okay":d.s>=30?"Weak":"Poor"} — out of 99</small></div><button data-cc="x" aria-label="Close">×</button></div>
      <ul>${ok.slice(0,5).map(x=>`<li class="y">✓ ${esc(x[0])} <em>+${x[2]}</em></li>`).join("")}${no.slice(0,4).map(x=>`<li class="n">✗ ${esc(x[0])} <em>0/${x[2]}</em></li>`).join("")}${(d.adj||[]).map(x=>`<li class="${x[1]>0?"y":"n"}">〽️ ${esc(x[0])} <em>${x[1]>0?"+":""}${x[1]}</em></li>`).join("")}</ul>
      <div class="ft"><button data-cc="ai" data-q="Explain ${esc(coin)}'s setup score — what's helping it, what's dragging it down, and what would push it higher?" data-s="Why is ${esc(coin)} scored ${d.s}?">✦ Ask AI why</button></div>`}
-  else{const r=(CBD.sym===S.sym&&CBD.res[tfk])||[],o=r.find(x=>x.bull===bull);if(!o){toast("That signal has expired");return}const cf=o.conf||{n:1},w=bull?"Bullish":"Bearish",n=cf.n||1;
-    const ago=o.age===0?"confirmed on the last closed candle":`confirmed ${o.age} candle${o.age>1?"s":""} ago`;
-    const L=[`<li class="y">〽️ <b>Cipher B ${w.toLowerCase()} divergence</b> — price made a ${bull?"lower low":"higher high"} (${f(o.pp)} → ${f(o.pq)}) but Cipher B made a ${bull?"higher low":"lower high"}${isN(o.wp)&&isN(o.wq)?` (${o.wp.toFixed(0)} → ${o.wq.toFixed(0)})`:""}: ${bull?"sellers":"buyers"} are running out of steam. ${ago}.</li>`];
+  else{const r=(CBD.sym===S.sym&&(form?CBD.form[tfk]:CBD.res[tfk]))||[],o=r.find(x=>x.bull===bull);if(!o){toast(form?"It's no longer forming":"That signal has expired");return}const cf=o.conf||{n:1},w=bull?"Bullish":"Bearish",n=cf.n||1;
+    const ago=o.forming?`not confirmed yet${o.curl?" — Cipher B is already curling "+(bull?"up":"down"):""}; it confirms if the next couple of candles don't make a new ${bull?"low":"high"}`:o.age===0?"confirmed on the last closed candle":`confirmed ${o.age} candle${o.age>1?"s":""} ago`;
+    const L=[`<li class="y">${o.forming?"⏳":"〽️"} <b>Cipher B ${w.toLowerCase()} divergence${o.forming?" forming":""}</b> — price made a ${bull?"lower low":"higher high"} (${f(o.pp)} → ${f(o.pq)}) but Cipher B made a ${bull?"higher low":"lower high"}${isN(o.wp)&&isN(o.wq)?` (${o.wp.toFixed(0)} → ${o.wq.toFixed(0)})`:""}: ${bull?"sellers":"buyers"} are running out of steam. ${ago}.</li>`];
     if(cf.gp)L.push(`<li class="g">🟡 <b>Golden pocket</b> ${f(cf.gp.lo)}–${f(cf.gp.hi)} (0.618–0.65 ${cf.gp.src==="yours"?"of your fib":"of the last big swing"}) — the classic spot for a ${bull?"pullback to bounce":"rally to stall"}.</li>`);
     if(cf.sr)L.push(`<li class="y">🧱 <b>${bull?"Support":"Resistance"}</b> at ${f(cf.sr.p)} — ${cf.sr.src==="yours"?"your horizontal line":`price has ${bull?"bounced":"been rejected"} here ${cf.sr.touches} times before`}.</li>`);
     const ICO_L={ma:"📈",open:"🕐",hl:"↕️",vwap:"〰️",poc:"🎯",va:"📊",lvl:"📐"};for(const x of cf.lv||[])L.push(`<li class="y">${ICO_L[x.kind]||"📐"} <b>${esc(x.name)}</b> at ${f(x.p)} — ${bull?"acting as support":"acting as resistance"} <em>+${cwLvW(x.name).toFixed(1)}</em></li>`);
     const lvl=cf.sr?cf.sr.p:cf.gp?(bull?cf.gp.lo:cf.gp.hi):o.pq;
     const idea=bull?`Watch for a bounce. The idea weakens if a ${tfk} candle closes below ${f(Math.min(lvl,o.pq))}.`:`Watch for a rejection. The idea weakens if a ${tfk} candle closes above ${f(Math.max(lvl,o.pq))}.`;
-    h=`<div class="hd"><b class="${n>=2?"cf sc"+(cf.score>=9?"9":cf.score>=7?"7":cf.score>=5?"5":cf.score>=3?"3":"1"):bull?"g":"r"}">${n>=2?(cf.score||"")+"<i>/10</i>":bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${n>=2?w+" confluence":w+" divergence"}</span><small>${n>=2?`Confluence ${cf.score}/10 · ${n} reasons line up`:"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
+    h=`<div class="hd"><b class="${n>=2?"cf sc"+(cf.score>=9?"9":cf.score>=7?"7":cf.score>=5?"5":cf.score>=3?"3":"1"):bull?"g":"r"}">${n>=2?(cf.score||"")+"<i>/10</i>":bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${o.forming?w+" divergence forming":n>=2?w+" confluence":w+" divergence"}</span><small>${o.forming?`⏳ Forming — confluence ${cf.score}/10 · ${n} reasons`:n>=2?`Confluence ${cf.score}/10 · ${n} reasons line up`:"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
      <ul>${L.join("")}</ul><div class="idea">💡 ${esc(idea)} Not financial advice — confirm with your own read.</div>
      <div class="ft">${S.tf!==tfk?`<button data-cc="tf" data-tf="${tfk}">Open ${tfk} chart</button>`:""}<button data-cc="ai" data-q="Explain the ${w.toLowerCase()} ${n>=2?"confluence":"divergence"} on ${esc(coin)} ${tfk}: how strong is it, where would I enter, where's the stop, and what would invalidate it?" data-s="Explain this ${tfk} ${w.toLowerCase()} ${n>=2?"confluence":"divergence"}">✦ Ask AI</button></div>`}
   c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
@@ -6900,29 +6908,29 @@ function cbdDots(bars){const cl=bars.slice(0,-1),n=cl.length,W=cipherWT({hlc3:cl
 const SG_TFW={"1W":11,"1D":10,"12h":9,"4h":8,"2h":7,"1h":6,"30m":5,"15m":4,"5m":3,"3m":2,"1m":1};
 function sgCollect(){const L=[];for(const sy of cwsSyms()){const d=CWS.d[sy];if(!d||cwMuted(sy))continue;
     for(const x of d.divs||[]){if(!cbdTfOn(x.tf)||cbdHidden(sy,x.tf,x))continue;L.push({sy,tf:x.tf,type:(x.cn||1)>=2?"conf":"div",bull:x.bull,age:x.age||0,n:x.cn||1,sc:x.sc||0,why:x.why||""})}
-    for(const x of d.dots||[])L.push({sy,tf:x.tf,type:x.kind,bull:x.kind!=="sell",age:x.age,wt:x.wt})}
-  const rank={conf:0,gold:1,div:2,buy:3,sell:4};return L.sort((a,b)=>rank[a.type]-rank[b.type]||(b.sc||0)-(a.sc||0)||(SG_TFW[b.tf]||0)-(SG_TFW[a.tf]||0)||a.age-b.age)}
+    for(const x of d.dots||[])L.push({sy,tf:x.tf,type:x.kind,bull:x.kind!=="sell",age:x.age,wt:x.wt});for(const x of d.forms||[]){if(cbdTfOn(x.tf))L.push({sy,tf:x.tf,type:"form",bull:x.bull,age:0,sc:x.sc,why:x.why})}}
+  const rank={form:0,conf:1,gold:2,div:3,buy:4,sell:5};return L.sort((a,b)=>rank[a.type]-rank[b.type]||(b.sc||0)-(a.sc||0)||(SG_TFW[b.tf]||0)-(SG_TFW[a.tf]||0)||a.age-b.age)}
 let SGF="all";
 function sgOpen(){let p=$("sgP");if(!p){p=document.createElement("div");p.id="sgP";document.body.appendChild(p);
     p.addEventListener("click",e=>{const x=e.target.closest("[data-sgx]");if(x){sgClose();return}const f=e.target.closest("[data-sgf]");if(f){SGF=f.dataset.sgf;sgDraw();return}
       const r=e.target.closest("[data-sgs]");if(!r)return;const sy=r.dataset.sgs,tf=r.dataset.sgt,t=r.dataset.sgk;sgClose();
-      if(t==="conf"||t==="div")cbdGo(sy,tf,r.dataset.sgb==="1");else{try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sy!==S.sym)setSym(sy);if(S.tf!==tf)setTimeout(()=>setTf(tf),sy!==S.sym?400:0)}catch(_){}}})}
+      if(t==="conf"||t==="div")cbdGo(sy,tf,r.dataset.sgb==="1");else if(t==="form"){try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sy!==S.sym)setSym(sy);setTimeout(()=>{if(S.tf!==tf)setTf(tf);setTimeout(()=>{cbdScan();setTimeout(()=>cbdCard(tf,r.dataset.sgb==="1",1),2500)},800)},sy!==S.sym?600:0)}catch(_){}}else{try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sy!==S.sym)setSym(sy);if(S.tf!==tf)setTimeout(()=>setTf(tf),sy!==S.sym?400:0)}catch(_){}}})}
   sgDraw();p.classList.add("on");try{history.pushState({cw:"sg"},"")}catch(e){}if(!Object.keys(CWS.d).length||Date.now()-CWS.at>240000)cwsRun(true).then(sgDraw)}
 function sgClose(){const p=$("sgP");if(p)p.classList.remove("on")}
 addEventListener("popstate",()=>{const p=$("sgP");if(p&&p.classList.contains("on"))p.classList.remove("on")});
 function sgDraw(){const p=$("sgP");if(!p)return;const all=sgCollect(),cnt=k=>all.filter(x=>k==="all"||x.type===k||(k==="dots"&&["gold","buy","sell"].includes(x.type))).length,L=all.filter(x=>SGF==="all"||x.type===SGF);
-  const META={conf:["⭐","Confluence","Divergence + golden pocket / support","cf"],div:["〽️","Divergence","Cipher B divergence",""],gold:["🟡","Gold dot","Deep oversold cross + RSI under 30","gd"],buy:["🟢","Buy dot","WaveTrend crossed up below −53","by"],sell:["🔴","Sell dot","WaveTrend crossed down above +53","sl"]};
+  const META={form:["⏳","Forming now","Divergence building at a strong confluence zone — not confirmed yet","fm"],conf:["⭐","Confluence","Divergence + golden pocket / support","cf"],div:["〽️","Divergence","Cipher B divergence",""],gold:["🟡","Gold dot","Deep oversold cross + RSI under 30","gd"],buy:["🟢","Buy dot","WaveTrend crossed up below −53","by"],sell:["🔴","Sell dot","WaveTrend crossed down above +53","sl"]};
   const ago=a=>a===0?"just now":a+" candle"+(a>1?"s":"")+" ago",coin=sy=>cbdCoin(SL(sy));
   const chip=(k,lab)=>`<button data-sgf="${k}" class="${SGF===k?"on":""}">${lab}<b>${cnt(k)}</b></button>`;
-  const groups=["conf","gold","div","buy","sell"].map(k=>{const G=L.filter(x=>x.type===k);if(!G.length)return"";const m=META[k];
-    return`<section><h4><i>${m[0]}</i>${m[1]}${k==="div"?"s":k==="conf"?"s":"s"}<span>${m[2]}</span><em>${G.length}</em></h4>${G.map(x=>{const dir=x.type==="div"||x.type==="conf"?(x.bull?"Bullish":"Bearish"):x.type==="sell"?"Bearish":"Bullish";
-      const rs=x.type==="conf"&&x.why?x.why.split(", ").filter(Boolean):[],short=t=>t.replace(/^Previous /,"Prev ").replace(/ anchored to the swing /," @ swing ").replace(/^Naked /,"Naked ").replace(/ \((\d+\/\d+)\)$/," $1");
+  const groups=["form","conf","gold","div","buy","sell"].map(k=>{const G=L.filter(x=>x.type===k);if(!G.length)return"";const m=META[k];
+    return`<section><h4><i>${m[0]}</i>${k==="form"?m[1]:m[1]+"s"}<span>${m[2]}</span><em>${G.length}</em></h4>${G.map(x=>{const dir=x.type==="div"||x.type==="conf"||x.type==="form"?(x.bull?"Bullish":"Bearish"):x.type==="sell"?"Bearish":"Bullish";
+      const rs=(x.type==="conf"||x.type==="form")&&x.why?x.why.split(", ").filter(Boolean):[],short=t=>t.replace(/^Previous /,"Prev ").replace(/ anchored to the swing /," @ swing ").replace(/^Naked /,"Naked ").replace(/ \((\d+\/\d+)\)$/," $1");
       return`<button class="sgR ${m[3]} ${x.bull?"bu":"be"}" data-sgs="${esc(x.sy)}" data-sgt="${x.tf}" data-sgk="${x.type}" data-sgb="${x.bull?1:0}"><span class="av2">${esc(coin(x.sy)[0]||"?")}${cwLogoImg(coin(x.sy))}</span>
-        <span class="sgM"><span class="sgT"><b>${esc(coin(x.sy))}</b><em class="dir ${x.bull?"bu":"be"}">${x.bull?"▲":"▼"} ${dir}</em>${x.type==="conf"&&x.sc?cbdSc(x.sc):""}</span>
+        <span class="sgM"><span class="sgT"><b>${esc(coin(x.sy))}</b><em class="dir ${x.bull?"bu":"be"}">${x.bull?"▲":"▼"} ${dir}</em>${(x.type==="conf"||x.type==="form")&&x.sc?cbdSc(x.sc):""}</span>
         ${rs.length?`<span class="sgW">${rs.slice(0,5).map(t=>{const x=short(t);return`<i>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</i>`}).join("")}${rs.length>5?`<i class="more">+${rs.length-5}</i>`:""}</span>`:x.wt!=null?`<span class="sgW"><i>WaveTrend ${x.wt}</i></span>`:""}</span>
-        <span class="sgS"><span class="tf2">${x.tf}</span><span class="ag2">${ago(x.age)}</span></span><i class="go2">›</i></button>`}).join("")}</section>`}).join("");
+        <span class="sgS"><span class="tf2">${x.tf}</span><span class="ag2">${x.type==="form"?"forming now":ago(x.age)}</span></span><i class="go2">›</i></button>`}).join("")}</section>`}).join("");
   p.innerHTML=`<div class="sgBg"></div><header><span class="sgIc">⚡</span><div><h2>Active signals</h2><small>${all.length} live across ${cwsSyms().length} coins · ${CWS.at?"checked "+new Date(CWS.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"checking…"}</small></div><button data-sgx="1" aria-label="Close">×</button></header>
-   <nav>${chip("all","All")}${chip("conf","⭐ Confluence")}${chip("gold","🟡 Gold")}${chip("div","〽️ Divergence")}${chip("buy","🟢 Buy")}${chip("sell","🔴 Sell")}</nav>
+   <nav>${chip("all","All")}${chip("form","⏳ Forming")}${chip("conf","⭐ Confluence")}${chip("gold","🟡 Gold")}${chip("div","〽️ Divergence")}${chip("buy","🟢 Buy")}${chip("sell","🔴 Sell")}</nav>
    <div class="sgL">${groups||`<div class="sgE"><div>${CWS.busy||!Object.keys(CWS.d).length?"⏳":"😌"}</div><b>${CWS.busy||!Object.keys(CWS.d).length?"Scanning your watchlist…":"Nothing live right now"}</b><span>${CWS.busy||!Object.keys(CWS.d).length?"Checking every coin on all timeframes.":"No fresh divergences or Cipher B dots on your watchlist. New ones pop up here — and on your phone — the moment they appear."}</span></div>`}</div>`;
   sgBadge()}
 function sgBadge(){const n=sgCollect().length;document.querySelectorAll(".sgCnt").forEach(e=>{e.textContent=n>99?"99+":n;e.style.display=n?"":"none"})}
@@ -6942,6 +6950,25 @@ function wlRowMenu(sy){const m=cwMuted(sy),t=TK[sy],c=cbdCoin(SL(sy));openModal(
   $("mBody").querySelector('[data-wm="al"]').onclick=()=>{closeModal();try{alertDialog({sym:sy,value:t&&t.last||0})}catch(_){}};$("wmMute").onchange=e=>cwMute(sy,!e.target.checked);$("wmOk").onclick=closeModal}
 /* mute button in the signal summary box */
 {const oc=cbdCard;cbdCard=function(tfk,bull){oc.apply(this,arguments);try{const c=$("cbdCard"),ft=c&&c.querySelector(".ft");if(ft&&tfk!=="score"&&!ft.querySelector("[data-mute]")){const b=document.createElement("button");b.dataset.mute="1";b.textContent="🔕 Mute "+cbdCoin(S.sym);b.onclick=e=>{e.stopPropagation();cwMute(S.sym,true);c.classList.remove("on")};ft.prepend(b)}}catch(e){}}}
+/* a divergence that's building right now (not confirmed yet) — only reported at a strong confluence zone */
+function cbdFormingCore(H,L,C,T,wt2,bull,zones,levels){const n=H.length;if(n<80)return null;const lim=bull?-40:40;let p=-1;
+  for(let i=n-4;i>=Math.max(4,n-45);i--){const m=wt2[i];if(!isFinite(m))continue;const piv=bull?(wt2[i-2]>m&&wt2[i-1]>m&&m<wt2[i+1]&&m<wt2[i+2]&&m<=lim):(wt2[i-2]<m&&wt2[i-1]<m&&m>wt2[i+1]&&m>wt2[i+2]&&m>=lim);if(piv){p=i;break}}
+  if(p<0)return null;let j=n-1;for(let i=n-3;i<n;i++){if(bull?L[i]<L[j]:H[i]>H[j])j=i}if(j<=p+3)return null;
+  const pp=bull?L[p]:H[p],pj=bull?L[j]:H[j];if(bull?!(pj<pp):!(pj>pp))return null;if(!(isFinite(wt2[j])&&(bull?wt2[j]>wt2[p]+2:wt2[j]<wt2[p]-2)))return null;
+  const cf=cwConf(H,L,C,j,bull,zones,levels,T[n-1]-T[n-2]);if(!(cf.score>=5&&cf.n>=3))return null;
+  const curl=isFinite(wt2[n-2])&&(bull?wt2[n-1]>wt2[n-2]:wt2[n-1]<wt2[n-2]);
+  return{bull,forming:true,p,q:j,tp:T[p],tq:T[j],pp,pq:pj,wp:wt2[p],wq:wt2[j],age:0,curl,conf:cf}}
+
+function cbdForming(bars,zones,levels){const H=bars.map(b=>b.high),L=bars.map(b=>b.low),C=bars.map(b=>b.close),T=bars.map(b=>b.time),wt2=cipherWT({hlc3:bars.map(b=>(b.high+b.low+b.close)/3)},{wtChannel:9,wtAverage:12,wtMA:3}).wt2;
+  const out=[];for(const bull of[true,false]){try{const f=cbdFormingCore(H,L,C,T,wt2,bull,zones,levels);if(f)out.push(f)}catch(e){}}return out}
+CBD.form={};
+function cbdFormAlert(sym,tfk,f){if(cwMuted(sym)||!cbdTfOn(tfk))return;const key=sym+"|"+tfk+"|f"+(f.bull?"b":"s")+"|"+f.tp;if(CBD_SEEN[key])return;CBD_SEEN[key]=Date.now();
+  const coin=cbdCoin(sym),w=f.bull?"Bullish":"Bearish";try{phoneNote(`⏳ ${coin} ${w.toLowerCase()} divergence forming · ${cbdName(tfk)} · ${f.conf.score}/10`,`Not confirmed yet — building at ${cbdWhyShort(f)}. Worth a look.`,"cbdf-"+sym+"-"+tfk,sym,false)}catch(e){}
+  CBDQ.push([sym,tfk,f]);if(!CBDQT)cbdPump()}
+{const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym)return;const F=CBD.form[S.tf];if(!F||!F.length||!cbdTfOn(S.tf))return;const c=octx;
+  for(const o of F){const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;const off=o.bull?10:-10;c.save();c.strokeStyle="#ffb020";c.lineWidth=2;c.setLineDash([6,5]);c.shadowColor="#ffb020";c.shadowBlur=6;
+    c.beginPath();c.moveTo(x1,y1+off);c.lineTo(x2,y2+off);c.stroke();c.setLineDash([]);c.shadowBlur=0;const t="⏳ Forming "+o.conf.score+"/10";c.font="800 11px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+14,ly=y2+off+(o.bull?16:-16);
+    c.fillStyle="#ffb020";c.beginPath();c.roundRect?c.roundRect(x2-w/2,ly-9,w,18,9):c.rect(x2-w/2,ly-9,w,18);c.fill();c.fillStyle="#1d1200";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,ly);c.restore()}}catch(e){}}}
 
 }
 </script>

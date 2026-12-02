@@ -2,7 +2,7 @@
 //  • price and candle-close alerts (every minute)
 //  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
-import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels } from "../lib/cw.mjs";
+import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs } from "../lib/cw.mjs";
 
 async function priceAlerts(st, u, now, get) {
   const fired = [];
@@ -37,6 +37,12 @@ async function divAlerts(st, u, now, get, minute) {
     if (minute % every || (want && !want.has(tf))) continue;
     const k = await get(base, bin, lim); if (!k || k.length < 90) continue;
     const cl = k.slice(0, -1), H = cl.map(b => b.h), L = cl.map(b => b.l), Cc = cl.map(b => b.c), zones = (u.zones || {})[sym] || null;
+    // ⏳ a divergence building right now at a strong confluence zone (not confirmed yet)
+    try { const coinF = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
+      if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }
+      for (const f of formingDivs(k, zones, lvCache[base])) { const key = sym + "|" + tf + "|f" + (f.bull ? "b" : "s") + "|" + f.tp; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
+        const why = []; if (f.conf.gp) why.push("golden pocket"); if (f.conf.sr) why.push(f.bull ? "support" : "resistance"); for (const x of f.conf.lv || []) why.push(x.name);
+        for (const sb of u.subs) { const s = await push(st, sb, { title: `⏳ ${coinF} ${f.bull ? "bullish" : "bearish"} divergence forming · ${TFNAME[tf]} · ${f.conf.score}/10`, body: `Not confirmed yet — building at ${why.join(", ")}. Worth a look.`, tag: "cbdf-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (f.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 } } } catch (e) { }
     for (const d of divergences(k, 2)) {
       const key = sym + "|" + tf + "|" + (d.bull ? "b" : "s") + "|" + d.tq; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
       if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }

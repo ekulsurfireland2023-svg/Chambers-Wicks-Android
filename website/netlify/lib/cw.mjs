@@ -134,3 +134,15 @@ export function cwLvW(name){const n=String(name);
 export function cwConfScore(cf,tfSec){const s=tfSec||3600;const dw=s>=604800?3:s>=86400?2.5:s>=43200?2.2:s>=14400?2:s>=7200?1.7:s>=3600?1.5:s>=1800?1.2:s>=900?1:s>=300?.8:.6;
   let t=dw;if(cf.gp)t+=cf.gp.src==="yours"?2:1.5;if(cf.sr)t+=cf.sr.src==="yours"?1.5:Math.min(2,1+.3*((cf.sr.touches||2)-2));for(const x of cf.lv||[])t+=cwLvW(x.name);
   return Math.max(1,Math.min(10,Math.round(t*1.1)))}
+
+/* a divergence that's building right now (not confirmed yet) — only reported at a strong confluence zone */
+export function cbdFormingCore(H,L,C,T,wt2,bull,zones,levels){const n=H.length;if(n<80)return null;const lim=bull?-40:40;let p=-1;
+  for(let i=n-4;i>=Math.max(4,n-45);i--){const m=wt2[i];if(!isFinite(m))continue;const piv=bull?(wt2[i-2]>m&&wt2[i-1]>m&&m<wt2[i+1]&&m<wt2[i+2]&&m<=lim):(wt2[i-2]<m&&wt2[i-1]<m&&m>wt2[i+1]&&m>wt2[i+2]&&m>=lim);if(piv){p=i;break}}
+  if(p<0)return null;let j=n-1;for(let i=n-3;i<n;i++){if(bull?L[i]<L[j]:H[i]>H[j])j=i}if(j<=p+3)return null;
+  const pp=bull?L[p]:H[p],pj=bull?L[j]:H[j];if(bull?!(pj<pp):!(pj>pp))return null;if(!(isFinite(wt2[j])&&(bull?wt2[j]>wt2[p]+2:wt2[j]<wt2[p]-2)))return null;
+  const cf=cwConf(H,L,C,j,bull,zones,levels,T[n-1]-T[n-2]);if(!(cf.score>=5&&cf.n>=3))return null;
+  const curl=isFinite(wt2[n-2])&&(bull?wt2[n-1]>wt2[n-2]:wt2[n-1]<wt2[n-2]);
+  return{bull,forming:true,p,q:j,tp:T[p],tq:T[j],pp,pq:pj,wp:wt2[p],wq:wt2[j],age:0,curl,conf:cf}}
+
+export function formingDivs(bars, zones, levels) { if (!bars || bars.length < 90) return []; const H = bars.map(b => b.h), L = bars.map(b => b.l), C = bars.map(b => b.c), T = bars.map(b => b.t), wt2 = cipherWT(bars).wt2, out = [];
+  for (const bull of [true, false]) { try { const f = cbdFormingCore(H, L, C, T, wt2, bull, zones, levels); if (f) out.push(f) } catch (e) { } } return out }

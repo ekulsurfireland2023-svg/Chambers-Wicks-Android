@@ -4050,7 +4050,7 @@ fsIcon();
 
 /* ================= start ================= */
 async function detect(){
-  for(const b of BINS){try{await getJSON(b+"/api/v3/ping",3500);BIN=b;return"binance"}catch(e){}}
+  for(const b of BINS){try{await getJSON(b+"/api/v3/ping",6000);BIN=b;return"binance"}catch(e){}}
   try{mcp=window.claude&&await window.claude.use("mcp")}catch(e){mcp=null}
   if(mcp){try{await SRC.cdc.tickers();return"cdc"}catch(e){}}
   return"demo"}
@@ -4312,7 +4312,7 @@ function aiCardDrag(el){let st=null;
     if(st.grip){S.aiCardSz={w:Math.round(st.w+dx),h:Math.round(st.h+dy)}}else S.aiCardPos={x:Math.round(st.l+dx),y:Math.round(st.t+dy)};aiCardPlace()});
   const end=e=>{if(!st)return;const mv=st.moved;st=null;if(mv){save();el.dataset.drag="1";setTimeout(()=>delete el.dataset.drag,50)}};el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end)}
 /* plan card: the exact levels, in plain words, top-left of the chart */
-let AICK="";function aiCard(){const vis=!(document.body.classList.contains("mh"));const d=S.hide||!vis?null:aiPlanCur();let el=$("aiCardEl");const k=d?[d.id,d.side,d.entry,d.stop,d.targets.join(","),d.trig,S.aiCardMin?1:0,S.sym,vis].join("|"):"";if(k===AICK)return;AICK=k;
+let AICK="";function aiCard(){const vis=!(document.body.classList.contains("mh"))&&!document.querySelector("#sgP.on,#puP.on,#cwSheet.on,#modal.on")&&box.getBoundingClientRect().width>40;const d=S.hide||!vis?null:aiPlanCur();let el=$("aiCardEl");const k=d?[d.id,d.side,d.entry,d.stop,d.targets.join(","),d.trig,S.aiCardMin?1:0,S.sym,vis].join("|"):"";if(k===AICK)return;AICK=k;
   if(!d){if(el)el.style.display="none";return}
   if(!el){el=document.createElement("div");el.id="aiCardEl";document.body.appendChild(el);aiCardDrag(el);el.addEventListener("click",e=>{if(el.dataset.drag)return;const b=e.target.closest("[data-a]");if(!b){if(S.aiCardMin){S.aiCardMin=0;save();AICK=null;aiCard()}return}e.stopPropagation();const p_=aiPlanCur();
       if(b.dataset.a==="jlog"&&p_){jrAdd({sym:S.sym,side:p_.side,entry:p_.entry,stop:p_.stop,targets:p_.targets.slice(),note:[p_.trigTxt&&("Trigger: "+p_.trigTxt),p_.wait&&("Wait for: "+p_.wait)].filter(Boolean).join(" · "),setup:"AI plan",from:"AI plan",status:"planned"});return}if(b.dataset.a==="min"){S.aiCardMin=S.aiCardMin?0:1;save();AICK=null;aiCard()}else if(b.dataset.a==="x"&&p_){const g=p_.grp||p_.ai;snap();const L=dl(),keep=L.filter(x=>!(g?x.grp===g||x.ai===g:x===p_));L.length=0;L.push(...keep);aiSetLv([]);saveD();RD++;AICK=null;aiCard()}});
@@ -6182,7 +6182,7 @@ function wdMake(home,det,cfg){const M=document.body.classList;
   const RNG={"1D":{tf:"15m",n:96},"1W":{tf:"1h",n:168},"1M":{tf:"4h",n:180},"3M":{tf:"1D",n:90},"YTD":{tf:"1D",ytd:1},"1Y":{tf:"1D",n:365},"5Y":{tf:"1W",n:261},"All":{tf:"1W",n:1e9}};
   const LIM={"15m":110,"1h":200,"4h":200,"1D":1000,"1W":1000};
   async function hist(sym,tfk){const key=sym+"|"+tfk,c=WD.cache[key];if(c&&Date.now()-c.at<120000)return c.d;if(c&&c.p)return c.p;
-    const run=async()=>{const T=TFS.find(t=>t.k===tfk);let so="demo";try{so=src==="demo"?"demo":srcOf(sym)}catch(e){}let d=null;
+    const run=async()=>{const T=TFS.find(t=>t.k===tfk);let so="demo";try{so=srcOf(sym);if(so==="demo"||(src==="demo"&&!isStk(sym)))so=isStk(sym)?"stock":"binance"}catch(e){}let d=null;
       for(let att=0;att<2&&!(d&&d.length);att++){try{if(so==="binance"&&T&&T.bin){const k=await withTimeout(getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${T.bin}&limit=${LIM[tfk]||500}`,20000),22000);if(Array.isArray(k))d=k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
         else if(SRC[so]&&(so==="demo"||SRC[so].supports(T))){let p;TFO=tfk;try{p=SRC[so].hist(sym,null)}finally{TFO=null}d=await withTimeout(p,22000)}}catch(e){d=null}if(!(d&&d.length))await new Promise(r=>setTimeout(r,800))}
       d=(d||[]).filter(b=>isFinite(b.close));if(d.length)WD.cache[key]={d,at:Date.now()};else delete WD.cache[key];return d};
@@ -6192,7 +6192,7 @@ function wdMake(home,det,cfg){const M=document.body.classList;
   const av=sy=>{const r=cfg.list.querySelector(`.mr[data-s="${CSS.escape(sy)}"] .av`);return r?r.outerHTML:`<span class="av">${esc(String(sy)[0])}</span>`};
   const nameOf=sy=>{const r=cfg.list.querySelector(`.mr[data-s="${CSS.escape(sy)}"] .nm>span`);const t=r?r.textContent:"";return (t.split(/ \/ | perpetual/)[0]||SL(sy)).trim()};
   function pick(sy,quiet){if(!sy){det.innerHTML=`<div class="wdEmpty">Add coins to your watchlist with ＋</div>`;return}WD.sym=sy;S.wlSel=sy;save();shell();markSel();loadRange();loadInfo()}
-  function shell(){const sy=WD.sym,t=TK[sy]||{},last=t.last,ch=isN(t.chg)?t.chg*100:null,abs=last!=null&&ch!=null?last-last/(1+ch/100):null;let exn="";try{exn=(SRC[srcOf(sy)]||{}).name||""}catch(e){}
+  function shell(){const sy=WD.sym,t=TK[sy]||{},last=t.last,ch=isN(t.chg)?t.chg*100:null,abs=last!=null&&ch!=null?last-last/(1+ch/100):null;let exn="";try{exn=(SRC[srcOf(sy)]||{}).name||"";if(/demo/i.test(exn))exn=isStk(sy)?"":"Binance"}catch(e){}
     det.innerHTML=`<div class="wdHead">${av(sy)}<div class="wdNm"><b>${esc(nameOf(sy))}</b><span>${esc(SL(sy))}${exn?" · "+esc(exn.toUpperCase()):""} <i class="wdLive"></i></span></div><button class="wdIc" data-w="ai" title="Ask the AI about this coin">✦</button><button class="wdIc" data-w="chart" title="Open the full chart">⤢</button></div>
     <div class="wdScroll"><div class="wdPx"><b id="wdLast">${fmtP(last)}</b><span class="wdQ">${/USD/.test(SL(sy))||!/[\/.]/.test(SL(sy))?"USDT":""}</span></div>
     <div class="wdCh"><span id="wdChg" class="${cls(ch)}">${abs!=null?(abs>=0?"+":"")+fmtP(abs):""} &nbsp;${sgn(ch)}</span><small>today</small></div><div class="wdCh2" id="wdRngChg"></div>
@@ -6472,7 +6472,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 22:10 (coin alerts start off · no cartoon emoji anywhere)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 23:30 (AI plan pill only on chart · no stuck demo prices)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7327,6 +7327,13 @@ spkListSheet=coinAlertsSheet;
 {const om=cwMenuSheet;cwMenuSheet=function(){om.apply(this,arguments);try{const sb=$("cwSheet").querySelector(".cwSB"),g=sb.querySelectorAll(".cwL2")[1];if(!g)return;const d=document.createElement("div");d.innerHTML=cwTile("x:coinal","alerts","Coin alerts","Signals & news on/off per coin","#22c38e");const b=d.firstChild;g.insertBefore(b,g.children[3]||null);b.addEventListener("click",e=>{e.stopPropagation();$("cwSheet").classList.remove("on");setTimeout(coinAlertsSheet,80)})}catch(e){}}}
 /* the coin menu (swipe right / hold): clear on/off for both */
 {const ow=wlRowMenu;wlRowMenu=function(sy){ow.apply(this,arguments);try{const m=$("wmMute");if(m){const sp=m.parentNode.querySelector("span");if(sp)sp.innerHTML=`Signal alerts<span class="hint">Divergence, confluence and Cipher B dot alerts for ${esc(cbdCoin(SL(sy)))}</span>`}}catch(e){}}}
+
+/* AI plan pill: only on the chart screen — hide it on the watchlist, Signals, Pulse, menus */
+(function(){const re=()=>{try{AICK=null;aiCard()}catch(e){}};let t=0;const q=()=>{clearTimeout(t);t=setTimeout(re,60)};
+  new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  const watch=()=>{["sgP","puP","cwSheet","modal"].forEach(id=>{const el=$(id);if(el&&!el.__aiw){el.__aiw=1;new MutationObserver(q).observe(el,{attributes:true,attributeFilter:["class"]})}})};watch();setInterval(watch,3000);setInterval(re,4000)})();
+/* never get stuck on demo prices: if the first connection check was slow, keep retrying and switch to live when it answers */
+(function(){let n=0;const retry=async()=>{if(src!=="demo"||n++>40)return;try{const s2=await detect();if(s2!=="demo"&&src==="demo"){src=s2;TK={};srcNote="";try{const u=await withTimeout(SRC[s2].universe(),10000);if(u&&u.length){UNI=u;if(s2==="binance")BINSET=new Set(u);else CDCSET=new Set(u)}}catch(e){}try{load()}catch(e){}try{pollTickers()}catch(e){}try{toast("Connected — live prices")}catch(e){}return}}catch(e){}setTimeout(retry,8000)};setTimeout(retry,6000)})();
 
 }
 </script>

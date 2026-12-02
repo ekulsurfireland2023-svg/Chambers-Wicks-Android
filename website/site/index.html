@@ -1299,6 +1299,18 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 #puP .puNav button.pri svg{stroke:#1b1404!important}
 
 .cwsW .cwd[data-cgo]{cursor:pointer;padding:3px 4px;margin:-3px -2px;border-radius:6px}.cwsW .cwd[data-cgo]:active{background:rgba(255,255,255,.12)}
+
+#cbdStrip button[data-tf]{overflow:hidden}
+#cbdStrip button[data-tf]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(255,63,88,.15),rgba(255,63,88,.55));pointer-events:none}
+#cbdStrip button[data-tf].holding::after{animation:cbdHold 1.8s linear forwards}
+@keyframes cbdHold{from{width:0}to{width:100%}}
+#cbdDel{position:absolute;z-index:40;width:228px;padding:11px 12px;border-radius:14px;background:rgba(14,16,25,.97);border:1px solid rgba(255,63,88,.45);box-shadow:0 16px 36px rgba(0,0,0,.6),0 0 18px rgba(255,63,88,.18);color:#eef0f6;font:13px/1.4 -apple-system,Segoe UI,sans-serif;
+  display:flex;flex-direction:column;gap:3px;opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;transition:opacity .16s,transform .2s cubic-bezier(.2,.9,.25,1)}
+#cbdDel.on{opacity:1;transform:none;pointer-events:auto}#cbdDel b{font-size:14px}#cbdDel span{color:#9aa0b4;font-size:12px}
+#cbdDel div{display:flex;gap:7px;margin-top:8px}#cbdDel button{flex:1;min-height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e8eaf2;font-weight:700;cursor:pointer}
+#cbdDel button.del{background:linear-gradient(180deg,#ff4d6a,#e0244a);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(255,40,80,.35)}
+
+#chartBox #cbdStrip{z-index:75!important}#chartBox #cbdCard,#chartBox #cbdDel{z-index:76!important}
 </style>
 </head>
 <body>
@@ -6156,7 +6168,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 17:00 (every signal opens its own timeframe)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 17:10 (hold a signal to delete it)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6223,7 +6235,7 @@ function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]
   CBDQT=setTimeout(cbdPump,CBDQ.length?5600:400)}
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
     s.addEventListener("click",e=>{if(e.target.closest(".lab")){const n=Date.now();if(n-(s._lt||0)<450&&Array.isArray(S.cbdXY)){delete S.cbdXY;save();cbdPos();toast("Signal tabs back in their usual spot")}s._lt=n;return}const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdGo(S.sym,c.dataset.tf,c.classList.contains("bull"))})}
-  const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
+  const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k&&!cbdHidden(S.sym,tfk,x));if(!o)continue;
       chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.conf&&o.conf.n>=2?" cf":""}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
 function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(s.style.display==="none"){cbdSee(false);return}
@@ -6237,7 +6249,7 @@ function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(
 function cbdSee(on){const fb=$("favbar");if(!fb)return;let hit=false;if(on){const a=fb.getBoundingClientRect(),hitR=el=>{if(!el||el.style.display==="none"||!el.offsetParent)return false;const b=el.getBoundingClientRect();return b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};
     const c=$("cbdCard");hit=hitR($("cbdStrip"))||(c&&c.classList.contains("on")&&hitR(c))}fb.classList.toggle("cbdSee",hit)}
 /* draw the divergence onto the candles when you're on that timeframe */
-function cbdDraw(){if(CBD.sym!==S.sym)return;const r=CBD.res[S.tf];if(!r||!r.length)return;const c=octx;
+function cbdDraw(){if(CBD.sym!==S.sym)return;const r=(CBD.res[S.tf]||[]).filter(x=>!cbdHidden(S.sym,S.tf,x));if(!r.length)return;const c=octx;
   for(const o of r){const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;
     const col=o.bull?"#2cf5bb":"#ff3f58",off=o.bull?10:-10;c.save();c.strokeStyle=col;c.lineWidth=2;c.shadowColor=col;c.shadowBlur=6;c.beginPath();c.moveTo(x1,y1+off);c.lineTo(x2,y2+off);c.stroke();c.shadowBlur=0;
     for(const[x,y]of[[x1,y1+off],[x2,y2+off]]){c.beginPath();c.arc(x,y,3.5,0,7);c.fillStyle=col;c.fill()}
@@ -6268,7 +6280,7 @@ function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!
 async function cwsK(sym,bin,lim){const k=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${bin}&limit=${lim}`,9000);return k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
 const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
-  const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k],cwZones(sy))){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age,cn:d.conf?d.conf.n:1});
+  const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k],cwZones(sy))){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age,cn:d.conf?d.conf.n:1,tq:d.tq});
       const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init&&cbdWant(k,d))cbdAlert(sy,k,d)}}}
   const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,at:Date.now(),parts:sc.parts,base:sc.base,adj:sc.adj,px:o["4h"][o["4h"].length-1].close};cwsPaint()}
 async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)return;CWS.busy=true;CWS.init=localStorage.getItem("cwsInit")==="1";
@@ -6277,7 +6289,7 @@ async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)re
     try{const keep={};for(const k of cwsSyms())if(CWS.d[k])keep[k]=CWS.d[k];CWS.d=Object.assign({},CWS.d);localStorage.setItem("cwsD",JSON.stringify(keep));localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}
     cwsPaint();try{cbdUI()}catch(e){}}}
 function cwsCol(s){return s>=70?"g":s>=50?"y":s>=30?"o":"r"}
-function cwsBadge(sy){const d=CWS.d[sy];if(!d)return"";const dv=(d.divs||[]).filter(x=>cbdTfOn(x.tf)),B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf),CF=dv.filter(x=>(x.cn||1)>=2);
+function cwsBadge(sy){const el_sym=sy;const d=CWS.d[sy];if(!d)return"";const dv=(d.divs||[]).filter(x=>cbdTfOn(x.tf)&&!cbdHidden(el_sym,x.tf,x)),B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf),CF=dv.filter(x=>(x.cn||1)>=2);
   const fr=a=>a.slice().sort((x,y)=>(x.age||0)-(y.age||0))[0],fC=fr(CF),fB=fr(dv.filter(x=>x.bull)),fR=fr(dv.filter(x=>!x.bull));
   return`${CF.length?`<i class="cwd c" data-cgo="${fC.tf}" data-cb="${fC.bull?1:0}" title="Confluence: ${CF.map(x=>(x.bull?"bullish ":"bearish ")+x.tf).join(", ")} — tap to open">⭐</i>`:""}<i class="cws ${cwsCol(d.s)}" title="Setup score ${d.s}/99${d.why?" — "+esc(d.why):""}">${d.s}</i>${B.length?`<i class="cwd b" data-cgo="${fB.tf}" data-cb="1" title="Bullish divergence: ${B.join(", ")} — tap to open">▲</i>`:""}${R.length?`<i class="cwd s" data-cgo="${fR.tf}" data-cb="0" title="Bearish divergence: ${R.join(", ")} — tap to open">▼</i>`:""}`}
 let cwsPT=0;function cwsPaint(){cancelAnimationFrame(cwsPT);cwsPT=requestAnimationFrame(()=>{document.querySelectorAll("#mhList .mr[data-s],#wl .row[data-s]").forEach(el=>{const host=el.querySelector(".nm b")||el.querySelector(".n");if(!host)return;
@@ -6471,7 +6483,7 @@ function divSettings(){const sel=new Set(cbdTfList());const draw_=()=>{
   $("dvOk").onclick=()=>{S.divTfs=CBD_TFS.filter(t=>sel.has(t));S.confOnly=$("dvConf").checked;save();try{pushAlertsRemote(true)}catch(e){}try{cbdUI();cwsPaint()}catch(e){}closeModal();
     toast(`〽️ ${S.divTfs.length} timeframe${S.divTfs.length===1?"":"s"} on${S.confOnly?" · ⭐ confluence only":""}`)}}
 /* show the golden pocket and the level on the chart when a confluence is on this timeframe */
-{const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym)return;const r=CBD.res[S.tf];if(!r||!cbdTfOn(S.tf))return;const c=octx;
+{const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym)return;const r=(CBD.res[S.tf]||[]).filter(x=>!cbdHidden(S.sym,S.tf,x));if(!r.length||!cbdTfOn(S.tf))return;const c=octx;
   for(const o of r){const cf=o.conf;if(!cf||cf.n<2)continue;const x1=X(o.tp),x2=X(o.tq);if(x1==null||x2==null)continue;const xa=Math.min(x1,x2)-40,xb=Math.min(PW,Math.max(x1,x2)+120);c.save();
     if(cf.gp){const y1=Y(cf.gp.hi),y2=Y(cf.gp.lo);if(y1!=null&&y2!=null){const col=o.bull?"255,214,0":"242,54,69";c.fillStyle=`rgba(${col},.16)`;c.fillRect(xa,Math.min(y1,y2),xb-xa,Math.max(2,Math.abs(y2-y1)));c.strokeStyle=`rgba(${col},.8)`;c.lineWidth=1;c.strokeRect(xa,Math.min(y1,y2),xb-xa,Math.max(2,Math.abs(y2-y1)));
       c.font="700 10px -apple-system,Segoe UI,sans-serif";c.fillStyle=`rgb(${col})`;c.textAlign="left";c.textBaseline="bottom";c.fillText("Golden pocket",xa+4,Math.min(y1,y2)-2)}}
@@ -6535,6 +6547,29 @@ async function cbdGo(sym,tfk,bull,o0){try{const c=$("cbdCard");if(c)c.classList.
 /* tap ⭐ ▲ ▼ next to a coin in the watchlist → straight into that signal */
 {const go=e=>{const m=e.target.closest&&e.target.closest("[data-cgo]");if(!m)return;const row=m.closest("[data-s]");if(!row)return;e.stopPropagation();if(e.type!=="click")return;e.preventDefault();cbdGo(row.dataset.s,m.dataset.cgo,m.dataset.cb==="1")};
   ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup","click"].forEach(t=>document.addEventListener(t,go,{capture:true,passive:false}))}
+
+/* ===================== Press and hold a signal tab (~2s) → Delete it from the chart ===================== */
+var CBD_HIDE;try{CBD_HIDE=JSON.parse(localStorage.getItem("cbdHide")||"{}")}catch(e){CBD_HIDE={}}
+function cbdKey(sym,tf,o){return sym+"|"+tf+"|"+(o.bull?"b":"s")+"|"+(o.tq||"")}
+function cbdHidden(sym,tf,o){return!!(o&&CBD_HIDE[cbdKey(sym,tf,o)])}
+function cbdHide(sym,tf,o){CBD_HIDE[cbdKey(sym,tf,o)]=Date.now();const cut=Date.now()-14*864e5;for(const k in CBD_HIDE)if(CBD_HIDE[k]<cut)delete CBD_HIDE[k];try{localStorage.setItem("cbdHide",JSON.stringify(CBD_HIDE))}catch(e){}
+  const c=$("cbdCard");if(c)c.classList.remove("on");cbdUI();try{cwsPaint()}catch(e){}try{lastSig=""}catch(e){}}
+(function(){let H=null;const HOLD=1800;
+  const ask=(btn,tf,bull)=>{const r=(CBD.res[tf]||[]).find(x=>x.bull===bull&&!cbdHidden(S.sym,tf,x));if(!r)return;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+    let d=$("cbdDel");if(!d){d=document.createElement("div");d.id="cbdDel";$("chartBox").appendChild(d)}
+    const n=r.conf&&r.conf.n>=2?"⭐ "+tf+" "+(bull?"bull":"bear")+" confluence":tf+" "+(bull?"bullish":"bearish")+" divergence";
+    d.innerHTML=`<b>Delete this alert?</b><span>${esc(n)} on ${esc(cbdCoin(S.sym))}</span><div><button data-dd="no">Cancel</button><button data-dd="yes" class="del">🗑 Delete</button></div>`;
+    const br=$("chartBox").getBoundingClientRect(),bb=btn.getBoundingClientRect();d.style.left=Math.round(Math.max(6,Math.min(br.width-236,bb.left-br.left)))+"px";d.style.top=Math.round(bb.bottom-br.top+8)+"px";
+    d.onclick=e=>{const b=e.target.closest("[data-dd]");if(!b)return;e.stopPropagation();d.classList.remove("on");if(b.dataset.dd==="yes"){cbdHide(S.sym,tf,r);toast("🗑 Alert removed from the chart")}};
+    void d.offsetWidth;d.classList.add("on")};
+  const end=()=>{if(H){clearTimeout(H.t);H.b.classList.remove("holding");H=null}};
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#cbdStrip button[data-tf]");if(!b)return;end();b.classList.add("holding");
+    H={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const tf=b.dataset.tf,bull=b.classList.contains("bull");b.classList.remove("holding");H=null;
+      const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),700);ask(b,tf,bull)},HOLD)}},true);
+  document.addEventListener("pointermove",e=>{if(H&&Math.hypot(e.clientX-H.x,e.clientY-H.y)>8)end()},true);
+  ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,end,true));
+  document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest("#cbdStrip button[data-tf]");if(!b)return;e.preventDefault();end();ask(b,b.dataset.tf,b.classList.contains("bull"))},true);
+  document.addEventListener("pointerdown",e=>{const d=$("cbdDel");if(d&&d.classList.contains("on")&&!d.contains(e.target))d.classList.remove("on")},true)})();
 
 }
 </script>

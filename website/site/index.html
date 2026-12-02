@@ -1199,6 +1199,14 @@ body.mh #cbdStrip,body.mh #chartBox #cbdFlash{display:none}
 #cbdCard .ft{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}#cbdCard .ft button{min-height:0;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8eaf0;font-weight:700;font-size:12px;cursor:pointer}
 #cbdCard .ft button[data-cc="ai"]{background:linear-gradient(90deg,#5b3cff,#2962ff);border-color:transparent}
 body.mh #cbdCard{display:none}
+
+#cbdStrip{left:8px!important;gap:4px!important;max-width:calc(100% - 96px)!important}
+#cbdStrip .lab{font-size:9px!important;padding:3px 6px!important}
+#cbdStrip button{font-size:11px!important;padding:2px 7px 2px 5px!important;border-radius:9px!important;gap:3px!important;min-height:0!important;line-height:1.35}
+#cbdStrip button small{font-size:9.5px!important}#cbdStrip button.sc b{font-size:11.5px!important}
+#cbdCard{width:min(320px,calc(100% - 96px))!important;font-size:12px!important;padding:9px 10px 8px!important;max-height:58%!important}
+#cbdCard .hd>b{min-width:30px!important;height:30px!important;font-size:13px!important}#cbdCard .hd span{font-size:12.5px!important}#cbdCard li{font-size:11.5px!important;padding:5px 7px!important}
+#favbar.cbdSee{opacity:.28!important;transition:opacity .25s}#favbar.cbdSee:hover,#favbar.cbdSee:active,#favbar.cbdSee:focus-within{opacity:1!important}
 </style>
 </head>
 <body>
@@ -6056,7 +6064,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 15:50 (tap a signal for its summary)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 16:00 (signal tabs top-left, toolbar fades over them)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6126,7 +6134,13 @@ function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!
   const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
       chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
-function cbdPos(){const s=$("cbdStrip");if(!s||s.style.display==="none")return;let ph=0;try{ph=chart.panes()[0].getHeight()}catch(e){}if(!ph)return;s.style.top=Math.max(40,ph-s.offsetHeight-8)+"px"}
+function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(s.style.display==="none"){cbdSee(false);return}
+  const br=box.getBoundingClientRect();let top=34;const lg=$("legend");if(lg&&lg.offsetParent){const r=lg.getBoundingClientRect();if(r.height)top=Math.max(top,Math.min(r.bottom-br.top+4,br.height*.45))}
+  s.style.top=Math.round(top)+"px";s.style.bottom="auto";const c=$("cbdCard");if(c){c.style.top=Math.round(top+s.offsetHeight+6)+"px";c.style.bottom="auto"}
+  cbdSee(true)}
+/* if the floating toolbar sits on top of the signal tabs (or their summary box), fade it so you can see through */
+function cbdSee(on){const fb=$("favbar");if(!fb)return;let hit=false;if(on){const a=fb.getBoundingClientRect(),hitR=el=>{if(!el||el.style.display==="none"||!el.offsetParent)return false;const b=el.getBoundingClientRect();return b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};
+    const c=$("cbdCard");hit=hitR($("cbdStrip"))||(c&&c.classList.contains("on")&&hitR(c))}fb.classList.toggle("cbdSee",hit)}
 /* draw the divergence onto the candles when you're on that timeframe */
 function cbdDraw(){if(CBD.sym!==S.sym)return;const r=CBD.res[S.tf];if(!r||!r.length)return;const c=octx;
   for(const o of r){const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;
@@ -6136,7 +6150,7 @@ function cbdDraw(){if(CBD.sym!==S.sym)return;const r=CBD.res[S.tf];if(!r||!r.len
     c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x2-w/2,ly-9,w,18,9):c.rect(x2-w/2,ly-9,w,18);c.fill();c.fillStyle="#06140f";if(!o.bull)c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,ly);c.restore()}}
 (function(){const o=aiTagsDraw;aiTagsDraw=function(){try{o.apply(this,arguments)}catch(e){}try{cbdDraw()}catch(e){}}})();
 setTimeout(cbdScan,4000);setInterval(cbdScan,60000);
-setInterval(()=>{if(CBD.sym&&CBD.sym!==S.sym){CBD.res={};cbdUI();cbdScan()}else{const s=$("cbdStrip");if(s)s.querySelectorAll("button").forEach(b=>b.classList.toggle("cur",b.dataset.tf===S.tf));cbdPos()}},1500);
+setInterval(()=>{if(CBD.sym&&CBD.sym!==S.sym){CBD.res={};cbdUI();cbdScan()}else{try{cbdPos()}catch(e){}const s=$("cbdStrip");if(s)s.querySelectorAll("button").forEach(b=>b.classList.toggle("cur",b.dataset.tf===S.tf));cbdPos()}},1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(cbdScan,800)});
 
 /* ===================== Setup score (1–99) + watchlist-wide Cipher B divergence watcher ===================== */
@@ -6392,8 +6406,9 @@ function cbdCard(tfk,bull){const box=$("chartBox");if(!box)return;let c=$("cbdCa
     h=`<div class="hd"><b class="${n>=2?"cf":bull?"g":"r"}">${n>=2?"⭐".repeat(n):bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${n>=2?w+" confluence":w+" divergence"}</span><small>${n>=3?"All three reasons line up":n===2?"Two reasons line up":"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
      <ul>${L.join("")}</ul><div class="idea">💡 ${esc(idea)} Not financial advice — confirm with your own read.</div>
      <div class="ft">${S.tf!==tfk?`<button data-cc="tf" data-tf="${tfk}">Open ${tfk} chart</button>`:""}<button data-cc="ai" data-q="Explain the ${w.toLowerCase()} ${n>=2?"confluence":"divergence"} on ${esc(coin)} ${tfk}: how strong is it, where would I enter, where's the stop, and what would invalidate it?" data-s="Explain this ${tfk} ${w.toLowerCase()} ${n>=2?"confluence":"divergence"}">✦ Ask AI</button></div>`}
-  c.innerHTML=h;const st=$("cbdStrip");const top=st&&st.style.display!=="none"?st.offsetTop:box.clientHeight*.6;c.style.bottom=Math.max(8,box.clientHeight-top+8)+"px";void c.offsetWidth;c.classList.add("on")}
+  c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
 
+document.addEventListener("pointerup",()=>setTimeout(()=>{try{cbdPos()}catch(e){}},60),true);
 }
 </script>
 </body>

@@ -1610,6 +1610,12 @@ label.cwR2{cursor:pointer}
 .caHd{display:grid;grid-template-columns:1fr 52px 52px;gap:6px;padding:0 14px 6px;font-size:11px;font-weight:600;color:#6b7389;text-align:center}
 .caR{gap:10px!important}.caR .cwSw{margin-left:4px}
 .spkP b{color:#cfd5e2}
+
+/* CW logo: a slow light sweep across it (top-class shine, no pulsing) */
+body #mhTop #mhBrand{position:relative!important;overflow:hidden!important;isolation:isolate}
+body #mhTop #mhBrand::after{content:""!important;display:block!important;position:absolute!important;inset:-20% auto -20% -60%!important;width:45%!important;background:linear-gradient(105deg,transparent 0%,rgba(255,244,210,0) 20%,rgba(255,244,210,.55) 48%,rgba(255,255,255,.9) 50%,rgba(255,244,210,.55) 52%,rgba(255,244,210,0) 80%,transparent 100%)!important;transform:skewX(-18deg)!important;mix-blend-mode:screen;pointer-events:none;border-radius:0!important;animation:cwShine 4.8s cubic-bezier(.45,.05,.25,1) infinite!important;z-index:2}
+@keyframes cwShine{0%{left:-60%}38%{left:130%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){body #mhTop #mhBrand::after{animation-duration:9s!important}}
 </style>
 </head>
 <body>
@@ -6474,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 00:05 (live prices for all indices, ETFs, metals, shares)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 00:10 (live prices for indices/ETFs/metals · shining CW logo)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

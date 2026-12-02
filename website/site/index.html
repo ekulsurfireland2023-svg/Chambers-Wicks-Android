@@ -1311,6 +1311,35 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 #cbdDel button.del{background:linear-gradient(180deg,#ff4d6a,#e0244a);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(255,40,80,.35)}
 
 #chartBox #cbdStrip{z-index:75!important}#chartBox #cbdCard,#chartBox #cbdDel{z-index:76!important}
+
+#mhTabs{display:inline-flex;margin-left:auto;padding:3px;gap:3px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);vertical-align:middle}
+#mhTabs button{min-height:0;height:30px;padding:0 12px;border-radius:9px;border:0;background:none;color:#9aa0b4;font:700 13px/1 -apple-system,Roboto,Segoe UI,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s,color .15s}
+#mhTabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+#mhTabs em{font-style:normal;font-weight:800;font-size:11px;color:#2cf5bb}#mhTabs em:empty{display:none}
+#mhHead h1{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap}
+#pfView{display:none;flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#000;grid-column:1;grid-row:3;min-height:0;font-family:Roboto,"Google Sans",-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#mhome.pfOn #pfView{display:block}#mhome.pfOn #mhList,#mhome.pfOn .wlSort{display:none!important}
+.pfTop{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:10px 14px 6px;padding:16px 16px 14px;border-radius:18px;background:radial-gradient(120% 140% at 0% 0%,rgba(44,245,187,.12),transparent 55%),linear-gradient(180deg,#141826,#0c0e16);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.pfTop .l{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.pfTop small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7f879f}
+.pfTop b{font-size:32px;font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}.pfTop span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.pfTop span em{font-style:normal;color:#7f879f;font-weight:600}
+.pfTop .up,#pfView .up{color:#2cf5bb!important}.pfTop .dn,#pfView .dn{color:#ff3f58!important}
+.pfBar{flex-basis:100%;display:flex;height:6px;border-radius:4px;overflow:hidden;gap:2px;margin-top:6px;background:rgba(255,255,255,.05)}.pfBar i{display:block;height:100%;min-width:3px}
+.pfBtn{min-height:0;height:34px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e8eaf2;font-weight:700;font-size:13px;cursor:pointer}
+.pfBtn.pri{background:linear-gradient(180deg,#3a74ff,#2457e8);border:0;color:#fff;box-shadow:0 6px 16px rgba(41,98,255,.35);height:42px;padding:0 20px;font-size:14px}
+#pfView .mr .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-left:auto;font-variant-numeric:tabular-nums}
+#pfView .mr .pr b{font-size:17px;font-weight:700;color:#fff}#pfView .mr .pr span{font-size:13.5px;font-weight:600}
+#pfView .mr .nm b{font-size:18px;font-weight:700;color:#fff}#pfView .mr .nm span{color:#9598a1;font-size:13.5px}
+#pfView .mr .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;position:relative;overflow:hidden}#pfView .mr .av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.pfFoot{padding:14px 14px 90px;display:flex;justify-content:center}
+.pfEmpty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:60px 30px;color:#9aa0b4}.pfEmpty .ic{font-size:44px}.pfEmpty b{color:#fff;font-size:18px}.pfEmpty span{font-size:13.5px;line-height:1.5;max-width:300px;margin-bottom:10px}
+.dlg .pfE{gap:8px!important}.dlg .pfE .pfc{flex:1.1;min-width:0;text-transform:uppercase;font-weight:700}.dlg .pfE .pfq{flex:1;min-width:0}.dlg .pfE button{flex:none;width:36px;height:36px;min-height:0!important;border-radius:50%!important;padding:0!important;font-size:18px;color:#ff6b81!important}
+
+#mhHead h1 #mhTitle{display:none!important}
+#mhTabs{margin-left:0!important;padding:4px!important;border-radius:14px!important}
+#mhTabs button{height:36px!important;padding:0 16px!important;font-size:17px!important;font-weight:800!important;letter-spacing:-.01em;border-radius:11px!important}
+#mhHead h1 #mhLive{order:2;margin-left:4px}
+
+#mhHead #mhTabs button{width:auto!important;flex:none}#mhHead #mhTabs button svg{display:none}
 </style>
 </head>
 <body>
@@ -6168,7 +6197,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 17:15 (holding a signal no longer opens the chart menu)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 17:45 (portfolio tab on the watchlist)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6573,6 +6602,38 @@ function cbdHide(sym,tf,o){CBD_HIDE[cbdKey(sym,tf,o)]=Date.now();const cut=Date.
   document.addEventListener("pointerdown",e=>{const d=$("cbdDel");if(d&&d.classList.contains("on")&&!d.contains(e.target))d.classList.remove("on")},true)})();
 
 {let n=0;const iso=()=>{for(const id of["cbdStrip","cbdCard","cbdDel"]){const el=$(id);if(el&&!el.dataset.iso2){el.dataset.iso2=1;["pointerdown","mousedown","touchstart","touchend","pointerup"].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()))}}};setInterval(()=>{if(n++<600)iso()},1000)}
+
+/* ===================== Portfolio tab on the watchlist: your coins, amounts and total value ===================== */
+var PFX={};const PF_STABLE=new Set(["USDT","USDC","FDUSD","DAI","TUSD","USDE","PYUSD","USD1","BUSD"]);
+function pfList(){S.pf=Array.isArray(S.pf)?S.pf:[];return S.pf}
+function pfPrice(c){if(PF_STABLE.has(c))return{p:1,ch:0};const t=TK[c]||TK[c+"USDT"];const x=PFX[c];if(x&&Date.now()-x.at<120000)return x;if(t&&isN(t.last))return{p:t.last,ch:isN(t.chg)?t.chg:0};return x||null}
+async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c));await Promise.all(L.map(async c=>{try{const d=await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${ex(c)}USDT`,8000);if(d&&d.lastPrice)PFX[c]={p:+d.lastPrice,ch:+d.priceChangePercent/100,at:Date.now()}}catch(e){}}));pfRender()}
+const pf$=v=>"$"+(Math.abs(v)>=1000?Math.round(v).toLocaleString("en-US"):v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const pfQ=q=>q>=1000?Math.round(q).toLocaleString("en-US"):(+q.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:6});
+function pfRender(){const v=$("pfView");if(!v)return;const L=pfList();
+  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><button class="pfBtn pri" data-pf="edit">＋ Add my coins</button></div>`;return}
+  let tot=0,prev=0;const rows=L.map(x=>{const pr=pfPrice(x.c),val=pr?pr.p*x.q:null,ch=pr?pr.ch:null;if(val!=null){tot+=val;prev+=val/(1+(ch||0))}return{...x,pr,val,ch}}).sort((a,b)=>(b.val||0)-(a.val||0));
+  const d=tot-prev,dp=prev?d/prev:0,cls=d>=0?"up":"dn",COLS=["#f7931a","#627eea","#26a17b","#e84142","#8247e5","#2a5ada","#00d1b2","#ff6d00","#e91e63","#3f51b5"],colOf=c=>COLS[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
+  v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
+     <div class="pfBar">${rows.filter(r=>r.val>0).map(r=>`<i style="width:${(r.val/tot*100).toFixed(2)}%;background:${colOf(r.c)}" title="${esc(r.c)} ${(r.val/tot*100).toFixed(1)}%"></i>`).join("")}</div></div>`+
+   rows.map(r=>`<button class="mr pfr" data-pc="${esc(r.c)}"><span class="av" style="background:${colOf(r.c)}">${esc(r.c[0]||"?")}${cwLogoImg(r.c)}</span><span class="nm"><b>${esc(r.c)}</b><span>${esc(pfQ(r.q))} ${esc(r.c)}${r.pr?` · ${esc(fp(r.pr.p,decFor(r.pr.p)))}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}</span></span>
+     <span class="pr"><b>${r.val!=null?pf$(r.val):"—"}</b><span class="${(r.ch||0)>=0?"up":"dn"}">${r.ch!=null?((r.ch>=0?"+":"")+(r.ch*100).toFixed(2)+"%"):""}</span></span></button>`).join("")+`<div class="pfFoot"><button class="pfBtn" data-pf="edit">＋ Add or change coins</button></div>`;
+  const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):""}
+function pfEdit(){const L=pfList().map(x=>({...x}));const row=(x,i)=>`<div class="fld pfE"><input type="text" class="pfc" data-i="${i}" value="${esc(x.c||"")}" placeholder="Coin, e.g. NEAR" autocapitalize="characters"><input class="pfq" data-i="${i}" type="number" step="any" inputmode="decimal" value="${x.q!=null&&x.q!==""?x.q:""}" placeholder="How many"><button data-del="${i}" aria-label="Remove">×</button></div>`;
+  const draw_=()=>{$("mBody").innerHTML=`<div class="fld"><span>Your coins</span></div>`+L.map(row).join("")+`<div style="padding:10px 14px"><button data-add="1" class="pfBtn">＋ Add a coin</button></div><div style="padding:0 18px;color:var(--mute);font-size:12px;line-height:1.5">Type the coin's ticker (BTC, ETH, NEAR…) and how many you hold. Prices update live; your list syncs to your other devices.</div>`};
+  const grab=()=>{document.querySelectorAll("#mBody .pfc").forEach(e=>L[+e.dataset.i].c=e.value.trim().toUpperCase().replace(/USDT$/,""));document.querySelectorAll("#mBody .pfq").forEach(e=>L[+e.dataset.i].q=e.value===""?"":+e.value)};
+  if(!L.length)L.push({c:"",q:""});openModal("💼 My portfolio","",`<button id="pfX">Cancel</button><span class="grow"></span><button class="pri" id="pfOk">Save</button>`);draw_();
+  $("mBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;grab();if(b.dataset.add){L.push({c:"",q:""});draw_();const ins=document.querySelectorAll("#mBody .pfc");ins[ins.length-1].focus();return}if(b.dataset.del!=null){L.splice(+b.dataset.del,1);draw_()}};
+  $("pfX").onclick=closeModal;$("pfOk").onclick=()=>{grab();S.pf=L.filter(x=>x.c&&/^[A-Z0-9]{1,15}$/.test(x.c)&&isFinite(x.q)&&x.q>0).map(x=>({c:x.c,q:+x.q}));save();closeModal();toast(`💼 Portfolio saved · ${S.pf.length} coin${S.pf.length===1?"":"s"}`);pfRender();pfFetch()}}
+function pfMode(on){const h=$("mhome");if(!h)return;h.classList.toggle("pfOn",!!on);S.wlView=on?"pf":"wl";document.querySelectorAll("#mhTabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(on?"pf":"wl")));
+  const t=$("mhTitle");if(t)t.textContent=on?"Portfolio":"Watchlist";if(on){pfRender();pfFetch()}}
+(function pfBoot(){const h=$("mhome"),list=$("mhList"),head=$("mhHead");if(!h||!list||!head){setTimeout(pfBoot,800);return}if($("pfView"))return;
+  const v=document.createElement("div");v.id="pfView";list.after(v);
+  const tb=document.createElement("div");tb.id="mhTabs";tb.innerHTML=`<button data-v="wl" class="on">Watchlist</button><button data-v="pf">Portfolio<em id="pfTabTot"></em></button>`;const h1=head.querySelector("h1");(h1||head).appendChild(tb);
+  tb.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;e.stopPropagation();pfMode(b.dataset.v==="pf")});
+  v.addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){pfEdit();return}const r=e.target.closest("[data-pc]");if(!r)return;const c=r.dataset.pc;if(PF_STABLE.has(c)){toast(c+" is a stablecoin");return}
+    try{setSym(c)}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()});
+  if(S.wlView==="pf")pfMode(true);setInterval(()=>{if(h.classList.contains("pfOn")&&!document.hidden&&v.offsetParent)pfFetch()},30000)})();
 
 }
 </script>

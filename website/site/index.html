@@ -1229,6 +1229,60 @@ body.mh #cbdCard{display:none}
 #cbdStrip button[data-tf].bull,#cbdStrip button[data-tf].bear,#cbdStrip button[data-tf].cf{animation:cbdGlow 5s ease-in-out infinite!important}
 @keyframes cbdGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--g),0),0 2px 8px rgba(0,0,0,.35)}50%{box-shadow:0 0 12px 1px rgba(var(--g),.38),0 2px 8px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf],#cbdStrip button[data-tf]::before{animation:none!important}}
+
+/* ===================== Slick menus: one design system for every dialog in the app ===================== */
+#modal{background:rgba(3,4,9,.58)!important;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+.dlg{background:linear-gradient(180deg,#161a27 0%,#0e1018 55%,#0b0d14 100%)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:22px!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)!important;overflow:hidden}
+body.mapp .dlg{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+.dlg>header{padding:16px 12px 12px 20px!important;font-size:17px!important;font-weight:800!important;letter-spacing:-.01em;border-bottom:1px solid rgba(255,255,255,.06)!important;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.dlg>header button{width:34px!important;height:34px!important;min-height:0!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.08)!important;display:grid!important;place-items:center;padding:0!important;transition:background .15s,transform .12s}
+.dlg>header button:active{transform:scale(.92)}
+.dlg .bd{padding:6px 0 14px!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+/* pill tab bar */
+.dlg .tabs,.dlg [role=tablist]{margin:10px 14px 12px!important;padding:4px!important;gap:4px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;overflow-x:auto;scrollbar-width:none}
+.dlg .tabs button{flex:1 0 auto;min-height:34px!important;border-radius:10px!important;color:#9aa1b6!important;font-weight:700!important;font-size:13px!important;box-shadow:none!important;padding:0 12px!important;transition:background .18s,color .18s}
+.dlg .tabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07))!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)!important}
+body.gold .dlg .tabs button.on{color:#f3d77a!important}
+/* grouped rows, iOS/TradingView style */
+.dlg .bd .fld{margin:0 14px!important;padding:12px 14px!important;min-height:50px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.065);border-top:0;font-size:14px}
+.dlg .bd>.fld:first-child,.dlg .bd :not(.fld)+.fld,.dlg .bd .fld:has(>span:only-child)+.fld{border-top:1px solid rgba(255,255,255,.065);border-radius:14px 14px 0 0;margin-top:10px!important}
+.dlg .bd .fld:last-child,.dlg .bd .fld:has(+:not(.fld)),.dlg .bd .fld:has(+.fld>span:only-child){border-radius:0 0 14px 14px;margin-bottom:6px!important}
+.dlg .bd>.fld:first-child:last-child,.dlg .bd>.fld:first-child:has(+:not(.fld)),.dlg .bd :not(.fld)+.fld:last-child,.dlg .bd :not(.fld)+.fld:has(+:not(.fld)),.dlg .bd .fld:has(>span:only-child)+.fld:has(+:not(.fld)),.dlg .bd .fld:has(>span:only-child)+.fld:last-child{border-radius:14px}
+.dlg .bd .fld>span:first-child,.dlg .bd .fld>label>span:first-child{font-weight:600;color:#e9ebf3;letter-spacing:-.005em}
+/* a row that's only a title becomes a small section header */
+.dlg .bd .fld:has(>span:only-child){background:none!important;border:0!important;min-height:0;padding:16px 18px 6px!important;margin:0 14px!important;border-radius:0!important}
+.dlg .bd .fld:has(>span:only-child)>span{font-size:11px!important;font-weight:800!important;letter-spacing:.12em;text-transform:uppercase;color:#7f879f!important}
+.dlg .hint{display:block;color:#878da3!important;font-weight:400!important;font-size:12px!important;margin-top:3px;line-height:1.4;letter-spacing:0;text-transform:none}
+/* inputs */
+.dlg input[type=text],.dlg input[type=number],.dlg input[type=search],.dlg input[type=password],.dlg select,.dlg textarea{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:11px!important;color:#eef0f6!important;transition:border-color .15s,box-shadow .15s}
+.dlg input:focus,.dlg select:focus,.dlg textarea:focus{border-color:rgba(91,140,255,.8)!important;box-shadow:0 0 0 3px rgba(41,98,255,.22)!important;outline:none}
+.dlg select{padding:8px 30px 8px 12px;min-height:38px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9aa1b6 50%),linear-gradient(135deg,#9aa1b6 50%,transparent 50%)!important;background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+.dlg input[type=color]{width:32px!important;height:32px!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.2)!important;padding:0!important;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.dlg input[type=color]::-webkit-color-swatch-wrapper{padding:0}.dlg input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+/* segmented controls */
+.dlg .seg{border:1px solid rgba(255,255,255,.1)!important;border-radius:11px!important;background:rgba(255,255,255,.04);padding:3px;gap:3px}
+.dlg .seg button{border-radius:8px!important;min-height:32px;font-weight:700;font-size:13px;color:#a8aec2;transition:background .15s,color .15s}
+.dlg .seg button.on{background:linear-gradient(180deg,#3a74ff,#2457e8)!important;color:#fff!important;box-shadow:0 3px 10px rgba(41,98,255,.35)}
+/* buttons inside menus */
+.dlg .bd button[style*="border:1px solid var(--line)"],.dlg .bd .fld>button:not(.pri):not([role=switch]){border:1px solid rgba(255,255,255,.11)!important;background:rgba(255,255,255,.055)!important;border-radius:11px!important;min-height:36px;padding:0 13px!important;font-weight:650;color:#e6e8f0!important;transition:background .15s,transform .1s,border-color .15s}
+.dlg .bd button[style*="border:1px solid var(--line)"]:hover,.dlg .bd .fld>button:not(.pri):hover{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
+.dlg .bd button:active{transform:scale(.97)}
+.dlg .bd button.pri{border-radius:11px!important;min-height:38px;font-weight:700;background:linear-gradient(180deg,#3a74ff,#2457e8)!important;box-shadow:0 6px 16px rgba(41,98,255,.32)!important;border:0!important}
+.dlg .chips button,.dlg #icats button{border-radius:999px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.045)!important;font-weight:650}
+.dlg .chips button.on,.dlg #icats button.on{background:linear-gradient(180deg,#3a74ff,#2457e8)!important;border-color:transparent!important;color:#fff!important}
+.dlg .li{border-radius:12px!important;margin:0 8px;width:calc(100% - 16px)!important;transition:background .12s}.dlg .li:hover{background:rgba(255,255,255,.05)}
+.dlg .btns{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.2))!important}
+
+/* ===================== Market map: vivid, polished tiles ===================== */
+#hmBox{background:#05060b!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#hmBox>button{border:0!important;border-radius:7px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -12px 24px rgba(0,0,0,.18);transition:filter .15s,transform .15s}
+#hmBox>button:hover{filter:brightness(1.18) saturate(1.1);transform:scale(1.015);z-index:2}
+#hmBox b{font-weight:900!important;text-shadow:0 1px 4px rgba(0,0,0,.45)!important;letter-spacing:.01em}
+#hmBox span{font-weight:800!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#hmBox img{box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.hmScale{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:700;color:#8a91a8}
+.hmScale i{flex:1;height:7px;border-radius:4px;background:linear-gradient(90deg,#ff1f4b,#b3203f 30%,#2a2f3e 50%,#0b9c68 70%,#00f0a0)}
 </style>
 </head>
 <body>
@@ -6086,7 +6140,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 16:15 (drag the signal tabs anywhere)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 16:30 (slick menus + vivid market map)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6306,28 +6360,30 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="aiIn")setTi
 var HM={m:null,c:null,at:0,busy:false,mode:"24h"};
 const HM_SECT={"artificial-intelligence":"AI","ai-agents":"AI agents","meme-token":"Memes","layer-1":"Layer 1s","layer-2":"Layer 2s","decentralized-finance-defi":"DeFi","real-world-assets-rwa":"Real-world assets","gaming":"Gaming","decentralized-exchange":"DEXs","solana-ecosystem":"Solana ecosystem","liquid-staking-tokens":"Liquid staking","oracle":"Oracles","privacy-coins":"Privacy","depin":"DePIN","exchange-based-tokens":"Exchange tokens","base-ecosystem":"Base ecosystem","storage":"Storage","bitcoin-ecosystem":"Bitcoin ecosystem","stablecoins":null};
 async function hmLoad(){if(HM.busy)return;HM.busy=true;try{const[m,c]=await Promise.all([cgGet("coins/markets?vs_currency=usd&order=market_cap_desc&per_page=80&page=1&sparkline=false&price_change_percentage=24h,7d",15000).catch(()=>null),cgGet("coins/categories?order=market_cap_change_24h_desc",15000).catch(()=>null)]);
-    if(Array.isArray(m)&&m.length)HM.m=m.filter(x=>!STABLE.has(String(x.symbol).toUpperCase())&&!/^(wbtc|steth|wsteth|weth|weeth|cbbtc|bsc-usd|wbeth|reth)$/i.test(x.symbol)).slice(0,50);
+    if(Array.isArray(m)&&m.length)HM.m=m.filter(x=>!STABLE.has(String(x.symbol).toUpperCase())&&!/^(wbtc|steth|wsteth|weth|weeth|cbbtc|bsc-usd|wbeth|reth|paxg|xaut|figr_heloc|buidl|usdtb|usds|usde|susde|susds|syrupusdc|ousg|usyc|bfusd|usd1|pyusd|rlusd|fdusd|usdf|jitosol|msol|bnsol|lbtc|solvbtc|clbtc)$/i.test(x.symbol)).slice(0,50);
     if(Array.isArray(c)&&c.length)HM.c=c.filter(x=>HM_SECT[x.id]).map(x=>Object.assign({},x,{name:HM_SECT[x.id]})).sort((a,b)=>(+b.market_cap_change_24h||0)-(+a.market_cap_change_24h||0));HM.at=Date.now()}finally{HM.busy=false}
   try{puDraw()}catch(e){}}
 function hmSquarify(items,x,y,w,h){const out=[],tot=items.reduce((s,i)=>s+i.v,0);if(!tot)return out;const sc=w*h/tot;let rest=items.map(i=>Object.assign({},i,{a:i.v*sc}));
   while(rest.length){const short=Math.min(w,h);let row=[],best=Infinity;for(const it of rest){const r=row.concat(it),s=r.reduce((a,b)=>a+b.a,0),mx=Math.max(...r.map(z=>z.a)),mn=Math.min(...r.map(z=>z.a)),worst=Math.max(short*short*mx/(s*s),(s*s)/(short*short*mn));if(worst>best)break;best=worst;row=r}
     const s=row.reduce((a,b)=>a+b.a,0);if(w>=h){const cw=s/h;let cy=y;for(const it of row){const ch=it.a/cw;out.push(Object.assign(it,{x,y:cy,w:cw,h:ch}));cy+=ch}x+=cw;w-=cw}else{const rh=s/w;let cx=x;for(const it of row){const cw=it.a/rh;out.push(Object.assign(it,{x:cx,y,w:cw,h:rh}));cx+=cw}y+=rh;h-=rh}
     rest=rest.slice(row.length)}return out}
-function hmCol(ch){const k=Math.min(1,Math.abs(ch)/(HM.mode==="7d"?18:8));return ch>=0?`rgb(${Math.round(18+(14-18)*k)},${Math.round(44+(203-44)*k)},${Math.round(38+(129-38)*k)})`:`rgb(${Math.round(52+(246-52)*k)},${Math.round(26+(70-26)*k)},${Math.round(34+(93-34)*k)})`}
+function hmCol(ch){const lim=HM.mode==="7d"?15:6,k=Math.min(1,Math.abs(ch)/lim);if(Math.abs(ch)<.12)return"linear-gradient(160deg,#363c4e,#262a37)";
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),c=ch>=0?mix([16,92,66],[0,232,150],Math.pow(k,.8)):mix([120,26,46],[255,38,82],Math.pow(k,.8)),hi=mix(c,[255,255,255],.14),lo=mix(c,[0,0,0],.18);
+  return`linear-gradient(160deg,rgb(${hi}),rgb(${c}) 45%,rgb(${lo}))`}
 function hmDrawMap(){const box=$("hmBox");if(!box||!HM.m)return;const W=box.clientWidth||340,H=Math.round(Math.max(280,Math.min(520,W*.62)));box.style.height=H+"px";
   const key=HM.mode==="7d"?"price_change_percentage_7d_in_currency":"price_change_percentage_24h";
   const T=hmSquarify(HM.m.map(c=>({v:Math.sqrt(+c.market_cap||1),c})),0,0,W,H);
   box.innerHTML=T.map(t=>{const c=t.c,ch=+c[key]||0,sym=String(c.symbol).toUpperCase(),big=t.w>64&&t.h>54,mid=t.w>40&&t.h>30;const fs=Math.max(9,Math.min(26,Math.sqrt(t.w*t.h)/5.2));
-    return`<button data-pu="${esc(sym)}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${hmCol(ch)}" title="${esc(c.name)} ${ch>=0?"+":""}${ch.toFixed(2)}%">${big&&c.image?`<img src="${esc(String(c.image).replace("/large/","/small/"))}" alt="" loading="lazy" style="width:${Math.min(28,fs*1.15)}px;height:${Math.min(28,fs*1.15)}px">`:""}${mid?`<b style="font-size:${fs}px">${esc(sym)}</b><span style="font-size:${Math.max(9,fs*.62)}px">${ch>=0?"+":""}${ch.toFixed(ch>=10||ch<=-10?1:2)}%</span>`:""}</button>`}).join("")}
+    return`<button data-pu="${esc(sym)}" style="left:${t.x+1}px;top:${t.y+1}px;width:${Math.max(0,t.w-2)}px;height:${Math.max(0,t.h-2)}px;background:${hmCol(ch)}" title="${esc(c.name)} ${ch>=0?"+":""}${ch.toFixed(2)}%">${big&&c.image?`<img src="${esc(String(c.image).replace("/large/","/small/"))}" alt="" loading="lazy" style="width:${Math.min(28,fs*1.15)}px;height:${Math.min(28,fs*1.15)}px">`:""}${mid?`<b style="font-size:${fs}px">${esc(sym)}</b><span style="font-size:${Math.max(9,fs*.62)}px">${ch>=0?"+":""}${ch.toFixed(ch>=10||ch<=-10?1:2)}%</span>`:""}</button>`}).join("")}
 function hmInject(){const B=$("puBody"),wr=B&&B.querySelector(".wrap");if(!wr||!PLS.d)return;if(!HM.m&&!HM.busy||Date.now()-HM.at>240000)hmLoad();
   const old=$("hmCard");if(old)old.remove();const o2=$("secCard");if(o2)o2.remove();
   const mk=document.createElement("div");mk.className="puC full";mk.id="hmCard";
-  mk.innerHTML=`<h3>Market map<i></i><em>Top 50 coins · size = market cap · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}</div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div>`;
+  mk.innerHTML=`<h3>Market map<i></i><em>Top 50 coins · size = market cap · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}</div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div><div class="hmScale"><span>${HM.mode==="7d"?"-15%":"-6%"}</span><i></i><span>${HM.mode==="7d"?"+15%":"+6%"}</span></div>`;
   const sc=document.createElement("div");sc.className="puC full";sc.id="secCard";
   const C=HM.c||[],mx=Math.max(1,...C.map(c=>Math.abs(+c.market_cap_change_24h||0)));
   sc.innerHTML=`<h3>Sector rankings<i></i><em>Which narratives are leading today · 24h</em></h3>${C.length?`<div class="secL">${C.map((c,i)=>{const ch=+c.market_cap_change_24h||0;return`<div class="secR"><span class="rk">${i+1}</span><span class="nm">${esc(c.name)}</span><span class="ic">${(c.top_3_coins||[]).slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span><span class="bar"><i class="${ch>=0?"u":"d"}" style="width:${Math.max(4,Math.abs(ch)/mx*100)}%"></i></span><b class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(2)}%</b></div>`}).join("")}</div>`:`<div class="puSk"></div><div class="puSk" style="width:60%"></div>`}`;
   const hero=wr.querySelector(".puC.hero");const after=hero?hero.nextSibling:wr.firstChild;wr.insertBefore(mk,after);wr.insertBefore(sc,mk.nextSibling);
-  mk.querySelector(".hmTabs").onclick=e=>{const b=e.target.closest("[data-hm]");if(!b)return;e.stopPropagation();HM.mode=b.dataset.hm;mk.querySelectorAll("[data-hm]").forEach(x=>x.classList.toggle("on",x===b));hmDrawMap()};
+  mk.querySelector(".hmTabs").onclick=e=>{const b=e.target.closest("[data-hm]");if(!b)return;e.stopPropagation();HM.mode=b.dataset.hm;mk.querySelectorAll("[data-hm]").forEach(x=>x.classList.toggle("on",x===b));const sc=mk.querySelectorAll(".hmScale span");if(sc.length===2){sc[0].textContent=HM.mode==="7d"?"-15%":"-6%";sc[1].textContent=HM.mode==="7d"?"+15%":"+6%"}hmDrawMap()};
   requestAnimationFrame(hmDrawMap)}
 {const od=puDraw;puDraw=function(){const r=od.apply(this,arguments);try{hmInject()}catch(e){}return r}}
 window.addEventListener("resize",()=>{clearTimeout(HM.rt);HM.rt=setTimeout(()=>{try{hmDrawMap()}catch(e){}},200)});

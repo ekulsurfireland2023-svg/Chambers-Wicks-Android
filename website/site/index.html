@@ -5133,9 +5133,11 @@ function syncUI(){const b=$("syncDot");if(!b)return;b.style.display=SY.code&&syn
   window.cwFS=function(manual){const el=document.documentElement;if(!manual)return Promise.resolve(false);return new Promise(res=>{try{const p=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
     if(p&&p.then)p.then(()=>{window.cwFSErr="";res(true)},e=>{window.cwFSErr=(e&&(e.message||e.name))||"refused";res(false)});else{setTimeout(()=>res(fsOn()),300)}}catch(e){window.cwFSErr=e.message||String(e);res(false)}})};
   let tries=0,lastTry=0;const go=()=>{if(!inApp()||fsOn()||tries>=6||Date.now()-lastTry<250)return;tries++;lastTry=Date.now();window.cwFS()};
-  /* no automatic full-screen requests: Chrome shows its "Drag from top… to exit full screen" notice every time. The app already opens full screen from the phone app itself. */
+  /* fill the camera strip ONCE per app launch (first tap only) — Chrome shows its exit-full-screen notice that one time, never on every screen */
+  let once=false;const go1=()=>{if(once||!inApp()||fsOn())return;once=true;try{window.cwFS(true)}catch(e){}};
+  addEventListener("touchend",go1,{capture:true,passive:true});addEventListener("click",go1,{capture:true,passive:true});
   /* something knocked it out of full screen (notification, permission pop-up, opened from an alert, app switch): try again on the next tap */
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tries=0});addEventListener("focus",()=>{tries=0});
+  
   document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)tries=0;RD++;try{chart.applyOptions({})}catch(e){}dispatchEvent(new Event("resize"))})})();
 
 
@@ -6472,7 +6474,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 23:40 (full-screen notice removed for good)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 23:45 (top strip filled once at launch)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

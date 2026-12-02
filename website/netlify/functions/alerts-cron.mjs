@@ -44,7 +44,7 @@ async function divAlerts(st, u, now, get, minute) {
       let title = `${d.bull ? "🟢" : "🔴"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body = `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`;
       if (cf.n >= 2) { const why = [`Cipher B ${word.toLowerCase()} divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}${cf.gp.src === "yours" ? " (your fib)" : ""}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}${cf.sr.src === "yours" ? " (your line)" : cf.sr.touches ? ` (${cf.sr.touches} touches)` : ""}`);
         title = `${"⭐".repeat(cf.n)} ${coin} ${word} confluence · ${TFNAME[tf]}`; body = why.join(" + ") + ". Tap to open it." }
-      for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+      for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (d.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
     }
   }
   const cut = now - 14 * 86400; for (const k in u.seen) if (u.seen[k] < cut) { delete u.seen[k]; changed = true }

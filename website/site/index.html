@@ -1459,6 +1459,44 @@ label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor
 .sgR.fm::before{background:#ffb020;box-shadow:0 0 10px #ffb020;animation:hmBlink 1.6s ease-in-out infinite}.sgR.fm .sgW i{color:#ffcf7a;background:rgba(255,176,32,.08);box-shadow:inset 0 0 0 1px rgba(255,176,32,.25)}
 /* filter chips wrap instead of needing a sideways scroll */
 #sgP nav{flex-wrap:wrap!important;overflow:visible!important;gap:7px!important}#sgP nav button{height:32px!important;padding:0 11px!important;font-size:12.5px!important}
+
+/* ===== TradingView-style top ===== */
+body.cwTV #mhHead>button{display:none!important}
+body.cwTV #mhome .wlSort{display:none!important}
+body.cwTV #mhHead{padding-top:calc(env(safe-area-inset-top) + 6px)!important;border-bottom:0!important;row-gap:2px!important}
+#mhTop{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;height:52px}
+#mhTop>button{width:44px!important;height:44px!important;min-height:0;border-radius:50%;border:0;background:none;display:grid!important;place-items:center;color:#e8eaf0;cursor:pointer}
+#mhTop>button svg{width:26px!important;height:26px!important;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#mhTop #mhMore svg{stroke-width:3.6}
+#mhTop #mhBrand{width:auto!important;height:42px!important;border-radius:999px!important;padding:0 18px 0 6px!important;display:flex!important;align-items:center;gap:9px;position:relative;background:#0b0c11!important;isolation:isolate}
+#mhTop #mhBrand::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(90deg,#d4af37,#f6e08e,#2cf5bb,#7c5cff,#d4af37);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cwPill 6s linear infinite;z-index:-1}
+@keyframes cwPill{to{background-position:300% 0}}
+#mhTop #mhBrand img{width:30px;height:30px;border-radius:9px;box-shadow:0 0 12px rgba(212,175,55,.35)}
+#mhTop #mhBrand span{font:800 16px/1 -apple-system,"SF Pro Display",Inter,Roboto,sans-serif;letter-spacing:.01em;background:linear-gradient(90deg,#f6e08e,#fff 50%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.cwTV #mhHead h1{gap:10px!important;padding:0 2px 6px}
+#mhBurger{width:40px!important;height:40px!important;min-height:0;border:0;background:none;color:#e8eaf0;display:grid;place-items:center;border-radius:50%;flex:none;cursor:pointer}#mhBurger svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+body.cwTV #mhTabs{background:none!important;border:0!important;padding:0!important;gap:6px!important}
+body.cwTV #mhHead #mhTabs button{height:42px!important;padding:0 16px!important;border-radius:12px!important;font-size:19px!important;font-weight:800!important;color:#8e94a6!important;background:none!important;box-shadow:none!important}
+body.cwTV #mhHead #mhTabs button.on{background:#2a2e39!important;color:#fff!important}
+body.cwTV #mhHead h1 #mhLive{margin-left:auto}
+/* bottom bar: 5 items */
+#mnav button.cwHid{display:none!important}
+body.cwTV #mnav{justify-content:space-around!important}body.cwTV #mnav button{flex:1 1 0!important;min-width:0!important}
+/* sheets */
+#cwSheet{position:fixed;inset:0;z-index:120;background:rgba(3,4,9,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+#cwSheet.on{opacity:1;pointer-events:auto}
+#cwSheet .cwS{width:min(560px,100%);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#161a27,#0c0e15);border:1px solid rgba(255,255,255,.09);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s cubic-bezier(.2,.9,.25,1);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+#cwSheet.on .cwS{transform:none}
+#cwSheet .grab{display:block;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:4px auto 8px}
+#cwSheet header{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 6px}#cwSheet header b{font-size:20px;font-weight:900;letter-spacing:-.02em}
+#cwSheet header button{width:34px;height:34px;min-height:0;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#e8eaf0;font-size:20px;line-height:1}
+#cwSheet h5{margin:14px 4px 8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7f879f}
+.cwG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cwT{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:14px 6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e9ecf5;cursor:pointer;transition:transform .1s,background .15s}
+.cwT:active{transform:scale(.96)}.cwT .ic{font-size:24px;line-height:1.1}.cwT b{font-size:13px;font-weight:750}.cwT small{font-size:10.5px;color:#8a91a8}
+.cwL{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.cwR{display:flex;align-items:center;gap:10px;min-height:0;padding:14px 16px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:none;color:#e9ecf5;font-size:15px;font-weight:650;text-align:left;cursor:pointer}
+.cwR:last-child{border-bottom:0}.cwR span{width:22px;text-align:center}.cwR em{margin-left:auto;font-style:normal;color:#2cf5bb;font-weight:900}.cwR.on{background:rgba(44,245,187,.06)}
 </style>
 </head>
 <body>
@@ -6317,7 +6355,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 20:50 (⏳ divergences forming at confluence zones)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 21:10 (TradingView-style watchlist top + tidy menu)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6969,6 +7007,33 @@ function cbdFormAlert(sym,tfk,f){if(cwMuted(sym)||!cbdTfOn(tfk))return;const key
   for(const o of F){const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;const off=o.bull?10:-10;c.save();c.strokeStyle="#ffb020";c.lineWidth=2;c.setLineDash([6,5]);c.shadowColor="#ffb020";c.shadowBlur=6;
     c.beginPath();c.moveTo(x1,y1+off);c.lineTo(x2,y2+off);c.stroke();c.setLineDash([]);c.shadowBlur=0;const t="⏳ Forming "+o.conf.score+"/10";c.font="800 11px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+14,ly=y2+off+(o.bull?16:-16);
     c.fillStyle="#ffb020";c.beginPath();c.roundRect?c.roundRect(x2-w/2,ly-9,w,18,9):c.rect(x2-w/2,ly-9,w,18);c.fill();c.fillStyle="#1d1200";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,ly);c.restore()}}catch(e){}}}
+
+/* ===================== TradingView-style watchlist top + tidy bottom bar + Menu sheet ===================== */
+(function cwTop(){const head=$("mhHead"),nav=$("mnav");if(!head||!nav){setTimeout(cwTop,700);return}if($("mhTop"))return;document.body.classList.add("cwTV");
+  const SVG=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const top=document.createElement("div");top.id="mhTop";
+  top.innerHTML=`<button id="mhMore" aria-label="More">${SVG("M5 12h.01M12 12h.01M19 12h.01")}</button><button id="mhBrand" aria-label="Chambers Wicks"><img src="icons/icon-192.png" alt="" onerror="this.remove()"><span>Chambers Wicks</span></button><button id="mhSearch" aria-label="Search">${SVG("M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4")}</button>`;
+  head.prepend(top);
+  const h1=head.querySelector("h1");if(h1&&!$("mhBurger")){const b=document.createElement("button");b.id="mhBurger";b.setAttribute("aria-label","Lists & sort");b.innerHTML=SVG("M4 7h16M4 12h16M4 17h16");h1.prepend(b);b.onclick=e=>{e.stopPropagation();cwListSheet()}}
+  $("mhMore").onclick=e=>{e.stopPropagation();cwMenuSheet()};$("mhSearch").onclick=e=>{e.stopPropagation();const a=$("mhAdd");a&&a.click()};$("mhBrand").onclick=e=>{e.stopPropagation();try{openPulse()}catch(_){}};
+  /* bottom bar: Watchlist · Chart · Signals · Pulse · Menu */
+  const keep=["wl","chart","signals","pulse","menu"];[...nav.querySelectorAll("button[data-n]")].forEach(b=>{if(!keep.includes(b.dataset.n))b.classList.add("cwHid")});
+  for(const k of["wl","chart","signals","pulse","menu"]){const b=nav.querySelector(`[data-n="${k}"]`);if(b)nav.appendChild(b)}
+  const mb=nav.querySelector('[data-n="menu"]');if(mb)mb.addEventListener("click",e=>{if(window.__cwMenuPass){window.__cwMenuPass=0;return}e.stopPropagation();e.preventDefault();cwMenuSheet()},true)})();
+function cwNav(n){const b=document.querySelector(`#mnav [data-n="${n}"]`);if(!b)return;if(n==="menu")window.__cwMenuPass=1;b.click()}
+function cwSheet(title,html,wire){let sh=$("cwSheet");if(!sh){sh=document.createElement("div");sh.id="cwSheet";document.body.appendChild(sh);sh.addEventListener("click",e=>{if(e.target===sh)sh.classList.remove("on")})}
+  sh.innerHTML=`<div class="cwS"><i class="grab"></i><header><b>${title}</b><button data-x="1" aria-label="Close">×</button></header><div class="cwSB">${html}</div></div>`;sh.querySelector("[data-x]").onclick=()=>sh.classList.remove("on");
+  sh.querySelector(".cwSB").onclick=e=>{const t=e.target.closest("[data-go]");if(!t)return;sh.classList.remove("on");setTimeout(()=>wire(t.dataset.go),60)};void sh.offsetWidth;sh.classList.add("on")}
+function cwTile(go,ic,lab,sub){return`<button class="cwT" data-go="${go}"><span class="ic">${ic}</span><b>${lab}</b>${sub?`<small>${sub}</small>`:""}</button>`}
+function cwMenuSheet(){cwSheet("Menu",`<h5>Markets</h5><div class="cwG">${cwTile("n:cycles","🌀","Cycles","Cyclescope")}${cwTile("n:heat","🔥","Heat","Liquidations")}${cwTile("n:news","📰","News")}${cwTile("n:whales","🐋","Whales")}${cwTile("n:coinalyze","📊","Coinalyze")}${cwTile("b:mhTrend","📈","Trend","Confirmation")}</div>
+  <h5>Tools</h5><div class="cwG">${cwTile("n:ai","✦","AI analyst")}${cwTile("b:mhScan","🎯","Scanner")}${cwTile("b:mhAl","🔔","Alerts")}${cwTile("b:mhJr","📒","Journal")}${cwTile("b:mhPf","💼","Pegasus","Portfolio site")}${cwTile("f:divset","〽️","Signal settings")}</div>
+  <h5>App</h5><div class="cwG">${cwTile("f:settings","⚙️","Settings")}${cwTile("n:menu","☰","Full menu")}${cwTile("f:guide","📖","How to use")}</div>`,go=>{const[k,v]=go.split(":");try{if(k==="n")cwNav(v);else if(k==="b"){const b=$(v);b&&b.click()}else if(v==="divset")divSettings();else if(v==="settings")settings();else if(v==="guide"){try{openGuide()}catch(_){location.href="guide.html"}}}catch(e){}})}
+function cwListSheet(){const cur=S.wlSort||"my",pf=document.getElementById("mhome")&&$("mhome").classList.contains("pfOn");
+  const SO=[["my","My order"],["score","🏆 Score"],["az","A–Z"],["up","Top gainers"],["down","Top losers"],["vol","Volume"]];
+  cwSheet("Lists",`<h5>Show</h5><div class="cwL">${[["v:wl","📋","Watchlist",!pf],["v:pf","💼","Portfolio",pf],["s:signals","⚡","Active signals",false]].map(([g,ic,l,on])=>`<button class="cwR${on?" on":""}" data-go="${g}"><span>${ic}</span>${l}${on?"<em>✓</em>":""}</button>`).join("")}</div>
+   <h5>Sort watchlist</h5><div class="cwL">${SO.map(([k,l])=>`<button class="cwR${cur===k?" on":""}" data-go="o:${k}">${l}${cur===k?"<em>✓</em>":""}</button>`).join("")}</div>
+   <h5>Edit</h5><div class="cwL"><button class="cwR" data-go="b:mhAdd">＋ Add a coin</button><button class="cwR" data-go="b:mhEdit">✎ Edit / reorder list</button></div>`,go=>{const[k,v]=go.split(":");
+     if(k==="v")pfMode(v==="pf");else if(k==="s")sgOpen();else if(k==="o"){if(document.getElementById("mhome").classList.contains("pfOn"))pfMode(false);const b=document.querySelector(`.wlSort [data-sort="${v}"]`);if(b)b.click();else{S.wlSort=v;save();try{window.mhRender&&window.mhRender()}catch(_){}}}else if(k==="b"){const b=$(v);b&&b.click()}})}
 
 }
 </script>

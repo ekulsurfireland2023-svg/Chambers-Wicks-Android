@@ -77,8 +77,8 @@ export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 
 // [timeframe, Binance interval, candles, how often to check in minutes]
 export const TFNAME = { "1m": "1 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "2h": "2 hour", "4h": "4 hour", "12h": "12 hour", "1D": "Daily", "1W": "Weekly" };
 
-// ---------- Confluence: divergence + golden pocket (0.618–0.65) + support/resistance ----------
-export function cwConf(H,L,C,q,bull,zones){const n=H.length;let tr=0,k=0;for(let i=Math.max(1,q-13);i<=q;i++){tr+=Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]));k++}const atr=tr/(k||1);
+// ---------- Confluence: divergence + golden pocket + S/R + EMAs, VWAPs, opens, highs/lows, naked POCs, value areas — rated 1–10 ----------
+export function cwConf(H,L,C,q,bull,zones,levels,tfSec){const n=H.length;let tr=0,k=0;for(let i=Math.max(1,q-13);i<=q;i++){tr+=Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]));k++}const atr=tr/(k||1);
   const P=bull?L[q]:H[q],tol=Math.max(atr*.3,P*.0015),out={gp:null,sr:null},s0=Math.max(0,q-150);
   if(bull){let hi=s0;for(let i=s0;i<q;i++)if(H[i]>H[hi])hi=i;let lo=s0;for(let i=s0;i<=hi;i++)if(L[i]<L[lo])lo=i;const R=H[hi]-L[lo];if(hi>lo&&R>=3*atr){const a=H[hi]-R*.65,b=H[hi]-R*.618;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
   else{let lo=s0;for(let i=s0;i<q;i++)if(L[i]<L[lo])lo=i;let hi=s0;for(let i=s0;i<=lo;i++)if(H[i]>H[hi])hi=i;const R=H[hi]-L[lo];if(lo>hi&&R>=3*atr){const a=L[lo]+R*.618,b=L[lo]+R*.65;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
@@ -86,4 +86,51 @@ export function cwConf(H,L,C,q,bull,zones){const n=H.length;let tr=0,k=0;for(let
   if(zones&&zones.lv)for(const v of zones.lv)if(Math.abs(P-v)<=tol){out.sr={p:v,src:"yours"};break}
   if(!out.sr){const piv=[];for(let i=5;i<q-3&&i<n-5;i++){let ph=true,pl=true;for(let j=1;j<=5;j++){if(!(H[i]>H[i-j]&&H[i]>H[i+j]))ph=false;if(!(L[i]<L[i-j]&&L[i]<L[i+j]))pl=false}if(ph)piv.push(H[i]);if(pl)piv.push(L[i])}
     const near=piv.filter(v=>Math.abs(v-P)<=tol);if(near.length>=2)out.sr={p:near.reduce((a,b)=>a+b,0)/near.length,src:"auto",touches:near.length}}
-  out.n=1+(out.gp?1:0)+(out.sr?1:0);return out}
+  out.lv=[];if(levels&&levels.length){const seen=new Set();for(const x of levels.filter(x=>Math.abs(P-x.p)<=tol).sort((a,b)=>Math.abs(P-a.p)-Math.abs(P-b.p))){if(seen.has(x.name))continue;seen.add(x.name);out.lv.push({p:x.p,name:x.name,kind:x.kind});if(out.lv.length>=6)break}}
+  out.n=1+(out.gp?1:0)+(out.sr?1:0)+out.lv.length;out.score=cwConfScore(out,tfSec);return out}
+export function cwLevels(B){const L=[],add=(p,name,kind)=>{if(isFinite(p)&&p>0)L.push({p,name,kind:kind||"lvl"})};
+  const emaL=(c,n)=>{if(c.length<n)return null;let e=0;for(let i=0;i<n;i++)e+=c[i];e/=n;const k=2/(n+1);for(let i=n;i<c.length;i++)e=c[i]*k+e*(1-k);return e};
+  const smaL=(c,n)=>c.length<n?null:c.slice(-n).reduce((a,b)=>a+b,0)/n;
+  const wkKey=t=>Math.floor((t/86400+3)/7),moKey=t=>{const d=new Date(t*1000);return d.getUTCFullYear()*12+d.getUTCMonth()},qKey=t=>{const d=new Date(t*1000);return d.getUTCFullYear()*4+Math.floor(d.getUTCMonth()/3)},yKey=t=>new Date(t*1000).getUTCFullYear();
+  const D=B.D,W=B.W,H1=B.H1,H4=B.H4;
+  if(D&&D.length>25){const c=D.map(b=>b.c);for(const n of[20,50,100,200]){const v=emaL(c,n);if(v)add(v,n+"D EMA","ma")}const s2=smaL(c,200);if(s2)add(s2,"200D SMA","ma");
+    const last=D[D.length-1],prev=D[D.length-2];add(last.o,"Daily open","open");if(prev){add(prev.h,"Previous day high","hl");add(prev.l,"Previous day low","hl")}
+    const grp=(key,cur)=>D.filter(b=>key(b.t)===cur);const span=a=>a.length?{o:a[0].o,h:Math.max(...a.map(b=>b.h)),l:Math.min(...a.map(b=>b.l))}:null;
+    const wk=wkKey(last.t),tw=span(grp(wkKey,wk)),pw=span(grp(wkKey,wk-1));if(tw)add(tw.o,"Weekly open","open");if(pw){add(pw.h,"Previous week high","hl");add(pw.l,"Previous week low","hl")}
+    const mo=moKey(last.t),tm=span(grp(moKey,mo)),pm=span(grp(moKey,mo-1));if(tm)add(tm.o,"Monthly open","open");if(pm){add(pm.h,"Previous month high","hl");add(pm.l,"Previous month low","hl")}
+    const tq=span(grp(qKey,qKey(last.t)));if(tq&&D.filter(b=>qKey(b.t)===qKey(last.t)).length<D.length)add(tq.o,"Quarterly open","open");
+    const ty=span(grp(yKey,yKey(last.t)));if(ty&&D[0]&&yKey(D[0].t)<yKey(last.t))add(ty.o,"Yearly open","open")}
+  if(W&&W.length>20){const c=W.map(b=>b.c);for(const n of[20,50,100,200]){const v=emaL(c,n);if(v)add(v,n+"W EMA","ma")}const s20=smaL(c,20);if(s20)add(s20,"20W SMA","ma")}
+  const vwap=(bars,from)=>{let pv=0,vv=0;for(const b of bars)if(b.t>=from){const tp=(b.h+b.l+b.c)/3;pv+=tp*b.v;vv+=b.v}return vv>0?pv/vv:null};
+  if(H1&&H1.length>24){const t=H1[H1.length-1].t,day=Math.floor(t/86400)*86400,wk=(wkKey(t)*7-3)*86400;add(vwap(H1,day),"Daily VWAP","vwap");add(vwap(H1,wk),"Weekly VWAP","vwap")}
+  if(H4&&H4.length>30){const t=H4[H4.length-1].t,d=new Date(t*1000),ms=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000;if(H4[0].t<=ms)add(vwap(H4,ms),"Monthly VWAP","vwap");
+    let lo=0,hi=0;for(let i=1;i<H4.length;i++){if(H4[i].l<H4[lo].l)lo=i;if(H4[i].h>H4[hi].h)hi=i}add(vwap(H4,H4[lo].t),"VWAP anchored to the swing low","vwap");add(vwap(H4,H4[hi].t),"VWAP anchored to the swing high","vwap")}
+  /* naked points of control: the busiest price of a past day/week that price hasn't been back to since */
+  const poc=(bars)=>{if(!bars.length)return null;const lo=Math.min(...bars.map(b=>b.l)),hi=Math.max(...bars.map(b=>b.h));if(!(hi>lo))return null;const N=30,st=(hi-lo)/N,v=new Array(N).fill(0);
+    for(const b of bars){const a=Math.max(0,Math.floor((b.l-lo)/st)),z=Math.min(N-1,Math.floor((b.h-lo)/st)),per=b.v/(z-a+1);for(let i=a;i<=z;i++)v[i]+=per}let m=0;for(let i=1;i<N;i++)if(v[i]>v[m])m=i;return lo+(m+.5)*st};
+  const naked=(bars,key,label,keep)=>{const groups=new Map();for(const b of bars){const k=key(b.t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(b)}const ks=[...groups.keys()].sort((a,b)=>a-b).slice(0,-1).slice(-keep);
+    for(const k of ks){const g=groups.get(k),p=poc(g);if(p==null)continue;const end=g[g.length-1].t;if(!bars.some(b=>b.t>end&&b.l<=p&&b.h>=p)){const dt=new Date(g[0].t*1000);add(p,`Naked ${label} POC (${dt.getUTCDate()}/${dt.getUTCMonth()+1})`,"poc")}}};
+  if(H1&&H1.length>48)naked(H1,t=>Math.floor(t/86400),"daily",8);
+  if(H4&&H4.length>84)naked(H4,wkKey,"weekly",6);
+  try{cwLevelsVA(B,L)}catch(e){}
+  return L}
+/* value area (70%) + POC of the previous day and week */
+function cwVA(bars){if(!bars||bars.length<3)return null;const lo=Math.min(...bars.map(b=>b.l)),hi=Math.max(...bars.map(b=>b.h));if(!(hi>lo))return null;const N=30,st=(hi-lo)/N,v=new Array(N).fill(0);
+  for(const b of bars){const a=Math.max(0,Math.floor((b.l-lo)/st)),z=Math.min(N-1,Math.floor((b.h-lo)/st)),per=b.v/(z-a+1);for(let i=a;i<=z;i++)v[i]+=per}
+  let m=0;for(let i=1;i<N;i++)if(v[i]>v[m])m=i;const tot=v.reduce((x,y)=>x+y,0);let a=m,z=m,acc=v[m];while(acc<tot*.7&&(a>0||z<N-1)){const nl=a>0?v[a-1]:-1,nh=z<N-1?v[z+1]:-1;if(nh>=nl){z++;acc+=v[z]}else{a--;acc+=v[a]}}
+  return{poc:lo+(m+.5)*st,val:lo+a*st,vah:lo+(z+1)*st}}
+function cwLevelsVA(B,L){const add=(p,name)=>{if(isFinite(p)&&p>0)L.push({p,name,kind:"va"})};const wkKey=t=>Math.floor((t/86400+3)/7);
+  const prevGroup=(bars,key)=>{if(!bars||!bars.length)return null;const cur=key(bars[bars.length-1].t);const g=bars.filter(b=>key(b.t)===cur-1);return g.length?g:null};
+  const d=cwVA(prevGroup(B.H1,t=>Math.floor(t/86400)));if(d){add(d.vah,"Previous day VAH");add(d.val,"Previous day VAL");add(d.poc,"Previous day POC")}
+  const w=cwVA(prevGroup(B.H4,wkKey));if(w){add(w.vah,"Previous week VAH");add(w.val,"Previous week VAL");add(w.poc,"Previous week POC")}return L}
+/* how much each reason counts towards the 1–10 confluence rating */
+export function cwLvW(name){const n=String(name);
+  if(/200W/.test(n))return 2;if(/100W/.test(n))return 1.6;if(/50W/.test(n))return 1.5;if(/20W/.test(n))return 1.4;
+  if(/200D/.test(n))return 1.5;if(/100D/.test(n))return 1.2;if(/50D/.test(n))return 1.1;if(/20D/.test(n))return .8;
+  if(/Yearly open/.test(n))return 1.8;if(/Quarterly open|Monthly open/.test(n))return 1.5;if(/Weekly open/.test(n))return 1.2;if(/Daily open/.test(n))return .7;
+  if(/month (high|low)/.test(n))return 1.4;if(/week (high|low)/.test(n))return 1.1;if(/day (high|low)/.test(n))return .7;
+  if(/Naked weekly POC/.test(n))return 1.6;if(/Naked daily POC/.test(n))return 1.2;if(/week (VAH|VAL|POC)/.test(n))return 1.1;if(/day (VAH|VAL|POC)/.test(n))return .8;
+  if(/Monthly VWAP|anchored/.test(n))return 1.2;if(/Weekly VWAP/.test(n))return 1;if(/Daily VWAP/.test(n))return .7;return .8}
+export function cwConfScore(cf,tfSec){const s=tfSec||3600;const dw=s>=604800?3:s>=86400?2.5:s>=43200?2.2:s>=14400?2:s>=7200?1.7:s>=3600?1.5:s>=1800?1.2:s>=900?1:s>=300?.8:.6;
+  let t=dw;if(cf.gp)t+=cf.gp.src==="yours"?2:1.5;if(cf.sr)t+=cf.sr.src==="yours"?1.5:Math.min(2,1+.3*((cf.sr.touches||2)-2));for(const x of cf.lv||[])t+=cwLvW(x.name);
+  return Math.max(1,Math.min(10,Math.round(t*1.1)))}

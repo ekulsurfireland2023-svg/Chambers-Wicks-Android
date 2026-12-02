@@ -146,3 +146,28 @@ export function cbdFormingCore(H,L,C,T,wt2,bull,zones,levels){const n=H.length;i
 
 export function formingDivs(bars, zones, levels) { if (!bars || bars.length < 90) return []; const H = bars.map(b => b.h), L = bars.map(b => b.l), C = bars.map(b => b.c), T = bars.map(b => b.t), wt2 = cipherWT(bars).wt2, out = [];
   for (const bull of [true, false]) { try { const f = cbdFormingCore(H, L, C, T, wt2, bull, zones, levels); if (f) out.push(f) } catch (e) { } } return out }
+
+// ===== big-move ("spike") detection + matching news headlines =====
+// a coin is "spiking" when it moves 4%+ in 15 minutes or 6%+ in an hour (5-minute candles, newest last)
+export function spikeCheck(k) {
+  if (!k || k.length < 13) return null; const last = k[k.length - 1].c;
+  const p15 = (last / k[k.length - 3].o - 1) * 100, p60 = (last / k[k.length - 12].o - 1) * 100;
+  if (Math.abs(p15) >= 4) return { pct: p15, win: "15 min", px: last };
+  if (Math.abs(p60) >= 6) return { pct: p60, win: "1 hour", px: last };
+  return null;
+}
+const FEEDS = [["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"], ["Cointelegraph", "https://cointelegraph.com/rss"], ["Decrypt", "https://decrypt.co/feed"], ["The Block", "https://www.theblock.co/rss.xml"]];
+export async function headlines() {
+  const out = [];
+  await Promise.all(FEEDS.map(async ([src, u]) => { try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000); const r = await fetch(u, { signal: ac.signal, headers: { "user-agent": "Mozilla/5.0 ChambersWicks" } }); clearTimeout(t); if (!r.ok) return; const x = await r.text();
+    for (const m of x.matchAll(/<item[\s\S]*?<\/item>/g)) { const it = m[0], g = tag => { const z = it.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`)); return z ? z[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "").trim() : "" };
+      const title = g("title").replace(/&amp;/g, "&").replace(/&#8217;|&#039;|&apos;/g, "'").replace(/&quot;|&#8220;|&#8221;/g, '"'); if (title) out.push({ src, title, link: g("link"), t: Date.parse(g("pubDate")) || 0 }) }
+  } catch (e) { } }));
+  return out.sort((a, b) => b.t - a.t);
+}
+export function newsFor(items, base, name) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), nm = String(name || "").trim();
+  const rx = [new RegExp(`(^|[^A-Za-z0-9])\\$?${esc(base)}([^A-Za-z0-9]|$)`)]; if (nm && nm.toUpperCase() !== base && nm.length > 3) rx.push(new RegExp(`\\b${esc(nm)}\\b`, "i"));
+  const day = Date.now() - 36 * 3600e3; return items.filter(x => (!x.t || x.t > day) && rx.some(r => r.test(x.title))).slice(0, 4);
+}

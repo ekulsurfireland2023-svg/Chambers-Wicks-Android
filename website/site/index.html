@@ -1573,6 +1573,22 @@ body.cwTV #mnav{justify-content:space-around!important}body.cwTV #mnav button{fl
 #modal.cwPro .dvGrid button.on b{color:#f2f4f8!important}#modal.cwPro .dvGrid button.on small{color:#5fd8ac!important}
 #cbdFlash{touch-action:none}
 @media(max-width:600px){#cbdFlash em{display:none!important}#cbdFlash b{white-space:normal!important}}
+
+/* ===== big-move news ===== */
+#cbdFlash.news.bull{border-color:#2cf5bb!important;box-shadow:0 0 22px rgba(44,245,187,.35)!important}#cbdFlash.news.bear{border-color:#ff3f58!important;box-shadow:0 0 22px rgba(255,63,88,.35)!important}
+#cbdFlash.news span{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:min(520px,72vw)}
+.spkHd{display:flex;align-items:center;gap:12px;padding:8px 4px 2px}.spkHd b{font-size:19px;font-weight:700;letter-spacing:-.01em}.spkHd b.up{color:#2cf5bb}.spkHd b.dn{color:#ff5470}.spkHd small{display:block;color:#7d8598;font-size:12.5px;margin-top:2px}
+.av3{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#1f2330}.av3 img{width:100%;height:100%;object-fit:cover}
+.cwR2 .av3{width:32px;height:32px}
+.spkWhy{background:#151821;border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 14px}.spkWhy p{margin:0;font-size:14.5px;line-height:1.5;color:#e9ecf3}.spkWhy p.mu{color:#8b93a7}.spkWhy p.sm{font-size:12px;margin-top:8px}
+.spkWhy .cf{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;background:#1f2330;color:#aab1c3;text-transform:capitalize}.spkWhy .cf.high{color:#2cf5bb;background:rgba(44,245,187,.1)}.spkWhy .cf.low{color:#fbbf24;background:rgba(251,191,36,.1)}
+.spkLd{display:flex;align-items:center;gap:10px;color:#aab1c3;font-size:14px}.spkLd i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#2cf5bb;animation:cwSpin .8s linear infinite}
+.spkI .tx b{white-space:normal!important;font-size:13.5px!important;font-weight:600!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spkP{margin:4px 4px 12px;color:#8b93a7;font-size:13px;line-height:1.5}
+.cwSw{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#2a2f3d;position:relative;cursor:pointer;transition:background .18s;margin:0;border:0}
+.cwSw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .18s}.cwSw:checked{background:#22c38e}.cwSw:checked::after{transform:translateX(18px)}
+label.cwR2{cursor:pointer}
+.spkB{font-style:normal;flex:none;margin-left:6px;font:700 9.5px/1 -apple-system,Inter,Roboto,sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:rgba(251,191,36,.14);color:#fbbf24;box-shadow:inset 0 0 0 1px rgba(251,191,36,.35);cursor:pointer;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -6431,7 +6447,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 21:20 (swipe banner away · pro settings)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 21:45 (big-move news + X · swipe banner · pro settings)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7137,6 +7153,81 @@ function cwListSheet(){const cur=S.wlSort||"my",pf=document.getElementById("mhom
 (function(){const RX=/(?![▶✓✔×])(\p{Extended_Pictographic}|[☀-➿])️?\s?/gu;let busy=0;
   const clean=()=>{const m=$("modal");if(!m||!m.classList.contains("cwPro")||busy)return;busy=1;try{const w=document.createTreeWalker(m.querySelector(".dlg"),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest("input,textarea,select,option"))continue;if(RX.test(n.nodeValue)){RX.lastIndex=0;n.nodeValue=n.nodeValue.replace(RX,"")}RX.lastIndex=0}}catch(e){}busy=0};
   const go=()=>{const m=$("modal");if(!m){setTimeout(go,800);return}new MutationObserver(clean).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})};go()})();
+
+/* ===================== 🚀 Big-move news: when a watchlist coin spikes, find out WHY (news sites + X) ===================== */
+const SPKX={seen:ls.get("cw_spk",{}),news:ls.get("cw_spknews",{}),busy:{}};
+function cwName(b){try{return NAMES[b]||(COIN[b]||{}).name||b}catch(e){return b}}
+function newsOn(sy){return!(Array.isArray(S.newsOff)&&S.newsOff.includes(sy))}
+function newsToggle(sy,on,quiet){S.newsOff=Array.isArray(S.newsOff)?S.newsOff:[];const i=S.newsOff.indexOf(sy);if(on&&i>=0)S.newsOff.splice(i,1);if(!on&&i<0)S.newsOff.push(sy);save();try{pushAlertsRemote(true)}catch(e){}if(!quiet)toast(on?`News alerts on for ${cbdCoin(SL(sy))}`:`News alerts off for ${cbdCoin(SL(sy))}`);try{spkBadges()}catch(e){}}
+const spkSave=()=>{try{const cut=Date.now()-48*3600e3;for(const k in SPKX.news)if(SPKX.news[k].t<cut)delete SPKX.news[k];ls.set("cw_spk",SPKX.seen);ls.set("cw_spknews",SPKX.news)}catch(e){}};
+/* tell the 24/7 robot which coins want news (it pushes big moves even when the app is closed) */
+{const op=pushAlertsRemote;pushAlertsRemote=function(now){op.apply(this,arguments);if(!S.srv||!S.srv.url)return;clearTimeout(SPKX.st);SPKX.st=setTimeout(()=>{try{fetch(S.srv.url.replace(/\/+$/,"")+"/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:srvKey(),tg:null,alerts:srvAlerts().out,wl:cwsSyms().filter(s=>!(S.muted||[]).includes(s)).slice(0,40).map(s=>[s,ex(s)]),divs:S.cbdOff?false:true,divTfs:Array.isArray(S.divTfs)?S.divTfs:null,confOnly:!!S.confOnly,zones:(typeof cwZonesAll==="function"?cwZonesAll():{}),news:cwsSyms().filter(newsOn).slice(0,40).map(s=>[s,ex(s),cwName(ex(s))])})}).catch(()=>{})}catch(e){}},now?400:1800)}}
+/* watch for spikes: 4%+ in 15 min or 6%+ in 1 hour (5-minute candles) */
+async function spkScan(){if(document.hidden)return;const L=cwsSyms().filter(newsOn);let i=0;
+  await Promise.all(Array.from({length:6},async()=>{while(i<L.length){const sy=L[i++],b=ex(sy);try{const k=await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${b}USDT&interval=5m&limit=13`,6000);if(!Array.isArray(k)||k.length<13)continue;
+    const last=+k[12][4],p15=(last/+k[10][1]-1)*100,p60=(last/+k[1][1]-1)*100;const sp=Math.abs(p15)>=4?{pct:p15,win:"15 min"}:Math.abs(p60)>=6?{pct:p60,win:"1 hour"}:null;if(!sp)continue;
+    const prev=SPKX.seen[sy],now=Date.now();if(prev&&now-prev.t<2*3600e3&&!(Math.sign(prev.pct)===Math.sign(sp.pct)&&Math.abs(sp.pct)>=Math.abs(prev.pct)+4))continue;
+    SPKX.seen[sy]={t:now,pct:sp.pct};spkSave();spkFire(sy,sp.pct,sp.win,last)}catch(e){}}}))}
+setTimeout(spkScan,15000);setInterval(spkScan,120000);
+function spkFire(sy,pct,win,px){const c=cbdCoin(SL(sy)),up=pct>0;try{alSound(S.alSnd||"chime")}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+  let f=$("cbdFlash");if(!f){f=document.createElement("div");f.id="cbdFlash"}if(f.parentNode!==document.body)document.body.appendChild(f);
+  f.className="fx news "+(up?"bull":"bear");f.innerHTML=`<i>${up?"▲":"▼"}</i><div><b>${esc(c)} ${up?"+":""}${pct.toFixed(1)}% in ${win}</b><span id="spkLine">Finding out why — checking the news and X…</span></div><em>Tap for news</em>`;
+  f.onclick=()=>{f.classList.remove("on");spkSheet(sy)};void f.offsetWidth;f.classList.add("on");clearTimeout(CBD.flash);CBD.flash=setTimeout(()=>f.classList.remove("on"),12000);
+  spkExplain(sy,pct,win).then(n=>{const l=$("spkLine");if(l&&n)l.textContent=n.why||((n.rss[0]||{}).title)||"No clear news yet"})}
+/* the research: big crypto news sites (instant) + the AI searching the web and X (needs your AI key) */
+async function spkExplain(sy,pct,win,force){const b=ex(sy),nm=cwName(b),c=cbdCoin(SL(sy));if(SPKX.busy[sy])return SPKX.busy[sy];
+  return SPKX.busy[sy]=(async()=>{const n={t:Date.now(),pct,win,why:"",conf:"",items:[],rss:[],ai:false,err:""};
+    try{await newsLoad(true)}catch(e){}const rx=COINW[b]||new RegExp(`(^|[^A-Za-z0-9])\\$?${b}([^A-Za-z0-9]|$)${nm&&nm.toUpperCase()!==b&&nm.length>3?`|\\b${nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`:""}`,COINW[b]?"i":"");
+    n.rss=(HUB.news||[]).filter(x=>Date.now()-x.t<36*3600e3&&(rx.test(x.title)||(x.tags||[]).includes(b))).slice(0,6).map(x=>({title:x.title,source:x.src,url:x.link,t:x.t}));
+    const key=ls.get("cw3_aikey","");
+    if(key){try{const dir=pct>0?"up":"down",q=`${nm} (${c}) just moved ${pct>0?"+":""}${pct.toFixed(1)}% (${dir}) in ${win}. Find out WHY. Search the web for news from the last 24 hours, and search X (Twitter) posts — e.g. site:x.com "${nm}" and "$${c}" — including the project's official account and well-known crypto news accounts. Then reply with ONLY this JSON, nothing else:
+{"why":"1–2 short plain-English sentences: the most likely reason, or say no clear news and it looks like a market/technical move","confidence":"high|medium|low","items":[{"title":"headline or post text (short)","source":"site name, or X @handle","url":"https://…","when":"e.g. 2h ago"}]}
+Max 6 items, newest first, real links only, include X posts you found.`;
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,system:"You are a fast, factual crypto news desk. Never invent news or links. If nothing explains the move, say so plainly.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:5}],messages:[{role:"user",content:q}]})});
+      const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("");const m=txt.match(/\{[\s\S]*\}/);
+      if(m){const o=JSON.parse(m[0]);n.why=String(o.why||"").slice(0,400);n.conf=String(o.confidence||"");n.items=(o.items||[]).filter(x=>x&&/^https?:\/\//.test(x.url||"")).slice(0,6).map(x=>({title:String(x.title||"").slice(0,220),source:String(x.source||""),url:x.url,when:String(x.when||"")}));n.ai=true}}
+      catch(e){n.err=String(e.message||e).slice(0,160)}}
+    if(!n.why)n.why=n.rss.length?`Top headline: ${n.rss[0].title}`:"";
+    SPKX.news[sy]=n;spkSave();delete SPKX.busy[sy];try{spkBadges();const p=$("sgP");if(p){p.__h=null;if(p.classList.contains("on"))sgDraw()}}catch(e){}
+    const sh=$("cwSheet");if(sh&&sh.classList.contains("on")&&sh.dataset.spk===sy)spkSheet(sy);return n})()}
+/* the "why is it moving?" sheet */
+function spkSheet(sy,again){const n=SPKX.news[sy],c=cbdCoin(SL(sy)),b=ex(sy),on=newsOn(sy),ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+"h ago"};
+  const t=TK[sy]||TK[b]||{},hd=n?`${c} ${n.pct>0?"+":""}${(+n.pct).toFixed(1)}% in ${n.win}`:`${c} news`;
+  const row=(x,i)=>`<button class="cwR2 spkI" data-go="u:${i}">${cwIc(/^X\b|@/.test(x.source)?"xpost":"news",/^X\b|@/.test(x.source)?"#e7e9ee":"#9aa3ba")}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.source||"")}${x.when?" · "+esc(x.when):x.t?" · "+ago(x.t):""}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></button>`;
+  const links=[];const L1=(n&&n.items||[]).map(x=>{links.push(x.url);return row(x,links.length-1)}).join(""),L2=(n&&n.rss||[]).map(x=>{links.push(x.url);return row(x,links.length-1)}).join("");
+  const busy=!!SPKX.busy[sy];
+  const h=`<div class="spkHd">${cwLogoImg?`<span class="av3">${cwLogoImg(c)}</span>`:""}<div><b class="${n&&n.pct<0?"dn":"up"}">${esc(hd)}</b><small>${esc(cwName(b))}${t.last?" · now "+esc(String(t.last)):""}${n?" · checked "+ago(n.t):""}</small></div></div>
+   <h5>Why it's moving</h5><div class="spkWhy">${busy?`<div class="spkLd"><i></i>Checking the news sites and X…</div>`:n&&n.why?`<p>${esc(n.why)}</p>${n.conf?`<span class="cf ${esc(n.conf)}">${esc(n.conf)} confidence</span>`:""}`:`<p class="mu">No explanation found yet.</p>`}
+   ${!ls.get("cw3_aikey","")?`<p class="mu sm">Add your Anthropic key in the AI analyst to also search the web and X for the reason.</p>`:n&&n.err?`<p class="mu sm">Web/X search didn't work this time (${esc(n.err)}). Showing headlines only.</p>`:""}</div>
+   ${L1?`<h5>From the web &amp; X</h5><div class="cwL2">${L1}</div>`:""}${L2?`<h5>Headlines</h5><div class="cwL2">${L2}</div>`:""}
+   <h5>${esc(c)}</h5><div class="cwL2"><button class="cwR2" data-go="c:1">${cwIc("trend","#34d399")}<span class="tx"><b>Open the chart</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="cwR2" data-go="r:1">${cwIc("scan","#a78bfa")}<span class="tx"><b>Check again now</b><small>Search the news and X again</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><label class="cwR2">${cwIc("news","#fbbf24")}<span class="tx"><b>News alerts for ${esc(c)}</b><small>Big-move alerts with the reason</small></span><input type="checkbox" class="cwSw" id="spkOn" ${on?"checked":""}></label></div>`;
+  cwSheet("Why is it moving?",h,go=>{const[k,v]=go.split(":");if(k==="u"){const u=links[+v];if(u)window.open(u,"_blank","noopener")}else if(k==="c"){try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sy!==S.sym)setSym(sy)}catch(e){}}else if(k==="r"){spkExplain(sy,n?n.pct:0,n?n.win:"today",1);setTimeout(()=>spkSheet(sy),50)}});
+  const sh=$("cwSheet");sh.dataset.spk=sy;const sw=$("spkOn");if(sw)sw.onchange=e=>newsToggle(sy,e.target.checked);
+  sh.querySelectorAll(".spkI").forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();const u=links[+x.dataset.go.split(":")[1]];if(u)window.open(u,"_blank","noopener")}));
+  if(!n&&!busy&&!again){spkExplain(sy,0,"today");setTimeout(()=>spkSheet(sy,1),60)}}
+CWI.xpost="M4 4l16 16M20 4L4 20";
+/* per-coin news switches — a section in the Lists sheet */
+function spkListSheet(){const L=cwsSyms();cwSheet("News alerts",`<p class="spkP">When a coin jumps or drops fast (4% in 15 min or 6% in an hour) you get an alert with the reason — from the big news sites and X. Pick which coins.</p><div class="cwL2">${L.map(sy=>{const c=cbdCoin(SL(sy));return`<label class="cwR2"><span class="av3">${cwLogoImg?cwLogoImg(c):""}</span><span class="tx"><b>${esc(c)}</b><small>${esc(cwName(ex(sy)))}${SPKX.news[sy]?" · news "+Math.round((Date.now()-SPKX.news[sy].t)/3600e3)+"h ago":""}</small></span><input type="checkbox" class="cwSw" data-nsy="${esc(sy)}" ${newsOn(sy)?"checked":""}></label>`}).join("")}</div>
+  <div class="cwL2" style="margin-top:10px"><button class="cwR2" data-go="a:1">${cwIc("news","#9aa3ba")}<span class="tx"><b>All on</b></span></button><button class="cwR2" data-go="a:0">${cwIc("menu","#9aa3ba")}<span class="tx"><b>All off</b></span></button></div>`,go=>{const on=go==="a:1";L.forEach(sy=>newsToggle(sy,on,1));toast(on?"News alerts on for every coin":"News alerts off");setTimeout(spkListSheet,80)});
+  $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const x=e.target.closest("[data-nsy]");if(x)newsToggle(x.dataset.nsy,x.checked)})}
+{const ol=cwListSheet;cwListSheet=function(){ol.apply(this,arguments);try{const sb=$("cwSheet").querySelector(".cwSB"),n=Object.keys(SPKX.news).filter(k=>Date.now()-SPKX.news[k].t<24*3600e3).length;
+  const d=document.createElement("div");d.innerHTML=`<h5>News</h5><div class="cwL2"><button class="cwR2" data-go="z:news">${cwIc("news","#fbbf24")}<span class="tx"><b>News alerts per coin</b><small>Turn big-move news on or off for each coin${n?" · "+n+" coin"+(n>1?"s":"")+" with news today":""}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+  sb.insertBefore(d,sb.querySelectorAll("h5")[2]||null);d.querySelector("[data-go]").addEventListener("click",e=>{e.stopPropagation();spkListSheet()})}catch(e){}}}
+/* coin menu (hold a watchlist row): news switch */
+{const ow=wlRowMenu;wlRowMenu=function(sy){ow.apply(this,arguments);try{const d=document.createElement("div");d.className="fld";d.innerHTML=`<span>News alerts<span class="hint">When ${esc(cbdCoin(SL(sy)))} moves fast, tell me why (news sites + X)</span></span><input type="checkbox" id="wmNews" ${newsOn(sy)?"checked":""}>`;$("mBody").appendChild(d);$("wmNews").onchange=e=>newsToggle(sy,e.target.checked);
+  if(SPKX.news[sy]){const d2=document.createElement("div");d2.className="fld";d2.innerHTML=`<span>Latest news<span class="hint">${esc((SPKX.news[sy].why||"").slice(0,90))}</span></span><button id="wmNewsGo">View</button>`;$("mBody").appendChild(d2);$("wmNewsGo").onclick=()=>{closeModal();spkSheet(sy)}}
+  modal.classList.add("cwPro")}catch(e){}}}
+/* a small NEWS tag on watchlist rows that moved with news in the last 6 hours */
+function spkBadges(){document.querySelectorAll("#mhList [data-s]").forEach(r=>{const sy=r.dataset.s,n=SPKX.news[sy],ok=n&&Date.now()-n.t<6*3600e3&&newsOn(sy);let b=r.querySelector(".spkB");
+  if(ok&&!b){b=document.createElement("i");b.className="spkB";b.dataset.spk=sy;b.textContent="NEWS";const t=r.querySelector("em.tk")||r.querySelector("b");if(t&&t.parentNode)t.parentNode.insertBefore(b,t.nextSibling);else r.appendChild(b)}else if(!ok&&b)b.remove();if(b)b.classList.toggle(n&&n.pct<0?"dn":"up",true)})}
+(function(){const go=()=>{const l=$("mhList");if(!l){setTimeout(go,1000);return}let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(spkBadges,120)}).observe(l,{childList:true,subtree:true});spkBadges()};go()})();
+["pointerdown","click"].forEach(t=>document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(".spkB");if(!b)return;e.stopPropagation();e.preventDefault();if(t==="click")spkSheet(b.dataset.spk)},true));
+/* tapping a big-move phone notification → straight to the "why" sheet */
+{const of=openFromNote;openFromNote=function(url){const q=new URLSearchParams(String(url||"").split("?")[1]||"");if(q.get("why")&&q.get("sym")){const sy=q.get("sym");setTimeout(()=>{const n=SPKX.news[sy];if(!n||Date.now()-n.t>30*60e3){const v=SPKX.seen[sy]||{pct:0};spkExplain(sy,v.pct||0,"the last hour",1)}spkSheet(sy)},500);return true}return of.apply(this,arguments)}}
+/* Signals screen: a News section at the top */
+{const od=sgDraw;sgDraw=function(){od.apply(this,arguments);try{const p=$("sgP"),L=p&&p.querySelector(".sgL");if(!L||L.querySelector("#sgNews"))return;const N=Object.entries(SPKX.news).filter(([,n])=>Date.now()-n.t<24*3600e3).sort((a,b)=>b[1].t-a[1].t);if(!N.length)return;
+  const s=document.createElement("section");s.id="sgNews";s.innerHTML=`<h4><i>📰</i>Big moves &amp; news<span>Why your coins moved — news sites + X</span><em>${N.length}</em></h4>${N.map(([sy,n])=>`<button class="sgR ${n.pct<0?"be":"bu"}" data-spks="${esc(sy)}"><span class="av2">${esc(cbdCoin(SL(sy))[0])}${cwLogoImg(cbdCoin(SL(sy)))}</span><span class="sgM"><span class="sgT"><b>${esc(cbdCoin(SL(sy)))}</b><em class="dir ${n.pct<0?"be":"bu"}">${n.pct<0?"▼":"▲"} ${n.pct>0?"+":""}${(+n.pct).toFixed(1)}%</em></span><span class="sgW" style="white-space:normal;color:#aab1c3;font-size:12.5px;line-height:1.4">${esc((n.why||"Tap to see the news").slice(0,140))}</span></span><span class="sgS"><span class="tf2">${esc(n.win||"")}</span><span class="ag2">${Math.max(1,Math.round((Date.now()-n.t)/60000))<60?Math.max(1,Math.round((Date.now()-n.t)/60000))+" min ago":Math.round((Date.now()-n.t)/3600e3)+"h ago"}</span></span><i class="go2">›</i></button>`).join("")}`;
+  s.addEventListener("click",e=>{const r=e.target.closest("[data-spks]");if(!r)return;e.stopPropagation();spkSheet(r.dataset.spks)});L.prepend(s)}catch(e){}}}
 
 }
 </script>

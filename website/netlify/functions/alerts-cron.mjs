@@ -2,7 +2,7 @@
 //  • price and candle-close alerts (every minute)
 //  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
-import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs } from "../lib/cw.mjs";
+import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs, spikeCheck, headlines, newsFor } from "../lib/cw.mjs";
 
 async function priceAlerts(st, u, now, get) {
   const fired = [];
@@ -60,7 +60,27 @@ async function divAlerts(st, u, now, get, minute) {
   return changed;
 }
 
+// 🚀 big moves on watchlist coins (news switched on) → push with the matching headline, every 5 minutes
+let HL = null;
+async function spikeAlerts(st, u, now, get, minute) {
+  if (minute % 5 || !(u.news || []).length || !(u.subs || []).length) return false;
+  u.spk = u.spk || {}; let changed = false;
+  for (const [sym, base, name] of u.news) {
+    const sp = spikeCheck(await get(base, "5m", 200)); if (!sp) continue;
+    const prev = u.spk[sym]; if (prev && now - prev.t < 7200 && !(Math.sign(prev.pct) === Math.sign(sp.pct) && Math.abs(sp.pct) >= Math.abs(prev.pct) + 4)) continue;
+    u.spk[sym] = { t: Math.floor(now), pct: +sp.pct.toFixed(2) }; changed = true;
+    if (!HL) HL = headlines(); const hits = newsFor(await HL, base, name);
+    const up = sp.pct > 0, coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
+    const title = `${up ? "🚀" : "📉"} ${coin} ${up ? "+" : ""}${sp.pct.toFixed(1)}% in ${sp.win} · now ${fmt(sp.px)}`;
+    const body = hits.length ? `Possible reason — ${hits[0].src}: “${hits[0].title}”. Tap for the full story + X.` : `No headline yet on the big news sites. Tap and the app will check the news and X for why.`;
+    for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "spk-" + sym, url: "/?sym=" + encodeURIComponent(sym) + "&why=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+  }
+  for (const k in u.spk) if (now - u.spk[k].t > 86400) { delete u.spk[k]; changed = true }
+  return changed;
+}
+
 export default async () => {
+  HL = null;
   const st = getStore("cw-alerts"), now = Date.now() / 1000, minute = Math.floor(now / 60), t0 = Date.now();
   const idx = (await st.get("users", { type: "json" })) || [], cache = new Map();
   const get = (sym, iv, lim) => { const k = sym + iv + lim; if (!cache.has(k)) cache.set(k, klines(sym, iv, lim)); return cache.get(k) };
@@ -76,6 +96,7 @@ export default async () => {
       const u = await st.get("u:" + key, { type: "json" }); if (!u) continue;
       const fired = await priceAlerts(st, u, now, get); let changed = fired.length > 0;
       if (doDivs && await divAlerts(st, u, now, get, minute)) changed = true;
+      try { if (await spikeAlerts(st, u, now, get, minute)) changed = true } catch (e) { }
       if (changed) {
         u.subs = (u.subs || []).filter(x => !x.dead); await st.setJSON("u:" + key, u);
         if (fired.length) { const f = (await st.get("f:" + key, { type: "json" })) || []; await st.setJSON("f:" + key, f.concat(fired).slice(-100)) }

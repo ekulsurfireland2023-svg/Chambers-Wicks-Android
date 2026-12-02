@@ -1200,13 +1200,22 @@ body.mh #cbdStrip,body.mh #chartBox #cbdFlash{display:none}
 #cbdCard .ft button[data-cc="ai"]{background:linear-gradient(90deg,#5b3cff,#2962ff);border-color:transparent}
 body.mh #cbdCard{display:none}
 
-#cbdStrip{left:8px!important;gap:4px!important;max-width:calc(100% - 96px)!important}
+#cbdStrip{gap:4px!important;max-width:calc(100% - 150px)!important}
 #cbdStrip .lab{font-size:9px!important;padding:3px 6px!important}
 #cbdStrip button{font-size:11px!important;padding:2px 7px 2px 5px!important;border-radius:9px!important;gap:3px!important;min-height:0!important;line-height:1.35}
 #cbdStrip button small{font-size:9.5px!important}#cbdStrip button.sc b{font-size:11.5px!important}
 #cbdCard{width:min(320px,calc(100% - 96px))!important;font-size:12px!important;padding:9px 10px 8px!important;max-height:58%!important}
 #cbdCard .hd>b{min-width:30px!important;height:30px!important;font-size:13px!important}#cbdCard .hd span{font-size:12.5px!important}#cbdCard li{font-size:11.5px!important;padding:5px 7px!important}
 #favbar.cbdSee{opacity:.28!important;transition:opacity .25s}#favbar.cbdSee:hover,#favbar.cbdSee:active,#favbar.cbdSee:focus-within{opacity:1!important}
+
+/* active signals breathe slowly so you know they're live */
+#cbdStrip button[data-tf].bull{animation:cbdBreatheG 4.5s ease-in-out infinite!important}
+#cbdStrip button[data-tf].bear{animation:cbdBreatheR 4.5s ease-in-out infinite!important}
+#cbdStrip button[data-tf].cf{animation:cbdBreatheY 4.5s ease-in-out infinite!important;border-color:rgba(255,214,0,.7)!important}
+@keyframes cbdBreatheG{0%,100%{box-shadow:0 0 0 0 rgba(44,245,187,0)}50%{box-shadow:0 0 0 3px rgba(44,245,187,.18),0 0 14px rgba(44,245,187,.45)}}
+@keyframes cbdBreatheR{0%,100%{box-shadow:0 0 0 0 rgba(255,63,88,0)}50%{box-shadow:0 0 0 3px rgba(255,63,88,.18),0 0 14px rgba(255,63,88,.45)}}
+@keyframes cbdBreatheY{0%,100%{box-shadow:0 0 0 0 rgba(255,214,0,0)}50%{box-shadow:0 0 0 3px rgba(255,214,0,.2),0 0 16px rgba(255,214,0,.5)}}
+@media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf]{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6064,7 +6073,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 16:00 (signal tabs top-left, toolbar fades over them)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 16:10 (signal tabs pulse slowly)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6132,11 +6141,13 @@ function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
     s.addEventListener("click",e=>{const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdCard(c.dataset.tf,c.classList.contains("bull"))})}
   const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
-      chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
+      chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.conf&&o.conf.n>=2?" cf":""}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
 function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(s.style.display==="none"){cbdSee(false);return}
-  const br=box.getBoundingClientRect();let top=34;const lg=$("legend");if(lg&&lg.offsetParent){const r=lg.getBoundingClientRect();if(r.height)top=Math.max(top,Math.min(r.bottom-br.top+4,br.height*.45))}
-  s.style.top=Math.round(top)+"px";s.style.bottom="auto";const c=$("cbdCard");if(c){c.style.top=Math.round(top+s.offsetHeight+6)+"px";c.style.bottom="auto"}
+  const br=box.getBoundingClientRect();let top=34,left=8;const lg=$("legend"),tg=lg&&lg.querySelector(".lgt"),l1=lg&&lg.querySelector(".lg");
+  if(tg&&tg.offsetParent){const r=tg.getBoundingClientRect();top=r.top-br.top+(r.height-s.offsetHeight)/2;left=r.right-br.left+10}
+  else if(l1&&l1.offsetParent){const r=l1.getBoundingClientRect();top=r.bottom-br.top+4}
+  s.style.top=Math.round(Math.max(2,top))+"px";s.style.left=Math.round(left)+"px";s.style.bottom="auto";top=Math.max(top+s.offsetHeight,tg?tg.getBoundingClientRect().bottom-br.top:0)-s.offsetHeight;const c=$("cbdCard");if(c){c.style.top=Math.round(top+s.offsetHeight+6)+"px";c.style.bottom="auto"}
   cbdSee(true)}
 /* if the floating toolbar sits on top of the signal tabs (or their summary box), fade it so you can see through */
 function cbdSee(on){const fb=$("favbar");if(!fb)return;let hit=false;if(on){const a=fb.getBoundingClientRect(),hitR=el=>{if(!el||el.style.display==="none"||!el.offsetParent)return false;const b=el.getBoundingClientRect();return b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};

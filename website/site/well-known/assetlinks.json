@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.chamberswicks.charts",
+    "sha256_cert_fingerprints": ["45:52:EC:62:CD:42:88:D4:75:D3:74:55:DC:FE:B7:DF:61:5A:0F:1A:EC:CF:EE:E8:A7:FC:02:2C:F3:FE:8E:B9"]
+  }
+}]

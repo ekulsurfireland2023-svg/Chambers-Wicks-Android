@@ -1,0 +1,1869 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>
+/* Chambers Wicks: run Cyclescope outside claude.ai — live data straight from CoinGecko's free API, coin + theme picked from the link (?coin=ETH&theme=dark) */
+(function(){
+  var q=new URLSearchParams(location.search);
+  try{var c=(q.get("coin")||"").toUpperCase();if(c)localStorage.setItem("cyclescope.coin",c)}catch(e){}
+  var th=q.get("theme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th);
+  if(window.claude&&window.claude.use)return;
+  var G="https://api.coingecko.com/api/v3/",C={};
+  function get(u,stale){var h=C[u];if(h&&Date.now()-h.at<stale)return h.p;var p=fetch(G+u).then(function(r){if(!r.ok){var e=new Error("HTTP "+r.status);e.code="tool_error";throw e}return r.json()});C[u]={at:Date.now(),p:p};p.catch(function(){delete C[u]});return p}
+  function mk(c){return{id:c.id,symbol:c.symbol,name:c.name,currentPrice:c.current_price,priceChangePercentage24h:c.price_change_percentage_24h,marketCap:c.market_cap,totalVolume:c.total_volume,marketCapRank:c.market_cap_rank}}
+  async function run(tool,input,stale){
+    if(tool==="get-global-market"){var d=(await get("global",stale)).data||{};return{btcDominancePct:(d.market_cap_percentage||{}).btc,ethDominancePct:(d.market_cap_percentage||{}).eth,totalMarketCapUsd:(d.total_market_cap||{}).usd,marketCapChangePercentage24hUsd:d.market_cap_change_percentage_24h_usd}}
+    if(tool==="get-coin-markets"){var u="coins/markets?vs_currency=usd&price_change_percentage=24h&"+(input.ids?"ids="+input.ids.join(",")+"&per_page=250":"order=market_cap_desc&per_page="+(input.topN||20));return{coins:(await get(u,stale)).map(mk)}}
+    if(tool==="get-coin-market-chart"){var j=await get("coins/"+input.id+"/market_chart?vs_currency=usd&days="+(input.days||"365"),stale),P=(j.prices||[]).filter(function(x){return x[1]>0});if(!P.length)return{prices:[]};return{prices:P.map(function(x){return x[1]}),startTs:P[0][0],endTs:P[P.length-1][0]}}
+    var e=new Error("not available");e.code="not_in_manifest";throw e}
+  var mcp={callTool:async function(server,tool,input){if(server!=="CoinGecko"){var e=new Error("off");e.code="server_not_connected";throw e}return{payload:await run(tool,input||{},60000)}},
+    watchTool:function(server,tool,input,cb,opts){var ms=(opts&&opts.refetchInterval)||300000,stale=(opts&&opts.cache&&opts.cache.staleTime)||ms/2,dead=false;
+      function go(){if(dead)return;mcp.callTool(server,tool,input).then(function(r){if(!dead)cb({type:"data",result:r})},function(e){if(!dead)cb({type:"error",error:e})})}
+      setTimeout(go,0);var t=setInterval(function(){if(!document.hidden)go()},ms);return function(){dead=true;clearInterval(t)}}};
+  window.claude={use:async function(k){if(k==="mcp")return mcp;throw new Error("n/a")}};
+})();
+</script>
+
+<title>Cyclescope</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone-first app shell — sticky ticker header, one scrolling view, fixed bottom tab bar. Dark-first. */
+:root{
+  --bg:#0c1117; --panel:#131a23; --panel-2:#19222d; --line:#243040; --fg:#e7edf3; --muted:#8a99ab; --faint:#5b6878;
+  --accent:#f2a93b;            /* bitcoin amber, used sparingly */
+  --up:#3fbf8a; --down:#ef6461;
+  --r0:#3b6fd4; --r1:#2fb3c4; --r2:#6cc66a; --r3:#e9c443; --r4:#ef8a3a; --r5:#e2484a;
+  --grid:rgba(138,153,171,.13);
+  --h0:#140d26; --h1:#3a1c6b; --h2:#25639a; --h3:#1fa37d; --h4:#9bd93c; --h5:#fff04a; --hbg:#0e0a1c; --hline:rgba(255,255,255,.08); --hfg:#d9d4ee;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f5f8; --panel:#ffffff; --panel-2:#eef1f5; --line:#dbe1e8; --fg:#121a24; --muted:#5d6b7b; --faint:#8b97a5;
+  --accent:#c97a0a; --up:#178a5c; --down:#cf3d3a;
+  --r0:#2d5fc4; --r1:#1695a6; --r2:#3f9e3d; --r3:#c9a10f; --r4:#e0701d; --r5:#cc2f31;
+  --grid:rgba(93,107,123,.14); color-scheme:light }}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --panel:#ffffff; --panel-2:#eef1f5; --line:#dbe1e8; --fg:#121a24; --muted:#5d6b7b; --faint:#8b97a5;
+  --accent:#c97a0a; --up:#178a5c; --down:#cf3d3a;
+  --r0:#2d5fc4; --r1:#1695a6; --r2:#3f9e3d; --r3:#c9a10f; --r4:#e0701d; --r5:#cc2f31;
+  --grid:rgba(93,107,123,.14); color-scheme:light }
+
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px}
+.coinrow{padding-block:0 10px;overflow-x:auto;scrollbar-width:none} .coinrow::-webkit-scrollbar{display:none} .coins{display:flex;width:max-content} .coins button{padding:6px 14px;font-weight:600}
+.tick{margin-left:auto;text-align:right;line-height:1.2;min-width:0}
+.tick .p{font-size:16px;font-weight:500}
+.tick .s{font-size:11.5px;color:var(--muted);display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
+.dot.live{background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.up{color:var(--up)} .down{color:var(--down)}
+
+main{padding-block:18px 110px}
+.view{display:grid;gap:18px} [hidden]{display:none!important}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:26px} h2{font-size:19px} h3{font-size:15px;font-family:var(--f-body);font-weight:600;letter-spacing:0}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)} .small{font-size:13px}
+p{margin:0;max-width:65ch}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+
+/* risk hero */
+.risk-hero{display:grid;gap:14px}
+.risk-row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.risk-val{font-family:var(--f-display);font-size:58px;font-weight:700;line-height:.9;letter-spacing:-.04em}
+.risk-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.risk-tag i{width:9px;height:9px;border-radius:50%}
+.gauge{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5))}
+.gauge .mk{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--fg);transform:translateX(-50%);box-shadow:0 0 0 2px var(--panel)}
+.gauge.fng{background:linear-gradient(90deg,var(--down),var(--r3),var(--up))}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cmp>div{display:grid;gap:2px;background:var(--panel-2);border-radius:10px;padding:8px 10px}.cmp .num{font-size:18px;font-weight:500}
+.gauge-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;min-width:0;text-align:left;cursor:pointer}
+.stat:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.stat .v{font-size:19px;font-weight:500}
+.stat .d{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;justify-self:start}
+.chip.good{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}
+.chip.bad{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}
+.chip.mid{background:color-mix(in srgb,var(--r3) 22%,transparent);color:var(--r3)}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.link{background:none;border:0;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:4px}
+
+/* charts */
+.chart{position:relative;width:100%;height:300px;touch-action:pan-y}
+.chart.tall{height:min(62vh,460px)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:2}
+.tip b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{background:none;border:0;padding:5px 10px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+
+/* chart catalog */
+.cat{display:grid;gap:8px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.card{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-width:0}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.card canvas{width:52px;height:36px}
+.card .t{font-weight:600;font-size:14px}
+.card .s{font-size:12px;color:var(--muted);line-height:1.35}
+.back{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font-size:13px;display:inline-flex;gap:4px;align-items:center}
+
+/* heatmap & table */
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+.heat td,.heat th{font-size:11px;padding:5px 4px;text-align:center;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.heat th{color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.heat td{border-radius:4px}
+.heat td.y{color:var(--muted);text-align:left;font-weight:500}
+.mkt th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+.mkt th:first-child,.mkt td:first-child{text-align:left}
+.mkt td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px}
+.mkt td:first-child{font-family:var(--f-body);font-weight:600}
+.mkt .hide-s{display:none}
+@media(min-width:620px){.mkt .hide-s{display:table-cell}}
+input[type=search]{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--fg);font:inherit;font-size:14px}
+
+.notice{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice button{background:var(--accent);color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+.liq{position:relative;width:100%;height:min(64vh,520px);border-radius:10px;overflow:hidden;background:var(--hbg);touch-action:pan-y}
+.liq canvas{position:absolute;inset:0;width:100%;height:100%}
+.liq .tip{background:#1b1533;border-color:#3a2f5e;color:var(--hfg)}
+.hscale{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--h0),var(--h1),var(--h2),var(--h3),var(--h4),var(--h5))}
+.clusters{display:grid;gap:8px}
+.cl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)}
+.cl .sw{width:10px;height:28px;border-radius:3px}
+.cl .p{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:500}
+.cl .m{font-size:12px;color:var(--muted)}
+.cl .r{text-align:right;font-size:12px}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--h5) 30%,transparent);color:var(--fg)}
+.guide{display:grid;gap:14px}
+.guide .now{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--panel-2));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+.guide .now p{font-size:14px}
+.gsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.gsec{grid-template-columns:1fr}}
+.gsec>div{display:grid;gap:6px;align-content:start;padding:12px 14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);min-width:0}
+.gsec h4{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:7px}
+.gsec h4 i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.gsec ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.5}
+.gsec p{font-size:13.5px}
+.sortb{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.board tbody tr{cursor:pointer} .board tbody tr:hover td{background:var(--panel-2)}
+.rpill{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:600}
+.alloc{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--panel-2)} .alloc span{display:block;height:100%}
+.hold-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.hold{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)} .hold>span{display:flex;justify-content:space-between;gap:6px}
+.hold input,.alerts input{width:100%;min-width:72px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--fg);font:inherit;font-family:var(--f-mono);font-size:14px}
+.alerts td{vertical-align:middle}
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+@media(max-width:520px){.phases{grid-template-columns:repeat(3,1fr)}}
+.phases span{font-size:10.5px;text-align:center;padding:7px 2px;border-radius:7px;background:var(--panel-2);color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.phases span.on{background:var(--accent);color:#111}
+.check{display:grid;gap:6px}
+.check>div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--panel-2);font-size:13.5px}
+.check>div i{font-style:normal;color:var(--faint)} .check>div.on i{color:var(--down)} .check>div.on{outline:1px solid color-mix(in srgb,var(--down) 45%,transparent)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.tile{border-radius:8px;padding:8px 6px;display:grid;gap:2px;text-align:center;min-width:0} .tile b{font-size:13px} .tile span{font-size:11.5px}
+.tile.big{grid-column:span 2;padding:14px 6px} .tile.big b{font-size:17px}
+.flows{display:grid;gap:6px} .flows>div{display:grid;grid-template-columns:44px 1fr 72px;gap:8px;align-items:center;font-size:13px}
+.fbar{position:relative;height:10px;background:var(--panel-2);border-radius:999px} .fbar i{position:absolute;top:0;bottom:0;border-radius:999px}
+.flows b{text-align:right;font-size:12px;font-weight:500}
+.rsi td{min-width:64px;font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.form input,.form select{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--fg);font:inherit;font-family:var(--f-mono);font-size:14px;width:100%;min-width:0}
+.out{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.out>div{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel-2)} .out b{font-size:16px;font-weight:500}
+.marows{display:grid;gap:6px}
+.marows>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--panel-2);font-size:13.5px}
+.marows>div>span:first-child{display:flex;align-items:center;gap:8px} .marows i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.marows b{font-weight:500}
+.matab td,.matab th{padding-left:2px;padding-right:2px}
+.mapill{display:inline-block;min-width:40px;text-align:center;padding:2px 3px;border-radius:999px;font-weight:600;font-size:12px}
+.matab td,.matab th{text-align:center} .matab td:first-child,.matab th:first-child{text-align:left}
+.matog{display:flex;flex-wrap:wrap;gap:6px}
+.matog button{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.matog button i{width:14px;height:3px;border-radius:2px;display:inline-block;opacity:.35}
+.matog button[aria-pressed="true"]{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 30%,var(--line));background:var(--panel)}
+.matog button[aria-pressed="true"] i{opacity:1}
+.matog button.ghost{background:none;border-style:dashed}
+.outlook{display:grid;gap:12px}
+.ol-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sig{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.sig b{font-family:var(--f-display);font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.sig.good{background:color-mix(in srgb,var(--up) 14%,var(--panel-2));border-color:color-mix(in srgb,var(--up) 40%,var(--line))} .sig.good b{color:var(--up)}
+.sig.bad{background:color-mix(in srgb,var(--down) 14%,var(--panel-2));border-color:color-mix(in srgb,var(--down) 40%,var(--line))} .sig.bad b{color:var(--down)}
+.sig.mid{background:color-mix(in srgb,var(--r3) 12%,var(--panel-2));border-color:color-mix(in srgb,var(--r3) 40%,var(--line))} .sig.mid b{color:var(--r3)}
+.setup{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--panel-2)} .setup p{font-size:14px}
+.why summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
+.why .check{margin-top:8px} .check>div.pos i{color:var(--up)} .check>div.on i{color:var(--down)}
+.ol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.ol-grid{grid-template-columns:1fr}}
+.ol-grid>div{display:grid;gap:6px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);min-width:0}
+.ol-grid h4{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ol-grid b.big{font-size:20px;font-weight:500}
+.lv{display:grid;gap:4px} .lv>div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
+.lv span{display:inline-flex;align-items:center;gap:6px} .lv i{width:8px;height:8px;border-radius:50%;display:inline-block} .lv b{font-weight:500;text-align:right}
+.maex{display:grid;gap:8px;margin-top:8px}
+.maex>div{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)}
+.maex h4{margin:0;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center} .maex h4 .muted{font-weight:400;font-size:12.5px}
+.maex p{font-size:13px;color:var(--muted)} .maex p.hl{color:var(--fg)} .maex p b{font-weight:700}
+.sigs span small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.foot{font-size:12px;color:var(--faint);max-width:70ch}
+
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+nav.tabs .in{display:grid;grid-template-columns:repeat(7,1fr);width:100%;max-width:600px}
+nav.tabs a{display:grid;justify-items:center;gap:2px;font-size:10px;color:var(--muted);text-decoration:none;padding:6px 0;border-radius:10px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){ .gauge .mk{transition:left .6s cubic-bezier(.2,.8,.2,1)} }
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="brand" aria-label="Cyclescope"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="var(--accent)" stroke-width="1.6"/><path d="M4 15c3-1 5-6 8-6s5 4 8 3" stroke="var(--fg)" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="9" r="1.8" fill="var(--accent)"/></svg><span class="bname">Cyclescope</span></div>
+  <div class="tick">
+    <div class="p num" id="hdrPrice">—</div>
+    <div class="s"><span class="dot" id="hdrDot"></span><span id="hdrSub">loading</span></div>
+  </div>
+</div>
+<div class="wrap coinrow"><div class="seg coins" role="group" aria-label="Coin"><button data-coin="BTC">BTC</button><button data-coin="ETH">ETH</button><button data-coin="SOL">SOL</button><button data-coin="XRP">XRP</button><button data-coin="AVAX">AVAX</button><button data-coin="LINK">LINK</button><button data-coin="NEAR">NEAR</button><button data-coin="AERO">AERO</button></div></div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-overview"></section>
+  <section class="view" id="v-board" hidden></section>
+  <section class="view" id="v-charts" hidden></section>
+  <section class="view" id="v-cycles" hidden></section>
+  <section class="view" id="v-liq" hidden></section>
+  <section class="view" id="v-markets" hidden></section>
+  <section class="view" id="v-tools" hidden></section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>Home</a>
+  <a href="#board" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="10" cy="18" r="1.6" fill="currentColor"/></svg>Board</a>
+  <a href="#charts" data-tab="charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Charts</a>
+  <a href="#cycles" data-tab="cycles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>Cycles</a>
+  <a href="#liq" data-tab="liq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17" opacity=".55"/><path d="M8 4v16M14 4v16" opacity=".35"/></svg>Liqs</a>
+  <a href="#markets" data-tab="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/></svg>Market</a>
+  <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/></svg>Tools</a>
+</div></nav>
+
+<script type="text/x-cyclescope" id="cyMain">
+"use strict";
+/* ───────── Data: monthly closes (USD). BTC, ETH, NEAR: digrin.com price history pages. XRP from May 2017: digrin.com. SOL, AVAX, LINK, AERO: CoinGecko price
+   history (about one point per month for LINK, so its monthly closes are approximate). All fetched 30 Oct 2026.
+   The running month is replaced by the live Crypto.com price when the connector answers. */
+const ASSETS = {
+  BTC:  {name:"Bitcoin",  sym:"BTC",  inst:"BTC_USD",  start:[2010,7],  origin:Date.UTC(2009,0,3),  originLabel:"the genesis block (3 Jan 2009)", fitFrom:2011, closes:[0.07,0.07,0.06,0.19,0.22,0.30,0.52,0.87,0.79,3.44,8.78,16.16,13.43,9.05,5.09,3.32,2.97,4.61,5.55,4.96,4.89,4.99,5.18,6.68,9.33,10.76,12.49,11.10,12.61,13.53,20.27,32.03,92.52,139,129,96.61,106.09,135.35,133,204,1129.43,754.01,829.92,549.26,457,447.64,623.68,639.80,586.24,477.76,386.94,338.32,378.05,320.19,217.46,254.26,244.22,236.14,230.19,263.07,284.65,230.06,236.06,314.17,377.32,430.57,368.77,437.70,416.73,448.32,531.39,673.34,624.68,575.47,609.74,700.97,745.69,963.74,970.40,1179.97,1071.79,1347.89,2286.41,2480.84,2875.34,4703.39,4338.71,6468.40,10233.60,14156.40,10221.10,10397.90,6973.53,9240.55,7494.17,6404,7780.44,7037.58,6625.56,6317.61,4017.27,3742.70,3457.79,3854.78,4105.40,5350.73,8574.50,10817.16,10085.63,9630.66,8293.87,9199.58,7569.63,7193.60,9350.53,8599.51,6438.64,8658.55,9461.06,9137.99,11323.47,11680.82,10784.49,13781,19625.84,29001.72,33114.36,45137.77,58918.83,57750.18,37332.85,35040.84,41626.20,47166.69,43790.90,61318.96,57005.42,46306.45,38483.13,43193.23,45538.68,37714.88,31792.31,19784.73,23336.90,20049.76,19431.79,20495.77,17168.57,16547.50,23139.28,23147.35,28478.48,29268.81,27219.66,30477.25,29230.11,25931.47,26967.92,34667.78,37712.75,42265.19,42582.61,61198.38,71333.65,60636.86,67489.61,62678.29,64619.25,58969.90,63329.50,70215.19,96449.06,93429.20,102405.03,84373.01,82548.91,94207.31,104638.09,107135.34,115758.20,108236.71,114056.08,109556.16,90394.31,87508.83,78621.12,66995.86,68233.31,76304.32,73579.69,58558.86,62813.75,78548.63,83553.85,77488.31]},
+  ETH:  {name:"Ethereum", sym:"ETH",  inst:"ETH_USD",  start:[2015,8],  origin:Date.UTC(2015,6,30), originLabel:"mainnet launch (30 Jul 2015)",   fitFrom:2016, closes:[1.36,0.74,0.92,0.87,0.93,2.31,6.34,11.40,8.81,14.08,12.46,11.88,11.67,13.22,11,8.59,7.97,10.73,15.82,50.04,79.02,230.67,294.92,203.87,383.04,301.46,305.88,447.11,756.73,1118.31,855.20,396.46,669.92,577.64,455.18,433.87,283,232.85,197.38,113.17,133.37,107.06,136.75,141.51,162.17,268.11,290.70,218.65,172.47,179.87,183.97,152.54,129.61,180.16,219.85,133.59,207.60,230.98,226.32,345.56,435.08,359.94,386.59,614.84,737.80,1314.99,1416.05,1918.36,2773.21,2714.94,2274.55,2536.21,3433.73,3001.68,4288.07,4631.48,3682.63,2688.28,2919.20,3281.64,2730.19,1942.33,1067.30,1681.52,1553.68,1327.98,1572.71,1295.69,1196.77,1586.54,1605.90,1822.02,1876.92,1874.13,1933.19,1856.16,1645.64,1671.16,1816.46,2052.56,2281.47,2282.54,3341.92,3647.86,3012.29,3760.03,3432.89,3231.30,2513.39,2603.06,2515.80,3705.70,3332.53,3298.26,2237.90,1823.48,1793.78,2529.09,2486.46,3696.71,4390.02,4145.96,3847.08,2992.11,2967.04,2445.09,1965.05,2104.71,2256.25,2004.34,1569.58,1860.35,2466.82,2683.68,2303.34]},
+  SOL:  {name:"Solana", sym:"SOL", inst:"SOL_USD", start:[2020,4], origin:Date.UTC(2020,2,16), originLabel:"mainnet beta (16 Mar 2020)", fitFrom:2021, gid:"solana", closes:[0.7434,0.6277,0.8545,0.9224,4.014,2.883,1.705,2.264,1.306,3.428,13.78,14.33,44.28,46.84,29.72,26.31,71.67,158.8,210.7,239.9,190.6,146.3,86.51,81.32,99.17,52.54,38.19,34.93,35.48,37.37,28.05,16.67,12.15,23.98,26.17,20.35,21.27,20.22,16.64,23.72,21.78,20.28,25.04,58.2,74.26,95.96,108.8,189.4,131.9,170,143.2,183.5,139,148,154.9,234.1,224.2,253.6,194.4,143.7,129.4,175.4,144.7,182.5,201.6,220.5,208.6,127.6,132.3,129.7,82.98,91.62,81.49,84.31,66.82,78.09,103,111.2,96.28]},
+  XRP:  {name:"XRP", sym:"XRP", inst:"XRP_USD", start:[2017,5], origin:Date.UTC(2013,0,1), originLabel:"the XRP Ledger's launch (2013)", fitFrom:2018, gid:"ripple", closes:[0.25,0.26,0.17,0.26,0.20,0.20,0.25,2.30,1.16,0.90,0.51,0.84,0.61,0.47,0.44,0.34,0.58,0.45,0.36,0.35,0.31,0.32,0.31,0.31,0.44,0.40,0.32,0.26,0.26,0.30,0.23,0.19,0.24,0.23,0.18,0.21,0.20,0.18,0.26,0.28,0.24,0.24,0.66,0.22,0.49,0.42,0.57,1.59,1.05,0.71,0.75,1.19,0.95,1.11,1,0.83,0.62,0.78,0.82,0.59,0.42,0.33,0.38,0.33,0.48,0.47,0.41,0.34,0.41,0.38,0.54,0.47,0.52,0.47,0.70,0.51,0.52,0.60,0.61,0.62,0.50,0.59,0.63,0.50,0.52,0.48,0.62,0.57,0.61,0.51,1.94,2.08,3.04,2.15,2.09,2.19,2.18,2.24,3.02,2.78,2.85,2.51,2.16,1.84,1.64,1.38,1.34,1.37,1.33,1.04,1.06,1.38,1.49,1.31]},
+  AVAX: {name:"Avalanche", sym:"AVAX", inst:"AVAX_USD", start:[2020,9], origin:Date.UTC(2020,8,21), originLabel:"mainnet launch (21 Sep 2020)", fitFrom:2021, gid:"avalanche-2", closes:[4.566,4.063,3.695,3.107,11.99,40.9,27.62,37.14,15.84,11.82,10.84,56.12,59.56,59.78,104.2,101,65.82,85.13,85.84,72.82,34.07,17.13,24.27,27.95,17.71,18.3,12.9,11.69,15.47,19.8,16.73,20.2,14.72,13.01,14.01,10.05,9.297,9.221,20.35,42.1,29.5,40.84,60.4,35.58,31.56,27.53,27.98,20.11,27.33,26.84,34.75,41.22,34.41,23.73,20.39,18.76,23.04,17.97,24.53,23.34,30.07,20.35,15.02,12.34,12.25,8.749,9.543,9.464,9.898,6.108,6.569,6.324,10.26,8.54]},
+  LINK: {name:"Chainlink", sym:"LINK", inst:"LINK_USD", start:[2017,11], origin:Date.UTC(2017,8,19), originLabel:"the token sale (19 Sep 2017)", fitFrom:2018, gid:"chainlink", closes:[0.2254,0.2825,0.5979,0.693,0.3712,0.4971,0.4495,0.2212,0.1948,0.2748,0.2587,0.3587,0.3322,0.301,0.5013,0.455,0.4759,0.4932,0.6507,1.058,3.295,2.504,1.684,2.839,2.348,1.805,2.483,4.008,3.83,2.727,3.688,4.613,7.079,15.11,9.736,10.64,12.56,11.65,15.3,24.44,27.71,36.24,33.88,16.78,13.84,28.06,27.02,25.58,32.46,20.61,16.26,14.37,15.58,13.58,7.2,7.33,6.179,8.766,6.679,7.856,7.224,5.992,6.994,7.991,6.972,7.748,6.625,5.994,6.09,5.929,7.624,10.41,13.48,14.63,15.19,20.14,21.71,17.57,14.33,13.75,13.54,11.46,11.2,11.24,13.49,22.19,21.4,21.65,13.52,14.58,15.5,12.01,18.42,21.75,25.14,22,14.72,12.2,11.84,9.189,9.955,9.288,9.6,8.172,7.992,8.301,12.05,11.1]},
+  AERO: {name:"Aerodrome", sym:"AERO", inst:"AERO_USD", start:[2023,9], origin:Date.UTC(2023,7,28), originLabel:"launch on Base (28 Aug 2023)", fitFrom:2024, gid:"aerodrome-finance", young:true, closes:[0.03925,0.03069,0.02974,0.0553,0.0763,0.1198,1.584,1.613,1.165,0.7027,0.8661,0.6675,0.931,1.152,1.516,1.55,0.9527,0.6774,0.53,0.4556,0.514,0.7558,0.898,1.28,1.106,1.067,0.6716,0.479,0.5004,0.3621,0.3569,0.3806,0.419,0.4607,0.4291,0.5451,0.6836,0.6098]},
+  NEAR: {name:"NEAR",     sym:"NEAR", inst:"NEAR_USD", start:[2020,10], origin:Date.UTC(2020,9,13), originLabel:"token transfers going live (13 Oct 2020)", fitFrom:2021, young:true, closes:[0.63,1.08,1.39,2.14,3.81,6,5.56,3.37,2.09,2.40,5.29,6.92,10.16,8.76,14.61,11.12,9.73,13.27,10.34,5.94,3.33,4.24,4.37,3.56,3.11,1.72,1.26,2.33,2.23,1.99,1.94,1.57,1.38,1.37,1.16,1.13,1.33,1.88,3.65,2.82,3.87,7.30,6.18,7.25,5.30,4.99,4.04,5.29,4.05,7.01,4.90,4.62,3.07,2.51,2.46,2.42,2.15,2.54,2.37,2.63,2.10,1.81,1.51,1.20,1.17,1.19,1.30,2.32,1.78,1.66,1.92,5.34,4.28]}
+};
+Object.assign(ASSETS, window.CW_EXTRA||{});
+const HALVINGS = [{d:"2012-11-28",l:"2012"},{d:"2016-07-09",l:"2016"},{d:"2020-05-11",l:"2020"},{d:"2024-04-20",l:"2024"}];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+/* Market-wide sentiment snapshot, 30 Oct 2026.
+   Fear & Greed: alternative.me (now / yesterday / week / month) and annual averages via finhacker.cz.
+   Dominance: year-end values from CoinCodex; current BTC and ETH share from CoinMarketCap. */
+const SENT = {
+  asOf: "30 Oct 2026",
+  fng: {now:30, yesterday:51, week:50, month:71},
+  fngYears: [[2018,38.63],[2019,54.06],[2020,53.40],[2021,43.17],[2022,38.41],[2023,57.27],[2024,54.90],[2025,43.64],[2026,43.42]],
+  dom: {btc:59.8, eth:10.5},
+  domYears: [[2013,90],[2014,82],[2015,93],[2016,89],[2017,42],[2018,55],[2019,71],[2020,71],[2021,41],[2022,40],[2023,51],[2024,57],[2025,59]]
+};
+function domWhen(){ return S.domLive ? "Live · CoinGecko · "+new Date(SENT.domAsOf).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "Snapshot "+SENT.asOf; }
+function fngLabel(v){ return v<25?"Extreme fear":v<45?"Fear":v<=55?"Neutral":v<=75?"Greed":"Extreme greed"; }
+function fngColor(v){ const a=hexToRgb(css("--down")), b=hexToRgb(css("--r3")), c=hexToRgb(css("--up")); const t=clamp(v/100,0,1);
+  const [p,q,f] = t<.5 ? [a,b,t/.5] : [b,c,(t-.5)/.5]; return `rgb(${p.map((x,i)=>Math.round(x+(q[i]-x)*f)).join(",")})`; }
+let savedCoin="BTC"; try { const v=localStorage.getItem("cyclescope.coin"); if (ASSETS[v]) savedCoin=v; } catch(e){}
+
+const S = { liqTf: "1D", candles: {}, candleState: {}, domLive: false, coin: savedCoin, m: [], btcM: [], live: null, liveMap: {}, liveTickers: null, daily: null, liveState: "loading", liveMsg: "", view: "overview", chart: null, range: "all", log: true };
+
+function seriesFor(coin){
+  const A=ASSETS[coin];
+  const m = A.closes.map((c,i)=>{
+    const mi = A.start[1]-1+i, y = A.start[0]+Math.floor(mi/12), mo = mi%12;
+    return {y, mo, t: Date.UTC(y,mo+1,0), c, key: y+"-"+String(mo+1).padStart(2,"0")};
+  });
+  const live = S.liveMap[coin];
+  if (live){ // live price replaces / extends the running month
+    const now = new Date(live.ts || Date.now()), y = now.getUTCFullYear(), mo = now.getUTCMonth();
+    const last = m[m.length-1];
+    if (last.y===y && last.mo===mo) last.c = live.price;
+    else if ((y*12+mo) === (last.y*12+last.mo+1)) m.push({y,mo,t:Date.UTC(y,mo+1,0),c:live.price,key:y+"-"+String(mo+1).padStart(2,"0")});
+  }
+  return m;
+}
+function buildMonths(){ S.m = seriesFor(S.coin); S.btcM = S.coin==="BTC" ? S.m : seriesFor("BTC"); S.live = S.liveMap[S.coin]||null; }
+
+/* ───────── Models */
+const M = {};
+function compute(){
+  buildMonths();
+  const A = ASSETS[S.coin];
+  const m = S.m, n = m.length, L10 = Math.log10;
+  // days since genesis, using today for the running month
+  const nowT = Date.now();
+  m.forEach((r,i)=>{ r.days = (Math.min(r.t, nowT) - A.origin)/864e5; });
+  // log-log regression, fit on 2011+
+  const fit = m.filter(r=>r.y>=A.fitFrom);
+  const xs = fit.map(r=>L10(r.days)), ys = fit.map(r=>L10(r.c));
+  const mx = avg(xs), my = avg(ys);
+  let sxy=0, sxx=0; xs.forEach((x,i)=>{ sxy+=(x-mx)*(ys[i]-my); sxx+=(x-mx)**2; });
+  const b = sxy/sxx, a = my-b*mx;
+  const res = xs.map((x,i)=>ys[i]-(a+b*x));
+  const sd = Math.sqrt(avg(res.map(r=>r*r)));
+  M.fit = {a,b,sd};
+  m.forEach(r=>{ r.fair = 10**(a+b*L10(r.days)); r.dev = L10(r.c)-L10(r.fair); });
+  // 12M SMA, 5M SMA/EMA (≈20W SMA / 21W EMA), ATH / drawdown
+  let ema=null, ath=0;
+  m.forEach((r,i)=>{
+    if (i>=11) r.sma12 = avg(m.slice(i-11,i+1).map(q=>q.c));
+    if (i>=4) r.sma5 = avg(m.slice(i-4,i+1).map(q=>q.c));
+    ema = ema===null ? r.c : r.c*(2/6) + ema*(1-2/6); r.ema5 = ema;
+    ath = Math.max(ath, r.c); r.ath = ath; r.dd = r.c/ath-1;
+    if (i>=12) r.roi12 = r.c/m[i-12].c-1;
+  });
+  // risk: log(price / 12M SMA) scaled by time^0.5 for diminishing returns, normalised 0–1 over history
+  const raw = [];
+  m.forEach((r,i)=>{ if (r.sma12){ r.rraw = Math.log(r.c/r.sma12)*Math.pow(i+1, A.young?0:0.5); raw.push(r.rraw); } });
+  const lo = Math.min(...raw), hi = Math.max(...raw);
+  m.forEach(r=>{ if (r.rraw!==undefined) r.risk = clamp((r.rraw-lo)/(hi-lo),0,1); });
+  M.riskNorm = {lo, hi, k: A.young?0:0.5};
+  M.last = m[n-1]; M.prev = m[n-2];
+  // halving cycles: months since each halving, price / price at halving
+  M.cycles = HALVINGS.map(h=>{
+    const [Y,Mo] = h.d.split("-").map(Number);
+    const i0 = m.findIndex(r=>r.y===Y && r.mo===Mo-1);
+    const pts = []; for (let j=0;i0>=0 && i0+j<n && j<=48;j++) pts.push([j, m[i0+j].c/m[i0].c]);
+    return i0<0 ? null : {label:h.l, i0, pts, date:h.d};
+  }).filter(Boolean);
+  // cycle bottoms: lowest close within each bear window
+  const wins = [["2011-06","2012-06"],["2013-12","2016-01"],["2017-12","2019-06"],["2021-11","2023-06"],["2025-10","2027-12"]];
+  // a window must contain at least 6 months of data to count as a cycle low
+  const okWin = ([s,e]) => m.filter(r=>r.key>=s&&r.key<=e).length>=6;
+  M.bottoms = wins.filter(okWin).map(([s,e])=>{
+    let bi=-1; m.forEach((r,i)=>{ if (r.key>=s && r.key<=e && (bi<0 || r.c<m[bi].c)) bi=i; });
+    if (bi<0) return null;
+    const pts=[]; for (let j=0;bi+j<n && j<=60;j++) pts.push([j, m[bi+j].c/m[bi].c]);
+    return {label:m[bi].key, i0:bi, pts};
+  }).filter(Boolean);
+  // price in BTC
+  if (S.coin!=="BTC"){ const bm={}; S.btcM.forEach(r=>bm[r.key]=r.c); m.forEach(r=>{ if(bm[r.key]) r.inBtc=r.c/bm[r.key]; }); }
+  // risk in BTC terms: same score, run on the coin's BTC-denominated price
+  if (S.coin!=="BTC"){
+    const rawB=[];
+    m.forEach((r,i)=>{ if (i<11 || !r.inBtc) return; const w=m.slice(i-11,i+1); if (w.some(q=>!q.inBtc)) return;
+      r.rbraw=Math.log(r.inBtc/avg(w.map(q=>q.inBtc)))*Math.pow(i+1, A.young?0:0.5); rawB.push(r.rbraw); });
+    if (rawB.length>2){ const lo2=Math.min(...rawB), hi2=Math.max(...rawB); m.forEach(r=>{ if (r.rbraw!==undefined) r.riskBtc=clamp((r.rbraw-lo2)/(hi2-lo2),0,1); }); }
+    // correlation of monthly log returns with BTC (rolling 12 and 24 months)
+    const bret={}; S.btcM.forEach((r,i)=>{ if(i) bret[r.key]=Math.log(r.c/S.btcM[i-1].c); });
+    const cr=m.map((r,i)=>i?Math.log(r.c/m[i-1].c):null);
+    const corrAt=(i,w)=>{ const xs=[],ys=[]; for(let j=i-w+1;j<=i;j++){ if(j<1||bret[m[j].key]===undefined) return undefined; xs.push(cr[j]); ys.push(bret[m[j].key]); } return pearson(xs,ys); };
+    m.forEach((r,i)=>{ r.corr12=corrAt(i,12); r.corr24=corrAt(i,24); });
+  }
+  // Pi Cycle (monthly approximation: 111-day ≈ 4-month SMA, 2 × 350-day ≈ 2 × 12-month SMA) and 200-week MA (≈ 46-month SMA)
+  m.forEach((r,i)=>{ if (i>=3) r.sma4=avg(m.slice(i-3,i+1).map(q=>q.c)); if (r.sma12) r.piSlow=2*r.sma12; if (i>=45) r.sma46=avg(m.slice(i-45,i+1).map(q=>q.c)); });
+  // weekly moving averages from monthly closes: N weeks = N×12/52 months, last partial month weighted
+  const wma=(i,weeks)=>{ const w=weeks*12/52, full=Math.floor(w), frac=w-full; if (i-full<0) return undefined;
+    let sum=0; for (let j=i-full+1;j<=i;j++) sum+=m[j].c; const extra=(frac>0 && i-full>=0) ? frac*m[i-full].c : 0; return (sum+extra)/w; };
+  m.forEach((r,i)=>{ r.ma21=wma(i,21); r.ma50=wma(i,50); r.ma100=wma(i,100); r.ma200=wma(i,200); r.ma200d=wma(i,200/7); });
+  m.forEach((r,i)=>{ const p=m[i-1]; r.piCross = !!(p && p.sma4 && p.piSlow && r.sma4 && r.piSlow && p.sma4<p.piSlow && r.sma4>=r.piSlow); });
+  // cycle tops: highest close in each bull window
+  const twins=[["2011-01","2011-12"],["2013-01","2014-03"],["2017-06","2018-03"],["2021-01","2022-01"],["2024-01","2025-12"]];
+  M.tops = twins.filter(okWin).map(([s,e])=>{
+    let ti=-1; m.forEach((r,i)=>{ if (r.key>=s && r.key<=e && (ti<0 || r.c>m[ti].c)) ti=i; });
+    if (ti<0) return null; const pts=[]; for (let j=0;ti+j<n && j<=48;j++) pts.push([j, m[ti+j].c/m[ti].c]);
+    return {label:m[ti].key, i0:ti, pts};
+  }).filter(Boolean);
+  const lastH = new Date(HALVINGS[HALVINGS.length-1].d+"T00:00:00Z").getTime();
+  M.daysSinceHalving = Math.floor((Date.now()-lastH)/864e5);
+}
+const avg = a => a.reduce((s,v)=>s+v,0)/a.length;
+function pearson(x,y){ const n=x.length; if(n<3) return undefined; const mx=avg(x), my=avg(y); let a=0,b=0,c=0; for(let i=0;i<n;i++){ a+=(x[i]-mx)*(y[i]-my); b+=(x[i]-mx)**2; c+=(y[i]-my)**2; } return b&&c ? a/Math.sqrt(b*c) : undefined; }
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ───────── Formatting & colour */
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fmtUsd(v, d){ if (v==null||isNaN(v)) return "—"; const a=Math.abs(v);
+  if (d===undefined) d = a>=1000?0:a>=1?2:4;
+  return "$"+v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtShort(v){ const a=Math.abs(v); if (a>=1e12) return "$"+(v/1e12).toFixed(2)+"T"; if (a>=1e9) return "$"+(v/1e9).toFixed(1)+"B"; if (a>=1e6) return "$"+(v/1e6).toFixed(1)+"M"; if (a>=1e3) return "$"+(v/1e3).toFixed(a>=1e4?0:1)+"k"; if (a>=1) return "$"+v.toFixed(a>=10?0:1); return "$"+v.toPrecision(2); }
+function pct(v,d=1){ return (v>0?"+":"")+(v*100).toFixed(d)+"%"; }
+function fmtX(v){ if (v>=100) return v.toFixed(0)+"×"; if (v>=10) return v.toFixed(1)+"×"; return v.toFixed(2)+"×"; }
+function hexToRgb(h){ h=h.replace("#",""); if(h.length===3) h=h.split("").map(c=>c+c).join(""); const n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+function riskColor(r){
+  const stops=["--r0","--r1","--r2","--r3","--r4","--r5"].map(k=>hexToRgb(css(k)));
+  const p=clamp(r,0,1)*(stops.length-1), i=Math.min(Math.floor(p),stops.length-2), f=p-i;
+  const c=stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+function riskLabel(r){
+  if (r<0.2) return "Very low risk"; if (r<0.4) return "Low risk"; if (r<0.6) return "Neutral";
+  if (r<0.8) return "Elevated risk"; return "High risk";
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ───────── Canvas chart engine */
+function niceTicks(min,max,count=5){
+  const span=max-min, step0=span/count, mag=10**Math.floor(Math.log10(step0)), f=step0/mag;
+  const step=(f<1.5?1:f<3?2:f<7?5:10)*mag; const out=[];
+  for (let v=Math.ceil(min/step)*step; v<=max+1e-9; v+=step) out.push(+v.toFixed(10));
+  return out;
+}
+function logTicks(min,max){
+  const out=[], e0=Math.floor(Math.log10(min)), e1=Math.ceil(Math.log10(max)), span=e1-e0;
+  const mults = span<=2 ? [1,2,5] : [1];
+  const every = span>9 ? 2 : 1;
+  for (let e=e0;e<=e1;e++) for (const k of mults){ const v=k*10**e; if (v>=min&&v<=max && (k!==1 || (e-e0)%every===0)) out.push(v); }
+  return out;
+}
+function drawChart(host, cfg){
+  host.innerHTML = "";
+  const cv = document.createElement("canvas"); host.appendChild(cv);
+  const tip = document.createElement("div"); tip.className="tip"; tip.hidden=true; host.appendChild(tip);
+  let hover = null;
+  function render(){
+    const W = host.clientWidth, H = host.clientHeight; if (!W||!H) return;
+    const dpr = window.devicePixelRatio||1; cv.width=W*dpr; cv.height=H*dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const C = {grid:css("--grid"), muted:css("--muted"), fg:css("--fg"), line:css("--line"), panel:css("--panel"), mono:css("--f-mono")};
+    // ranges
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    cfg.series.forEach(s=>{ (s.pts||[]).forEach(p=>{ if(p[1]==null||!isFinite(p[1])) return; xmin=Math.min(xmin,p[0]); xmax=Math.max(xmax,p[0]); if(!s.noScale){ymin=Math.min(ymin,p[1]); ymax=Math.max(ymax,p[1]);} });
+      (s.lo||[]).forEach(p=>{ if(!s.noScale && p[1]>0){ymin=Math.min(ymin,p[1]);} }); (s.hi||[]).forEach(p=>{ if(!s.noScale){ymax=Math.max(ymax,p[1]);} }); });
+    if (cfg.xmin!==undefined) xmin=cfg.xmin; if (cfg.xmax!==undefined) xmax=cfg.xmax;
+    if (cfg.ymin!==undefined) ymin=cfg.ymin; if (cfg.ymax!==undefined) ymax=cfg.ymax;
+    const log = !!cfg.log;
+    if (log){ ymin=Math.max(ymin,1e-9); const a=Math.log10(ymin), b=Math.log10(ymax), pad=(b-a)*0.06||0.2; ymin=10**(a-pad); ymax=10**(b+pad); }
+    else if (cfg.ymin===undefined || cfg.ymax===undefined){ const pad=(ymax-ymin)*0.08||1; if(cfg.ymin===undefined) ymin-=pad; if(cfg.ymax===undefined) ymax+=pad; }
+    const yt = log ? logTicks(ymin,ymax) : niceTicks(ymin,ymax,H<220?3:5);
+    const yfmt = cfg.yfmt || (v=>v);
+    g.font = `11px ${C.mono}`;
+    const padL = Math.max(...yt.map(v=>g.measureText(yfmt(v)).width))+12, padR=10, padT=10, padB=24;
+    const pw=W-padL-padR, ph=H-padT-padB;
+    const X = v => padL + (v-xmin)/(xmax-xmin||1)*pw;
+    const Y = v => log ? padT + (1-(Math.log10(v)-Math.log10(ymin))/(Math.log10(ymax)-Math.log10(ymin)))*ph : padT + (1-(v-ymin)/(ymax-ymin||1))*ph;
+    // grid
+    g.strokeStyle=C.grid; g.lineWidth=1; g.fillStyle=C.muted; g.textAlign="right"; g.textBaseline="middle";
+    yt.forEach(v=>{ const y=Math.round(Y(v))+.5; g.beginPath(); g.moveTo(padL,y); g.lineTo(W-padR,y); g.stroke(); g.fillText(yfmt(v),padL-6,y); });
+    const xt = cfg.xticks ? cfg.xticks(xmin,xmax,pw) : niceTicks(xmin,xmax,Math.max(3,Math.floor(pw/70)));
+    g.textAlign="center"; g.textBaseline="top";
+    xt.forEach(v=>{ if(v<xmin||v>xmax) return; const x=Math.round(X(v))+.5; g.beginPath(); g.moveTo(x,padT); g.lineTo(x,padT+ph); g.stroke(); g.fillText(cfg.xfmt?cfg.xfmt(v):v, clamp(x,padL+14,W-padR-14), padT+ph+7); });
+    g.save(); g.beginPath(); g.rect(padL,padT,pw,ph); g.clip();
+    // zones
+    (cfg.zones||[]).forEach(z=>{ g.fillStyle=z.color; g.globalAlpha=z.alpha??.1; const y1=Y(z.to), y0=Y(z.from); g.fillRect(padL,Math.min(y0,y1),pw,Math.abs(y0-y1)); g.globalAlpha=1; });
+    // series
+    cfg.series.forEach(s=>{
+      if (s.type==="band"){
+        g.beginPath(); s.hi.forEach((p,i)=>{ const x=X(p[0]),y=Y(p[1]); i?g.lineTo(x,y):g.moveTo(x,y); });
+        for (let i=s.lo.length-1;i>=0;i--){ const p=s.lo[i]; g.lineTo(X(p[0]),Y(p[1])); }
+        g.closePath(); g.fillStyle=s.color; g.globalAlpha=s.alpha??.18; g.fill(); g.globalAlpha=1;
+      } else if (s.type==="bars"){
+        const bw=Math.max(2,pw/s.pts.length*0.7); const base=Y(Math.max(ymin,Math.min(0,ymax)));
+        s.pts.forEach(p=>{ g.fillStyle = s.colorFn?s.colorFn(p):s.color; const y=Y(p[1]); g.fillRect(X(p[0])-bw/2,Math.min(y,base),bw,Math.abs(base-y)||1); });
+      } else if (s.type==="dots"){
+        s.pts.forEach(p=>{ if(p[1]==null) return; g.fillStyle=s.colorFn?s.colorFn(p):s.color; g.beginPath(); g.arc(X(p[0]),Y(p[1]),s.r||2.6,0,7); g.fill(); });
+      } else if (s.type==="area"){
+        const base=Y(s.base??0);
+        g.beginPath(); s.pts.forEach((p,i)=>{ const x=X(p[0]),y=Y(p[1]); i?g.lineTo(x,y):g.moveTo(x,y); });
+        g.lineTo(X(s.pts[s.pts.length-1][0]),base); g.lineTo(X(s.pts[0][0]),base); g.closePath();
+        g.fillStyle=s.color; g.globalAlpha=s.alpha??.2; g.fill(); g.globalAlpha=1;
+        g.beginPath(); s.pts.forEach((p,i)=>{ const x=X(p[0]),y=Y(p[1]); i?g.lineTo(x,y):g.moveTo(x,y); });
+        g.strokeStyle=s.color; g.lineWidth=s.width||1.6; g.stroke();
+      } else {
+        g.beginPath(); let started=false;
+        s.pts.forEach(p=>{ if(p[1]==null||!isFinite(p[1])||(log&&p[1]<=0)){started=false;return;} const x=X(p[0]),y=Y(p[1]); started?g.lineTo(x,y):g.moveTo(x,y); started=true; });
+        g.strokeStyle=s.color; g.lineWidth=s.width||1.6; g.setLineDash(s.dash||[]); g.lineJoin="round"; g.stroke(); g.setLineDash([]);
+      }
+    });
+    (cfg.hlines||[]).forEach(h=>{ const y=Math.round(Y(h.y))+.5; g.strokeStyle=h.color||C.muted; g.setLineDash([4,4]); g.beginPath(); g.moveTo(padL,y); g.lineTo(padL+pw,y); g.stroke(); g.setLineDash([]); });
+    // endpoint
+    if (cfg.endpoint){ const s=cfg.series[cfg.endpoint.series]; const p=s.pts[s.pts.length-1]; if(p){ g.fillStyle=cfg.endpoint.color||C.fg; g.strokeStyle=C.panel; g.lineWidth=2; g.beginPath(); g.arc(X(p[0]),Y(p[1]),4.5,0,7); g.fill(); g.stroke(); } }
+    // hover
+    if (hover && cfg.tooltip){
+      const ref = cfg.series[cfg.hoverSeries||0].pts; let best=null, bd=Infinity;
+      const xv = xmin + (hover.x-padL)/pw*(xmax-xmin);
+      ref.forEach(p=>{ const d=Math.abs(p[0]-xv); if(d<bd){bd=d;best=p;} });
+      if (best){
+        const x=X(best[0]); g.strokeStyle=C.muted; g.lineWidth=1; g.beginPath(); g.moveTo(x,padT); g.lineTo(x,padT+ph); g.stroke();
+        if (best[1]!=null){ g.fillStyle=C.fg; g.beginPath(); g.arc(x,Y(best[1]),3.5,0,7); g.fill(); }
+        tip.innerHTML = cfg.tooltip(best); tip.hidden=false;
+        const tw=tip.offsetWidth; tip.style.left = clamp(x+12+tw>W ? x-12-tw : x+12, 0, Math.max(0,W-tw))+"px"; tip.style.top = padT+4+"px";
+      }
+    } else tip.hidden=true;
+    g.restore();
+  }
+  const move = e=>{ const r=cv.getBoundingClientRect(); hover={x:e.clientX-r.left}; render(); };
+  cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move);
+  cv.addEventListener("pointerleave", ()=>{ hover=null; render(); });
+  host._render = render; render();
+}
+function rerenderAll(){ document.querySelectorAll(".chart, .liq, .card canvas").forEach(h=>h._render && h._render()); }
+let rzT; addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(rerenderAll,120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>renderView());
+new MutationObserver(()=>renderView()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+/* time axis helpers */
+const yearOf = t => new Date(t).getUTCFullYear();
+function yearTicks(min,max,pw){ const y0=yearOf(min)+1, y1=yearOf(max); const span=y1-y0+1; const step = span/(pw/52) > 1 ? Math.ceil(span/(pw/52)) : 1; const out=[]; for(let y=y0;y<=y1;y+=step) out.push(Date.UTC(y,0,1)); return out; }
+const fmtYear = t => "’"+String(yearOf(t)).slice(2);
+const fmtMonth = t => { const d=new Date(t); return MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear(); };
+
+/* ───────── Chart catalog */
+function rangeSlice(){ const n=S.m.length, k={all:n,"8y":96,"4y":48,"2y":24}[S.range]||n; return S.m.slice(Math.max(0,n-k)); }
+const CHARTS = [
+  {id:"risk", group:"Risk", t:"Risk metric", s:"Price coloured by the 0–1 cycle risk score.", log:true, range:true,
+   desc:"Each month is coloured by its risk score: blue is historically cheap relative to trend, red historically stretched. The score compares price with its 12-month average and scales the gap up over time, since each cycle's extremes get smaller. It is normalised over this coin's own history, so younger coins have fewer cycles behind the score.",
+   build(){ const d=rangeSlice().filter(r=>r.risk!==undefined); return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,r.c]),color:css("--faint"),width:1},{type:"dots",pts:d.map(r=>[r.t,r.c,r.risk]),colorFn:p=>riskColor(p[2]),r:3}],
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(r.t)}</b><br><span class="num">${fmtUsd(r.c)}</span><br>Risk <b class="num" style="color:${riskColor(r.risk)}">${r.risk.toFixed(3)}</b>`; }, endpoint:{series:1}}; },
+   legend:()=>`<span><i style="background:linear-gradient(90deg,${css("--r0")},${css("--r2")},${css("--r3")},${css("--r5")})"></i>Risk 0 → 1</span>`},
+  {id:"riskline", group:"Risk", t:"Risk history", s:"The risk score itself over time.", range:true,
+   desc:"The same score as a line. Readings under 0.2 have tended to line up with cycle bottoms, readings over 0.8 with tops. It is a description of where price sits against its own history, not a forecast.",
+   build(){ const d=rangeSlice().filter(r=>r.risk!==undefined); return {ymin:0,ymax:1, yfmt:v=>v.toFixed(1), xticks:yearTicks, xfmt:fmtYear,
+     zones:[{from:0,to:.2,color:css("--r0"),alpha:.14},{from:.8,to:1,color:css("--r5"),alpha:.14}],
+     series:[{pts:d.map(r=>[r.t,r.risk]),color:css("--accent"),width:1.8}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br>Risk <b class="num">${p[1].toFixed(3)}</b>`}; },
+   legend:()=>`<span><i style="background:${css("--r0")}"></i>Under 0.2</span><span><i style="background:${css("--r5")}"></i>Over 0.8</span>`},
+  {id:"logreg", group:"Valuation", t:"Logarithmic regression", s:"Fair-value curve with ±1σ and ±2σ bands.", log:true, range:true,
+   get desc(){ const A=ASSETS[S.coin]; return `A straight line fitted to log price against log time since ${A.originLabel}, using every month from ${A.fitFrom}. The shaded bands sit one and two standard deviations either side of that fair-value line.${ASSETS[S.coin].young?` With only a few years of ${ASSETS[S.coin].sym} history, treat this fit as rough.`:""}`; },
+   build(){ const d=rangeSlice(), s=M.fit.sd, f=(r,k)=>[r.t,r.fair*10**(k*s)];
+     return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.6},
+       {type:"band",hi:d.map(r=>f(r,2)),lo:d.map(r=>f(r,1)),color:css("--r5"),alpha:.16},
+       {type:"band",hi:d.map(r=>f(r,1)),lo:d.map(r=>f(r,-1)),color:css("--r2"),alpha:.14},
+       {type:"band",hi:d.map(r=>f(r,-1)),lo:d.map(r=>f(r,-2)),color:css("--r0"),alpha:.18},
+       {pts:d.map(r=>[r.t,r.fair]),color:css("--accent"),width:1.4,dash:[5,4]}],
+     endpoint:{series:0},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span><br>Fair value <span class="num">${fmtUsd(r.fair)}</span><br>${(r.dev/s).toFixed(2)}σ from fair`; }}; },
+   legend:()=>`<span><i style="background:${css("--fg")}"></i>Price</span><span><i style="background:${css("--accent")}"></i>Fair value</span><span><i style="background:${css("--r5")}"></i>+1σ to +2σ</span><span><i style="background:${css("--r0")}"></i>−1σ to −2σ</span>`},
+  {id:"bmsb", group:"Trend", t:"Bull market support band", s:"Price against its ~20-week SMA and ~21-week EMA.", log:true, range:true, def:"4y",
+   desc:"The classic band uses a 20-week simple and 21-week exponential average. This version approximates it from monthly closes (5-month SMA and EMA, about 21 weeks). Holding above the band has marked healthy uptrends; losing it has marked weak phases.",
+   build(){ const d=rangeSlice().filter(r=>r.sma5); return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{type:"band",hi:d.map(r=>[r.t,Math.max(r.sma5,r.ema5)]),lo:d.map(r=>[r.t,Math.min(r.sma5,r.ema5)]),color:css("--accent"),alpha:.35},
+       {pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.6},
+       {type:"dots",pts:d.map(r=>[r.t,r.c,r.c>=Math.min(r.sma5,r.ema5)]),colorFn:p=>p[2]?css("--up"):css("--down"),r:2.6}],
+     hoverSeries:1, endpoint:{series:1},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span><br>SMA <span class="num">${fmtUsd(r.sma5)}</span> · EMA <span class="num">${fmtUsd(r.ema5)}</span>`; }}; },
+   legend:()=>`<span><i style="background:${css("--accent")}"></i>Band</span><span><i style="background:${css("--up")}"></i>Close above</span><span><i style="background:${css("--down")}"></i>Close below</span>`},
+  {id:"mult", group:"Valuation", t:"12-month multiple", s:"Price divided by its 12-month average.", range:true,
+   desc:"How far price is stretched from its one-year mean. Readings near 0.6 have tended to coincide with deep bear markets; readings above 2.4 with overheated tops.",
+   build(){ const d=rangeSlice().filter(r=>r.sma12); return {log:true, yfmt:v=>v>=1?v.toFixed(0)+"×":v.toFixed(1)+"×", xticks:yearTicks, xfmt:fmtYear,
+     zones:[{from:0.01,to:0.6,color:css("--r0"),alpha:.14},{from:2.4,to:100,color:css("--r5"),alpha:.12}],
+     series:[{pts:d.map(r=>[r.t,r.c/r.sma12]),color:css("--accent"),width:1.7}], hlines:[{y:1}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br>Multiple <b class="num">${p[1].toFixed(2)}×</b>`}; },
+   legend:()=>`<span><i style="background:${css("--r0")}"></i>Under 0.6×</span><span><i style="background:${css("--r5")}"></i>Over 2.4×</span>`},
+  {id:"dd", group:"Risk", t:"Drawdown from ATH", s:"How far each month closed below the prior high.", range:true,
+   desc:"The percentage gap between each monthly close and the highest monthly close before it. Bitcoin's bear markets bottomed between roughly −75% and −85% on this measure; altcoins have usually fallen further.",
+   build(){ const d=rangeSlice(); return {ymax:0.02, yfmt:v=>(v*100).toFixed(0)+"%", xticks:yearTicks, xfmt:fmtYear,
+     series:[{type:"area",pts:d.map(r=>[r.t,r.dd]),color:css("--down"),alpha:.22,base:0}], endpoint:{series:0,color:css("--down")},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br><span class="num">${pct(p[1])}</span> from ATH`}; }},
+  {id:"roi1y", group:"Returns", t:"1-year rolling ROI", s:"Return over the trailing 12 months.", range:true,
+   desc:"What a buyer from exactly one year earlier would be up or down. Peaks have tended to shrink from one cycle to the next.",
+   build(){ const d=rangeSlice().filter(r=>r.roi12!==undefined); return {log:true, yfmt:v=>{const p=(v-1)*100; return (p>0?"+":"")+(Math.abs(p)>=1000?(p/1000).toFixed(0)+"k":p.toFixed(0))+"%";}, xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,1+r.roi12]),color:css("--accent"),width:1.6}], hlines:[{y:1}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br>1Y ROI <b class="num">${pct(p[1]-1,0)}</b>`}; }},
+  {id:"inbtc", group:"Valuation", t:"Priced in BTC", s:"Strength against Bitcoin.", log:true, range:true, altOnly:true,
+   get desc(){ return `${ASSETS[S.coin].sym} divided by the Bitcoin price each month. A rising line means ${ASSETS[S.coin].name} outperformed Bitcoin over that stretch.`; },
+   build(){ const d=rangeSlice().filter(r=>r.inBtc); return {log:S.log, yfmt:v=>v>=0.01?v.toFixed(v>=0.1?2:3):v.toExponential(0), xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,r.inBtc]),color:css("--accent"),width:1.7}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br><span class="num">${p[1].toPrecision(4)} BTC</span>`}; }},
+  {id:"dominance", group:"Market-wide", t:"Bitcoin dominance", s:"Bitcoin's share of total crypto market cap.", global:true,
+   desc:"Bitcoin's market cap as a share of the whole crypto market, at each year end, with today's reading as the last point. Falling dominance has tended to come with altcoin-led phases, rising dominance with risk-off periods when money retreats to Bitcoin.",
+   extra:()=>`<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat" style="cursor:default"><span class="eyebrow">BTC dominance</span><span class="v num">${SENT.dom.btc.toFixed(2)}%</span><span class="d">${domWhen()}</span></div><div class="stat" style="cursor:default"><span class="eyebrow">ETH dominance</span><span class="v num">${SENT.dom.eth.toFixed(2)}%</span><span class="d">${domWhen()}</span></div></div>`,
+   build(){ const pts=[...SENT.domYears.map(([y,v])=>[y,v]),[2026+(9.97/12),SENT.dom.btc]];
+     return {ymin:30,ymax:100, yfmt:v=>v+"%", xmin:2012.6, xmax:2027, xticks:(a,b,pw)=>{const o=[],st=pw<420?2:1;for(let y=2013;y<=2026;y+=st)o.push(y);return o;}, xfmt:v=>"’"+String(Math.round(v)).slice(2),
+     zones:[{from:30,to:50,color:css("--r1"),alpha:.08}],
+     series:[{pts,color:css("--accent"),width:1.8},{type:"dots",pts,color:css("--accent"),r:3.2}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>`<b>${p[0]%1?(S.domLive?"Now · live":"Now · "+SENT.asOf):"End of "+p[0]}</b><br>BTC dominance <b class="num">${p[1]}%</b>`}; },
+   legend:()=>`<span><i style="background:${css("--accent")}"></i>BTC share, year end</span><span><i style="background:${css("--r1")}"></i>Under 50%</span>`},
+  {id:"fng", group:"Market-wide", t:"Fear & Greed Index", s:"Crypto market sentiment, 0 to 100.", global:true,
+   desc:"The alternative.me index blends volatility, momentum and volume, social media, surveys, Bitcoin dominance and search trends into one 0–100 reading. Extreme fear has often lined up with local lows and extreme greed with local highs. The bars show each year's average reading.",
+   extra:()=>fngPanel(),
+   build(){ return {ymin:0,ymax:100, yfmt:v=>v, log:false, xmin:2017.4, xmax:2026.6, xticks:(a,b,pw)=>{const o=[],st=pw<420?2:1;for(let y=2018;y<=2026;y+=st)o.push(y);return o;}, xfmt:v=>"’"+String(v).slice(2),
+     zones:[{from:0,to:25,color:css("--down"),alpha:.1},{from:75,to:100,color:css("--up"),alpha:.1}], hlines:[{y:50}],
+     series:[{type:"bars",pts:SENT.fngYears,colorFn:p=>fngColor(p[1])}],
+     tooltip:p=>`<b>${p[0]} average</b><br><span class="num">${p[1].toFixed(1)}</span> · ${fngLabel(p[1])}`}; },
+   legend:()=>`<span><i style="background:${css("--down")}"></i>Extreme fear under 25</span><span><i style="background:${css("--up")}"></i>Extreme greed over 75</span>`},
+  {id:"riskbtc", group:"Risk", t:"Risk in BTC terms", s:"Cycle risk of the coin priced in Bitcoin.", altOnly:true, range:true,
+   get desc(){ return `The same 0–1 risk score, calculated on ${ASSETS[S.coin].sym}/BTC instead of ${ASSETS[S.coin].sym}/USD. It shows whether the coin is cheap or stretched against Bitcoin itself, which matters if the choice is between holding this coin or holding BTC.`; },
+   build(){ const d=rangeSlice().filter(r=>r.riskBtc!==undefined); return {ymin:0,ymax:1, yfmt:v=>v.toFixed(1), xticks:yearTicks, xfmt:fmtYear,
+     zones:[{from:0,to:.2,color:css("--r0"),alpha:.14},{from:.8,to:1,color:css("--r5"),alpha:.14}],
+     series:[{pts:d.map(r=>[r.t,r.riskBtc]),color:css("--faint"),width:1},{type:"dots",pts:d.map(r=>[r.t,r.riskBtc]),colorFn:p=>riskColor(p[1]),r:3}], hoverSeries:1, endpoint:{series:1},
+     tooltip:p=>`<b>${fmtMonth(p[0])}</b><br>Risk vs BTC <b class="num" style="color:${riskColor(p[1])}">${p[1].toFixed(3)}</b>`}; },
+   legend:()=>`<span><i style="background:linear-gradient(90deg,${css("--r0")},${css("--r2")},${css("--r3")},${css("--r5")})"></i>Risk vs BTC 0 → 1</span>`},
+  {id:"corr", group:"Market-wide", t:"Correlation to BTC", s:"How closely the coin moves with Bitcoin.", altOnly:true, range:true,
+   get desc(){ return `Correlation of monthly returns between ${ASSETS[S.coin].sym} and Bitcoin over rolling 12 and 24-month windows. 1 means they move in lockstep, 0 means no relationship, negative means they tend to move opposite ways.`; },
+   build(){ const d=rangeSlice().filter(r=>r.corr12!==undefined); return {ymin:-1,ymax:1, yfmt:v=>v.toFixed(1), xticks:yearTicks, xfmt:fmtYear, hlines:[{y:0}],
+     zones:[{from:.8,to:1,color:css("--r4"),alpha:.1}],
+     series:[{pts:d.map(r=>[r.t,r.corr12]),color:css("--accent"),width:1.7},{pts:d.filter(r=>r.corr24!==undefined).map(r=>[r.t,r.corr24]),color:css("--r1"),width:1.4,dash:[5,4]}], endpoint:{series:0,color:css("--accent")},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(p[0])}</b><br>12-month <b class="num">${p[1].toFixed(2)}</b>${r&&r.corr24!==undefined?`<br>24-month <span class="num">${r.corr24.toFixed(2)}</span>`:""}`; }}; },
+   legend:()=>`<span><i style="background:${css("--accent")}"></i>12-month</span><span><i style="background:${css("--r1")}"></i>24-month</span><span><i style="background:${css("--r4")}"></i>Over 0.8</span>`},
+  {id:"pi", group:"Trend", t:"Pi Cycle Top", s:"Fast vs slow average crossover that has flagged tops.", log:true, range:true,
+   desc:"The classic Pi Cycle compares the 111-day average with twice the 350-day average. When the fast line crosses above the slow one, Bitcoin has historically been within days of a cycle top. This version approximates both from monthly closes (4-month and 2 × 12-month averages), so treat a cross as a zone, not a date.",
+   build(){ const d=rangeSlice(); return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.4},{pts:d.map(r=>[r.t,r.sma4??null]),color:css("--r2"),width:1.6},{pts:d.map(r=>[r.t,r.piSlow??null]),color:css("--r5"),width:1.6},
+       {type:"dots",pts:d.filter(r=>r.piCross).map(r=>[r.t,r.sma4]),color:css("--h5"),r:6}], endpoint:{series:0},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span>${r.sma4?`<br>Fast <span class="num">${fmtUsd(r.sma4)}</span>`:""}${r.piSlow?`<br>Slow <span class="num">${fmtUsd(r.piSlow)}</span>`:""}${r.piCross?"<br><b>Crossover</b>":""}`; }}; },
+   legend:()=>`<span><i style="background:${css("--r2")}"></i>Fast (≈111-day)</span><span><i style="background:${css("--r5")}"></i>Slow (≈2×350-day)</span><span><i style="background:${css("--h5")}"></i>Cross</span>`},
+  {id:"ma200w", group:"Trend", t:"200-week moving average", s:"The long-term floor of past bear markets.", log:true, range:true,
+   desc:"The average price over roughly the last four years (200 weeks, approximated here as 46 monthly closes). Bitcoin's bear markets have bottomed at or near this line. It needs four years of history, so younger coins show it only from year five.",
+   build(){ const d=rangeSlice(); return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{type:"band",hi:d.filter(r=>r.sma46).map(r=>[r.t,r.sma46*1.0]),lo:d.filter(r=>r.sma46).map(r=>[r.t,r.sma46*0.85]),color:css("--r0"),alpha:.22},
+       {pts:d.map(r=>[r.t,r.sma46??null]),color:css("--r0"),width:1.8},{pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.5}], hoverSeries:2, endpoint:{series:2},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return `<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span>${r.sma46?`<br>200W MA <span class="num">${fmtUsd(r.sma46)}</span> · ${(r.c/r.sma46).toFixed(2)}×`:""}`; }}; },
+   legend:()=>`<span><i style="background:${css("--r0")}"></i>200-week average (shaded to −15%)</span>`},
+  {id:"dma", group:"Trend", t:"Daily moving averages", s:"Price against its 50, 100 and 200-day averages.",
+   desc:"The three averages most traders watch on the daily chart, over the last year. They're built from CoinGecko's one-year price history (roughly one price every three days), so they track the exchange versions closely but aren't tick-exact. The 200-day only appears once there are 200 days of data in the window.",
+   build(){ const d=dmaSeries(S.coin); if(!d) return null; const col=dmaCols();
+     return {yfmt:fmtShort, xfmt:t=>{const x=new Date(t);return MONTHS[x.getUTCMonth()]+" "+String(x.getUTCFullYear()).slice(2);}, xticks:(a,b,pw)=>{const o=[];const n=Math.max(2,Math.floor(pw/70));for(let i=0;i<=n;i++)o.push(a+(b-a)*i/n);return o;},
+     series:[{pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.5},
+       ...DMA_KEYS.map(([k],i)=>DMAON[k]?{pts:d.map(r=>[r.t,r[k]??null]),color:col[i],width:k==="d200"?2:1.6}:null).filter(Boolean)],
+     endpoint:{series:0},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); const line=(k,l,c)=>r[k]&&DMAON[k]?`<br><span style="color:${c}">●</span> ${l} <span class="num">${fmtUsd(r[k])}</span> · ${pct(r.c/r[k]-1,1)}`:"";
+       return `<b>${new Date(r.t).toUTCString().slice(5,16)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span>${line("d50","50D",col[0])}${line("d100","100D",col[1])}${line("d200","200D",col[2])}`; }}; }},
+  {id:"wma", group:"Trend", t:"Weekly moving averages", s:"Price against its 21, 50, 100 and 200-week and 200-day averages.", log:true, range:true, def:"8y",
+   desc:"Long-term averages traders watch on the weekly chart, plus the 200-day (red), which sits between the 21 and 50-week at about 28½ weeks, shown here over the coin's full history. The 21-week tracks the bull-market trend, the 50-week the one-year trend, the 100-week the two-year trend and the 200-week the full four-year cycle. They are built from monthly closes (1 week = 12⁄52 of a month), so they track the weekly versions closely but turn a little later.",
+   build(){ const d=rangeSlice(); const col=wmaCols();
+     return {log:S.log, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+     series:[{pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.5},
+       ...MA_KEYS.map(([k],i)=>MAON[k]?{pts:d.map(r=>[r.t,r[k]??null]),color:col[i],width:k==="ma200"?1.8:1.6}:null).filter(Boolean)],
+     endpoint:{series:0},
+     tooltip:p=>{ const r=d.find(q=>q.t===p[0]); const line=(k,l,c)=>r[k]&&MAON[k]?`<br><span style="color:${c}">●</span> ${l} <span class="num">${fmtUsd(r[k])}</span> · ${(r.c/r[k]).toFixed(2)}×`:"";
+       return `<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span>${MA_KEYS.map(([k,l])=>line(k,l,maColOf(k))).join("")}`; }}; },
+   legend:()=>{ const c=wmaCols(); return `<span><i style="background:${css("--fg")}"></i>Price</span><span><i style="background:${c[0]}"></i>21W</span><span><i style="background:${c[1]}"></i>50W</span><span><i style="background:${c[2]}"></i>100W</span><span><i style="background:${c[3]}"></i>200W</span>`; }},
+  {id:"zones", group:"Valuation", t:"Value zones & targets", s:"Accumulation zone and next-cycle scenarios.", range:true, def:"4y",
+   get desc(){ const o=outlookData(); return `The blue band is the accumulation zone: prices where ${ASSETS[S.coin].sym}'s cycle risk would read 0.15–0.30 today. The dashed lines and dots mark the bull-run scenarios out to a possible next peak in late 2029: ${o.scen.map(x=>x.k.toLowerCase()+" "+fmtUsd(x.p)).join(", ")}. "Diminishing returns" takes the last peak and adds half of the previous peak-to-peak gain (in log terms); "repeat of last rally, damped" applies last cycle's low-to-high multiple, scaled down by a quarter, to the latest cycle low.`; },
+   build(){ return zonesCfg(rangeSlice()); }, legend:()=>zonesLegend()},
+  {id:"yearly", group:"Returns", t:"Yearly returns", s:"Calendar-year performance.",
+   desc:"December close against the previous December close. The running year uses the latest close.",
+   build(){ const ys=yearly(); return {yfmt:v=>(v*100).toFixed(0)+"%", xfmt:v=>"’"+String(v).slice(2), xticks:(a,b,pw)=>{const o=[];const st=pw<420?2:1; for(let y=Math.ceil(a);y<=b;y+=st)o.push(y);return o;},
+     log:false, xmin:ys[0].y-.6, xmax:ys[ys.length-1].y+.6,
+     series:[{type:"bars",pts:ys.map(q=>[q.y,q.r]),colorFn:p=>p[1]>=0?css("--up"):css("--down")}],
+     tooltip:p=>`<b>${p[0]}</b><br><span class="num">${pct(p[1],0)}</span>`}; }},
+];
+function fngPanel(){
+  const F=SENT.fng, rows=[["Yesterday",F.yesterday],["Last week",F.week],["Last month",F.month]];
+  return `<div class="panel" style="display:grid;gap:12px">
+    <div class="risk-row"><div class="risk-val num" style="color:${fngColor(F.now)}">${F.now}</div><span class="risk-tag"><i style="background:${fngColor(F.now)}"></i>${fngLabel(F.now)}</span></div>
+    <div class="gauge fng" role="img" aria-label="Fear and greed ${F.now} of 100"><div class="mk" style="left:${F.now}%"></div></div>
+    <div class="gauge-l"><span>0 · extreme fear</span><span>50</span><span>extreme greed · 100</span></div>
+    <div class="cmp">${rows.map(([k,v])=>`<div><span class="eyebrow">${k}</span><span class="num" style="color:${fngColor(v)}">${v}</span><span class="small muted">${fngLabel(v)}</span></div>`).join("")}</div>
+    <p class="small muted">Reading for ${SENT.asOf}.</p></div>`;
+}
+const DMA_KEYS=[["d50","50D"],["d100","100D"],["d200","200D"]];
+let DMAON={d50:true,d100:true,d200:true};
+try { const v=JSON.parse(localStorage.getItem("cyclescope.dmaon")||"null"); if (v) Object.assign(DMAON,v); } catch(e){}
+function saveDmaOn(){ try{ localStorage.setItem("cyclescope.dmaon",JSON.stringify(DMAON)); }catch(e){} }
+function dmaCols(){ return [css("--r2"),css("--r1"),css("--r5")]; }
+const MA_INFO = {
+  ma200d:{name:"200-day", span:"about 6½ months (≈28½ weeks)", what:"The classic line between bull and bear markets. On this chart it's built from monthly closes so it covers the coin's whole history; the Daily moving averages panel has the day-by-day version for the last year.",
+         above:"Long-term uptrend. Historically most of a bull market's gains happen while price stays above it.", below:"Long-term downtrend. Rallies into it often get sold; a clean reclaim and hold above it is one of the most widely watched recovery signals."},
+  d50:  {name:"50-day", span:"about 2½ months", what:"The most-watched short-term trend line. Fast enough to react within weeks.",
+         above:"Short-term uptrend. Pullbacks to it are often bought.", below:"Short-term momentum has faded. Bounces often stall at it, so it turns from support into resistance."},
+  d100: {name:"100-day", span:"about 3 months", what:"The medium-term trend, between the fast 50-day and the slow 200-day. Often the level where a normal dip ends.",
+         above:"Medium-term trend intact. A pullback that holds here is still a normal correction.", below:"The pullback has gone deeper than a routine dip; the medium-term trend has turned down."},
+  d200: {name:"200-day", span:"about 6½ months (≈28 weeks)", what:"The classic line between bull and bear markets, watched in stocks and crypto alike. Many funds and traders only buy above it.",
+         above:"Long-term uptrend. Historically most of a bull market's gains happen while price stays above it.", below:"Long-term downtrend. Rallies into it often get sold; a clean reclaim and hold above it is one of the most widely watched recovery signals."},
+  ma21: {name:"21-week", span:"about 5 months", what:"With the bull market support band, the line Bitcoin's bull markets have ridden.",
+         above:"Bull-market trend intact; it has acted as support on corrections.", below:"Bull trend broken. In past cycles a lasting break marked either a deep correction or the start of a bear market."},
+  ma50: {name:"50-week", span:"about 1 year", what:"The one-year trend. Close cousin of the 200-day, but slower.",
+         above:"Price above its yearly average: the norm in bull markets.", below:"Price below its yearly average: typical of bear markets. Reclaiming it has often confirmed a recovery."},
+  ma100:{name:"100-week", span:"about 2 years", what:"Half a cycle. A deeper support level in bear markets.",
+         above:"Holding above it in a correction keeps the bigger cycle intact.", below:"A deep bear phase; past bottoms often formed between the 100 and 200-week averages."},
+  ma200:{name:"200-week", span:"about 4 years, a full cycle", what:"The long-term floor. Bitcoin's bear markets have bottomed at or near it.",
+         above:"Normal for most of a cycle.", below:"Rare for Bitcoin, and historically a generational buying zone. Altcoins drop below it more often and can stay there for long periods."},
+};
+function maExplain(keys, lastPrice, vals){
+  return `<details class="why"><summary>What each average means, and above vs below</summary><div class="maex">${keys.map(k=>{ const i=MA_INFO[k], v=vals[k], up=v?lastPrice>=v:null;
+    return `<div><h4>${i.name} <span class="muted">· ${i.span}</span>${up===null?"":`<span class="chip ${up?"good":"bad"}">${up?"Above now":"Below now"}</span>`}</h4><p>${i.what}</p>
+      <p class="${up===true?"hl":""}"><b class="up">Above:</b> ${i.above}</p><p class="${up===false?"hl":""}"><b class="down">Below:</b> ${i.below}</p></div>`; }).join("")}
+    ${keys.includes("d50")?`<div><h4>Golden cross &amp; death cross</h4><p>When the 50-day crosses above the 200-day it's called a golden cross and has marked new uptrends; crossing below is a death cross. Both are slow, so they often confirm a move that is already well underway.</p></div>`:""}
+    <div><h4>How to use them together</h4><p>Above all of them is the strongest trend; below all of them the weakest. When short averages are below but long ones above, it's usually a pullback inside a bigger uptrend. Averages show trend, not value, so pair them with the risk score.</p></div></div></details>`;
+}
+function dmaSeries(coin){
+  const p=S.raw365&&S.raw365[coin]; if(!p||p.length<20) return null;
+  const pts=p.slice(); const lv=S.liveMap[coin]; if (lv && lv.ts>pts[pts.length-1][0]+36e5) pts.push([lv.ts,lv.price]);
+  const start=pts[0][0];
+  return pts.map(([t,c],i)=>{ const o={t,c}; for (const N of [50,100,200]){ const from=t-N*864e5; if (from<start-2*864e5){ continue; }
+      let sum=0,k=0; for (let j=i;j>=0&&pts[j][0]>=from;j--){ sum+=pts[j][1]; k++; } o["d"+N]=sum/k; }
+    return o; });
+}
+function dmaLast(coin){ const d=dmaSeries(coin); if(!d) return null; const L=d[d.length-1]; const P=d.find((x,i)=>i>0 && x.d50&&x.d200 && d[i-1].d50&&d[i-1].d200 && (x.d50>=x.d200)!==(d[i-1].d50>=d[i-1].d200) && i===d.length-1);
+  // most recent cross within the window
+  let cross=null; for (let i=d.length-1;i>0;i--){ const a=d[i], b=d[i-1]; if (a.d50&&a.d200&&b.d50&&b.d200 && (a.d50>=a.d200)!==(b.d50>=b.d200)){ cross={t:a.t, golden:a.d50>=a.d200}; break; } }
+  return {...L, cross}; }
+function dmaPanel(){
+  const A=ASSETS[S.coin], L=dmaLast(S.coin), c=dmaCols();
+  if (!L) return `<div class="panel" style="display:grid;gap:10px"><div class="sec-h"><h2>Daily moving averages</h2></div>
+    <p class="small muted">${!MCP?"The 50, 100 and 200-day averages need live price history from your CoinGecko connector, which isn't available in this view.":S.src.gecko==="error"?"Couldn't load daily history from CoinGecko. Reopen the app to retry.":"Loading a year of daily prices from CoinGecko…"}</p>
+    ${maExplain(["d50","d100","d200"], 0, {})}</div>`;
+  const rows=DMA_KEYS.map(([k],i)=>[MA_INFO[k].name,k,c[i]]);
+  const have=rows.filter(([,k])=>L[k]).length, above=rows.filter(([,k])=>L[k]&&L.c>=L[k]).length;
+  const gc = L.d50&&L.d200 ? (L.d50>=L.d200) : null;
+  const crossTxt = gc===null?"":`50-day is ${gc?"above":"below"} the 200-day (${gc?"golden-cross":"death-cross"} side)${L.cross?`, crossed on ${new Date(L.cross.t).toUTCString().slice(5,16)}`:""}.`;
+  return `<div class="panel" style="display:grid;gap:10px">
+    <div class="sec-h"><h2>Daily moving averages</h2><button class="link" data-open="dma">Open chart</button></div>
+    <div class="marows">${rows.map(([l,k,col])=>{ const v=L[k]; if(!v) return `<div><span><i style="background:${col}"></i>${l}</span><b class="num muted">–</b><span class="small muted">Needs more history</span></div>`;
+      const up=L.c>=v; return `<div><span><i style="background:${col}"></i>${l}</span><b class="num">${fmtUsd(v)}</b><span class="chip ${up?"good":"bad"}">${up?"Above":"Below"} · ${pct(L.c/v-1,0)}</span></div>`; }).join("")}</div>
+    <p class="small muted">Price is above ${above} of ${have}. ${crossTxt} ${L.d200?(L.c>=L.d200?"Above the 200-day: the long-term trend is up.":"Below the 200-day: the long-term trend is down until price reclaims it."):""}</p>
+    ${maExplain(["d50","d100","d200"], L.c, L)}
+  </div>`;
+}
+function maColOf(k){ return css({ma21:"--r3",ma200d:"--r5",ma50:"--r4",ma100:"--r1",ma200:"--r0"}[k]); }
+function wmaCols(){ return MA_KEYS.map(([k])=>maColOf(k)); }
+function wmaPanel(){
+  const L=M.last;
+  const rows=[["21-week","ma21"],["200-day","ma200d"],["50-week","ma50"],["100-week","ma100"],["200-week","ma200"]].map(([l,k])=>[l,k,maColOf(k)]);
+  const above=rows.filter(([,k])=>L[k]&&L.c>=L[k]).length, have=rows.filter(([,k])=>L[k]).length;
+  return `<div class="panel" style="display:grid;gap:10px">
+    <div class="sec-h"><h2>Weekly moving averages</h2><button class="link" data-open="wma">Open chart</button></div>
+    <div class="marows">${rows.map(([l,k,col])=>{ const v=L[k]; if(!v) return `<div><span><i style="background:${col}"></i>${l}</span><b class="num muted">–</b><span class="small muted">Not enough history</span></div>`;
+      const up=L.c>=v; return `<div><span><i style="background:${col}"></i>${l}</span><b class="num">${fmtUsd(v)}</b><span class="chip ${up?"good":"bad"}">${up?"Above":"Below"} · ${pct(L.c/v-1,0)}</span></div>`; }).join("")}</div>
+    ${maExplain(["ma21","ma200d","ma50","ma100","ma200"], L.c, L)}
+    <p class="small muted">Price is above ${above} of ${have}. ${above===have&&have?"All averages are below price, the strongest trend setup.":above===0?"Price is below every average, a bear-market setup.":L.ma21&&L.c<L.ma21&&L.ma200&&L.c>L.ma200?"Below the short averages but above the 200-week: a pullback inside the long-term uptrend.":"A mixed picture: short and long-term trends disagree."}</p>
+  </div>`;
+}
+/* ───────── Outlook: trend call, value read, accumulation zone, bull-run scenarios.
+   All descriptive, from the coin's own history; not predictions or advice. */
+const NEXT_PEAK = Date.UTC(2029,9,31); // ~18 months after the next halving (est. Apr 2028), if the 4-year rhythm holds
+function priceAtRisk(R){
+  const m=S.m, i=m.length-1; if (i<11 || !M.riskNorm) return null;
+  const {lo,hi,k}=M.riskNorm, S11=m.slice(i-11,i).reduce((s,q)=>s+q.c,0), w=Math.pow(i+1,k), target=lo+R*(hi-lo);
+  const f=P=>Math.log(P/((S11+P)/12))*w;
+  if (target>=Math.log(12)*w) return null;
+  let a=m[i].c*1e-6, b=m[i].c*1e4; for (let it=0;it<90;it++){ const mid=Math.sqrt(a*b); if (f(mid)<target) a=mid; else b=mid; }
+  return Math.sqrt(a*b);
+}
+function trendSignal(){
+  const L=M.last, m=S.m, n=m.length, items=[];
+  const add=(label,val,detail)=>items.push({label,val,detail});
+  if (L.ma21) add("Price vs 21-week average", L.c>=L.ma21?1:-1, pct(L.c/L.ma21-1,0));
+  if (L.ma50) add("Price vs 50-week average", L.c>=L.ma50?1:-1, pct(L.c/L.ma50-1,0));
+  if (L.ma200) add("Price vs 200-week average", L.c>=L.ma200?1:-1, pct(L.c/L.ma200-1,0));
+  if (L.ma21&&L.ma50) add("21-week vs 50-week average", L.ma21>=L.ma50?1:-1, L.ma21>=L.ma50?"21W on top":"21W below");
+  if (L.sma5){ const bl=Math.min(L.sma5,L.ema5), bh=Math.max(L.sma5,L.ema5); add("Bull market support band", L.c>bh?1:L.c<bl?-1:0, L.c>bh?"Above":L.c<bl?"Below":"Inside"); }
+  const D=dmaLast(S.coin);
+  if (D&&D.d200) add("Price vs 200-day average", D.c>=D.d200?1:-1, pct(D.c/D.d200-1,0));
+  if (D&&D.d50&&D.d200) add("50-day vs 200-day average", D.d50>=D.d200?1:-1, D.d50>=D.d200?"Golden side":"Death side");
+  if (D&&D.d50) add("Price vs 50-day average", D.c>=D.d50?1:-1, pct(D.c/D.d50-1,0));
+  const mr=rsi(m.map(r=>r.c)); if (mr!==undefined) add("Monthly RSI", mr>55?1:mr<45?-1:0, mr.toFixed(0));
+  const dc=S.candles[S.coin+"1D"], dr=dc?rsi(dc.map(x=>x.c)):undefined; if (dr!==undefined) add("Daily RSI", dr>55?1:dr<45?-1:0, dr.toFixed(0));
+  if (n>4){ const r3=L.c/m[n-4].c-1; add("3-month momentum", r3>0.05?1:r3<-0.05?-1:0, pct(r3,0)); }
+  if (L.roi12!==undefined) add("1-year return", L.roi12>0?1:-1, pct(L.roi12,0));
+  const score=items.reduce((s,x)=>s+x.val,0)/Math.max(1,items.length);
+  return {items, score, label: score>=0.3?"Bullish":score<=-0.3?"Bearish":"Neutral", up:items.filter(x=>x.val>0).length, down:items.filter(x=>x.val<0).length};
+}
+const SIG_MEAN = {
+  "Price vs 21-week average":["Bull-market trend line is holding.","Below the line bull markets ride: a correction or bear phase."],
+  "Price vs 50-week average":["Above its one-year average, the norm in uptrends.","Below its one-year average, typical of bear markets."],
+  "Price vs 200-week average":["Above the four-year floor.","Below the four-year floor: deep bear territory, rare for Bitcoin."],
+  "21-week vs 50-week average":["Short trend above the yearly trend: momentum is up.","Short trend below the yearly trend: momentum is down."],
+  "Bull market support band":["Above the support band: healthy bull-market structure.","Below the support band: bull structure lost."],
+  "Price vs 200-day average":["Above the classic bull/bear line.","Below the classic bull/bear line: long-term downtrend."],
+  "50-day vs 200-day average":["Golden-cross side: medium trend above long trend.","Death-cross side: medium trend below long trend."],
+  "Price vs 50-day average":["Short-term uptrend.","Short-term momentum has faded."],
+  "Monthly RSI":["Monthly momentum above 55: buyers in control.","Monthly momentum below 45: sellers in control."],
+  "Daily RSI":["Daily momentum above 55.","Daily momentum below 45."],
+  "3-month momentum":["Up more than 5% over 3 months.","Down more than 5% over 3 months."],
+  "1-year return":["Higher than a year ago.","Lower than a year ago."]
+};
+const SIG_FLAT = {"Bull market support band":"Inside the band: undecided, the band is being tested.","Monthly RSI":"Momentum between 45 and 55: no clear side.","Daily RSI":"Momentum between 45 and 55: no clear side.","3-month momentum":"Roughly flat over 3 months."};
+function valueLabel(r){ return r<0.3?"Cheap":r<0.6?"Fair":r<0.8?"Elevated":"Expensive"; }
+function setupText(r,t){
+  const lowV=r<0.45, highV=r>=0.7;
+  if (lowV && t==="Bearish") return "Value zone, but the trend is still down. Historically this is where patient, staged buying happened, with the bottom only clear in hindsight.";
+  if (lowV) return "Value with an improving trend. Historically one of the more favourable long-term setups.";
+  if (highV && t==="Bullish") return "Late-stage strength. Historically a time when holders took some profit rather than added.";
+  if (highV) return "Stretched and losing momentum. Historically the riskiest place to buy.";
+  if (t==="Bullish") return "Healthy uptrend at a fair valuation.";
+  if (t==="Bearish") return "Downtrend at a fair valuation: no clear edge for new buying yet.";
+  return "Mid-cycle with mixed signals: no strong edge either way.";
+}
+function btcNextMultiple(){ const save=S.coin; if (save==="BTC") return 1; S.coin="BTC"; compute(); const t=M.tops.map(x=>S.m[x.i0].c); S.coin=save; compute(); return t.length>1?Math.sqrt(t[t.length-1]/t[t.length-2]):1.3; }
+let OL_CACHE={}; function outlookData(){ const key=S.coin+"|"+M.last.c; if (OL_CACHE.key===key) return OL_CACHE.v; const v=outlookData0(); OL_CACHE={key,v}; return v; }
+function outlookData0(){
+  const A=ASSETS[S.coin], L=M.last, sd=M.fit.sd;
+  const m=S.m, tops=M.tops.map(t=>({p:m[t.i0].c,i:t.i0})), lows=M.bottoms.map(b=>({p:m[b.i0].c,i:b.i0}));
+  const lt=tops[tops.length-1], pt=tops[tops.length-2];
+  const dim = lt ? (pt ? lt.p*Math.sqrt(lt.p/pt.p) : lt.p*btcNextMultiple()) : null;
+  const lowBefore = lt ? lows.filter(l=>l.i<lt.i).pop() : null, lowAfter = lt ? lows.filter(l=>l.i>lt.i).pop() : null;
+  const rally = lt && lowBefore ? Math.pow(lt.p/lowBefore.p, 0.75)*(lowAfter?lowAfter.p:L.c) : null;
+  const scen=[{k:"Back to the prior high", p:L.ath, note:"Retest of the highest monthly close"},
+              dim?{k:"Diminishing returns", p:dim, note: pt?"Last peak × half its previous peak-to-peak gain":"Prior peak × Bitcoin's expected next-cycle gain"}:null,
+              rally?{k:"Repeat of last rally, damped", p:rally, note:"Last cycle's low-to-high multiple, scaled down for diminishing returns, from the latest low"}:null]
+             .filter(Boolean).sort((a,b)=>a.p-b.p);
+  const fairT=0;
+  const lo=priceAtRisk(0.15), hi=priceAtRisk(0.30);
+  const pos = lo&&hi ? (L.c<lo?"below":L.c>hi?"above":"inside") : null;
+  const levels=[["Regression −1σ", L.fair*10**(-sd)],["Regression −2σ", L.fair*10**(-2*sd)]]; if (L.ma200) levels.unshift(["200-week average", L.ma200]);
+  return {tgt:NEXT_PEAK, scen, acc:{lo,hi,pos}, levels, weakFit: M.fit.b<0.5 || !!A.young || tops.length<2};
+}
+function zonesCfg(d){
+  const A=ASSETS[S.coin], sd=M.fit.sd, o=outlookData(), L=M.last;
+  const sc=scenCols();
+  return {log:true, yfmt:fmtShort, xticks:yearTicks, xfmt:fmtYear,
+    zones: o.acc.lo&&o.acc.hi ? [{from:o.acc.lo,to:o.acc.hi,color:css("--r0"),alpha:.22}] : [],
+    series:[
+      {pts:d.map(r=>[r.t,r.c]),color:css("--fg"),width:1.6},
+      {pts:d.map(r=>[r.t,r.ma200??null]),color:css("--r0"),width:1.2,dash:[2,3]},
+      ...o.scen.map((x,i)=>({pts:[[L.t,x.p],[o.tgt,x.p]],color:sc[i],width:1.3,dash:[5,4]})),
+      {type:"dots",pts:o.scen.map((x,i)=>[o.tgt,x.p,i]),colorFn:p=>sc[p[2]],r:5.5}],
+    hoverSeries:0, endpoint:{series:0},
+    tooltip:p=>{ const r=d.find(q=>q.t===p[0]); return r?`<b>${fmtMonth(r.t)}</b><br>Price <span class="num">${fmtUsd(r.c)}</span>${r.risk!==undefined?`<br>Risk <span class="num" style="color:${riskColor(r.risk)}">${r.risk.toFixed(2)}</span>`:""}`:""; }};
+}
+function scenCols(){ return [css("--r2"),css("--r4"),css("--r5")]; }
+function zonesLegend(){ const o=outlookData(), c=scenCols(); return `<span><i style="background:${css("--r0")};height:8px;opacity:.5"></i>Accumulation zone</span><span><i style="background:${css("--r0")}"></i>200W avg</span>${o.scen.map((x,i)=>`<span><i style="background:${c[i]}"></i>${x.k}</span>`).join("")}`; }
+function outlookPanel(){
+  const A=ASSETS[S.coin], L=M.last, t=trendSignal(), o=outlookData(), r=L.risk;
+  const tcls=t.label==="Bullish"?"good":t.label==="Bearish"?"bad":"mid";
+  const accTxt = o.acc.lo&&o.acc.hi ? `${fmtUsd(o.acc.lo)} – ${fmtUsd(o.acc.hi)}` : "–";
+  const posTxt = o.acc.pos==="inside" ? "Price is inside this zone now." : o.acc.pos==="above" ? `Price is ${pct(L.c/o.acc.hi-1,0)} above the top of the zone.` : o.acc.pos==="below" ? "Price is below the zone (deeper than past value levels)." : "";
+  return `<div class="panel outlook">
+    <div class="sec-h"><span class="eyebrow">${A.name} outlook</span><button class="link" data-open="zones">Open chart</button></div>
+    <div class="ol-top">
+      <div class="sig ${tcls}"><span class="eyebrow">Trend</span><b>${t.label}</b><span class="small">${t.up} bullish · ${t.down} bearish of ${t.items.length} signals</span></div>
+      <div class="sig"><span class="eyebrow">Value</span><b style="color:${riskColor(r)}">${valueLabel(r)}</b><span class="small">Cycle risk ${r.toFixed(2)}</span></div>
+    </div>
+    <div class="setup"><span class="eyebrow">Long-term setup</span><p>${setupText(r,t.label)}</p></div>
+    <details class="why"><summary>What's behind the trend call</summary><div class="check sigs">${t.items.map(x=>`<div class="${x.val>0?"pos":x.val<0?"on":""}"><i>${x.val>0?"▲":x.val<0?"▼":"■"}</i><span>${x.label}<small>${x.val>0?(SIG_MEAN[x.label]||[])[0]||"":x.val<0?(SIG_MEAN[x.label]||[])[1]||"":SIG_FLAT[x.label]||""}</small></span><b class="num">${x.detail}</b></div>`).join("")}</div></details>
+    <div class="ol-grid">
+      <div><h4>Accumulation zone</h4><b class="num big">${accTxt}</b><p class="small muted">Prices where this coin's cycle risk would read 0.15–0.30 today, the range where past cycles bottomed. ${posTxt}</p>
+        <div class="lv">${o.levels.map(([k,v])=>`<div><span>${k}</span><b class="num">${fmtUsd(v)}</b></div>`).join("")}</div></div>
+      <div><h4>Next bull-run scenarios</h4><p class="small muted">Possible peak levels if the 4-year rhythm holds (next peak around late 2029), from ${A.sym}'s own past cycles with each cycle's gains shrinking.</p>
+        <div class="lv">${o.scen.map((x,i)=>`<div title="${esc(x.note)}"><span><i style="background:${scenCols()[i]}"></i>${x.k}</span><b class="num">${fmtUsd(x.p)} <span class="small ${x.p>=L.c?"up":"down"}">${x.p>=L.c?fmtX(x.p/L.c):pct(x.p/L.c-1,0)}</span></b></div>`).join("")}</div></div>
+    </div>
+    <div class="chart" id="ovZones"></div>
+    <div class="legend">${zonesLegend()}</div>
+    <p class="small muted">Model levels from ${A.sym}'s own price history, not predictions or financial advice. Cycles don't have to repeat, and altcoins often fall short of past highs.${o.weakFit?" This coin's history is short or its trend fit is weak, so treat these levels as rough.":""}</p>
+  </div>`;
+}
+function yearly(){ const m=S.m, out=[]; for (let y=m[0].y+1;y<=M.last.y;y++){ const e=[...m].reverse().find(r=>r.y===y), s=m.find(r=>r.y===y-1&&r.mo===11); if(e&&s) out.push({y,r:e.c/s.c-1}); } return out; }
+
+
+/* ───────── Chart guides: what you're looking at, what to watch, and how investors and traders commonly use it.
+   Educational framing only; "now" lines are computed from the live numbers. */
+const lvl = v => v<0.2?"very low":v<0.4?"low":v<0.6?"mid-range":v<0.8?"elevated":"high";
+const GUIDES = {
+  risk: {
+    look:"Every dot is one monthly close. Its colour is the risk score for that month: blue means price was cheap against its own one-year trend, red means it was stretched far above it.",
+    watch:["Clusters of blue dots: past ones formed near cycle bottoms.","Runs of orange and red: past ones formed near cycle tops.","How fast colours change. A jump from green to red in a few months means the market is overheating quickly."],
+    investor:"Long-term buyers often scale in more when dots are blue and scale back or take some profit as they turn orange and red, instead of trying to pick one perfect day.",
+    trader:"Treat it as background. In blue zones, dips have historically been bought; in red zones, rallies have been sold harder. It moves monthly, so it won't time an entry by itself.",
+    now:()=>`${ASSETS[S.coin].sym} sits at ${M.last.risk.toFixed(2)}, which is ${lvl(M.last.risk)} on its own history (last month ${M.prev.risk.toFixed(2)}).`},
+  riskline: {
+    look:"The risk score from 0 to 1 as a single line. The blue band at the bottom is under 0.2, the red band at the top is over 0.8.",
+    watch:["Time spent in the bottom band: long stays there have been where bear markets ended.","Pushes into the top band, and whether each cycle's peak is lower than the last.","Direction: a score rising from a low base often marks an early uptrend."],
+    investor:"Useful for pacing a regular buy plan: buy more when it's low, less when it's high. It is a guide to value, not a promise of what comes next.",
+    trader:"Turns in this line are slow but meaningful. A cross back above 0.5 or a drop below it has often lined up with a change in the bigger trend.",
+    now:()=>`The score is ${M.last.risk.toFixed(3)} and ${M.last.risk>=M.prev.risk?"rising":"falling"} versus last month.`},
+  logreg: {
+    look:"The dashed line is a long-term 'fair value' trend fitted to the whole price history on a log scale. The shaded bands sit 1 and 2 standard deviations above and below it.",
+    watch:["Whether price is above or below the dashed line.","Touches of the top band: past ones were blow-off tops.","Touches of the bottom band: past ones were capitulation lows.","Whether each cycle's peak reaches a lower band than the one before (diminishing returns)."],
+    investor:"Price well below fair value has historically been a better long-term entry than price well above it. The bands show how stretched things are in either direction.",
+    trader:"Bands give rough upper and lower targets for a whole cycle, not for this week. They are wide, so use shorter timeframes for actual entries and stops.",
+    now:()=>{ const sig=M.last.dev/M.fit.sd; const g=M.last.c/M.last.fair-1; return `Price is ${Math.abs(g*100).toFixed(0)}% ${g<0?"below":"above"} fair value (${fmtUsd(M.last.fair)}), about ${sig>=0?"+":""}${sig.toFixed(2)}σ.`; }},
+  bmsb: {
+    look:"The shaded band is built from two medium-term averages (about 20 and 21 weeks). Green dots closed above the band, red dots below it.",
+    watch:["Monthly closes above vs below the band.","The band acting as a floor on dips in a bull market.","The band acting as a ceiling on bounces in a bear market."],
+    investor:"Holding above the band has marked healthy uptrends. Losing it for several months has marked the start of bear markets, a cue to be more patient with new buys.",
+    trader:"A classic trend filter: many traders only look for longs while price holds above it and treat a reclaim or rejection of the band as a key signal.",
+    now:()=>{ const lo=Math.min(M.last.sma5,M.last.ema5), hi=Math.max(M.last.sma5,M.last.ema5); return M.last.c>=lo?`Price is above the band (${fmtUsd(lo)}–${fmtUsd(hi)}), which has been the healthier side.`:`Price is below the band (${fmtUsd(lo)}–${fmtUsd(hi)}); reclaiming it would be the first sign of strength.`; }},
+  mult: {
+    look:"Price divided by its own 12-month average. 1× means price equals its yearly average. The blue zone is under 0.6×, the red zone over 2.4×.",
+    watch:["Readings under 0.6×: rare, and they came near major lows.","Readings over 2.4×: they came near euphoric tops.","Whether it holds above 1× during pullbacks."],
+    investor:"A quick sanity check on how far price has run from a year ago. Buying near or under 1× has historically carried less risk than buying above 2×.",
+    trader:"Extremes on either side tend to mean-revert, so they warn when a move is getting crowded rather than marking an exact turn.",
+    now:()=>`Price is ${(M.last.c/M.last.sma12).toFixed(2)}× its 12-month average of ${fmtUsd(M.last.sma12)}.`},
+  dd: {
+    look:"How far each monthly close sat below the highest close before it. 0% means a new all-time high.",
+    watch:["How deep the current drop is compared with past bear markets.","Whether drawdowns are getting shallower each cycle.","A return towards 0%, which means a new high is close."],
+    investor:"Puts a fall in context. A 30% drop feels big but has been normal in bull markets; 75%+ has marked full bear markets. Size positions so you can sit through the usual depth.",
+    trader:"Deep drawdowns mean lots of overhead supply from people waiting to break even, which can slow rallies near old highs.",
+    now:()=>`${ASSETS[S.coin].sym} is ${pct(M.last.dd,1)} from its highest monthly close of ${fmtUsd(M.last.ath)}.`},
+  roi1y: {
+    look:"The return you'd have if you bought exactly one year earlier. Above the dashed line is a gain, below is a loss.",
+    watch:["Peaks shrinking from cycle to cycle.","Dips below 0%, which have lined up with bear markets.","Turning back above 0% from deep negative, an early recovery sign."],
+    investor:"Shows the market's current mood over a full year. Long stretches below 0% have historically been good times to accumulate, though they feel the worst.",
+    trader:"Momentum gauge: a falling 1-year return means rallies are weaker than a year ago.",
+    now:()=>`The 1-year return is ${pct(M.last.roi12,1)}.`},
+  inbtc: {
+    look:`${"the coin"} priced in Bitcoin instead of dollars. A rising line means it is beating Bitcoin; falling means Bitcoin is doing better.`,
+    watch:["Long downtrends: many altcoins slowly lose value against BTC.","Sharp rises, which tend to come in short 'altseason' bursts.","Breaks of multi-month highs or lows."],
+    investor:"Answers 'would I have been better off just holding Bitcoin?'. A persistent downtrend here is a reason to keep altcoin exposure smaller.",
+    trader:"The pair to watch for rotation: traders often favour an altcoin only while its BTC chart is trending up.",
+    now:()=>M.last.inBtc?`One ${ASSETS[S.coin].sym} is worth ${M.last.inBtc.toPrecision(3)} BTC.`:""},
+  riskbtc: {
+    look:"Every dot is a month, coloured by how cheap (blue) or stretched (red) the coin was against Bitcoin rather than the dollar.",
+    watch:["Low readings: the coin is weak against BTC, often after long underperformance.","High readings: the coin has run hard versus BTC, often near the end of altcoin rallies.","Disagreement with the USD risk: low in BTC terms but high in USD means Bitcoin is doing the heavy lifting."],
+    investor:"Useful when deciding between adding to an altcoin or to Bitcoin. Altcoins that are high-risk in BTC terms have usually given back their gains against BTC.",
+    trader:"Rotation tool: many traders move from BTC into an alt when its BTC-terms risk is low and turning up, and back to BTC when it's high.",
+    now:()=>M.last.riskBtc!==undefined?`${ASSETS[S.coin].sym} is ${M.last.riskBtc.toFixed(2)} in BTC terms (${lvl(M.last.riskBtc)}) versus ${M.last.risk.toFixed(2)} in dollar terms.`:""},
+  corr: {
+    look:"How closely monthly moves in this coin have matched Bitcoin's, over the past 12 months (solid) and 24 months (dashed).",
+    watch:["Readings near 1: the coin mostly moves with BTC, so it adds little diversification.","Falling correlation: the coin is starting to move on its own story.","Correlation jumping in sell-offs, when almost everything falls together."],
+    investor:"If most of your coins sit near 1, your portfolio is effectively one big Bitcoin bet with extra volatility.",
+    trader:"High correlation means BTC's direction largely decides the trade; low correlation means coin-specific news matters more.",
+    now:()=>{ const d=dailyCorr(S.coin); return `12-month correlation ${M.last.corr12!==undefined?M.last.corr12.toFixed(2):"–"}, 24-month ${M.last.corr24!==undefined?M.last.corr24.toFixed(2):"–"}${d!==undefined?`, last 90 days (daily) ${d.toFixed(2)}`:""}.`; }},
+  pi: {
+    look:"Price with two averages: a fast one (about 111 days) and a slow one (twice the 350-day average). Yellow dots mark where the fast line crossed above the slow line.",
+    watch:["The gap between the two lines closing during a strong rally.","A crossover. On this monthly version it flagged Bitcoin's 2013 and 2017 tops; the daily original also caught April 2021, which monthly data smooths away.","The fast line falling away again after a cross."],
+    investor:"A rare, late-cycle warning. A crossover has been a good moment to review how much profit to take.",
+    trader:"Not an entry signal and useless in bear markets. It only speaks near euphoric tops.",
+    now:()=>M.last.sma4&&M.last.piSlow?`The fast average is ${((M.last.sma4/M.last.piSlow)*100).toFixed(0)}% of the slow one; a cross happens at 100%.`:""},
+  ma200w: {
+    look:"Price against its average over roughly the last four years. The shaded strip runs from the average down to 15% below it.",
+    watch:["Price approaching or touching the line in a bear market.","Whether the line itself is still rising, which it has done for Bitcoin through every cycle.","How far above the line price runs in a bull market."],
+    investor:"For Bitcoin, buying near the 200-week average has historically been one of the best long-term entries.",
+    trader:"A last-resort support level. Breaks below it have been short-lived for Bitcoin, but altcoins break it more often.",
+    now:()=>M.last.sma46?`Price is ${(M.last.c/M.last.sma46).toFixed(2)}× its 200-week average of ${fmtUsd(M.last.sma46)}.`:`${ASSETS[S.coin].sym} doesn't have four years of history yet.`},
+  dma: {
+    look:"The last year of price with its 50-day (green), 100-day (teal) and 200-day (red) averages. Use the buttons to show any combination.",
+    watch:["Price versus the 200-day: above is a long-term uptrend, below a downtrend.","The 50-day crossing the 200-day (golden cross up, death cross down).","Pullbacks that hold the 50 or 100-day in an uptrend, versus breaks that close below them.","How stretched price is above the 200-day: far above has often preceded pullbacks back toward it."],
+    investor:"The 200-day is a simple filter: many long-term investors buy steadily when price is below it and value is low, and are more careful adding far above it.",
+    trader:"Short-term traders lean on the 50-day for trend and entries, the 100-day as the line a healthy dip should hold, and the 200-day as the line between trading long and trading short.",
+    now:()=>{ const L=dmaLast(S.coin); if(!L) return ""; const p=(k,l)=>L[k]?`${l} ${fmtUsd(L[k])} (${pct(L.c/L[k]-1,0)})`:""; return `${ASSETS[S.coin].sym} vs its daily averages: `+[p("d50","50D"),p("d100","100D"),p("d200","200D")].filter(Boolean).join(", ")+(L.d50&&L.d200?`. The 50-day is ${L.d50>=L.d200?"above":"below"} the 200-day.`:"."); }},
+  wma: {
+    look:"Price with five averages: 21-week (yellow), 200-day (red), 50-week (orange), 100-week (teal) and 200-week (blue). The shorter the average, the faster it reacts.",
+    watch:["Price holding above or losing the 21-week: the line most bull markets ride.","The 50-week: a weekly close below it has often confirmed a bear market, and reclaiming it an early recovery.","The 100-week and 200-week as deeper supports in bear markets.","Crossovers: the 50-week crossing above the 100-week or 200-week (a 'golden cross') has marked new uptrends; crossing below, downtrends."],
+    investor:"The 100 and 200-week averages are where long-term buyers have historically found the best value. Price near them in a bear market has been a better entry than price far above the 21-week.",
+    trader:"The 21 and 50-week define the trend: many traders only look for longs above them and treat them as support on pullbacks, or resistance after a breakdown.",
+    now:()=>{ const L=M.last; const p=(k,l)=>L[k]?`${l} ${fmtUsd(L[k])} (${pct(L.c/L[k]-1,0)})`:""; return `${ASSETS[S.coin].sym} vs its averages: `+[p("ma21","21W"),p("ma200d","200D"),p("ma50","50W"),p("ma100","100W"),p("ma200","200W")].filter(Boolean).join(", ")+"."; }},
+  zones: {
+    look:"Price with the accumulation zone (blue band), the 200-week average, and dashed lines running out to a possible late-2029 peak for each bull-run scenario.",
+    watch:["Price moving into the blue band: historically the low-risk buying range.","Whether price can reclaim and hold its 200-week average, a common first sign of a new cycle.","How far the scenario levels sit from today's price, and whether each cycle's peak for this coin has been higher or lower than the last."],
+    investor:"A plan rather than a prediction: staged buying in the blue band, and staged profit-taking as price nears the scenario levels, avoids trying to call exact tops and bottoms.",
+    trader:"The zone and bands are cycle-scale levels. Use them for context and size, and the liquidation map and moving averages for actual entries.",
+    now:()=>{ const o=outlookData(); return o.acc.lo?`Accumulation zone ${fmtUsd(o.acc.lo)}–${fmtUsd(o.acc.hi)}; price is ${o.acc.pos} it. Scenarios: ${o.scen.map(x=>x.k.toLowerCase()+" "+fmtUsd(x.p)).join(", ")}.`:""; }},
+  board: {
+    look:"Every coin on one screen: cycle risk, risk against Bitcoin, distance from fair value, 1-year return and how tightly it moves with BTC.",
+    watch:["Which coins have the lowest and highest risk right now.","Coins that are low-risk in dollars but high-risk against BTC, or the reverse.","The altcoin season gauge and stablecoin supply for the overall mood."],
+    investor:"A quick way to see where value looks better or worse across what you follow, before drilling into any one coin.",
+    trader:"Spot relative strength and rotation candidates fast, then check the coin's own charts and liquidation map.",
+    now:()=>""},
+  dominance: {
+    look:"Bitcoin's share of the total crypto market value. Points are year-end readings; the last point is today.",
+    watch:["Rising dominance: money is favouring Bitcoin, often in uncertain markets.","Falling dominance: money rotating into altcoins, often late in bull markets.","The 50% level, below which altcoin-led phases have happened."],
+    investor:"Helps judge whether to lean toward Bitcoin or broader altcoins. High and rising dominance has meant altcoins lagging.",
+    trader:"A rotation signal: many traders wait for dominance to roll over before rotating into altcoins.",
+    now:()=>`BTC dominance is ${SENT.dom.btc.toFixed(1)}% and ETH ${SENT.dom.eth.toFixed(1)}% (${S.domLive?"live":"snapshot "+SENT.asOf}).`},
+  fng: {
+    look:"A 0–100 sentiment score built from volatility, momentum, volume, social media, surveys and search trends. Bars are each year's average; the gauge is today.",
+    watch:["Readings under 25 (extreme fear).","Readings over 75 (extreme greed).","Fast swings, like a drop from greed to fear within weeks."],
+    investor:"A reminder to act against the crowd's mood: extreme fear has often been a better time to buy than extreme greed.",
+    trader:"Contrarian at extremes, but fear can stay extreme during a sell-off, so it is a context tool rather than a trigger.",
+    now:()=>`Today reads ${SENT.fng.now} (${fngLabel(SENT.fng.now)}), down from ${SENT.fng.month} a month ago.`},
+  yearly: {
+    look:"Each bar is one calendar year's return, from the previous December close to that year's December close. The table below breaks it down by month.",
+    watch:["The usual pattern: big up years, then a down year, then recovery.","Which months have tended to be strong or weak.","How the current year compares so far."],
+    investor:"Sets expectations: large gains have come with large drawdowns, often in alternating years.",
+    trader:"Seasonality in the monthly table is a weak edge on its own, but it can tilt the odds when it agrees with the trend.",
+    now:()=>{ const y=yearly(); const q=y[y.length-1]; return q?`${q.y} so far: ${pct(q.r,1)}.`:""; }},
+  cycles: {
+    look:"Each line is one cycle, lined up by months since a Bitcoin halving (top) or since a bear-market low (bottom), as a multiple of the starting price.",
+    watch:["Where the current cycle sits against earlier ones at the same month.","When earlier cycles peaked (typically 12–18 months after the halving).","Whether gains are getting smaller each cycle."],
+    investor:"Gives a rough sense of where we may be in the four-year rhythm, so you can plan rather than react.",
+    trader:"Useful for timing context: past tops and bottoms clustered at similar points in the cycle, though no cycle copies the last exactly.",
+    now:()=>{ const c=M.cycles[M.cycles.length-1]; const j=c.pts.length-1; return `${ASSETS[S.coin].sym} is ${j} months past the April 2024 halving at ${fmtX(c.pts[j][1])} its halving-month price.`; }},
+  liq: {
+    look:"Estimated prices where leveraged traders would be forced out. Brighter means more estimated positions would be liquidated at that level. Candles show actual price.",
+    watch:["The brightest yellow bands near current price.","Clusters above price (shorts) and below (longs).","Bands disappearing as price runs through them, which is liquidations being taken out."],
+    investor:"Mostly short-term noise for long-term holders, but big clusters below price can explain sudden sharp dips that recover quickly.",
+    trader:"Price often gets pulled toward large clusters, because forced selling or buying adds fuel. Traders watch them as targets and avoid placing stops right inside them.",
+    now:()=>{ const key=S.coin+S.liqTf; const cs=S.candles[key]; const m=cs&&liqModel(cs); if(!m||!m.clusters.length) return ""; const up=m.clusters.filter(c=>c.dist>0).sort((a,b)=>b.rel-a.rel)[0], dn=m.clusters.filter(c=>c.dist<0).sort((a,b)=>b.rel-a.rel)[0];
+      return [dn?`Biggest long cluster below: ${fmtUsd(dn.p, dn.p<10?3:0)} (${pct(dn.dist,1)})`:"", up?`biggest short cluster above: ${fmtUsd(up.p, up.p<10?3:0)} (${pct(up.dist,1)})`:""].filter(Boolean).join("; ")+"."; }}
+};
+function guideHtml(id){
+  const g=GUIDES[id]; if(!g) return "";
+  let now=""; try { now=g.now?g.now():""; } catch(e){ now=""; }
+  const look = id==="inbtc" ? `${ASSETS[S.coin].name} priced in Bitcoin instead of dollars. A rising line means it is beating Bitcoin; falling means Bitcoin is doing better.` : g.look;
+  return `<div class="panel guide"><h2>How to read this</h2>
+    ${now?`<div class="now"><span class="eyebrow">Right now</span><p>${now}</p></div>`:""}
+    <div class="gsec">
+      <div><h4><i style="background:var(--r1)"></i>What you're looking at</h4><p>${look}</p></div>
+      <div><h4><i style="background:var(--accent)"></i>What to watch</h4><ul>${g.watch.map(w=>`<li>${w}</li>`).join("")}</ul></div>
+      <div><h4><i style="background:var(--r0)"></i>As an investor</h4><p>${g.investor}</p></div>
+      <div><h4><i style="background:var(--r4)"></i>As a trader</h4><p>${g.trader}</p></div>
+    </div>
+    <p class="small muted">General education based on how these charts have behaved historically, not personal financial advice.</p></div>`;
+}
+
+/* ───────── Views */
+function setView(v){
+  if (!["overview","board","charts","cycles","liq","markets","tools"].includes(v)) v="overview";
+  S.view=v;
+  document.querySelectorAll("main > .view").forEach(el=>el.hidden = el.id!=="v-"+v);
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.toggleAttribute("aria-current",false) || (a.dataset.tab===v && a.setAttribute("aria-current","page")));
+  renderView(); scrollTo({top:0});
+}
+function renderView(){
+  const ae=document.activeElement, cur=document.getElementById("v-"+S.view);
+  if (ae && cur && cur.contains(ae) && ae.tagName==="INPUT"){ renderHeader(); return; } // don't wipe a field the viewer is typing in
+  ({overview:renderOverview, board:renderBoard, charts:renderCharts, cycles:renderCycles, liq:renderLiq, markets:renderMarkets, tools:renderTools})[S.view](); renderHeader(); }
+
+function renderHeader(){
+  const last=M.last, live=S.live;
+  document.getElementById("hdrPrice").textContent = fmtUsd(live?live.price:last.c);
+  const dot=document.getElementById("hdrDot"); dot.classList.toggle("live", S.liveState==="live");
+  const sub=document.getElementById("hdrSub");
+  if (live) sub.innerHTML = `${ASSETS[S.coin].sym} · <span class="${live.chg>=0?"up":"down"}">${pct(live.chg,2)}</span> 24h · ${live.src||""}`;
+  else sub.textContent = ASSETS[S.coin].sym+(S.liveState==="loading" ? " · connecting" : " · last monthly close");
+  document.querySelectorAll("[data-coin]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.coin===S.coin));
+  const sel=document.querySelector('[data-coin][aria-pressed="true"]'), row=document.querySelector('.coinrow');
+  if (sel && row){ const l=sel.offsetLeft-row.clientWidth/2+sel.offsetWidth/2; row.scrollTo({left:Math.max(0,l)}); }
+}
+
+function renderOverview(){
+  const el=document.getElementById("v-overview"), L=M.last, r=L.risk, s=M.fit.sd;
+  const sig=L.dev/s, bandLo=Math.min(L.sma5,L.ema5), above=L.c>=bandLo;
+  const cyclePct = M.daysSinceHalving/1458;
+  el.innerHTML = `
+  ${liveNotice()}
+  ${Object.keys(ALERTS).length?alertBanner(snapshots()):""}
+  <div class="panel risk-hero">
+    <div class="sec-h"><span class="eyebrow">${ASSETS[S.coin].name} cycle risk</span><button class="link" data-open="risk">Open chart</button></div>
+    <div class="risk-row">
+      <div class="risk-val num" style="color:${riskColor(r)}">${r.toFixed(3)}</div>
+      <span class="risk-tag"><i style="background:${riskColor(r)}"></i>${riskLabel(r)}</span>${ASSETS[S.coin].young?`<span class="risk-tag" title="Few cycles of data">Short history · low confidence</span>`:""}
+    </div>
+    <div class="gauge" role="img" aria-label="Risk ${r.toFixed(2)} of 1"><div class="mk" style="left:${(r*100).toFixed(1)}%"></div></div>
+    <div class="gauge-l"><span>0 · accumulate</span><span>0.5</span><span>distribute · 1</span></div>
+    <p class="small muted">Last month ${M.prev.risk.toFixed(3)} · ${r>=M.prev.risk?"rising":"falling"}. Score updates with the live price during the month.</p>
+  </div>
+
+  ${outlookPanel()}
+
+  <div class="stats">
+    <button class="stat" data-open="logreg"><span class="eyebrow">Regression fair value</span><span class="v num">${fmtUsd(L.fair)}</span>
+      <span class="chip ${sig<-0.5?"good":sig>1?"bad":"mid"}">${sig>=0?"+":""}${sig.toFixed(2)}σ · ${pct(L.c/L.fair-1,0)}</span></button>
+    <button class="stat" data-open="bmsb"><span class="eyebrow">Support band</span><span class="v num">${fmtUsd(bandLo)}</span>
+      <span class="chip ${above?"good":"bad"}">${above?"Price above band":"Price below band"}</span></button>
+    <button class="stat" data-open="dd"><span class="eyebrow">From all-time high</span><span class="v num">${pct(L.dd,1)}</span><span class="d">ATH close ${fmtUsd(L.ath)}</span></button>
+    <button class="stat" data-open="mult"><span class="eyebrow">12-month multiple</span><span class="v num">${(L.c/L.sma12).toFixed(2)}×</span><span class="d">12M average ${fmtUsd(L.sma12)}</span></button>
+    <button class="stat" data-go="cycles"><span class="eyebrow">BTC halving clock</span><span class="v num">Day ${M.daysSinceHalving}</span><span class="d">${(cyclePct*100).toFixed(0)}% of a 4-year cycle since 20 Apr 2024</span></button>
+    <button class="stat" data-open="roi1y"><span class="eyebrow">1-year return</span><span class="v num ${L.roi12>=0?"up":"down"}">${pct(L.roi12,1)}</span><span class="d">vs ${fmtMonth(S.m[S.m.length-13].t)}</span></button>
+  </div>
+
+  ${dmaPanel()}
+  ${wmaPanel()}
+
+  <div style="display:grid;gap:8px">
+    <span class="eyebrow">Whole market</span>
+    <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <button class="stat" data-open="fng"><span class="eyebrow">Fear &amp; Greed</span><span class="v num" style="color:${fngColor(SENT.fng.now)}">${SENT.fng.now}</span>
+        <span class="chip ${SENT.fng.now<45?"bad":SENT.fng.now>55?"good":"mid"}">${fngLabel(SENT.fng.now)}</span><span class="d">${SENT.fng.yesterday} yesterday · ${SENT.fng.month} a month ago</span></button>
+      <button class="stat" data-open="dominance"><span class="eyebrow">BTC dominance</span><span class="v num">${SENT.dom.btc.toFixed(2)}%</span>${S.domLive?`<span class="chip good">Live</span>`:""}<span class="d">ETH ${SENT.dom.eth.toFixed(2)}%${SENT.dom.mcap?` · total ${fmtShort(SENT.dom.mcap).replace("B","B").replace("$","$")}`:""}</span></button>
+    </div>
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Risk-coloured price</h2><button class="link" data-open="risk">Full chart</button></div>
+    <div class="chart" id="ovRisk"></div>
+  </div>
+
+  <div class="panel" style="display:grid;gap:10px">
+    <div class="sec-h"><h2>Market movers</h2><button class="link" data-go="markets">All markets</button></div>
+    <div id="ovMkt">${miniMarkets()}</div>
+  </div>
+  <p class="foot">Models are descriptive statistics on historical prices and are not financial advice. Monthly history from digrin.com; live prices, markets and candles from your CoinGecko connector; sentiment from alternative.me, CoinCodex and CoinMarketCap.${ASSETS[S.coin].young?` ${ASSETS[S.coin].sym} has a short price history, so its models rest on one cycle or less.`:""}</p>`;
+  { const save=S.range; S.range="4y"; drawChart(document.getElementById("ovZones"), zonesCfg(rangeSlice())); S.range=save; }
+  const save=S.range; S.range="8y"; const c=CHARTS[0].build(); S.range=save; c.log=true;
+  drawChart(document.getElementById("ovRisk"), c);
+  wire(el);
+}
+
+function renderCharts(){
+  const el=document.getElementById("v-charts");
+  if (S.chart){ renderChartDetail(el); return; }
+  const list=CHARTS.filter(c=>!c.altOnly||S.coin!=="BTC"); const groups=[...new Set(list.map(c=>c.group))];
+  el.innerHTML = `<div><span class="eyebrow">${ASSETS[S.coin].name}</span><h1>Charts</h1></div>` + groups.map(gname=>`
+    <div class="cat"><h3 class="muted">${gname}</h3><div class="cat-grid">${list.filter(c=>c.group===gname).map(c=>`
+      <button class="card" data-open="${c.id}"><canvas data-spark="${c.id}"></canvas><span><span class="t">${c.t}</span><br><span class="s">${c.s}</span></span></button>`).join("")}
+    </div></div>`).join("") + `<p class="foot">Tap any chart for detail. Drag across a chart to read values.</p>`;
+  el.querySelectorAll("canvas[data-spark]").forEach(drawSpark);
+  wire(el);
+}
+function drawSpark(cv){
+  const id=cv.dataset.spark; const W=52,H=36,dpr=devicePixelRatio||1; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  const m=S.m.filter(r=>r.risk!==undefined); let v;
+  if (id==="risk"||id==="logreg"||id==="bmsb") v=m.map(r=>Math.log10(r.c)); else if(id==="riskline") v=m.map(r=>r.risk);
+  else if(id==="dd") v=m.map(r=>r.dd); else if (id==="dominance") v=SENT.domYears.map(q=>q[1]).concat(SENT.dom.btc); else if (id==="fng") v=SENT.fngYears.map(q=>q[1]); else if (id==="riskbtc") v=m.filter(r=>r.riskBtc!==undefined).map(r=>r.riskBtc); else if (id==="corr") v=m.filter(r=>r.corr12!==undefined).map(r=>r.corr12); else if (id==="pi"||id==="ma200w"||id==="wma"||id==="zones"||id==="dma") v=m.map(r=>Math.log10(r.c)); else if (id==="inbtc") v=m.map(r=>Math.log10(r.inBtc||1)); else if (id==="mult") v=m.map(r=>Math.log10(r.c/r.sma12)); else if(id==="roi1y") v=m.map(r=>Math.log10(1+r.roi12)); else v=yearly().map(q=>q.r);
+  if (!v.length) v=[0,0];
+  const lo=Math.min(...v), hi=Math.max(...v);
+  if (id==="fng"){ const bw=W/v.length; v.forEach((x,i)=>{ g.fillStyle=fngColor(x); const h=x/100*H; g.fillRect(i*bw+.5,H-h,bw-1,h); }); return; }
+  if (id==="yearly"){ const bw=W/v.length; const z=H-(0-lo)/(hi-lo)*H; v.forEach((x,i)=>{ g.fillStyle=x>=0?css("--up"):css("--down"); const y=H-(x-lo)/(hi-lo)*H; g.fillRect(i*bw+.5,Math.min(y,z),bw-1,Math.abs(z-y)||1); }); return; }
+  v.forEach((x,i)=>{ const px=i/(v.length-1)*W, py=H-2-(x-lo)/(hi-lo||1)*(H-4);
+    if (id==="risk"){ g.fillStyle=riskColor(m[i].risk); g.fillRect(px,py,1.6,1.6); } });
+  if (id!=="risk"){ g.beginPath(); v.forEach((x,i)=>{ const px=i/(v.length-1)*W, py=H-2-(x-lo)/(hi-lo||1)*(H-4); i?g.lineTo(px,py):g.moveTo(px,py); }); g.strokeStyle=id==="dd"?css("--down"):css("--accent"); g.lineWidth=1.2; g.stroke(); }
+}
+function renderChartDetail(el){
+  let c=CHARTS.find(x=>x.id===S.chart); if (c.altOnly && S.coin==="BTC"){ S.chart=null; renderCharts(); return; }
+  el.innerHTML = `<div style="display:grid;gap:6px"><button class="back" data-back>‹ All charts</button><span class="eyebrow">${c.global?"Whole market":ASSETS[S.coin].name+" · "+c.group}</span><h1>${c.t}</h1></div>
+   <div class="panel" style="display:grid;gap:12px">
+     <div class="ctrl">${c.range?`<div class="seg" role="group" aria-label="Range">${["all","8y","4y","2y"].map(k=>`<button data-range="${k}" aria-pressed="${S.range===k}">${k==="all"?"All":k.toUpperCase()}</button>`).join("")}</div>`:""}
+       ${c.log?`<div class="seg" role="group" aria-label="Scale"><button data-log="1" aria-pressed="${S.log}">Log</button><button data-log="0" aria-pressed="${!S.log}">Linear</button></div>`:""}</div>
+     ${c.id==="dma"?`<div class="matog" role="group" aria-label="Show averages">${DMA_KEYS.map(([k,l],i)=>`<button data-dma="${k}" aria-pressed="${!!DMAON[k]}"><i style="background:${dmaCols()[i]}"></i>${l}</button>`).join("")}<button data-dma="all" class="ghost">All</button><button data-dma="none" class="ghost">None</button></div>`:""}
+     ${c.id==="dma"?`<div class="legend"><span><i style="background:${css("--fg")}"></i>Price</span>${DMA_KEYS.map(([k,l],i)=>`<span><i style="background:${dmaCols()[i]}"></i>${l}</span>`).join("")}</div>`:""}
+     ${c.id==="wma"?`<div class="matog" role="group" aria-label="Show averages">${MA_KEYS.map(([k,l],i)=>`<button data-ma="${k}" aria-pressed="${!!MAON[k]}"><i style="background:${wmaCols()[i]}"></i>${l}</button>`).join("")}<button data-ma="all" class="ghost">All</button><button data-ma="none" class="ghost">None</button></div>`:""}
+     <div class="chart tall" id="detail"></div>
+     ${c.legend && c.id!=="wma"?`<div class="legend">${c.legend()}</div>`:""}
+   </div>
+   ${c.extra?c.extra():""}
+   <p class="muted">${c.desc}</p>
+   ${guideHtml(c.id)}
+   ${c.id==="yearly"?heatmap():""}
+   <p class="foot">${c.global?(c.id==="dominance"?`Today's reading: ${domWhen()}. Year-end history from CoinCodex.`:`Snapshot as of ${SENT.asOf}. Source: alternative.me.`):`Latest point: ${fmtMonth(M.last.t)} ${S.live?"(live price)":"(monthly close)"}.`} Not financial advice.</p>`;
+  { const cfg=c.build(); if (cfg) drawChart(document.getElementById("detail"), cfg);
+    else document.getElementById("detail").innerHTML=`<p class="small muted" style="padding:24px 0">${!MCP?"This chart needs live price history from your CoinGecko connector, which isn't available in this view.":"Loading a year of daily prices from CoinGecko…"}</p>`; }
+  el.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{ S.range=b.dataset.range; renderChartDetail(el); });
+  el.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{ S.log=b.dataset.log==="1"; renderChartDetail(el); });
+  el.querySelectorAll("[data-ma]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ma;
+    if (k==="all") MA_KEYS.forEach(([q])=>MAON[q]=true); else if (k==="none") MA_KEYS.forEach(([q])=>MAON[q]=false); else MAON[k]=!MAON[k];
+    saveMaOn(); renderChartDetail(el); });
+  el.querySelectorAll("[data-dma]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dma;
+    if (k==="all") DMA_KEYS.forEach(([q])=>DMAON[q]=true); else if (k==="none") DMA_KEYS.forEach(([q])=>DMAON[q]=false); else DMAON[k]=!DMAON[k];
+    saveDmaOn(); renderChartDetail(el); });
+  if (c.id==="dma"||c.id==="wma"){ const L=c.id==="dma"?dmaLast(S.coin):M.last; const hold=document.createElement("div"); hold.className="panel"; hold.innerHTML=`<h2 style="margin-bottom:8px">Above vs below each average</h2>`+maExplain(c.id==="dma"?["d50","d100","d200"]:["ma21","ma200d","ma50","ma100","ma200"], L?L.c:0, L||{}).replace("<details class=\"why\">","<details class=\"why\" open>");
+    const g=el.querySelector(".guide"); if (g) g.parentNode.insertBefore(hold,g); }
+  el.querySelector("[data-back]").onclick=()=>{ S.chart=null; renderCharts(); };
+}
+function heatmap(){
+  const m=S.m, years=[...new Set(m.map(r=>r.y))].reverse();
+  const cell=v=>{ if(v===undefined) return `<td></td>`; const a=Math.min(Math.abs(v)/0.5,1)*.75+.08; const col=v>=0?css("--up"):css("--down");
+    return `<td style="background:color-mix(in srgb,${col} ${(a*100).toFixed(0)}%,transparent)">${(v*100).toFixed(0)}</td>`; };
+  const ret={}; m.forEach((r,i)=>{ if(i) ret[r.key]=r.c/m[i-1].c-1; });
+  return `<div class="panel" style="display:grid;gap:10px"><h2>Monthly returns (%)</h2><div class="scroll-x"><table class="heat"><thead><tr><th></th>${MONTHS.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
+   ${years.map(y=>`<tr><td class="y">${y}</td>${MONTHS.map((_,i)=>cell(ret[y+"-"+String(i+1).padStart(2,"0")])).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+function renderCycles(){
+  const el=document.getElementById("v-cycles");
+  const pal=k=>[...[css("--r1"),css("--r2"),css("--r5"),css("--faint")].slice(0,k-1),css("--accent")];
+  const cols=pal(M.cycles.length);
+  const cur=M.cycles[M.cycles.length-1], j=cur.pts.length-1;
+  const peers=M.cycles.slice(0,-1).map(c=>c.pts[j]?c.pts[j][1]:null);
+  const peerTxt = peers.some(v=>v) ? `; previous cycles were at ${peers.map((v,i)=>v?`${fmtX(v)} (${M.cycles[i].label})`:"").filter(Boolean).join(", ")} by the same month.` : ". There is no earlier halving in this coin's history to compare with.";
+  el.innerHTML = `<div><span class="eyebrow">${ASSETS[S.coin].name}</span><h1>Cycles</h1></div>
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Since each Bitcoin halving</h2></div>
+    <p class="small muted">${ASSETS[S.coin].sym} as a multiple of its close in each halving month. The current cycle is ${j} months in at ${fmtX(cur.pts[j][1])}${peerTxt}</p>
+    <div class="chart tall" id="cyH"></div>
+    <div class="legend">${M.cycles.map((c,i)=>`<span><i style="background:${cols[i]}"></i>${c.label} halving</span>`).join("")}</div>
+  </div>
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Since each cycle bottom</h2></div>
+    <p class="small muted">Price as a multiple of each bear-market low (lowest monthly close).</p>
+    <div class="chart tall" id="cyB"></div>
+    <div class="legend">${M.bottoms.map((c,i)=>`<span><i style="background:${pal(M.bottoms.length)[i]}"></i>Low ${c.label}</span>`).join("")}</div>
+  </div>
+  ${guideHtml("cycles")}
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Since each cycle top</h2></div>
+    <p class="small muted">Price as a share of each bull-market peak (highest monthly close), showing how deep and how long each bear market ran.</p>
+    <div class="chart tall" id="cyT"></div>
+    <div class="legend">${M.tops.map((c,i)=>`<span><i style="background:${pal(M.tops.length)[i]}"></i>Top ${c.label}</span>`).join("")}</div>
+  </div>
+  <p class="foot">Four halvings so far: Nov 2012, Jul 2016, May 2020, Apr 2024. Past cycles do not have to repeat.</p>`;
+  drawChart(document.getElementById("cyH"),{log:true, yfmt:v=>v>=1?v.toFixed(0)+"×":v.toFixed(1)+"×", xfmt:v=>v+"m", xticks:(a,b)=>[0,6,12,18,24,30,36,42,48],
+    series:M.cycles.map((c,i)=>({pts:c.pts,color:cols[i],width:i===M.cycles.length-1?2.6:1.5})), hlines:[{y:1}], hoverSeries:0, endpoint:{series:M.cycles.length-1,color:cols[cols.length-1]},
+    tooltip:p=>`<b>Month ${p[0]}</b><br>`+M.cycles.map((c,i)=>c.pts[p[0]]?`<span style="color:${cols[i]}">●</span> ${c.label} <span class="num">${fmtX(c.pts[p[0]][1])}</span>`:"").filter(Boolean).join("<br>")});
+  const bcols=pal(M.bottoms.length), tcols=pal(M.tops.length);
+  if (M.tops.length) drawChart(document.getElementById("cyT"),{log:true, yfmt:v=>v>=1?v.toFixed(1)+"×":(v*100).toFixed(0)+"%", xfmt:v=>v+"m", xticks:()=>[0,12,24,36,48],
+    series:M.tops.map((c,i)=>({pts:c.pts,color:tcols[i],width:i===M.tops.length-1?2.6:1.4})), hlines:[{y:1}], hoverSeries:0,
+    tooltip:p=>`<b>Month ${p[0]}</b><br>`+M.tops.map((c,i)=>c.pts[p[0]]?`<span style="color:${tcols[i]}">●</span> ${c.label} <span class="num">${pct(c.pts[p[0]][1]-1,0)}</span>`:"").filter(Boolean).join("<br>")});
+  drawChart(document.getElementById("cyB"),{log:true, yfmt:v=>v>=1?v.toFixed(0)+"×":v.toFixed(1)+"×", xfmt:v=>v+"m", xticks:()=>[0,12,24,36,48,60],
+    series:M.bottoms.map((c,i)=>({pts:c.pts,color:bcols[i],width:i===M.bottoms.length-1?2.6:1.4})), hlines:[{y:1}], hoverSeries:0,
+    tooltip:p=>`<b>Month ${p[0]}</b><br>`+M.bottoms.map((c,i)=>c.pts[p[0]]?`<span style="color:${bcols[i]}">●</span> ${c.label} <span class="num">${fmtX(c.pts[p[0]][1])}</span>`:"").filter(Boolean).join("<br>")});
+}
+
+/* ───────── Liquidation heatmap (estimated)
+   Free-data model, the method behind common "liquidation levels" indicators: each candle's USD volume is treated as
+   new positions opened at its typical price, split across leverage tiers. Each tier implies a long liquidation price
+   below and a short liquidation price above. A level stays on the map until price trades through it. */
+const LEV = [[100,.12],[50,.2],[25,.3],[10,.38]];
+const MMR = 0.005; // maintenance margin allowance
+function liqModel(cs){
+  const n=cs.length; if (n<5) return null;
+  const last=cs[n-1].c;
+  let lo=Math.min(...cs.map(k=>k.l)), hi=Math.max(...cs.map(k=>k.h));
+  lo=Math.min(lo,last*0.86); hi=Math.max(hi,last*1.14);
+  const ROWS=140, rowOf=p=>Math.floor((p-lo)/(hi-lo)*ROWS);
+  const grid=Array.from({length:n},()=>new Float64Array(ROWS));
+  const prof=new Float64Array(ROWS); // levels still open at the latest candle
+  const side=new Int8Array(ROWS);
+  for (let k=0;k<n;k++){
+    const tp=(cs[k].h+cs[k].l+cs[k].c)/3, vol=cs[k].v||0;
+    for (const [L,w] of LEV){
+      for (const dir of [-1,1]){
+        const lp = dir<0 ? tp*(1-1/L+MMR) : tp*(1+1/L-MMR);
+        const r=rowOf(lp); if (r<0||r>=ROWS) continue;
+        const amt=vol*w; let j=k+1;
+        for (; j<n; j++){ if (dir<0 ? cs[j].l<=lp : cs[j].h>=lp) break; grid[j][r]+=amt; }
+        if (j>=n){ prof[r]+=amt; side[r]=dir; }
+      }
+    }
+  }
+  let gmax=0; grid.forEach(col=>col.forEach(v=>{ if(v>gmax) gmax=v; }));
+  const pmax=Math.max(...prof);
+  // clusters: local peaks in the open-level profile, merged within 3 rows
+  const peaks=[];
+  for (let r=0;r<ROWS;r++){ const v=prof[r]; if (v<=0) continue; let isPeak=true; for(let d=-3;d<=3;d++){ if(d&&prof[r+d]>v){isPeak=false;break;} } if (isPeak) peaks.push(r); }
+  const price=r=>lo+(r+.5)/ROWS*(hi-lo);
+  const clusters=peaks.map(r=>{ let sum=0; for(let d=-2;d<=2;d++) sum+=prof[r+d]||0; return {r, p:price(r), v:sum, side: price(r)<last?"Longs":"Shorts"}; })
+    .sort((a,b)=>b.v-a.v).filter((c,i,arr)=>!arr.slice(0,i).some(k=>Math.abs(k.p/c.p-1)<0.015)).slice(0,6);
+  const cmax=clusters.length?clusters[0].v:1;
+  clusters.forEach(c=>{ c.rel=c.v/cmax; c.dist=c.p/last-1; });
+  return {cs,lo,hi,ROWS,grid,prof,gmax,pmax,last,clusters,price};
+}
+function heatColor(t){
+  const stops=["--h0","--h1","--h2","--h3","--h4","--h5"].map(k=>hexToRgb(css(k)));
+  const p=clamp(t,0,1)*(stops.length-1), i=Math.min(Math.floor(p),stops.length-2), f=p-i;
+  return stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*f));
+}
+function drawLiq(host, mdl, tf){
+  host.innerHTML=""; const cv=document.createElement("canvas"); host.appendChild(cv);
+  const tip=document.createElement("div"); tip.className="tip"; tip.hidden=true; host.appendChild(tip);
+  let hover=null;
+  function render(){
+    const W=host.clientWidth,H=host.clientHeight; if(!W||!H) return;
+    const dpr=devicePixelRatio||1; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+    const {cs,lo,hi,ROWS,grid,prof,gmax,pmax,last}=mdl, n=cs.length;
+    const mono=css("--f-mono"), hfg=css("--hfg");
+    g.fillStyle=css("--hbg"); g.fillRect(0,0,W,H);
+    const padR=58, profW=34, padB=22, padT=6, pw=W-padR-profW, ph=H-padB-padT;
+    const cw=pw/n, rh=ph/ROWS;
+    const Y=p=>padT+(1-(p-lo)/(hi-lo))*ph;
+    // heat cells (sqrt scale so mid-size clusters stay visible; brightest = heaviest)
+    for (let k=0;k<n;k++) for (let r=0;r<ROWS;r++){ const v=grid[k][r]; if(v<=0) continue;
+      const t=Math.sqrt(v/gmax); const c=heatColor(t); g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,.25+t*1.2)})`;
+      g.fillRect(k*cw, padT+(ROWS-1-r)*rh, Math.ceil(cw)+.5, Math.ceil(rh)+.5); }
+    // grid + price axis
+    const yt=niceTicks(lo,hi,6); g.font=`11px ${mono}`; g.textAlign="left"; g.textBaseline="middle";
+    const ypx=Y(last); yt.forEach(v=>{ const y=Math.round(Y(v))+.5; if (Math.abs(y-ypx)<14) return; g.strokeStyle=css("--hline"); g.beginPath(); g.moveTo(0,y); g.lineTo(pw+profW,y); g.stroke(); g.fillStyle=hfg; g.globalAlpha=.75; g.fillText(fmtUsd(v, v<10?3:v<1000?1:0).replace("$",""), pw+profW+5, y); g.globalAlpha=1; });
+    // candles
+    const up=css("--up"), dn=css("--down");
+    cs.forEach((k,i)=>{ const x=i*cw+cw/2, col=k.c>=k.o?up:dn; g.strokeStyle=col; g.fillStyle=col; g.lineWidth=1;
+      g.beginPath(); g.moveTo(Math.round(x)+.5,Y(k.h)); g.lineTo(Math.round(x)+.5,Y(k.l)); g.stroke();
+      const bw=Math.max(1.5,cw*.6), y0=Y(Math.max(k.o,k.c)), y1=Y(Math.min(k.o,k.c)); g.fillRect(x-bw/2,y0,bw,Math.max(1,y1-y0)); });
+    // current price line
+    const yp=Y(last); g.strokeStyle=hfg; g.setLineDash([3,3]); g.beginPath(); g.moveTo(0,yp); g.lineTo(pw+profW,yp); g.stroke(); g.setLineDash([]);
+    g.fillStyle=css("--accent"); g.fillRect(pw+profW+1,yp-9,padR-2,18); g.fillStyle="#111"; g.textAlign="left"; g.fillText(fmtUsd(last, last<10?3:last<1000?1:0).replace("$",""), pw+profW+5, yp);
+    // open-level profile on the right
+    g.fillStyle="rgba(255,255,255,.04)"; g.fillRect(pw,padT,profW,ph);
+    for (let r=0;r<ROWS;r++){ const v=prof[r]; if(v<=0) continue; const t=v/pmax; const c=heatColor(Math.sqrt(t));
+      g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(pw+1, padT+(ROWS-1-r)*rh, Math.max(1,(profW-2)*t), Math.ceil(rh)); }
+    // time axis
+    g.fillStyle=hfg; g.globalAlpha=.7; g.textAlign="center"; g.textBaseline="top";
+    const step=Math.max(1,Math.round(n/(pw/62)));
+    for (let i=0;i<n;i+=step){ const d=new Date(cs[i].t); g.fillText(tf==="7D"?MONTHS[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2):d.getUTCDate()+" "+MONTHS[d.getUTCMonth()], clamp(i*cw+cw/2,22,pw-22), padT+ph+5); }
+    g.globalAlpha=1;
+    // hover
+    if (hover){
+      const i=clamp(Math.floor(hover.x/cw),0,n-1), r=clamp(ROWS-1-Math.floor((hover.y-padT)/rh),0,ROWS-1);
+      const p=mdl.price(r), k=cs[i], v=hover.x>pw?prof[r]/pmax:grid[i][r]/gmax;
+      g.strokeStyle="rgba(255,255,255,.5)"; g.beginPath(); g.moveTo(0,Math.round(hover.y)+.5); g.lineTo(pw+profW,Math.round(hover.y)+.5); g.stroke();
+      const d=new Date(k.t);
+      tip.innerHTML=`<b class="num">${fmtUsd(p, p<10?3:p<1000?1:0)}</b> · ${pct(p/last-1,1)} from price<br>Liquidation density <b class="num">${Math.round(Math.sqrt(v)*100)}</b>/100 · ${p<last?"longs":"shorts"}<br><span style="opacity:.75">${hover.x>pw?"Levels still open now":`${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} · O ${fmtUsd(k.o)} C ${fmtUsd(k.c)}`}</span>`;
+      tip.hidden=false; const tw=tip.offsetWidth, th=tip.offsetHeight;
+      tip.style.left=clamp(hover.x+12+tw>W?hover.x-12-tw:hover.x+12,4,W-tw-4)+"px"; tip.style.top=clamp(hover.y-th-10,4,H-th-4)+"px";
+    } else tip.hidden=true;
+  }
+  const mv=e=>{ const r=cv.getBoundingClientRect(); hover={x:e.clientX-r.left,y:e.clientY-r.top}; render(); };
+  cv.addEventListener("pointermove",mv); cv.addEventListener("pointerdown",mv); cv.addEventListener("pointerleave",()=>{hover=null;render();});
+  host._render=render; render();
+}
+function renderLiq(){
+  const el=document.getElementById("v-liq"), A=ASSETS[S.coin], tf=S.liqTf, key=S.coin+tf;
+  if (MCP) watchCandles(S.coin, tf);
+  const cs=S.candles[key], mdl=cs?liqModel(cs):null;
+  const tfName = tf==="1D"?"Daily":"Weekly";
+  let body;
+  if (mdl) body = `<div class="liq" id="liqMap"></div>`;
+  else if (!MCP || S.candleState[key]==="error" || (S.src.gecko==="error")) body = `<div class="notice"><span style="flex:1;min-width:200px">${!MCP?"The heatmap needs price history from CoinGecko, which isn't available in this view.":S.liveState==="approval"||S.err.candles==="approval_required"?"Allow this page to use your CoinGecko connector to load the heatmap.":`Couldn't load candles for ${A.sym} (${S.err.candles||S.err.cc||"no answer"}). Tap retry, or try again in a minute.`}</span>${MCP?`<button id="allowLive">${S.liveState==="approval"?"Allow live data":"Retry"}</button>`:""}</div>`;
+  else body = `<div class="liq" style="display:grid;place-items:center;color:var(--hfg)"><span class="small">Loading ${tfName.toLowerCase()} candles…</span></div>`;
+  const cl = mdl ? mdl.clusters : [];
+  el.innerHTML = `<div style="display:grid;gap:6px"><span class="eyebrow">${A.name} · estimated</span><h1>Liquidation heatmap</h1></div>
+  <div class="ctrl"><div class="seg" role="group" aria-label="Timeframe"><button data-tf="1D" aria-pressed="${tf==="1D"}">Daily</button><button data-tf="7D" aria-pressed="${tf==="7D"}">Weekly</button></div>
+    <span class="small muted">${mdl?`${mdl.cs.length} ${tf==="1D"?"daily":"weekly"} candles · ${S.candleSrc[key]==="CoinGecko"?"CoinGecko (approx.)":A.inst.replace("_","/")+" · Crypto.com"}`:""}</span></div>
+  <div class="panel" style="display:grid;gap:12px">
+    ${body}
+    <div style="display:grid;gap:6px"><div class="hscale"></div><div class="gauge-l"><span>Few liquidations</span><span>Very high</span></div></div>
+    <p class="small muted">Bright bands are prices where leveraged positions would be forced closed. Longs sit below price, shorts above. A band ends when price trades through it. The strip on the right shows levels still open now.</p>
+  </div>
+  ${cl.length?`<div class="panel" style="display:grid;gap:10px"><h2>Biggest open clusters</h2><div class="clusters">${cl.map(c=>{ const col=heatColor(Math.sqrt(c.rel));
+     return `<div class="cl"><span class="sw" style="background:rgb(${col.join(",")})"></span><div><div class="p">${fmtUsd(c.p, c.p<10?3:c.p<1000?1:0)}</div><div class="m">${c.side} liquidate here · ${pct(c.dist,1)} from price</div></div>
+     <div class="r"><div class="num">${Math.round(c.rel*100)}</div>${c.rel>=.7?`<span class="badge">Very high</span>`:`<span class="m">strength</span>`}</div></div>`; }).join("")}</div></div>`:""}
+  ${guideHtml("liq")}
+  <p class="foot">Estimated from ${S.candleSrc[key]==="CoinGecko"?"CoinGecko price history (approximate candles, weighted by each candle's range because volume isn't available)":"Crypto.com spot candles and volume"}, assuming positions spread across 10×, 25×, 50× and 100× leverage. Real exchange positions are not public on the free tier, so treat bands as likely zones, not exact orders. Not financial advice.</p>`;
+  if (mdl) drawLiq(document.getElementById("liqMap"), mdl, tf);
+  el.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{ S.liqTf=b.dataset.tf; renderLiq(); });
+  const al=el.querySelector("#allowLive"); if (al) al.onclick=()=>{ delete candleWatches[key]; S.candleState[key]="loading"; allowLive(); };
+}
+
+/* ───────── Board: all coins, alt season, stablecoins, portfolio, alerts */
+let HOLD={}, ALERTS={};
+try { HOLD=JSON.parse(localStorage.getItem("cyclescope.hold")||"{}")||{}; ALERTS=JSON.parse(localStorage.getItem("cyclescope.alerts")||"{}")||{}; } catch(e){}
+function saveLocal(){ try { localStorage.setItem("cyclescope.hold",JSON.stringify(HOLD)); localStorage.setItem("cyclescope.alerts",JSON.stringify(ALERTS)); } catch(e){} }
+function dailyCorr(coin){
+  const a=S.candles[coin+"1D"], b=S.candles["BTC1D"]; if(!a||!b||coin==="BTC") return undefined;
+  const bm=new Map(b.map(k=>[Math.floor(k.t/864e5),k.c])); const xs=[],ys=[];
+  for (let i=1;i<a.length;i++){ const d0=Math.floor(a[i-1].t/864e5), d1=Math.floor(a[i].t/864e5); if(bm.has(d0)&&bm.has(d1)){ xs.push(Math.log(a[i].c/a[i-1].c)); ys.push(Math.log(bm.get(d1)/bm.get(d0))); } }
+  return xs.length>=20 ? pearson(xs,ys) : undefined;
+}
+function snapshots(){
+  const save=S.coin, out=[];
+  for (const coin of Object.keys(ASSETS)){ S.coin=coin; compute(); const L=M.last, n=S.m.length;
+    out.push({coin, name:ASSETS[coin].name, young:!!ASSETS[coin].young, price:L.c, chg:S.liveMap[coin]?.chg, risk:L.risk, prev:M.prev.risk, riskBtc:L.riskBtc, vsFair:L.c/L.fair-1, roi:L.roi12, ret3:L.c/S.m[n-4].c-1, trend:trendSignal(), corr:L.corr24, dd:L.dd, ma21:L.ma21, ma50:L.ma50, ma100:L.ma100, ma200:L.ma200, ma200d:L.ma200d}); }
+  S.coin=save; compute(); return out;
+}
+function altSeason(snaps){
+  const btc=snaps.find(x=>x.coin==="BTC"), alts=snaps.filter(x=>x.coin!=="BTC");
+  const beat=alts.filter(x=>x.ret3>btc.ret3).length;
+  let wk=null;
+  if (S.geckoTop){ const STABLE=/^(usdt|usdc|dai|usde|usds|fdusd|pyusd|tusd|busd|usd1|steth|wbtc|wsteth|weth|cbbtc|wbeth|weeth|susde)$/i;
+    const b=S.geckoTop.find(c=>c.id==="bitcoin"); const sp=c=>c.sparkline7d&&c.sparkline7d.length>1?c.sparkline7d[c.sparkline7d.length-1]/c.sparkline7d[0]-1:null;
+    const br=b&&sp(b); const pool=S.geckoTop.filter(c=>c.id!=="bitcoin" && !STABLE.test(c.symbol) && sp(c)!==null);
+    if (br!==null && pool.length){ wk={beat:pool.filter(c=>sp(c)>br).length, of:pool.length}; } }
+  return {beat, of:alts.length, wk};
+}
+function triggered(snaps){
+  const out=[]; snaps.forEach(x=>{ const a=ALERTS[x.coin]; if(!a) return;
+    if (a.below!=null && a.below!=="" && x.risk<=+a.below) out.push({coin:x.coin, msg:`${x.coin} risk ${x.risk.toFixed(2)} is at or below your ${(+a.below).toFixed(2)} alert`});
+    if (a.above!=null && a.above!=="" && x.risk>=+a.above) out.push({coin:x.coin, msg:`${x.coin} risk ${x.risk.toFixed(2)} is at or above your ${(+a.above).toFixed(2)} alert`}); });
+  return out;
+}
+function alertBanner(snaps){ const t=triggered(snaps); if(!t.length) return "";
+  return `<div class="notice" style="border-color:color-mix(in srgb,var(--accent) 50%,var(--line))"><span style="flex:1;min-width:200px"><b>Alert</b> · ${t.map(x=>esc(x.msg)).join(" · ")}</span><a class="link" href="#board">Manage</a></div>`; }
+let boardSort={k:"risk",dir:1};
+const MA_KEYS=[["ma21","21W"],["ma200d","200D"],["ma50","50W"],["ma100","100W"],["ma200","200W"]];
+let MAON={ma21:true,ma200d:true,ma50:true,ma100:true,ma200:true};
+try { const v=JSON.parse(localStorage.getItem("cyclescope.maon")||"null"); if (v) Object.assign(MAON,v); } catch(e){}
+function saveMaOn(){ try{ localStorage.setItem("cyclescope.maon",JSON.stringify(MAON)); }catch(e){} }
+function maBoard(snaps){
+  const keys=[["ma21","21W"],["ma200d","200D"],["ma50","50W"],["ma100","100W"],["ma200","200W"]];
+  const cell=(x,k)=>{ const v=x[k]; if(!v) return `<td class="muted">–</td>`; const d=x.price/v-1;
+    return `<td><span class="mapill ${d>=0?"up":"down"}" style="background:color-mix(in srgb,${d>=0?css("--up"):css("--down")} ${Math.round(12+Math.min(Math.abs(d),0.6)*60)}%,transparent)">${pct(d,0)}</span></td>`; };
+  const score=x=>keys.filter(([k])=>x[k]&&x.price>=x[k]).length, have=x=>keys.filter(([k])=>x[k]).length;
+  const rows=[...snaps].sort((a,b)=>(score(b)/Math.max(1,have(b)))-(score(a)/Math.max(1,have(a))));
+  return `<div class="panel" style="display:grid;gap:10px">
+    <div class="sec-h"><h2>Moving averages · all coins</h2><span class="small muted">% above or below</span></div>
+    <div class="scroll-x"><table class="mkt board matab"><thead><tr><th>Coin</th>${keys.map(([,l])=>`<th>${l}</th>`).join("")}<th title="Averages price is above">↑</th></tr></thead>
+    <tbody>${rows.map(x=>`<tr data-coinrow="${x.coin}"><td>${x.coin}</td>${keys.map(([k])=>cell(x,k)).join("")}<td><b class="num">${score(x)}/${have(x)}</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">How far each coin's price is from its 21, 50, 100 and 200-week averages. Green means above (uptrend on that timeframe), red means below. Coins above most of their averages are showing the strongest trend; tap a row to open that coin.</p>
+  </div>`;
+}
+function renderBoard(){
+  const el=document.getElementById("v-board"); const snaps=snapshots();
+  const k=boardSort.k, dir=boardSort.dir; const val=x=>k==="trendScore"?x.trend.score:x[k]===undefined||x[k]===null||isNaN(x[k])?(dir>0?Infinity:-Infinity):x[k];
+  const rows=[...snaps].sort((a,b)=>k==="coin"?dir*a.coin.localeCompare(b.coin):dir*(val(a)-val(b)));
+  const th=(key,label,cls="")=>`<th class="${cls}"><button class="sortb" data-sort="${key}">${label}${boardSort.k===key?(boardSort.dir>0?" ▲":" ▼"):""}</button></th>`;
+  const pill=v=>v===undefined?`<span class="muted">–</span>`:`<span class="rpill" style="background:color-mix(in srgb,${riskColor(v)} 22%,transparent);color:${riskColor(v)}">${v.toFixed(2)}</span>`;
+  const as=altSeason(snaps);
+  const st=S.stable; const stShare = st&&SENT.dom.mcap ? st.total/SENT.dom.mcap : null;
+  // portfolio
+  const pv=snaps.map(x=>({...x, amt:+HOLD[x.coin]||0})).map(x=>({...x, value:x.amt*x.price}));
+  const total=pv.reduce((s,x)=>s+x.value,0);
+  const wRisk= total>0 ? pv.reduce((s,x)=>s+x.value*x.risk,0)/total : null;
+  const segCols=[css("--accent"),css("--r1"),css("--r2"),css("--r4"),css("--r0"),css("--r5"),css("--r3"),css("--faint")];
+  el.innerHTML = `<div style="display:grid;gap:6px"><span class="eyebrow">All coins</span><h1>Board</h1></div>
+  ${alertBanner(snaps)}
+  <div class="panel" style="display:grid;gap:10px">
+    <div class="sec-h"><h2>Risk across your coins</h2><span class="small muted">Tap a coin to open it</span></div>
+    <div class="scroll-x"><table class="mkt board"><thead><tr>${th("coin","Coin")}${th("trendScore","Trend")}${th("risk","Risk")}${th("riskBtc","vs BTC")}${th("vsFair","vs fair","hide-s")}${th("roi","1Y")}${th("corr","Corr","hide-s")}${th("dd","From ATH","hide-s")}</tr></thead>
+    <tbody>${rows.map(x=>`<tr data-coinrow="${x.coin}"><td>${x.coin}${x.young?` <span class="muted small" title="Short history">*</span>`:""}<div class="small muted" style="font-weight:400">${fmtUsd(x.price)}${x.chg!==undefined?` <span class="${x.chg>=0?"up":"down"}">${pct(x.chg,1)}</span>`:""}</div></td>
+      <td><span class="chip ${x.trend.label==="Bullish"?"good":x.trend.label==="Bearish"?"bad":"mid"}">${x.trend.label}</span></td><td>${pill(x.risk)}</td><td>${x.coin==="BTC"?`<span class="muted">–</span>`:pill(x.riskBtc)}</td>
+      <td class="hide-s ${x.vsFair>=0?"down":"up"}">${pct(x.vsFair,0)}</td><td class="${x.roi>=0?"up":"down"}">${pct(x.roi,0)}</td>
+      <td class="hide-s">${x.corr===undefined?"–":x.corr.toFixed(2)}</td><td class="hide-s">${pct(x.dd,0)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">"vs fair" is distance from the regression fair value (green when below it). Corr is the 24-month correlation of monthly returns with BTC. * short price history, lower confidence.</p>
+  </div>
+
+  ${maBoard(snaps)}
+
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="stat" style="cursor:default"><span class="eyebrow">Altcoin season</span><span class="v num">${as.beat}/${as.of}</span>
+      <span class="chip ${as.beat/as.of>=.75?"good":as.beat/as.of<=.25?"bad":"mid"}">${as.beat/as.of>=.75?"Altcoin season":as.beat/as.of<=.25?"Bitcoin season":"Mixed"}</span>
+      <span class="d">Your alts beating BTC over 3 months${as.wk?` · top-20: ${as.wk.beat}/${as.wk.of} beat BTC this week`:""}</span></div>
+    <div class="stat" style="cursor:default"><span class="eyebrow">Stablecoin supply</span><span class="v num">${st?fmtShort(st.total):"–"}</span>
+      <span class="d">${st?`${stShare?(stShare*100).toFixed(1)+"% of all crypto · ":""}${st.list.map(c=>c.sym+" "+fmtShort(c.mcap)).join(" · ")}`:S.src.gecko==="error"?"Needs the CoinGecko connector":"Loading from CoinGecko…"}</span></div>
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>My holdings</h2><span class="small muted">Saved on this device only</span></div>
+    ${total>0?`<div class="risk-row"><div><span class="eyebrow">Total value</span><div class="num" style="font-size:26px;font-weight:500">${fmtUsd(total,0)}</div></div>
+      <div><span class="eyebrow">Weighted risk</span><div class="num" style="font-size:26px;font-weight:500;color:${riskColor(wRisk)}">${wRisk.toFixed(2)}</div></div></div>
+      <div class="alloc">${pv.filter(x=>x.value>0).map((x,i)=>`<span style="width:${(x.value/total*100).toFixed(2)}%;background:${segCols[Object.keys(ASSETS).indexOf(x.coin)%segCols.length]}" title="${x.coin}"></span>`).join("")}</div>
+      <div class="legend">${pv.filter(x=>x.value>0).map(x=>`<span><i style="background:${segCols[Object.keys(ASSETS).indexOf(x.coin)%segCols.length]}"></i>${x.coin} ${(x.value/total*100).toFixed(0)}%</span>`).join("")}</div>`
+     :`<p class="small muted">Enter how many of each coin you hold to see your total value, allocation and the risk of your mix.</p>`}
+    <div class="hold-grid">${pv.map(x=>`<label class="hold"><span><b>${x.coin}</b><span class="small muted">${x.value>0?fmtUsd(x.value,0):""}</span></span>
+      <input type="number" inputmode="decimal" min="0" step="any" id="hold-${x.coin}" data-hold="${x.coin}" value="${HOLD[x.coin]??""}" placeholder="0"></label>`).join("")}</div>
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Risk alerts</h2><span class="small muted">Shown when you open the app</span></div>
+    <p class="small muted">Set a risk level for any coin. When its score is at or below your "buy zone" or at or above your "take-profit zone", an alert shows at the top of Overview and Board.</p>
+    <div class="scroll-x"><table class="mkt alerts"><thead><tr><th>Coin</th><th>Now</th><th>Alert at or below</th><th>Alert at or above</th></tr></thead><tbody>
+    ${snaps.map(x=>`<tr><td>${x.coin}</td><td>${pill(x.risk)}</td>
+      <td><input type="number" inputmode="decimal" min="0" max="1" step="0.05" id="ab-${x.coin}" data-alert="${x.coin}" data-side="below" value="${ALERTS[x.coin]?.below??""}" placeholder="0.30"></td>
+      <td><input type="number" inputmode="decimal" min="0" max="1" step="0.05" id="aa-${x.coin}" data-alert="${x.coin}" data-side="above" value="${ALERTS[x.coin]?.above??""}" placeholder="0.80"></td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="small muted">Want these on your phone even when the app is closed? Ask in chat and a daily scheduled check can notify you.</p>
+  </div>
+  ${guideHtml("board")}
+  <p class="foot">Risk scores update with live CoinGecko prices. Holdings and alerts stay in this browser and never leave your device. Not financial advice.</p>`;
+  el.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{ const k2=b.dataset.sort; boardSort = boardSort.k===k2 ? {k:k2,dir:-boardSort.dir} : {k:k2,dir:k2==="coin"?1:1}; renderBoard(); });
+  el.querySelectorAll("[data-coinrow]").forEach(tr=>tr.onclick=()=>{ setCoin(tr.dataset.coinrow); location.hash="overview"; });
+  el.querySelectorAll("[data-hold]").forEach(inp=>inp.onchange=()=>{ const v=inp.value.trim(); if (v===""||+v<=0) delete HOLD[inp.dataset.hold]; else HOLD[inp.dataset.hold]=+v; saveLocal(); renderBoard(); });
+  el.querySelectorAll("[data-alert]").forEach(inp=>inp.onchange=()=>{ const c=inp.dataset.alert, side=inp.dataset.side, v=inp.value.trim(); ALERTS[c]=ALERTS[c]||{};
+    if (v===""||isNaN(+v)) delete ALERTS[c][side]; else ALERTS[c][side]=clamp(+v,0,1); if(!Object.keys(ALERTS[c]).length) delete ALERTS[c]; saveLocal(); renderBoard(); });
+}
+
+/* ───────── Market pulse: sentiment phases, peak checklist, heatmaps, money flow, RSI */
+function rsi(cl,p=14){ if(!cl||cl.length<p+1) return undefined; let g=0,l=0;
+  for(let i=1;i<=p;i++){ const d=cl[i]-cl[i-1]; if(d>0) g+=d; else l-=d; } g/=p; l/=p;
+  for(let i=p+1;i<cl.length;i++){ const d=cl[i]-cl[i-1]; g=(g*(p-1)+Math.max(d,0))/p; l=(l*(p-1)+Math.max(-d,0))/p; }
+  return l===0?100:100-100/(1+g/l); }
+const PHASES=[[20,"Capitulation"],[40,"Fear"],[55,"Neutral"],[70,"Optimism"],[85,"Euphoria"],[101,"Mania"]];
+const phaseOf=v=>PHASES.find(p=>v<p[0])[1];
+function btcPeak(){
+  const save=S.coin; S.coin="BTC"; compute(); const m=S.m, L=M.last, n=m.length;
+  const piRecent=m.slice(-3).some(r=>r.piCross), sig=L.dev/M.fit.sd;
+  const snaps=snapshots(); const as=altSeason(snaps);
+  const items=[
+    ["Cycle risk 0.80 or higher", L.risk>=.8, L.risk.toFixed(2)],
+    ["12-month multiple 2.4× or higher", L.c/L.sma12>=2.4, (L.c/L.sma12).toFixed(2)+"×"],
+    ["Pi Cycle crossed in the last 3 months", piRecent, piRecent?"Yes":"No"],
+    ["Price 1σ or more above regression fair value", sig>=1, (sig>=0?"+":"")+sig.toFixed(2)+"σ"],
+    ["200-week multiple 3× or higher", L.sma46 && L.c/L.sma46>=3, L.sma46?(L.c/L.sma46).toFixed(2)+"×":"–"],
+    ["Fear & Greed 75 or higher (extreme greed)", SENT.fng.now>=75, String(SENT.fng.now)],
+    ["Altcoins beating BTC (6 of 7 or more)", as.beat>=6, `${as.beat}/${as.of}`],
+    ["BTC dominance under 50%", SENT.dom.btc<50, SENT.dom.btc.toFixed(1)+"%"],
+  ];
+  S.coin=save; compute(); return items;
+}
+function marketPulse(){
+  const F=SENT.fng, row=[["Now",F.now],["Yesterday",F.yesterday],["Last week",F.week],["Last month",F.month]];
+  const peak=btcPeak(), hits=peak.filter(x=>x[1]).length;
+  // performance heatmap (24h)
+  const STABLE=/^(usdt|usdc|dai|usde|usds|fdusd|pyusd|tusd|busd|usd1|steth|wbtc|wsteth|weth|cbbtc|wbeth|weeth|susde)$/i;
+  let tiles=(S.geckoTop||[]).filter(c=>!STABLE.test(c.symbol)).map(c=>({sym:String(c.symbol).toUpperCase(), chg:(+c.priceChangePercentage24h||0)/100, mcap:+c.marketCap||0}));
+  Object.keys(ASSETS).forEach(k=>{ if(!tiles.some(t=>t.sym===k) && S.liveMap[k]) tiles.push({sym:k, chg:S.liveMap[k].chg||0, mcap:S.gk?.[k]?.mcap||0}); });
+  tiles.sort((a,b)=>b.mcap-a.mcap);
+  const tileCol=c=>{ const t=clamp(c/0.08,-1,1); const col=t>=0?css("--up"):css("--down"); return `color-mix(in srgb,${col} ${Math.round(18+Math.abs(t)*62)}%,var(--panel-2))`; };
+  // money flow (24h change in market cap, our coins)
+  const flows=Object.keys(ASSETS).map(k=>{ const g=S.gk?.[k]; if(!g||!g.mcap) return null; const f=g.mcap-g.mcap/(1+g.chg); return {sym:k,f,vol:g.vol}; }).filter(Boolean).sort((a,b)=>b.f-a.f);
+  const fmax=Math.max(1,...flows.map(x=>Math.abs(x.f)));
+  // RSI heatmap
+  const rsiRows=Object.keys(ASSETS).map(k=>{ const d=S.candles[k+"1D"], w=S.candles[k+"7D"], mo=seriesFor(k).map(r=>r.c);
+    return {sym:k, d:d?rsi(d.map(x=>x.c)):undefined, w:w?rsi(w.map(x=>x.c)):undefined, m:rsi(mo)}; });
+  const rcell=v=>v===undefined?`<td class="muted">…</td>`:`<td style="background:color-mix(in srgb,${riskColor(clamp((v-25)/50,0,1))} ${Math.round(25+Math.abs(v-50)*1.3)}%,transparent);font-weight:${v<30||v>70?700:400}">${v.toFixed(0)}</td>`;
+  return `
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Sentiment phase</h2><span class="small muted">Fear &amp; Greed · ${SENT.asOf}</span></div>
+    <div class="phases">${PHASES.map(p=>`<span class="${phaseOf(F.now)===p[1]?"on":""}">${p[1]}</span>`).join("")}</div>
+    <div class="cmp" style="grid-template-columns:repeat(4,minmax(0,1fr))">${row.map(([k,v])=>`<div><span class="eyebrow">${k}</span><span class="num" style="color:${fngColor(v)}">${v}</span><span class="small muted">${phaseOf(v)}</span></div>`).join("")}</div>
+    <p class="small muted">Phases from Capitulation to Mania. Buying in fear and trimming in euphoria has historically worked better than following the mood; trend traders do the opposite until the trend breaks.</p>
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Bull market peak checklist</h2><span class="chip ${hits>=5?"bad":hits>=3?"mid":"good"}">${hits} of ${peak.length} signals</span></div>
+    <div class="check">${peak.map(([t,on,v])=>`<div class="${on?"on":""}"><i>${on?"●":"○"}</i><span>${t}</span><b class="num">${v}</b></div>`).join("")}</div>
+    <p class="small muted">Signals that have shown up together near Bitcoin's past cycle tops. A few at once is normal in a bull market; most of them firing together has marked overheated peaks. ${hits<=2?"Right now very few are active, so nothing points to a cycle peak.":hits<=4?"Several are active: worth watching.":"Most are active: historically a late-cycle setup."}</p>
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>24h heatmap</h2><span class="small muted">Largest coins first</span></div>
+    ${tiles.length?`<div class="tiles">${tiles.slice(0,24).map((t,i)=>`<div class="tile${i<2?" big":""}" style="background:${tileCol(t.chg)}"><b>${esc(t.sym)}</b><span class="num">${pct(t.chg,1)}</span></div>`).join("")}</div>`:`<p class="small muted">${S.src.gecko==="error"?"Needs the CoinGecko connector.":"Loading…"}</p>`}
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>Money flow · 24h</h2><span class="small muted">Change in market value</span></div>
+    ${flows.length?`<div class="flows">${flows.map(x=>`<div><span>${x.sym}</span><div class="fbar"><i style="${x.f>=0?"left:50%":"right:50%"};width:${(Math.abs(x.f)/fmax*50).toFixed(1)}%;background:${x.f>=0?css("--up"):css("--down")}"></i></div><b class="num ${x.f>=0?"up":"down"}">${x.f>=0?"+":"−"}${fmtShort(Math.abs(x.f))}</b></div>`).join("")}</div>
+      <p class="small muted">How much dollar value each coin added or lost in the last 24 hours (market cap change). Big inflows on rising volume show where money is rotating.</p>`:`<p class="small muted">${S.src.gecko==="error"?"Needs the CoinGecko connector.":"Loading…"}</p>`}
+  </div>
+
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>RSI heatmap</h2><span class="small muted">RSI 14</span></div>
+    <div class="scroll-x"><table class="heat rsi"><thead><tr><th></th><th>Daily</th><th>Weekly</th><th>Monthly</th></tr></thead><tbody>
+      ${rsiRows.map(r=>`<tr><td class="y">${r.sym}</td>${rcell(r.d)}${rcell(r.w)}${rcell(r.m)}</tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Momentum from 0 to 100. Under 30 (blue) is oversold, over 70 (red) is overbought. Daily suits short-term traders, monthly suits long-term investors. Oversold can stay oversold in a downtrend, so it works best alongside the trend charts.</p>
+  </div>`;
+}
+
+/* ───────── Tools: DCA, position size, percentage change */
+let TOOLS={coin:"BTC", amt:100, start:"", acct:10000, riskp:1, side:"long", entry:"", stop:"", tp:"", lev:5, pa:"", pb:""};
+try { Object.assign(TOOLS, JSON.parse(localStorage.getItem("cyclescope.tools")||"{}")); } catch(e){}
+function saveTools(){ try{ localStorage.setItem("cyclescope.tools",JSON.stringify(TOOLS)); }catch(e){} }
+function renderTools(){
+  const el=document.getElementById("v-tools");
+  const coins=Object.keys(ASSETS);
+  const m0=seriesFor(TOOLS.coin); const first=m0[Math.min(12,m0.length-1)].key;
+  if (!TOOLS.start || TOOLS.start<m0[0].key) { const k=m0[Math.max(0,m0.length-49)].key; TOOLS.start=k; }
+  if (!TOOLS.entry) TOOLS.entry = +(S.liveMap[S.coin]?.price || M.last.c).toPrecision(5);
+  el.innerHTML = `<div style="display:grid;gap:6px"><span class="eyebrow">Calculators</span><h1>Tools</h1></div>
+  <div class="panel tool" style="display:grid;gap:12px">
+    <h2>DCA calculator</h2>
+    <p class="small muted">What buying a fixed amount every month would have turned into, versus putting it all in at the start.</p>
+    <div class="form">
+      <label>Coin<select id="t-coin">${coins.map(c=>`<option ${c===TOOLS.coin?"selected":""}>${c}</option>`).join("")}</select></label>
+      <label>Per month ($)<input id="t-amt" type="number" inputmode="decimal" min="1" value="${TOOLS.amt}"></label>
+      <label>Start month<input id="t-start" type="month" min="${m0[0].key}" max="${m0[m0.length-1].key}" value="${TOOLS.start}"></label>
+    </div>
+    <div id="dcaOut"></div>
+    <div class="chart" id="dcaChart"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>DCA value</span><span><i style="background:var(--muted)"></i>Total invested</span><span><i style="background:var(--r1)"></i>Lump sum at start</span></div>
+  </div>
+
+  <div class="panel tool" style="display:grid;gap:12px">
+    <h2>Position size calculator</h2>
+    <p class="small muted">Sizes a trade so that hitting your stop loses only the share of your account you choose.</p>
+    <div class="form">
+      <label>Account ($)<input id="t-acct" type="number" inputmode="decimal" min="0" value="${TOOLS.acct}"></label>
+      <label>Risk per trade (%)<input id="t-riskp" type="number" inputmode="decimal" min="0" step="0.1" value="${TOOLS.riskp}"></label>
+      <label>Direction<select id="t-side"><option value="long" ${TOOLS.side==="long"?"selected":""}>Long</option><option value="short" ${TOOLS.side==="short"?"selected":""}>Short</option></select></label>
+      <label>Entry<input id="t-entry" type="number" inputmode="decimal" step="any" value="${TOOLS.entry}"></label>
+      <label>Stop loss<input id="t-stop" type="number" inputmode="decimal" step="any" value="${TOOLS.stop}" placeholder="required"></label>
+      <label>Take profit<input id="t-tp" type="number" inputmode="decimal" step="any" value="${TOOLS.tp}" placeholder="optional"></label>
+      <label>Leverage (×)<input id="t-lev" type="number" inputmode="decimal" min="1" step="1" value="${TOOLS.lev}"></label>
+    </div>
+    <div id="posOut"></div>
+  </div>
+
+  <div class="panel tool" style="display:grid;gap:12px">
+    <h2>Percentage change</h2>
+    <div class="form">
+      <label>From<input id="t-pa" type="number" inputmode="decimal" step="any" value="${TOOLS.pa}" placeholder="e.g. 60000"></label>
+      <label>To<input id="t-pb" type="number" inputmode="decimal" step="any" value="${TOOLS.pb}" placeholder="e.g. 76000"></label>
+    </div>
+    <div id="pctOut"></div>
+  </div>
+  <p class="foot">Calculations use Cyclescope's monthly closes and live price. Fees, funding and slippage are not included. Your inputs are saved on this device only. Not financial advice.</p>`;
+  const bind=(id,key,num)=>{ const e=document.getElementById(id); e.addEventListener("input",()=>{ TOOLS[key]=num?(e.value===""?"":+e.value):e.value; saveTools(); calcTools(id); }); };
+  bind("t-amt","amt",1); bind("t-start","start",0); bind("t-acct","acct",1); bind("t-riskp","riskp",1); bind("t-side","side",0); bind("t-entry","entry",1); bind("t-stop","stop",1); bind("t-tp","tp",1); bind("t-lev","lev",1); bind("t-pa","pa",1); bind("t-pb","pb",1);
+  document.getElementById("t-coin").addEventListener("change",e=>{ TOOLS.coin=e.target.value; const mm=seriesFor(TOOLS.coin); if (TOOLS.start<mm[0].key) TOOLS.start=mm[0].key; saveTools(); renderTools(); });
+  calcTools();
+}
+function statGrid(items){ return `<div class="out">${items.map(([k,v,cls])=>`<div><span class="eyebrow">${k}</span><b class="num ${cls||""}">${v}</b></div>`).join("")}</div>`; }
+function calcTools(changed){
+  // DCA
+  if (!changed || ["t-amt","t-start"].includes(changed)){
+    const m=seriesFor(TOOLS.coin), i0=Math.max(0,m.findIndex(r=>r.key>=TOOLS.start)), amt=+TOOLS.amt||0;
+    let units=0, inv=0; const pts=[], invPts=[], lumpPts=[]; const nMonths=m.length-i0, lumpUnits=amt*nMonths/m[i0].c;
+    for (let i=i0;i<m.length;i++){ units+=amt/m[i].c; inv+=amt; pts.push([m[i].t,units*m[i].c]); invPts.push([m[i].t,inv]); lumpPts.push([m[i].t,lumpUnits*m[i].c]); }
+    const val=units*m[m.length-1].c, lump=lumpUnits*m[m.length-1].c;
+    document.getElementById("dcaOut").innerHTML = amt>0&&nMonths>0 ? statGrid([["Invested",fmtUsd(inv,0)],["Worth now",fmtUsd(val,0)],["Return",pct(val/inv-1,0),val>=inv?"up":"down"],["Average buy price",fmtUsd(inv/units)],["Coins bought",units.toPrecision(5)+" "+TOOLS.coin],["Lump sum instead",`${fmtUsd(lump,0)} (${pct(lump/inv-1,0)})`,lump>=inv?"up":"down"]]) : `<p class="small muted">Enter an amount and a start month.</p>`;
+    if (amt>0 && pts.length>1) drawChart(document.getElementById("dcaChart"),{yfmt:fmtShort, xticks:yearTicks, xfmt:pts.length>30?fmtYear:(t=>MONTHS[new Date(t).getUTCMonth()]+" "+String(yearOf(t)).slice(2)), ymin:0,
+      series:[{type:"area",pts,color:css("--accent"),alpha:.15,base:0},{pts:invPts,color:css("--muted"),width:1.4,dash:[4,4]},{pts:lumpPts,color:css("--r1"),width:1.4}], endpoint:{series:0,color:css("--accent")},
+      tooltip:p=>{ const k=pts.findIndex(q=>q[0]===p[0]); return `<b>${fmtMonth(p[0])}</b><br>DCA <span class="num">${fmtUsd(p[1],0)}</span><br>Invested <span class="num">${fmtUsd(invPts[k][1],0)}</span><br>Lump sum <span class="num">${fmtUsd(lumpPts[k][1],0)}</span>`; }});
+  }
+  // position size
+  if (!changed || ["t-acct","t-riskp","t-side","t-entry","t-stop","t-tp","t-lev"].includes(changed)){
+    const A=+TOOLS.acct, rp=+TOOLS.riskp/100, e=+TOOLS.entry, st=+TOOLS.stop, tp=+TOOLS.tp, lev=Math.max(1,+TOOLS.lev||1), long=TOOLS.side==="long";
+    const out=document.getElementById("posOut"); let html="";
+    if (!(A>0&&rp>0&&e>0&&st>0)) html=`<p class="small muted">Enter account size, risk %, entry and stop loss.</p>`;
+    else if (long? st>=e : st<=e) html=`<p class="small down">For a ${long?"long":"short"}, the stop must be ${long?"below":"above"} the entry.</p>`;
+    else {
+      const riskUsd=A*rp, per=Math.abs(e-st), units=riskUsd/per, notional=units*e, margin=notional/lev, liq=long? e*(1-1/lev) : e*(1+1/lev);
+      const stopPct=per/e, rr= tp>0 ? Math.abs(tp-e)/per : null, tpOk = tp>0 && (long? tp>e : tp<e);
+      const liqBeforeStop = long ? liq>=st : liq<=st;
+      html = statGrid([["Position size",`${units.toPrecision(5)} units`],["Position value",fmtUsd(notional,0)],["Margin needed",fmtUsd(margin,0), margin>A?"down":""],["Risk if stopped",`−${fmtUsd(riskUsd,0)}`,"down"],["Stop distance",pct(-stopPct*(long?1:-1),2)],["Reward : risk",tpOk&&rr?rr.toFixed(2)+" : 1":"–", tpOk&&rr>=2?"up":""],["Profit at target",tpOk?`+${fmtUsd(units*Math.abs(tp-e),0)}`:"–","up"],["Approx. liquidation",fmtUsd(liq)]])
+        + (liqBeforeStop?`<p class="small down">Warning: at ${lev}× leverage you'd be liquidated (~${fmtUsd(liq)}) before your stop. Lower the leverage.</p>`:"")
+        + (margin>A?`<p class="small down">Margin needed is more than your account. Raise leverage or reduce risk.</p>`:"")
+        + (tp>0 && !tpOk?`<p class="small down">Take profit should be ${long?"above":"below"} the entry for a ${long?"long":"short"}.</p>`:"");
+    }
+    out.innerHTML=html;
+  }
+  // percentage change
+  if (!changed || ["t-pa","t-pb"].includes(changed)){
+    const a=+TOOLS.pa, b=+TOOLS.pb, out=document.getElementById("pctOut");
+    out.innerHTML = a>0&&TOOLS.pb!=="" ? statGrid([["Change",pct(b/a-1,2),b>=a?"up":"down"],["Difference",(b>=a?"+":"−")+fmtUsd(Math.abs(b-a))],["Needed to get back",a>b?pct(a/b-1,2):"–"]]) : `<p class="small muted">Enter two prices.</p>`;
+  }
+}
+
+/* markets */
+function tickRows(){
+  if (!S.liveTickers) return [];
+  return S.liveTickers.filter(t=>/^[A-Z0-9]+_USD$/.test(t.sym) && t.vol>0 && !/^(USDT|USDC|DAI|USDE|FDUSD|USDS|PYUSD)_/.test(t.sym)).sort((a,b)=>b.vol-a.vol);
+}
+function miniMarkets(){
+  const rows=tickRows().slice(0,6);
+  if (!rows.length) return `<p class="small muted">${S.liveState==="loading"?"Loading live prices…":"Live prices appear here once the Crypto.com connector is available."}</p>`;
+  return `<table class="mkt"><tbody>${rows.map(t=>`<tr><td>${esc(t.sym.replace("_USD",""))}</td><td>${fmtUsd(t.last)}</td><td class="${t.chg>=0?"up":"down"}">${pct(t.chg,2)}</td></tr>`).join("")}</tbody></table>`;
+}
+let mktFilter="";
+function renderMarkets(){
+  const el=document.getElementById("v-markets");
+  const rows=tickRows().filter(t=>t.sym.toLowerCase().includes(mktFilter.toLowerCase()));
+  if (MCP && S.src.gecko==="ok") Object.keys(ASSETS).forEach(c=>{ watchCandles(c,"1D"); watchCandles(c,"7D"); });
+  el.innerHTML = `<div><span class="eyebrow">Whole market · live</span><h1>Market</h1></div>
+  ${liveNotice()}
+  ${marketPulse()}
+  <h2 style="margin-top:6px">Top coins</h2>
+  <span class="eyebrow">${S.tickSrc==="CoinGecko"?"CoinGecko · top 20 by market cap":"Crypto.com spot · USD"}</span>
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="sec-h"><h2>${ASSETS[S.coin].sym} · recent daily closes</h2><span class="small muted" id="dAsOf"></span></div>
+    <div class="chart" id="dChart">${S.daily?"":`<p class="small muted" style="padding:20px 0">${S.liveState==="loading"?"Loading daily candles…":"Daily candles need the CoinGecko connector."}</p>`}</div>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <label class="eyebrow" for="mktSearch">Filter markets</label>
+    <input type="search" id="mktSearch" placeholder="BTC, ETH, SOL…" value="${esc(mktFilter)}">
+    <div class="scroll-x"><table class="mkt"><thead><tr><th>Market</th><th>Price</th><th>24h</th><th class="hide-s">High</th><th class="hide-s">Low</th><th>Volume</th></tr></thead>
+    <tbody>${rows.length?rows.slice(0,80).map(t=>`<tr><td>${esc(t.sym.replace("_USD",""))}</td><td>${fmtUsd(t.last)}</td><td class="${t.chg>=0?"up":"down"}">${pct(t.chg,2)}</td><td class="hide-s">${isNaN(t.high)?"–":fmtUsd(t.high)}</td><td class="hide-s">${isNaN(t.low)?"–":fmtUsd(t.low)}</td><td>${fmtShort(t.vol)}</td></tr>`).join("")
+      :`<tr><td colspan="6" class="muted" style="font-family:var(--f-body);font-weight:400">${S.liveTickers?"No market matches that filter.":S.liveState==="loading"?"Loading…":"No live data yet."}</td></tr>`}</tbody></table></div>
+  </div>
+  <p class="foot">Sorted by 24-hour USD volume. Prices refresh every minute, candles every 15 minutes, while this page is open. Sentiment from alternative.me; everything else from your CoinGecko connector. Not financial advice.</p>`;
+  const inp=el.querySelector("#mktSearch"); inp.oninput=()=>{ mktFilter=inp.value; const pos=inp.selectionStart; renderMarkets(); const n=document.getElementById("mktSearch"); n.focus(); n.setSelectionRange(pos,pos); };
+  if (S.daily){ const d=S.daily; document.getElementById("dAsOf").textContent = "to "+new Date(d[d.length-1][0]).toUTCString().slice(5,16);
+    drawChart(document.getElementById("dChart"),{yfmt:fmtShort, xfmt:t=>{const x=new Date(t);return x.getUTCDate()+" "+MONTHS[x.getUTCMonth()];}, xticks:(a,b,pw)=>{const o=[];const n=Math.max(2,Math.floor(pw/80));for(let i=0;i<=n;i++)o.push(a+(b-a)*i/n);return o;},
+      series:[{type:"area",pts:d.map(p=>[p[0],p[1]]),color:css("--accent"),alpha:.15,base:Math.min(...d.map(p=>p[1]))*0.97}], ymin:Math.min(...d.map(p=>p[1]))*0.97, endpoint:{series:0,color:css("--accent")},
+      tooltip:p=>`<b>${new Date(p[0]).toUTCString().slice(5,16)}</b><br><span class="num">${fmtUsd(p[1])}</span>`}); }
+  wire(el);
+}
+
+function liveNotice(){
+  if (S.liveState==="live" || S.liveState==="loading") return "";
+  const btn = S.liveState==="approval" ? `<button id="allowLive">Allow live prices</button>` : "";
+  return `<div class="notice"><span class="dot"></span><span style="flex:1;min-width:200px">${esc(S.liveMsg)}</span>${btn}</div>`;
+}
+
+function wire(el){
+  el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ const c=CHARTS.find(x=>x.id===b.dataset.open); S.chart=c.id; S.range=c.def||"all"; location.hash="charts"; if(S.view==="charts") renderCharts(); });
+  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.go; });
+  const al=el.querySelector("#allowLive"); if (al) al.onclick=allowLive;
+}
+
+/* ───────── Live data
+   Primary: the viewer's Crypto.com connector (prices, 24h tickers, OHLCV candles).
+   Fallback: the viewer's CoinGecko connector (prices, top-20 markets, price history for approximate candles) and
+   always CoinGecko for BTC dominance. Each connector is first called once directly, which is what shows claude.ai's
+   "Allow" prompt; only then do the auto-refreshing watches start. */
+let MCP=null;
+const CC = {server:"Crypto.com", tickers:"Get_tickers", candles:"Get_candlestick", alt:false};
+const GECKO = "CoinGecko";
+const GID = {BTC:"bitcoin", ETH:"ethereum", SOL:"solana", XRP:"ripple", AVAX:"avalanche-2", NEAR:"near", LINK:"chainlink", AERO:"aerodrome-finance"};
+for (const k in (window.CW_EXTRA||{})) if (window.CW_EXTRA[k].gid) GID[k]=window.CW_EXTRA[k].gid;
+S.src = {cc:"pending", gecko:"pending"}; S.err = {};
+function payloadData(res){ let p=res&&res.payload; if (typeof p==="string"){ try{p=JSON.parse(p);}catch(e){} } return (p&&(p.data||p.result?.data))||(Array.isArray(p)?p:null); }
+function payloadObj(res){ let p=res&&res.payload; if (typeof p==="string"){ try{p=JSON.parse(p);}catch(e){p=null;} } return p; }
+const NAME_CODES=["not_in_manifest","bad_request","tool_error"];
+async function ccCall(kind,input){
+  try { return await MCP.callTool(CC.server, CC[kind], input); }
+  catch(e){
+    if (!CC.alt && NAME_CODES.includes(e&&e.code)){ CC.alt=true; CC.tickers="get_tickers"; CC.candles="get_candlestick"; return await MCP.callTool(CC.server, CC[kind], input); }
+    throw e;
+  }
+}
+function onTickers(res){
+  const data=payloadData(res); if(!data) return;
+  S.liveTickers = data.map(t=>({sym:t.instrument_name??t.i, last:+(t.last??t.a), chg:+(t.change??t.c), high:+(t.high??t.h), low:+(t.low??t.l), vol:+(t.volume_value??t.vv), ts:t.timestamp??t.t}));
+  S.tickSrc="Crypto.com";
+  Object.values(ASSETS).forEach(A=>{
+    const b=S.liveTickers.find(t=>t.sym===A.inst) || S.liveTickers.find(t=>t.sym===A.sym+"_USDT");
+    if (b && b.last>0) S.liveMap[A.sym]={price:b.last, chg:b.chg, ts: typeof b.ts==="number"?b.ts:Date.parse(b.ts)||Date.now(), src:"Crypto.com"};
+  });
+  S.liveState="live"; compute(); renderView();
+}
+function onGeckoPrices(res){
+  const p=payloadObj(res); const coins=p&&p.coins; if(!coins) return;
+  S.gk=S.gk||{}; coins.forEach(c=>{ const sym=Object.keys(GID).find(k=>GID[k]===c.id); if (sym) S.gk[sym]={mcap:+c.marketCap||0, vol:+c.totalVolume||0, chg:(+c.priceChangePercentage24h||0)/100}; });
+  Object.entries(GID).forEach(([sym,id])=>{ const c=coins.find(x=>x.id===id); if (c && c.currentPrice>0 && !(S.liveMap[sym]&&S.liveMap[sym].src==="Crypto.com")) S.liveMap[sym]={price:+c.currentPrice, chg:(+c.priceChangePercentage24h||0)/100, ts:Date.now(), src:"CoinGecko"}; });
+  S.liveState="live"; compute(); renderView();
+}
+function onStable(res){
+  const p=payloadObj(res); const coins=p&&p.coins; if(!coins) return;
+  const list=coins.filter(c=>c.marketCap>0).map(c=>({sym:String(c.symbol).toUpperCase(), mcap:+c.marketCap})).sort((a,b)=>b.mcap-a.mcap);
+  S.stable={total:list.reduce((s,c)=>s+c.mcap,0), list:list.slice(0,3)};
+  if (S.view==="board") renderView();
+}
+function onGeckoTop(res){
+  const p0=payloadObj(res); if (p0&&p0.coins) S.geckoTop=p0.coins;
+  if (S.tickSrc==="Crypto.com") return;
+  const p=payloadObj(res); const coins=p&&p.coins; if(!coins) return;
+  S.liveTickers = coins.map(c=>({sym:String(c.symbol).toUpperCase()+"_USD", last:+c.currentPrice, chg:(+c.priceChangePercentage24h||0)/100, high:NaN, low:NaN, vol:+c.totalVolume}));
+  S.tickSrc="CoinGecko";
+  if (S.view==="markets"||S.view==="overview") renderView();
+}
+function onGlobal(res){
+  const p=payloadObj(res);
+  if (!p || !(p.btcDominancePct>0)) return;
+  SENT.dom.btc=+p.btcDominancePct; SENT.dom.eth=+p.ethDominancePct; SENT.dom.mcap=+p.totalMarketCapUsd; SENT.dom.mcapChg=+p.marketCapChangePercentage24hUsd;
+  SENT.domAsOf = res.cache&&res.cache.storedAt ? res.cache.storedAt : Date.now(); S.domLive=true;
+  if (S.view==="overview" || (S.view==="charts" && S.chart==="dominance")) renderView();
+}
+function onCandles(key,res,src){
+  const data=payloadData(res); if(!data||!data.length) return false;
+  const tsOf=k=>{ const v=k.timestamp??k.t; return typeof v==="number"?v:Date.parse(v); };
+  S.candles[key] = data.map(k=>({t:tsOf(k), o:+(k.open??k.o), h:+(k.high??k.h), l:+(k.low??k.l), c:+(k.close??k.c), v:+(k.volume_usd ?? ((+(k.volume??k.v))*(+(k.close??k.c))))}))
+    .filter(k=>k.c>0 && isFinite(k.t)).sort((a,b)=>a.t-b.t);
+  S.candleSrc[key]=src||"Crypto.com"; S.candleState[key]="ok"; candleDone(key); return true;
+}
+// approximate candles from CoinGecko's evenly spaced price history (no volume: weight by each candle's range)
+function onGeckoChart(key,tf,res){
+  const p=payloadObj(res); if(!p||!Array.isArray(p.prices)||p.prices.length<10) return false;
+  const n=p.prices.length, t0=+p.startTs, t1=+p.endTs, dt=(t1-t0)/(n-1);
+  if (tf==="7D"){ S.raw365=S.raw365||{}; S.raw365[key.slice(0,-2)]=p.prices.map((v,i)=>[t0+i*dt,+v]); }
+  const size = tf==="1D" ? 864e5 : 7*864e5, buckets=new Map();
+  p.prices.forEach((v,i)=>{ const t=t0+i*dt, b=Math.floor(t/size)*size; if(!buckets.has(b)) buckets.set(b,[]); buckets.get(b).push(+v); });
+  const keys=[...buckets.keys()].sort((a,b)=>a-b); let prev=null; const out=[];
+  keys.forEach(b=>{ const xs=buckets.get(b); const o=prev??xs[0], c=xs[xs.length-1]; const h=Math.max(o,...xs), l=Math.min(o,...xs);
+    out.push({t:b,o,h,l,c,v:Math.max((h-l)/c,0.002)}); prev=c; });
+  S.candles[key]=out.slice(-60); S.candleSrc[key]="CoinGecko"; S.candleState[key]="ok"; candleDone(key); return true;
+}
+function candleDone(key){
+  if (key.endsWith("7D") && key.slice(0,-2)===S.coin && (S.view==="overview" || (S.view==="charts" && S.chart==="dma"))) schedule(renderView);
+  if (key===S.coin+"1D") S.daily = S.candles[key].map(k=>[k.t,k.c]);
+  if (S.view==="markets" && key===S.coin+"1D") renderMarkets();
+  if (S.view==="liq" && key===S.coin+S.liqTf) renderLiq();
+  if (S.view==="charts" && S.chart==="corr") renderCharts();
+  if (S.view==="markets") schedule(renderView);
+}
+let schedT=null; function schedule(fn){ clearTimeout(schedT); schedT=setTimeout(fn,250); }
+let unsub=[], candleWatches={};
+S.candleSrc={};
+function candleFail(key,err){ if (S.candles[key]) return; S.candleState[key]="error"; S.err.candles=err&&err.code; if (S.view==="liq" && key===S.coin+S.liqTf) renderLiq(); }
+function geckoCandles(coin,tf){
+  const key=coin+tf; if (candleWatches[key]==="gecko") return;
+  if (typeof candleWatches[key]==="function") candleWatches[key]();
+  candleWatches[key]="gecko"; S.candleState[key]="loading";
+  if (S.src.gecko!=="ok"){ candleFail(key, {code:S.err.gecko||"server_not_connected"}); candleWatches[key]=null; return; }
+  const u=MCP.watchTool(GECKO,"get-coin-market-chart",{id:GID[coin],days:tf==="1D"?"90":"365"},ev=>{
+    if (ev.type==="data"){ if(!onGeckoChart(key,tf,ev.result)) candleFail(key,{code:"tool_error"}); } else candleFail(key,ev.error);
+  },{refetchInterval:900000,cache:{staleTime:600000,gcTime:3600000}});
+  unsub.push(u);
+}
+function watchCandles(coin,tf){
+  if (!MCP) return;
+  const key=coin+tf; if (candleWatches[key]) return;
+  if (S.src.cc!=="ok"){ if (S.src.gecko!=="pending") geckoCandles(coin,tf); return; }
+  S.candleState[key]="loading";
+  candleWatches[key] = MCP.watchTool(CC.server,CC.candles,{instrument_name:ASSETS[coin].inst,timeframe:tf},ev=>{
+      if (ev.type==="data"){ if(!onCandles(key,ev.result,"Crypto.com") && !S.candles[key]) geckoCandles(coin,tf); }
+      else if (!S.candles[key]) geckoCandles(coin,tf);
+    },{refetchInterval: tf==="1D"?300000:900000, cache:{staleTime:120000,gcTime:3600000}});
+}
+function watchDaily(){ S.daily = S.candles[S.coin+"1D"] ? S.candles[S.coin+"1D"].map(k=>[k.t,k.c]) : null; watchCandles(S.coin,"1D"); watchCandles(S.coin,"7D"); watchCandles("BTC","1D"); if (S.view==="liq") watchCandles(S.coin,S.liqTf); }
+
+const W = (server,tool,input,fn,ms)=>MCP.watchTool(server,tool,input,ev=>{ if(ev.type==="data") fn(ev.result); },{refetchInterval:ms,cache:{staleTime:Math.min(ms/2,120000),gcTime:3600000}});
+async function initCrypto(){
+  try { onTickers(await ccCall("tickers",{})); S.src.cc="ok";
+    unsub.push(MCP.watchTool(CC.server,CC.tickers,{},ev=>{ if(ev.type==="data") onTickers(ev.result); },{refetchInterval:60000,cache:{staleTime:30000,gcTime:600000}}));
+  } catch(e){ S.src.cc="error"; S.err.cc=e&&e.code; }
+}
+async function initGecko(){
+  try { onGlobal(await MCP.callTool(GECKO,"get-global-market",{})); S.src.gecko="ok";
+    unsub.push(W(GECKO,"get-global-market",{},onGlobal,300000));
+  } catch(e){ S.src.gecko="error"; S.err.gecko=e&&e.code; }
+}
+async function initLive(){
+  try { MCP = window.claude && window.claude.use ? await window.claude.use("mcp") : null; } catch(e){ MCP=null; }
+  if (!MCP){ S.liveState="off"; S.liveMsg="Live data isn't available in this view. Showing monthly history to "+fmtMonth(M.last.t)+"."; renderView(); return; }
+  unsub.forEach(u=>{ try{u();}catch(e){} }); unsub=[]; Object.values(candleWatches).forEach(u=>{ if(typeof u==="function") u(); }); candleWatches={};
+  S.src={cc:"pending",gecko:"pending"};
+  S.src.cc="off";        // Crypto.com's connector doesn't load inside apps on mobile, so CoinGecko is the source
+  await initGecko();
+  if (S.src.cc!=="ok" && S.src.gecko==="ok"){
+    try { onGeckoPrices(await MCP.callTool(GECKO,"get-coin-markets",{ids:Object.values(GID)})); } catch(e){}
+    unsub.push(W(GECKO,"get-coin-markets",{ids:Object.values(GID)},onGeckoPrices,60000));
+    unsub.push(W(GECKO,"get-coin-markets",{topN:20},onGeckoTop,120000));
+    unsub.push(W(GECKO,"get-coin-markets",{ids:["tether","usd-coin","ethena-usde","dai","usds"]},onStable,600000));
+  }
+  if (S.src.cc!=="ok" && S.src.gecko!=="ok"){
+    const codes=[S.err.cc,S.err.gecko];
+    S.liveState = codes.includes("approval_required") ? "approval" : "off";
+    S.liveMsg = codes.includes("approval_required") ? "Live data is off until you allow this page to use your CoinGecko connector."
+      : codes.includes("server_not_connected") ? "Live data needs the CoinGecko connector. Add it in claude.ai Settings → Connectors, then reopen this page."
+      : codes.includes("needs_reauth") ? "Reconnect CoinGecko in claude.ai Settings → Connectors to get live data."
+      : `Live data couldn't load from CoinGecko (${S.err.gecko||"no answer"}). Showing monthly history.`;
+  } else if (S.liveState!=="live") S.liveState="live";
+  watchDaily(); renderView();
+}
+async function allowLive(){ S.liveState="loading"; renderView(); await initLive(); }
+
+/* ───────── Boot */
+function setCoin(c){
+  if (!ASSETS[c] || c===S.coin) return;
+  S.coin=c; try{ localStorage.setItem("cyclescope.coin",c); }catch(e){}
+  compute(); watchDaily(); renderView();
+}
+document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>setCoin(b.dataset.coin));
+compute();
+function route(){ const h=(location.hash||"").replace("#",""); setView(h||"overview"); }
+addEventListener("hashchange", route);
+document.querySelectorAll("nav.tabs a").forEach(a=>a.addEventListener("click",e=>{ if(a.dataset.tab==="charts" && S.view==="charts"){ S.chart=null; renderCharts(); } }));
+route();
+initLive();
+</script>
+
+<script>
+/* Chambers Wicks: any coin in Cyclescope. Built-in coins start at once; any other coin gets its full monthly price history
+   (CryptoCompare all-time daily closes, or Binance monthly candles, whichever reaches further back), then Cyclescope starts with it added. */
+(function(){
+  var BUILT=["BTC","ETH","SOL","XRP","AVAX","LINK","AERO","NEAR"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function start(){var m=document.getElementById("cyMain"),s=document.createElement("script");s.textContent=m.textContent;document.body.appendChild(s);var w=document.getElementById("cwWait");if(w)w.remove()}
+  var q=new URLSearchParams(location.search),coin=(q.get("coin")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!coin||BUILT.indexOf(coin)>=0){start();return}
+  var wait=document.createElement("div");wait.id="cwWait";wait.style.cssText="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:var(--bg,#0b0f14);color:var(--fg,#e6edf3);font:600 16px 'IBM Plex Sans',sans-serif";
+  wait.innerHTML='<div style="width:34px;height:34px;border:3px solid rgba(212,175,55,.25);border-top-color:#d4af37;border-radius:50%;animation:cwSpin .8s linear infinite"></div><div>Loading '+coin+' cycle history…</div><style>@keyframes cwSpin{to{transform:rotate(360deg)}}</style>';
+  document.body.appendChild(wait);
+  function J(u,ms){return Promise.race([fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},ms||15000)})])}
+  function months(pts){var o=[],k=null;pts.forEach(function(p){var d=new Date(p[0]),kk=d.getUTCFullYear()*12+d.getUTCMonth();if(kk===k)o[o.length-1][1]=p[1];else{o.push([kk,p[1]]);k=kk}});return o}
+  var ck="cw.cyc."+coin,cached=null;try{cached=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
+  var fresh=cached&&Date.now()-cached.at<6*3600e3;
+  var cc=fresh?Promise.resolve(null):J("https://min-api.cryptocompare.com/data/v2/histoday?fsym="+coin+"&tsym=USD&allData=true").then(function(j){var a=((j&&j.Data&&j.Data.Data)||[]).filter(function(b){return b.close>0}).map(function(b){return[b.time*1000,+b.close]});return months(a)}).catch(function(){return[]});
+  var bn=fresh?Promise.resolve(null):J("https://data-api.binance.vision/api/v3/klines?symbol="+coin+"USDT&interval=1M&limit=1000").then(function(a){return months(a.map(function(k){return[+k[0],+k[4]]}))}).catch(function(){return[]});
+  var gk=fresh?Promise.resolve(null):J("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(coin),8000).then(function(j){var L=(j.coins||[]).filter(function(c){return String(c.symbol).toUpperCase()===coin});L.sort(function(a,b){return(a.market_cap_rank||1e9)-(b.market_cap_rank||1e9)});return L[0]||null}).catch(function(){return null});
+  Promise.all([cc,bn,gk]).then(function(r){
+    var d;
+    if(fresh)d=cached;else{
+      var a=r[0]||[],b=r[1]||[];
+      // the longer history wins; Binance's own candles are used if CryptoCompare has a gap at the end
+      var M=a.length>=b.length+2?a:b;if(M===a&&b.length&&a.length&&a[a.length-1][0]<b[b.length-1][0])M=a.concat(b.filter(function(x){return x[0]>a[a.length-1][0]}));
+      d={at:Date.now(),m:M,name:r[2]&&r[2].name||coin,gid:r[2]&&r[2].id||null};
+      if(M.length>=14)try{localStorage.setItem(ck,JSON.stringify(d))}catch(e){}
+    }
+    var M=d.m||[];
+    if(M.length<14){wait.innerHTML='<div style="max-width:300px;text-align:center;line-height:1.5">Not enough price history for <b>'+coin+'</b> yet — Cyclescope needs about 14 months of history to work out its cycle.<br><br><span style="opacity:.7">Showing Bitcoin instead…</span></div>';try{localStorage.setItem("cyclescope.coin","BTC")}catch(e){}setTimeout(start,1800);return}
+    var y0=Math.floor(M[0][0]/12),m0=M[0][0]%12,n=M.length;
+    var A={name:d.name,sym:coin,inst:coin+"_USD",start:[y0,m0+1],origin:Date.UTC(y0,m0,1),originLabel:"its first recorded price ("+MO[m0]+" "+y0+")",fitFrom:n>=30?y0+1:y0,young:n<60,extra:true,closes:M.map(function(x){return+x[1].toPrecision(6)})};
+    if(d.gid)A.gid=d.gid;
+    window.CW_EXTRA={};window.CW_EXTRA[coin]=A;
+    var row=document.querySelector(".seg.coins");if(row&&!row.querySelector('[data-coin="'+coin+'"]')){var bt=document.createElement("button");bt.dataset.coin=coin;bt.textContent=coin;row.insertBefore(bt,row.firstChild)}
+    try{localStorage.setItem("cyclescope.coin",coin)}catch(e){}
+    start();
+  });
+})();
+</script>
+</body></html>

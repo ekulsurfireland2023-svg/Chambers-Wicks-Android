@@ -1,0 +1,28 @@
+# Chambers Wicks Charts — tells Netlify where the website and the alert robot live in this repository
+[build]
+  publish = "website/site"
+  functions = "website/netlify/functions"
+  command = "echo Chambers Wicks website ready"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"

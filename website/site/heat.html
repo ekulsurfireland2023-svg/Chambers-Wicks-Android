@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heat · Liquidation heatmap</title>
+<style>
+:root{--bg:#0b0d13;--pan:#12151e;--line:#232838;--ink:#e6e9f2;--mute:#8a90a3;--up:#22d39b;--dn:#ff4d6d;--acc:#d4af37}
+body.light{--bg:#f6f7fb;--pan:#fff;--line:#dde1ea;--ink:#141824;--mute:#677086}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{display:flex;height:100%;min-height:0}
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar .sym{font-weight:800;font-size:16px;margin-right:4px}#bar .px{font-weight:700}
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:8px;padding:6px 10px;font:700 13px/1 inherit;cursor:pointer}
+.chip.on{border-color:var(--acc);color:var(--acc);background:rgba(212,175,55,.12)}
+.grow{flex:1}
+#upd{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}#upd i{width:7px;height:7px;border-radius:50%;background:var(--up);display:inline-block}
+#bar2{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+#bar2 input{width:130px;accent-color:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:7px;min-width:30px;height:28px;font:700 14px/1 inherit;cursor:pointer}
+#wrap{position:relative;flex:1;min-height:280px;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tip{position:absolute;pointer-events:none;background:rgba(14,17,26,.95);color:#e6e9f2;border:1px solid #2c3346;border-radius:9px;padding:9px 11px;font-size:12px;min-width:220px;display:none;box-shadow:0 10px 30px #0008;z-index:3}
+#tip .r{display:flex;justify-content:space-between;gap:14px;margin:2px 0}#tip .h{color:#8a90a3;margin-bottom:4px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);text-align:center;padding:20px;z-index:2}
+#side{width:330px;flex:none;border-left:1px solid var(--line);overflow-y:auto;padding:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px}
+.sub{font-size:12px;color:var(--mute);margin:8px 0 4px;display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%}
+.lv{display:grid;grid-template-columns:78px 1fr 92px;align-items:center;gap:8px;padding:3px 0;font-size:13px;cursor:pointer}
+.lv b{font-variant-numeric:tabular-nums}.lv .bar{height:5px;border-radius:3px}.lv .v{text-align:right;font-variant-numeric:tabular-nums}.lv .v small{color:var(--mute);display:block;font-size:11px}
+.big{font-size:24px;font-weight:800;margin:2px 0 8px}
+.split{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.kv span:first-child{color:var(--mute)}
+.note{font-size:11px;color:var(--mute);line-height:1.4}
+@media (max-width:820px){#app{flex-direction:column;overflow-y:auto}#main{flex:none;height:68vh;min-height:420px}#side{width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}}
+</style></head><body>
+<div id="app">
+ <div id="main">
+  <div id="bar"><span class="sym" id="sym">—</span><span class="px" id="px"></span><span class="grow"></span><span id="upd"><i></i><span id="updT">Loading…</span></span>
+   <div class="chips" id="rng" style="width:100%"></div></div>
+  <div id="bar2">Intensity<input type="range" id="int" min="5" max="100" value="55"><span class="grow"></span><button class="btn" id="zin" title="Zoom in">+</button><button class="btn" id="zout" title="Zoom out">−</button><button class="btn" id="zr" title="Reset view">⟲</button></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="tip"></div><div id="msg">Loading liquidation map…</div></div>
+ </div>
+ <div id="side">
+  <div class="card"><h3>Key liquidation levels</h3>
+   <div class="sub"><span class="dot" style="background:var(--dn)"></span>Above — short liquidations</div><div id="above"></div>
+   <div class="sub"><span class="dot" style="background:var(--up)"></span>Below — long liquidations</div><div id="below"></div></div>
+  <div class="card"><h3>Market overview</h3>
+   <div class="sub" style="margin-top:0">Open liquidation levels (total)</div><div class="big" id="tot">—</div>
+   <div class="split"><div id="spL" style="background:var(--up)"></div><div id="spS" style="background:var(--dn)"></div></div>
+   <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--up)" id="tL"></span><span style="color:var(--dn)" id="tS"></span></div>
+   <div style="height:8px"></div>
+   <div class="kv"><span>Swept in last 24h (est.)</span><b id="sw24">—</b></div>
+   <div class="kv"><span>of which longs / shorts</span><b id="sw24s">—</b></div>
+   <div class="kv"><span>Largest single level</span><b id="lg">—</b></div>
+   <div class="kv"><span>Open interest now</span><b id="oiN">—</b></div>
+   <div class="kv"><span>Price step / column</span><b id="stp">—</b></div></div>
+  <div class="note">Estimated from Binance futures open interest: each rise in open interest is spread across 10×, 25×, 50× and 100× leverage, longs and shorts, and a level is removed once price trades through it. Exchanges don't publish real liquidation orders, so treat this as a map of likely clusters, like other heatmap tools.</div>
+ </div>
+</div>
+<script>
+{
+const Q=new URLSearchParams(location.search);let SYM=(Q.get("sym")||"BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!/USDT$/.test(SYM))SYM+="USDT";
+if(Q.get("theme")==="light")document.body.classList.add("light");
+const $=id=>document.getElementById(id);
+const RANGES=[["24h","24 hours","5m",288,300],["3D","3 days","15m",288,900],["1W","1 week","30m",336,1800],["2W","2 weeks","1h",336,3600],["1M","1 month","2h",360,7200]];
+let R=RANGES[Math.max(0,RANGES.findIndex(r=>r[0]===(Q.get("range")||"3D")))];
+try{const sv=localStorage.getItem("cw_heat_rng");if(sv&&!Q.get("range")){const f=RANGES.find(r=>r[0]===sv);if(f)R=f}}catch(e){}
+const FAPI="https://fapi.binance.com";
+const fmtP=p=>{const a=Math.abs(p);const d=a>=1000?0:a>=100?1:a>=10?2:a>=1?3:a>=.1?4:a>=.01?5:6;return p.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
+const fmtU=v=>{const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(1)+"M":a>=1e3?(v/1e3).toFixed(0)+"K":v.toFixed(0)};
+async function J(u,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+$("sym").textContent=SYM.replace(/USDT$/,"")+" / USDT";
+$("rng").innerHTML=RANGES.map(r=>`<button class="chip${r===R?" on":""}" data-r="${r[0]}" title="${r[1]}">${r[0]}</button>`).join("");
+$("rng").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;R=RANGES.find(r=>r[0]===b.dataset.r);try{localStorage.setItem("cw_heat_rng",R[0])}catch(_){}[...$("rng").children].forEach(x=>x.classList.toggle("on",x===b));VIEW=null;load()};
+
+let D=null,VIEW=null,seq=0,HOV=null;
+async function load(){const my=++seq;$("msg").style.display="flex";$("msg").textContent="Loading liquidation map…";
+  try{const[kl,oi]=await Promise.all([J(`${FAPI}/fapi/v1/klines?symbol=${SYM}&interval=${R[2]}&limit=${R[3]}`),J(`${FAPI}/futures/data/openInterestHist?symbol=${SYM}&period=${R[2]}&limit=${Math.min(500,R[3])}`)]);
+    if(my!==seq)return;if(!kl.length)throw new Error("nodata");
+    const B={t:[],o:[],h:[],l:[],c:[]};for(const k of kl){B.t.push(k[0]/1000);B.o.push(+k[1]);B.h.push(+k[2]);B.l.push(+k[3]);B.c.push(+k[4])}
+    const O=oi.map(x=>({t:x.timestamp/1000,v:+x.sumOpenInterestValue}));
+    D=model(B,O);$("msg").style.display="none";side();draw();
+    const d=new Date();$("updT").textContent="Updated "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+  catch(e){if(my!==seq)return;$("msg").style.display="flex";$("msg").textContent=/claude/.test(location.host)||location.protocol==="file:"?"The heatmap needs live Binance futures data — open it from your Netlify app.":`No Binance futures data for ${SYM.replace(/USDT$/,"")}. The heat map works for coins that trade as Binance USDT perpetual futures.`}}
+/* estimated liquidation levels: new OI × leverage tiers, removed once price trades through */
+function model(B,O){const n=B.t.length,tiers=[[10,.3],[25,.3],[50,.25],[100,.15]],lv=[];let bi=0;
+  for(let k=1;k<O.length;k++){const d=O[k].v-O[k-1].v;if(!(d>0))continue;const t=O[k].t;if(t<B.t[0])continue;while(bi+1<n&&B.t[bi+1]<=t)bi++;const p=B.c[bi];if(!p)continue;
+    for(const[L,w]of tiers){const usd=d*w/2;lv.push({p:p*(1-1/L+.004),usd,i:bi,long:1},{p:p*(1+1/L-.004),usd,i:bi,long:0})}}
+  for(const l of lv){l.end=null;for(let i=l.i+1;i<n;i++){if(l.long?B.l[i]<=l.p:B.h[i]>=l.p){l.end=i;break}}}
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<n;i++){lo=Math.min(lo,B.l[i]);hi=Math.max(hi,B.h[i])}
+  return{B,O,n,lv,lo,hi,last:B.c[n-1]}}
+/* view: price window */
+function defView(){const{lo,hi,last}=D;const span=Math.max(hi-lo,last*.04);return{lo:Math.min(lo,last)-span*.55,hi:Math.max(hi,last)+span*.55}}
+const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,dpr=1;const AX=78,BT=22;
+function size(){const r=$("wrap").getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+let GRID=null;
+function grid(){const v=VIEW,{n,lv}=D,PW=W-AX,PH=H-BT,rows=Math.max(60,Math.min(220,Math.round(PH/4))),step=(v.hi-v.lo)/rows;
+  const acc=new Float64Array(rows*(n+1));
+  for(const l of lv){const r=Math.floor((v.hi-l.p)/step);if(r<0||r>=rows)continue;const a=l.i,e=l.end==null?n:l.end;acc[r*(n+1)+a]+=l.usd;acc[r*(n+1)+e]-=l.usd}
+  const g=new Float64Array(rows*n);let mx=0;for(let r=0;r<rows;r++){let s=0;for(let c=0;c<n;c++){s+=acc[r*(n+1)+c];const v_=s>1?s:0;g[r*n+c]=v_;if(v_>mx)mx=v_}}
+  GRID={rows,step,g,mx,PW,PH};return GRID}
+const ST=[[68,1,84],[72,40,120],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function vir(f){f=Math.max(0,Math.min(1,f));const x=f*(ST.length-1),i=Math.min(ST.length-2,Math.floor(x)),u=x-i,a=ST[i],b=ST[i+1];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+const off=document.createElement("canvas"),ox=off.getContext("2d");
+function draw(){if(!D)return;size();if(!VIEW)VIEW=defView();const G=grid(),{n,B}=D,{rows,g,mx,PW,PH}=G;cx.setTransform(dpr,0,0,dpr,0,0);
+  const light=document.body.classList.contains("light");cx.fillStyle=light?"#fff":"#0b0d13";cx.fillRect(0,0,W,H);
+  /* heat */
+  off.width=n;off.height=rows;const im=ox.createImageData(n,rows),cap=mx*(+$("int").value/100)||1;
+  for(let r=0;r<rows;r++)for(let c=0;c<n;c++){const v=g[r*n+c],k=(r*n+c)*4,f=Math.pow(Math.min(1,v/cap),.6),[R_,G_,B_]=vir(f);im.data[k]=R_;im.data[k+1]=G_;im.data[k+2]=B_;im.data[k+3]=255}
+  ox.putImageData(im,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(off,0,0,PW,PH);
+  /* candles */
+  const xw=PW/n,y=p=>(VIEW.hi-p)/(VIEW.hi-VIEW.lo)*PH,bw=Math.max(1,xw*.62);
+  for(let i=0;i<n;i++){const up=B.c[i]>=B.o[i],x=i*xw+xw/2;cx.strokeStyle=cx.fillStyle=up?"#22d39b":"#ff4d6d";cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y(B.h[i]));cx.lineTo(x,y(B.l[i]));cx.stroke();const a=y(Math.max(B.o[i],B.c[i])),b=y(Math.min(B.o[i],B.c[i]));cx.fillRect(x-bw/2,a,bw,Math.max(1,b-a))}
+  /* last price line */
+  const ly=y(D.last);cx.setLineDash([4,4]);cx.strokeStyle="rgba(255,255,255,.7)";cx.beginPath();cx.moveTo(0,ly);cx.lineTo(PW,ly);cx.stroke();cx.setLineDash([]);
+  /* axes */
+  cx.fillStyle=light?"#f6f7fb":"#0f121a";cx.fillRect(PW,0,AX,H);cx.fillRect(0,PH,W,BT);cx.fillStyle=light?"#4b5263":"#9aa1b5";cx.font="11px -apple-system,Segoe UI,sans-serif";cx.textBaseline="middle";
+  const span=VIEW.hi-VIEW.lo,raw=span/8,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw)||raw;
+  for(let p=Math.ceil(VIEW.lo/st)*st;p<=VIEW.hi;p+=st){const yy=y(p);if(yy<8||yy>PH-6)continue;cx.fillText(fmtP(p),PW+8,yy)}
+  cx.fillStyle="#fff";cx.fillRect(PW+2,ly-10,AX-4,20);cx.fillStyle="#111";cx.font="700 11px -apple-system,Segoe UI,sans-serif";cx.fillText(fmtP(D.last),PW+8,ly);
+  cx.fillStyle=light?"#4b5263":"#9aa1b5";cx.font="11px -apple-system,Segoe UI,sans-serif";cx.textBaseline="top";const every=Math.max(1,Math.ceil(n/(PW/90)));
+  for(let i=0;i<n;i+=every){const d=new Date(B.t[i]*1000),s=R[4]>=3600?d.toLocaleDateString([], {day:"numeric",month:"short"}):d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});cx.fillText(s,i*xw+2,PH+5)}
+  $("px").textContent=fmtP(D.last);$("px").style.color=D.last>=B.o[Math.max(0,n-1)]?"var(--up)":"var(--dn)";
+  if(HOV)hover(HOV.x,HOV.y,true)}
+/* open clusters at the latest candle */
+function openRows(){const{lv,n,last}=D,step=Math.max(last*.001,(VIEW?VIEW.hi-VIEW.lo:last*.1)/120),m=new Map();
+  for(const l of lv){if(l.end!=null)continue;const k=Math.round(l.p/step);const o=m.get(k)||{p:k*step,usd:0,long:l.long};o.usd+=l.usd;m.set(k,o)}return{rows:[...m.values()],step}}
+function side(){if(!VIEW)VIEW=defView();const{rows,step}=openRows(),last=D.last;
+  const ab=rows.filter(r=>r.p>last).sort((a,b)=>b.usd-a.usd).slice(0,5).sort((a,b)=>b.p-a.p),be=rows.filter(r=>r.p<last).sort((a,b)=>b.usd-a.usd).slice(0,5).sort((a,b)=>b.p-a.p);
+  const mx=Math.max(1,...ab.map(r=>r.usd),...be.map(r=>r.usd));
+  const row=(r,col)=>`<div class="lv" data-p="${r.p}"><b>${fmtP(r.p)}</b><span class="bar" style="background:${col};width:${Math.max(6,r.usd/mx*100)}%"></span><span class="v">${fmtU(r.usd)}<small>${((r.p/last-1)*100>=0?"+":"")+((r.p/last-1)*100).toFixed(2)}%</small></span></div>`;
+  $("above").innerHTML=ab.map(r=>row(r,"var(--dn)")).join("")||`<div class="note">None in range</div>`;$("below").innerHTML=be.map(r=>row(r,"var(--up)")).join("")||`<div class="note">None in range</div>`;
+  let L=0,S_=0;for(const l of D.lv)if(l.end==null){if(l.long)L+=l.usd;else S_+=l.usd}const T=L+S_||1;
+  $("tot").textContent="$"+fmtU(L+S_);$("spL").style.width=(L/T*100)+"%";$("spS").style.width=(S_/T*100)+"%";$("tL").textContent=`Longs (below) $${fmtU(L)} · ${Math.round(L/T*100)}%`;$("tS").textContent=`Shorts (above) $${fmtU(S_)}`;
+  const cut=D.B.t[D.n-1]-86400;let sl=0,ss=0;for(const l of D.lv)if(l.end!=null&&D.B.t[l.end]>=cut){if(l.long)sl+=l.usd;else ss+=l.usd}
+  $("sw24").textContent="$"+fmtU(sl+ss);$("sw24s").textContent=`$${fmtU(sl)} / $${fmtU(ss)}`;
+  const big=rows.slice().sort((a,b)=>b.usd-a.usd)[0];$("lg").textContent=big?`$${fmtU(big.usd)} @ ${fmtP(big.p)}`:"—";
+  $("oiN").textContent=D.O.length?"$"+fmtU(D.O[D.O.length-1].v):"—";$("stp").textContent=`${fmtP(step)} / ${R[2]}`}
+/* tooltip */
+function hover(x,y,quiet){if(!D||!GRID)return;const{PW,PH,rows,g,step}=GRID,n=D.n;const tip=$("tip");if(x<0||x>PW||y<0||y>PH){tip.style.display="none";HOV=null;if(!quiet)draw();return}
+  HOV={x,y};const c=Math.min(n-1,Math.floor(x/PW*n)),r=Math.min(rows-1,Math.floor(y/PH*rows)),price=VIEW.hi-(r+.5)*step,cell=g[r*n+c];
+  let sw=0;const last=D.last;for(const l of D.lv)if(l.end==null&&((price>last&&l.p>last&&l.p<=price)||(price<last&&l.p<last&&l.p>=price)))sw+=l.usd;
+  let lg=0,sh=0;for(const l of D.lv){if(l.end!=null&&l.end<=c)continue;if(l.i>c)continue;if(Math.floor((VIEW.hi-l.p)/step)!==r)continue;if(l.long)lg+=l.usd;else sh+=l.usd}
+  const d=new Date(D.B.t[c]*1000);
+  tip.innerHTML=`<div class="r"><b>${d.toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</b><b style="color:${D.B.c[c]>=D.B.o[c]?"#22d39b":"#ff4d6d"}">Close ${fmtP(D.B.c[c])}</b></div>
+   <div class="h">Price ${fmtP(price)} · ${(price/last-1>=0?"+":"")+((price/last-1)*100).toFixed(2)}% from now</div>
+   <div class="r"><span>Liquidation leverage here</span><b>$${fmtU(cell)}</b></div><div class="r"><span style="color:#22d39b">Longs</span><b>${lg?"$"+fmtU(lg):"—"}</b></div><div class="r"><span style="color:#ff4d6d">Shorts</span><b>${sh?"$"+fmtU(sh):"—"}</b></div>
+   <div class="r"><span>Swept from now to here</span><b>$${fmtU(sw)}</b></div>`;
+  tip.style.display="block";const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(PW-tw-4,x+14>PW-tw?x-tw-14:x+14))+"px";tip.style.top=Math.max(4,Math.min(PH-th-4,y-th/2))+"px";
+  if(!quiet){draw();}cx.setTransform(dpr,0,0,dpr,0,0);cx.strokeStyle="rgba(255,255,255,.55)";cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,PH);cx.moveTo(0,y);cx.lineTo(PW,y);cx.stroke();cx.setLineDash([])}
+/* interaction: hover / tap for details, drag up-down to pan, wheel or +/− to zoom prices */
+const wrap=$("wrap");let drag=null,raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})};
+wrap.addEventListener("pointerdown",e=>{const r=wrap.getBoundingClientRect();drag={y:e.clientY,v:{...VIEW},moved:false,x0:e.clientX-r.left,y0:e.clientY-r.top};wrap.setPointerCapture(e.pointerId)});
+wrap.addEventListener("pointermove",e=>{const r=wrap.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(drag&&e.buttons){const dy=e.clientY-drag.y;if(Math.abs(dy)>4)drag.moved=true;if(drag.moved&&GRID){const k=(drag.v.hi-drag.v.lo)/GRID.PH*dy;VIEW={lo:drag.v.lo+k,hi:drag.v.hi+k};$("tip").style.display="none";HOV=null;redraw()}return}
+  if(e.pointerType==="mouse"){hover(x,y)}});
+wrap.addEventListener("pointerup",e=>{if(drag&&!drag.moved)hover(drag.x0,drag.y0);drag=null});
+wrap.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){$("tip").style.display="none";HOV=null;draw()}});
+function zoom(f,cy){if(!VIEW||!GRID)return;const p=cy==null?(VIEW.lo+VIEW.hi)/2:VIEW.hi-cy/GRID.PH*(VIEW.hi-VIEW.lo);VIEW={lo:p-(p-VIEW.lo)*f,hi:p+(VIEW.hi-p)*f};HOV=null;$("tip").style.display="none";side();redraw()}
+wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();zoom(Math.exp(e.deltaY/600),e.clientY-r.top)},{passive:false});
+let pin=null;const tp=new Map();wrap.addEventListener("touchstart",e=>{if(e.touches.length===2){const[a,b]=e.touches;pin={d:Math.abs(a.clientY-b.clientY)||1,v:{...VIEW},cy:(a.clientY+b.clientY)/2-wrap.getBoundingClientRect().top};drag=null}},{passive:true});
+wrap.addEventListener("touchmove",e=>{if(pin&&e.touches.length===2){const[a,b]=e.touches,d=Math.abs(a.clientY-b.clientY)||1,f=pin.d/d,p=pin.v.hi-pin.cy/GRID.PH*(pin.v.hi-pin.v.lo);VIEW={lo:p-(p-pin.v.lo)*f,hi:p+(pin.v.hi-p)*f};redraw()}},{passive:true});
+wrap.addEventListener("touchend",e=>{if(e.touches.length<2&&pin){pin=null;side()}},{passive:true});
+$("zin").onclick=()=>zoom(.8);$("zout").onclick=()=>zoom(1.25);$("zr").onclick=()=>{VIEW=defView();side();draw()};
+$("int").oninput=()=>draw();
+$("side").addEventListener("click",e=>{const r=e.target.closest("[data-p]");if(!r||!VIEW)return;const p=+r.dataset.p,h=(VIEW.hi-VIEW.lo)/2;VIEW={lo:p-h,hi:p+h};draw()});
+new ResizeObserver(()=>draw()).observe(wrap);
+window.setSym=s=>{SYM=String(s).toUpperCase();if(!/USDT$/.test(SYM))SYM+="USDT";$("sym").textContent=SYM.replace(/USDT$/,"")+" / USDT";VIEW=null;D=null;load()};
+load();setInterval(()=>{if(!document.hidden)load()},60000);
+}
+</script></body></html>

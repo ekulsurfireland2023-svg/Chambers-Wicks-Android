@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ 'website/**', 'netlify.toml', 'package.json' ]
   workflow_dispatch:
 
 jobs:

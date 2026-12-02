@@ -1185,6 +1185,20 @@ body.mh #cbdStrip,body.mh #chartBox #cbdFlash{display:none}
 .mr .nm b:has(.cwsW),#wl .row .n:has(.cwsW){display:flex!important;align-items:center;min-width:0;overflow:visible!important}
 .mr .nm b .tk,#wl .row .n .tk{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 .mr .nm b .cwsW,#wl .row .n .cwsW{flex:none!important}
+
+#cbdCard{position:absolute;left:8px;z-index:25;width:min(360px,calc(100% - 90px));max-height:60%;overflow:auto;padding:11px 12px 10px;border-radius:14px;background:rgba(10,12,20,.95);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.55);color:#e8eaf0;font:13px/1.45 -apple-system,Segoe UI,sans-serif;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.2,.9,.25,1)}
+#cbdCard.on{opacity:1;transform:none;pointer-events:auto}
+#cbdCard .hd{display:flex;align-items:center;gap:9px;margin-bottom:7px}#cbdCard .hd>b{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:900;background:rgba(255,255,255,.06)}
+#cbdCard .hd>b.cf{background:rgba(255,214,0,.16);font-size:12px}#cbdCard .hd>b.g{color:#2cf5bb;background:rgba(44,245,187,.14)}#cbdCard .hd>b.y{color:#f0d65c;background:rgba(240,214,92,.14)}#cbdCard .hd>b.o{color:#ff9a3c;background:rgba(255,154,60,.14)}#cbdCard .hd>b.r{color:#ff3f58;background:rgba(255,63,88,.14)}
+#cbdCard .hd div{flex:1;min-width:0;display:flex;flex-direction:column}#cbdCard .hd span{font-weight:800;font-size:13.5px}#cbdCard .hd small{color:#9598a1;font-size:11.5px}
+#cbdCard .hd button{flex:none;min-height:0;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#cfd3dc;font-size:18px;line-height:1;cursor:pointer}
+#cbdCard ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}#cbdCard li{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04);font-size:12.5px}
+#cbdCard li.g{background:rgba(255,214,0,.08)}#cbdCard li.n{color:#9598a1}#cbdCard li em{float:right;font-style:normal;font-weight:800;color:#2cf5bb;margin-left:6px}#cbdCard li.n em{color:#ff3f58}
+#cbdCard .idea{margin-top:8px;font-size:12px;color:#c9ccd6;padding:6px 8px;border-radius:9px;background:rgba(41,98,255,.12)}
+#cbdCard .ft{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}#cbdCard .ft button{min-height:0;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8eaf0;font-weight:700;font-size:12px;cursor:pointer}
+#cbdCard .ft button[data-cc="ai"]{background:linear-gradient(90deg,#5b3cff,#2962ff);border-color:transparent}
+body.mh #cbdCard{display:none}
 </style>
 </head>
 <body>
@@ -6042,7 +6056,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 15:30 (AI knows your whole watchlist)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 15:50 (tap a signal for its summary)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6081,7 +6095,7 @@ function cbdDetect(bars,zones){/* closed candles only — same rules as the Ciph
   const d=bars.slice(0,-1),n=d.length;if(n<80)return[];const B={hlc3:d.map(b=>(b.high+b.low+b.close)/3)};
   const wt2=cipherWT(B,{wtChannel:9,wtAverage:12,wtMA:3}).wt2,h=d.map(b=>b.high),l=d.map(b=>b.low),frT=[],frB=[];
   for(let i=4;i<n;i++){const m=wt2[i-2];if(!isN(m)||!isN(wt2[i-4]))continue;if(wt2[i-4]<m&&wt2[i-3]<m&&m>wt2[i-1]&&m>wt2[i])frT.push(i-2);else if(wt2[i-4]>m&&wt2[i-3]>m&&m<wt2[i-1]&&m<wt2[i])frB.push(i-2)}
-  const out=[],add=(p,q,bull)=>{if(!out.some(o=>o.q===q&&o.bull===bull))out.push({bull,p,q,tp:d[p].time,tq:d[q].time,pp:bull?l[p]:h[p],pq:bull?l[q]:h[q],age:n-1-(q+2)})};
+  const out=[],add=(p,q,bull)=>{if(!out.some(o=>o.q===q&&o.bull===bull))out.push({bull,p,q,tp:d[p].time,tq:d[q].time,pp:bull?l[p]:h[p],pq:bull?l[q]:h[q],wp:wt2[p],wq:wt2[q],age:n-1-(q+2)})};
   const scan=(list,top,lim)=>{const L=list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim);for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<n-40)continue;
     if(top?h[q]>h[p]&&wt2[q]<wt2[p]:l[q]<l[p]&&wt2[q]>wt2[p])add(p,q,!top)}};
   scan(frT,true,45);scan(frB,false,-65);scan(frT,true,15);scan(frB,false,-40);
@@ -6108,7 +6122,7 @@ function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]
     void f.offsetWidth;f.classList.add("on");clearTimeout(CBD.flash);CBD.flash=setTimeout(()=>f.classList.remove("on"),CBDQ.length?5000:9000)}
   CBDQT=setTimeout(cbdPump,CBDQ.length?5600:400)}
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
-    s.addEventListener("click",e=>{const z=e.target.closest("[data-score]");if(z){e.stopPropagation();const d=CWS.d[S.sym];toast(d?`Setup score ${d.s}/99${d.why?" — "+d.why:""}`:"Scoring…");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();if(S.tf!==c.dataset.tf)setTf(c.dataset.tf)})}
+    s.addEventListener("click",e=>{const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdCard(c.dataset.tf,c.classList.contains("bull"))})}
   const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
       chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
@@ -6357,6 +6371,28 @@ function divSettings(){const sel=new Set(cbdTfList());const draw_=()=>{
 SCANS.splice(3,0,["conf","⭐ Confluence (divergence + golden pocket / S&R)","A fresh Cipher B divergence that also lands in a golden pocket (0.618–0.65) and/or on support or resistance price has respected before."]);
 {const of=scanFilter;scanFilter=function(R){if(SCN.scan==="conf")return R.filter(r=>(r.cbb&&r.cbb.conf&&r.cbb.conf.n>=2)||(r.cbs&&r.cbs.conf&&r.cbs.conf.n>=2)).sort((a,b)=>{const n=r=>Math.max(r.cbb&&r.cbb.conf?r.cbb.conf.n:0,r.cbs&&r.cbs.conf?r.cbs.conf.n:0);return n(b)-n(a)});return of.apply(this,arguments)}}
 {const om=scanMetric;scanMetric=function(r){if(SCN.scan==="conf"){const o=r.cbb&&r.cbb.conf&&r.cbb.conf.n>=2?r.cbb:r.cbs;return"⭐".repeat(o.conf.n)+" "+(o.bull?"bull":"bear")}return om.apply(this,arguments)}}
+
+/* ===================== Tap a chip → small summary box on the chart ===================== */
+function cbdCard(tfk,bull){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
+  if(!c){c=document.createElement("div");c.id="cbdCard";box.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;e.stopPropagation();const a=b.dataset.cc;
+      if(a==="x")c.classList.remove("on");else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
+    document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
+  c.dataset.k=tfk+":"+bull;const f=v=>fp(v,decFor(v)),coin=cbdCoin(S.sym);let h="";
+  if(tfk==="score"){const d=CWS.d[S.sym];if(!d){toast("Scoring this coin…");return}const P=d.parts||[],ok=P.filter(x=>x[1]),no=P.filter(x=>!x[1]);
+    h=`<div class="hd"><b class="${cwsCol(d.s)}">${d.s}</b><div><span>Setup score · ${esc(coin)}</span><small>${d.s>=70?"Strong":d.s>=50?"Okay":d.s>=30?"Weak":"Poor"} — out of 99</small></div><button data-cc="x" aria-label="Close">×</button></div>
+     <ul>${ok.slice(0,5).map(x=>`<li class="y">✓ ${esc(x[0])} <em>+${x[2]}</em></li>`).join("")}${no.slice(0,4).map(x=>`<li class="n">✗ ${esc(x[0])} <em>0/${x[2]}</em></li>`).join("")}${(d.adj||[]).map(x=>`<li class="${x[1]>0?"y":"n"}">〽️ ${esc(x[0])} <em>${x[1]>0?"+":""}${x[1]}</em></li>`).join("")}</ul>
+     <div class="ft"><button data-cc="ai" data-q="Explain ${esc(coin)}'s setup score — what's helping it, what's dragging it down, and what would push it higher?" data-s="Why is ${esc(coin)} scored ${d.s}?">✦ Ask AI why</button></div>`}
+  else{const r=(CBD.sym===S.sym&&CBD.res[tfk])||[],o=r.find(x=>x.bull===bull);if(!o){toast("That signal has expired");return}const cf=o.conf||{n:1},w=bull?"Bullish":"Bearish",n=cf.n||1;
+    const ago=o.age===0?"confirmed on the last closed candle":`confirmed ${o.age} candle${o.age>1?"s":""} ago`;
+    const L=[`<li class="y">〽️ <b>Cipher B ${w.toLowerCase()} divergence</b> — price made a ${bull?"lower low":"higher high"} (${f(o.pp)} → ${f(o.pq)}) but Cipher B made a ${bull?"higher low":"lower high"}${isN(o.wp)&&isN(o.wq)?` (${o.wp.toFixed(0)} → ${o.wq.toFixed(0)})`:""}: ${bull?"sellers":"buyers"} are running out of steam. ${ago}.</li>`];
+    if(cf.gp)L.push(`<li class="g">🟡 <b>Golden pocket</b> ${f(cf.gp.lo)}–${f(cf.gp.hi)} (0.618–0.65 ${cf.gp.src==="yours"?"of your fib":"of the last big swing"}) — the classic spot for a ${bull?"pullback to bounce":"rally to stall"}.</li>`);
+    if(cf.sr)L.push(`<li class="y">🧱 <b>${bull?"Support":"Resistance"}</b> at ${f(cf.sr.p)} — ${cf.sr.src==="yours"?"your horizontal line":`price has ${bull?"bounced":"been rejected"} here ${cf.sr.touches} times before`}.</li>`);
+    const lvl=cf.sr?cf.sr.p:cf.gp?(bull?cf.gp.lo:cf.gp.hi):o.pq;
+    const idea=bull?`Watch for a bounce. The idea weakens if a ${tfk} candle closes below ${f(Math.min(lvl,o.pq))}.`:`Watch for a rejection. The idea weakens if a ${tfk} candle closes above ${f(Math.max(lvl,o.pq))}.`;
+    h=`<div class="hd"><b class="${n>=2?"cf":bull?"g":"r"}">${n>=2?"⭐".repeat(n):bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${n>=2?w+" confluence":w+" divergence"}</span><small>${n>=3?"All three reasons line up":n===2?"Two reasons line up":"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
+     <ul>${L.join("")}</ul><div class="idea">💡 ${esc(idea)} Not financial advice — confirm with your own read.</div>
+     <div class="ft">${S.tf!==tfk?`<button data-cc="tf" data-tf="${tfk}">Open ${tfk} chart</button>`:""}<button data-cc="ai" data-q="Explain the ${w.toLowerCase()} ${n>=2?"confluence":"divergence"} on ${esc(coin)} ${tfk}: how strong is it, where would I enter, where's the stop, and what would invalidate it?" data-s="Explain this ${tfk} ${w.toLowerCase()} ${n>=2?"confluence":"divergence"}">✦ Ask AI</button></div>`}
+  c.innerHTML=h;const st=$("cbdStrip");const top=st&&st.style.display!=="none"?st.offsetTop:box.clientHeight*.6;c.style.bottom=Math.max(8,box.clientHeight-top+8)+"px";void c.offsetWidth;c.classList.add("on")}
 
 }
 </script>

@@ -36,7 +36,7 @@ export default async (req) => {
   if (p === "/test" && req.method === "POST") {
     const b = await req.json().catch(() => ({})); const u = b.key ? await st.get("u:" + b.key, { type: "json" }) : null;
     if (!u || !(u.subs || []).length) return json({ ok: false, error: "No devices connected yet" });
-    const res = []; for (const sb of u.subs) res.push(await push(st, sb, { title: "✅ 24/7 alerts are working", body: "Your alert robot can reach this device — alerts and divergences will arrive even when the app is closed.", tag: "cw-test", url: "/" }));
+    const res = []; for (const sb of u.subs) res.push(await push(st, sb, { title: "✓ 24/7 alerts are working", body: "Your alert robot can reach this device — alerts and divergences will arrive even when the app is closed.", tag: "cw-test", url: "/" }));
     return json({ ok: res.some(x => x >= 200 && x < 300), devices: u.subs.length, results: res });
   }
   return json({ ok: false, error: "not found" }, 404);

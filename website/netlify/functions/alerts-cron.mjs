@@ -37,21 +37,21 @@ async function divAlerts(st, u, now, get, minute) {
     if (minute % every || (want && !want.has(tf))) continue;
     const k = await get(base, bin, lim); if (!k || k.length < 90) continue;
     const cl = k.slice(0, -1), H = cl.map(b => b.h), L = cl.map(b => b.l), Cc = cl.map(b => b.c), zones = (u.zones || {})[sym] || null;
-    // ⏳ a divergence building right now at a strong confluence zone (not confirmed yet)
+    // ◷ a divergence building right now at a strong confluence zone (not confirmed yet)
     try { const coinF = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
       if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }
       for (const f of formingDivs(k, zones, lvCache[base])) { const key = sym + "|" + tf + "|f" + (f.bull ? "b" : "s") + "|" + f.tp; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
         const why = []; if (f.conf.gp) why.push("golden pocket"); if (f.conf.sr) why.push(f.bull ? "support" : "resistance"); for (const x of f.conf.lv || []) why.push(x.name);
-        for (const sb of u.subs) { const s = await push(st, sb, { title: `⏳ ${coinF} ${f.bull ? "bullish" : "bearish"} divergence forming · ${TFNAME[tf]} · ${f.conf.score}/10`, body: `Not confirmed yet — building at ${why.join(", ")}. Worth a look.`, tag: "cbdf-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (f.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 } } } catch (e) { }
+        for (const sb of u.subs) { const s = await push(st, sb, { title: `◷ ${coinF} ${f.bull ? "bullish" : "bearish"} divergence forming · ${TFNAME[tf]} · ${f.conf.score}/10`, body: `Not confirmed yet — building at ${why.join(", ")}. Worth a look.`, tag: "cbdf-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (f.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 } } } catch (e) { }
     for (const d of divergences(k, 2)) {
       const key = sym + "|" + tf + "|" + (d.bull ? "b" : "s") + "|" + d.tq; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
       if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }
       const cf = cwConf(H, L, Cc, d.q, d.bull, zones, lvCache[base], cl.length > 1 ? cl[cl.length - 1].t - cl[cl.length - 2].t : 3600); if (u.confOnly && cf.n < 2) continue;
       const word = d.bull ? "Bullish" : "Bearish", coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
-      let title = `${d.bull ? "🟢" : "🔴"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body = `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`;
+      let title = `${d.bull ? "▲" : "▼"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body = `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`;
       if (cf.n >= 2) { const why = [`Cipher B ${word.toLowerCase()} divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}${cf.gp.src === "yours" ? " (your fib)" : ""}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}${cf.sr.src === "yours" ? " (your line)" : cf.sr.touches ? ` (${cf.sr.touches} touches)` : ""}`);
         for (const x of cf.lv || []) why.push(`${x.name} ${fmt(x.p)}`);
-        title = `⭐ ${cf.score}/10 · ${coin} ${word} confluence · ${TFNAME[tf]}`; body = why.join(" + ") + ". Tap to open it." }
+        title = `★ ${cf.score}/10 · ${coin} ${word} confluence · ${TFNAME[tf]}`; body = why.join(" + ") + ". Tap to open it." }
       for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (d.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
     }
   }
@@ -60,7 +60,7 @@ async function divAlerts(st, u, now, get, minute) {
   return changed;
 }
 
-// 🚀 big moves on watchlist coins (news switched on) → push with the matching headline, every 5 minutes
+// ▲ big moves on watchlist coins (news switched on) → push with the matching headline, every 5 minutes
 let HL = null;
 async function spikeAlerts(st, u, now, get, minute) {
   if (minute % 5 || !(u.news || []).length || !(u.subs || []).length) return false;
@@ -71,7 +71,7 @@ async function spikeAlerts(st, u, now, get, minute) {
     u.spk[sym] = { t: Math.floor(now), pct: +sp.pct.toFixed(2) }; changed = true;
     if (!HL) HL = headlines(); const hits = newsFor(await HL, base, name);
     const up = sp.pct > 0, coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
-    const title = `${up ? "🚀" : "📉"} ${coin} ${up ? "+" : ""}${sp.pct.toFixed(1)}% in ${sp.win} · now ${fmt(sp.px)}`;
+    const title = `${up ? "▲" : "▼"} ${coin} ${up ? "+" : ""}${sp.pct.toFixed(1)}% in ${sp.win} · now ${fmt(sp.px)}`;
     const body = hits.length ? `Possible reason — ${hits[0].src}: “${hits[0].title}”. Tap for the full story + X.` : `No headline yet on the big news sites. Tap and the app will check the news and X for why.`;
     for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "spk-" + sym, url: "/?sym=" + encodeURIComponent(sym) + "&why=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
   }

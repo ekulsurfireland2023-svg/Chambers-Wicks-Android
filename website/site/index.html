@@ -4027,7 +4027,7 @@ function fsIcon(){$("fsBtn").innerHTML=ico(zen?"M9 4v5H4M15 4v5h5M9 20v-5H4M15 2
 let revT=null;
 function setRev(on){if(!zen||on===zenRev)return;zenRev=on;document.body.classList.toggle("rev",on);buildInds();$("zenBtn").innerHTML=ico(on?ICO.x:"M4 6h16M4 12h16M4 18h16")}
 function enterZen(){if(zen)return;zen=true;zenRev=false;document.body.classList.add("clean");document.body.classList.remove("rev");$("side").classList.remove("open");closePop();buildInds();fsIcon();favbar();
-  const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const p=f.call(el);p&&p.catch&&p.catch(()=>toast("Clean mode on. Your browser blocks true full screen here, so press F11 for that"))}catch(e){}}
+  const el=document.documentElement,f=matchMedia("(pointer:coarse)").matches?null:(el.requestFullscreen||el.webkitRequestFullscreen);if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const p=f.call(el);p&&p.catch&&p.catch(()=>toast("Clean mode on. Your browser blocks true full screen here, so press F11 for that"))}catch(e){}}
   toast((lastTouch?"Tap the top edge or ☰ for menus":"Move the mouse to the top edge for menus · Esc to exit")+((S.favTools||[]).length?"":" · Star tools (☆) to get a favourites bar here"))}
 function exitZen(){if(!zen)return;zen=false;zenRev=false;document.body.classList.remove("clean","rev");buildInds();fsIcon();favbar();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}}}
 $("fsBtn").onclick=()=>zen?exitZen():enterZen();
@@ -4040,7 +4040,7 @@ $("zenBtn").onclick=e=>{e.stopPropagation();setRev(!zenRev)};
 /* full screen ends when another window (e.g. a second Chambers window on the other monitor) takes focus: keep Full chart on and go back to true full screen on the next click here; only Esc in THIS window exits */
 let zenBlurAt=0,zenWantFS=false;addEventListener("blur",()=>{zenBlurAt=Date.now()});
 document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement||!zen)return;setTimeout(()=>{if(!zen||document.fullscreenElement)return;const lostFocus=!document.hasFocus()||Date.now()-zenBlurAt<1500||document.hidden;if(lostFocus){zenWantFS=true}else exitZen()},180)});
-addEventListener("pointerdown",()=>{if(!zen||!zenWantFS||document.fullscreenElement)return;zenWantFS=false;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;try{const pr=f&&f.call(el);pr&&pr.catch&&pr.catch(()=>{})}catch(e){}},true);
+addEventListener("pointerdown",()=>{if(true||!zen||!zenWantFS||document.fullscreenElement)return;zenWantFS=false;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;try{const pr=f&&f.call(el);pr&&pr.catch&&pr.catch(()=>{})}catch(e){}},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&zen&&!document.fullscreenElement&&zenWantFS){zenWantFS=false;exitZen()}});
 document.addEventListener("pointermove",e=>{if(!zen||e.pointerType!=="mouse")return;const busy=$("modal").classList.contains("on")||$("pop").classList.contains("on");
   if(e.clientY<=8){clearTimeout(revT);revT=null;setRev(true);return}
@@ -5130,7 +5130,7 @@ function syncUI(){const b=$("syncDot");if(!b)return;b.style.display=SY.code&&syn
   try{if(/^android-app:\/\//.test(document.referrer))sessionStorage.setItem("cw_app","1")}catch(e){}
   /* Android only counts a finished tap (touchend / pointerup / click) as permission to go full screen, so try on those */
   const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-  window.cwFS=function(manual){const el=document.documentElement;return new Promise(res=>{try{const p=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
+  window.cwFS=function(manual){const el=document.documentElement;if(!manual)return Promise.resolve(false);return new Promise(res=>{try{const p=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
     if(p&&p.then)p.then(()=>{window.cwFSErr="";res(true)},e=>{window.cwFSErr=(e&&(e.message||e.name))||"refused";res(false)});else{setTimeout(()=>res(fsOn()),300)}}catch(e){window.cwFSErr=e.message||String(e);res(false)}})};
   let tries=0,lastTry=0;const go=()=>{if(!inApp()||fsOn()||tries>=6||Date.now()-lastTry<250)return;tries++;lastTry=Date.now();window.cwFS()};
   /* no automatic full-screen requests: Chrome shows its "Drag from top… to exit full screen" notice every time. The app already opens full screen from the phone app itself. */
@@ -5172,7 +5172,7 @@ setTimeout(function(){try{const app=document.body.classList.contains("mapp");con
    <div class="tap"><svg viewBox="0 0 24 24"><path d="M9 11V6a2 2 0 114 0v5M13 10a2 2 0 114 0v3M17 12a2 2 0 114 0v3a6 6 0 01-6 6h-2a6 6 0 01-5-2.7L5 15a2 2 0 013.3-2.2L9 14"/></svg>${desk?"Click to enter":"Tap to enter"}</div>
    <div class="foot"><i></i>Markets live</div>`;document.body.appendChild(el);
   try{if(!window.cwChime()){const once=()=>{removeEventListener("pointerdown",once,true);removeEventListener("keydown",once,true);try{window.cwChime()}catch(_){}};addEventListener("pointerdown",once,true);addEventListener("keydown",once,true);setTimeout(()=>{removeEventListener("pointerdown",once,true);removeEventListener("keydown",once,true)},9000)}}catch(e){}
-  const go=()=>{if(app)try{window.cwFS&&window.cwFS()}catch(e){}try{window.cwChime()}catch(e){}el.classList.add("out");setTimeout(()=>el.remove(),550)};
+  const go=()=>{try{window.cwChime()}catch(e){}el.classList.add("out");setTimeout(()=>el.remove(),550)};
   el.addEventListener("click",go);el.addEventListener("touchend",e=>{e.preventDefault();go()},{passive:false});
   setTimeout(()=>{if(document.body.contains(el)&&!el.classList.contains("out")){el.classList.add("out");setTimeout(()=>el.remove(),550)}},desk?3600:8000);if(desk)addEventListener("keydown",function k(){removeEventListener("keydown",k);go()})}catch(e){}},0);
 /* ================= text on any drawing / indicator ================= */
@@ -6472,7 +6472,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 23:35 (no more full-screen notice popping up)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 23:40 (full-screen notice removed for good)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

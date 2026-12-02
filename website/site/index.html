@@ -1533,6 +1533,46 @@ body.cwTV #mnav{justify-content:space-around!important}body.cwTV #mnav button{fl
 #aiOrbBtn b,body.mapp #aiOrbBtn b{font-size:12px!important}#aiOrbBtn .c{inset:2px!important}
 #penPill svg,body.mapp #penPill svg{width:13px!important;height:13px!important}
 #chartFab{gap:6px!important}
+
+/* ===== pro settings dialogs (match the new menu) ===== */
+#modal.cwPro .dlg,#modal.cwPro .dlg *{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-family:-apple-system,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif}
+#modal.cwPro .dlg{background:#0e1017!important;border:1px solid rgba(255,255,255,.07)!important}
+#modal.cwPro .dlg>header{font-size:17px!important;font-weight:700!important;letter-spacing:-.01em!important;color:#f2f4f8;border-bottom:0!important;padding:16px 12px 6px 18px!important}
+#modal.cwPro .dlg>header #mClose{width:30px!important;height:30px!important;min-height:30px!important;background:rgba(255,255,255,.06)!important;color:#aab1c3!important}
+#modal.cwPro #mBody{padding:6px 14px 14px!important}
+#modal.cwPro .tabs{display:flex!important;gap:2px!important;padding:3px!important;margin:4px 0 14px!important;border:0!important;border-radius:11px!important;background:#151821!important}
+#modal.cwPro .tabs button{flex:1;min-height:32px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:#8b93a7!important;font-size:13px!important;font-weight:600!important}
+#modal.cwPro .tabs button.on{background:#2a2f3d!important;color:#f2f4f8!important;box-shadow:0 1px 2px rgba(0,0,0,.4)!important}
+#modal.cwPro .fld{background:#151821!important;border-radius:0!important;margin:0!important;min-height:50px!important;padding:10px 14px!important;box-shadow:none!important;border:0!important;font-size:14.5px!important;font-weight:500;color:#eef0f5!important;position:relative}
+#modal.cwPro .fld+.fld::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:rgba(255,255,255,.06)}
+#modal.cwPro .fld:not(.fld + .fld){border-top-left-radius:14px!important;border-top-right-radius:14px!important;margin-top:10px!important}
+#modal.cwPro .fld:not(:has(+ .fld)){border-bottom-left-radius:14px!important;border-bottom-right-radius:14px!important}
+#modal.cwPro .tabs+.fld{margin-top:0!important}
+#modal.cwPro .fld>span{font-weight:500!important;color:#eef0f5}
+#modal.cwPro .fld>span .hint,#modal.cwPro .fld small{color:#7d8598!important;font-size:12px!important;font-weight:400!important}
+#modal.cwPro .fld b{color:#6b7389!important;font-size:11px!important;font-weight:600!important;letter-spacing:.06em!important}
+#modal.cwPro .seg{background:#0b0d13!important;border:0!important;border-radius:9px!important;padding:2px!important;gap:2px!important}
+#modal.cwPro .seg button{min-height:30px!important;padding:0 11px!important;border-radius:7px!important;background:none!important;box-shadow:none!important;color:#8b93a7!important;font-weight:600!important;font-size:13px!important}
+#modal.cwPro .seg button.on{background:#343a4b!important;color:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.45)!important}
+#modal.cwPro #mBody :not(.seg)>button:not(.on):not(.pri):not([data-tab]):not([data-dtf]){background:#1f2330!important;border:0!important;box-shadow:none!important;color:#e6e9f0!important;border-radius:9px!important;font-weight:600!important;font-size:13px!important;min-height:32px!important}
+#modal.cwPro .seg button:not(.on){background:none!important}
+#modal.cwPro .pri,#modal.cwPro #mBody .pri{background:#f2f4f8!important;color:#0b0d13!important;border:0!important;box-shadow:none!important;border-radius:10px!important;font-weight:700!important}
+#modal.cwPro .btns{background:#0e1017!important;border-top:1px solid rgba(255,255,255,.06)!important}
+#modal.cwPro .btns button:not(.pri){background:#1f2330!important;border:0!important;color:#c9cfdb!important;border-radius:10px!important;font-weight:600!important}
+#modal.cwPro input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px!important;height:26px!important;border-radius:13px;background:#2a2f3d;position:relative;cursor:pointer;transition:background .18s;margin:0;border:0}
+#modal.cwPro input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .18s}
+#modal.cwPro input[type=checkbox]:checked{background:#22c38e}#modal.cwPro input[type=checkbox]:checked::after{transform:translateX(18px)}
+#modal.cwPro input[type=color]{-webkit-appearance:none;appearance:none;width:28px!important;height:28px!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.14)!important;padding:0!important;overflow:hidden;cursor:pointer;background:none}
+#modal.cwPro input[type=color]::-webkit-color-swatch-wrapper{padding:0}#modal.cwPro input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+#modal.cwPro select{background:#1f2330!important;border:0!important;color:#eef0f5!important;border-radius:9px!important;min-height:32px;padding:0 10px!important;font-weight:600}
+#modal.cwPro input[type=range]{accent-color:#e9ecf3}
+#modal.cwPro .dvGrid{padding:0!important;gap:6px!important;margin:10px 0}
+#modal.cwPro .dvGrid button{background:#151821!important;border:1px solid transparent!important;border-radius:11px!important}
+#modal.cwPro .dvGrid button b{color:#8b93a7!important;font-weight:700}
+#modal.cwPro .dvGrid button.on{background:rgba(34,195,142,.12)!important;border-color:rgba(34,195,142,.45)!important}
+#modal.cwPro .dvGrid button.on b{color:#f2f4f8!important}#modal.cwPro .dvGrid button.on small{color:#5fd8ac!important}
+#cbdFlash{touch-action:none}
+@media(max-width:600px){#cbdFlash em{display:none!important}#cbdFlash b{white-space:normal!important}}
 </style>
 </head>
 <body>
@@ -3400,7 +3440,7 @@ function fldHints(root){(root||$("mBody")).querySelectorAll(".fld>span").forEach
   let m=t.match(/^(.{4,60}?)\s+[—–-]\s+(.+)$/)||t.match(/^(.{4,60}?)\s*\((.+)\)\s*$/);if(!m)return;sp.dataset.h=1;sp.textContent=m[1].replace(/[:,]\s*$/,"");const h=document.createElement("span");h.className="hint";h.textContent=m[2].replace(/^\((.*)\)$/,"$1");h.textContent=h.textContent.charAt(0).toUpperCase()+h.textContent.slice(1);sp.appendChild(h)})}
 function openModal(title,body,btns){modal.at=Date.now();$("mTitle").textContent=title;$("mBody").innerHTML=body;$("mBtns").innerHTML=btns?`<div class="btns">${btns}</div>`:"";modal.classList.add("on");fldHints();try{dlgSize()}catch(e){}}
 new MutationObserver(()=>{if(modal.classList.contains("on"))fldHints()}).observe($("mBody"),{childList:true,subtree:true});
-function closeModal(){modal.classList.remove("on");$("mBody").innerHTML=""}
+function closeModal(){modal.classList.remove("on","cwPro");$("mBody").innerHTML=""}
 $("mClose").onclick=closeModal;
 /* ===== resizable menus ===== */
 (function(){const D=()=>modal.querySelector(".dlg"),wide=()=>innerWidth>=560;
@@ -3639,7 +3679,7 @@ function wmark(){wmark0();return;const el=$("wm");if(!el||el.style.display==="no
 let lastWm="";function posWm(){const k=PW+"x"+PH;if(k===lastWm)return;lastWm=k;const el=$("wm");el.style.left=PW/2+"px";el.style.top=PH/2+"px";el.style.fontSize=Math.max(24,Math.min(110,PW*.085))+"px"}
 
 /* ================= chart settings board ================= */
-function settings(tab0){let tab=tab0||"sym";const pre=[["#ffffff","#ff8cba","White / pink ✨"],["#ffffff","#ff4fa3","White / hot pink"],["#00ff88","#ff1f4f","Vibrant"],["#00e5ff","#ff2bd6","Electric"],["#089981","#f23645","TradingView"],["#26a69a","#ef5350","Classic"],["#ffffff","#2962ff","Mono blue"],["#2962ff","#ff6d00","Blue / orange"],["#00e676","#ff1744","Neon"]];
+function settings(tab0){let tab=tab0||"sym";const pre=[["#ffffff","#ff8cba","White / pink"],["#ffffff","#ff4fa3","White / hot pink"],["#00ff88","#ff1f4f","Vibrant"],["#00e5ff","#ff2bd6","Electric"],["#089981","#f23645","TradingView"],["#26a69a","#ef5350","Classic"],["#ffffff","#2962ff","Mono blue"],["#2962ff","#ff6d00","Blue / orange"],["#00e676","#ff1744","Neon"]];
   const draw_=()=>{const a=AP(),col=(k,lb,o=S)=>`<label class="fld"><span>${lb}</span><input type="color" data-${o===S?"s":"a"}="${k}" value="${esc(String(o[k]||"#000000").slice(0,7))}"></label>`,
     chk=(k,lb)=>`<label class="fld"><span>${lb}</span><input type="checkbox" data-ac="${k}"${a[k]?" checked":""}></label>`,
     rng=(k,lb,mn,mx)=>`<label class="fld"><span>${lb} <b id="rv_${k}">${a[k]}</b></span><input type="range" data-ar="${k}" min="${mn}" max="${mx}" value="${a[k]}" style="width:55%"></label>`,
@@ -3659,7 +3699,7 @@ function settings(tab0){let tab=tab0||"sym";const pre=[["#ffffff","#ff8cba","Whi
      `<div class="fld"><span>Remove all drawings</span><span style="display:flex;gap:6px"><button data-a="clrHere" style="border:1px solid var(--line)">This coin</button><button data-a="clrAll" style="border:1px solid var(--line);color:var(--dn)">Every coin</button></span></div>`+syncHTML()+`<div class="fld" style="display:block"><span><b>Backup &amp; move to another device</b></span><div style="color:var(--mute);font-size:12px;margin:4px 0 8px">Everything — drawings, indicators, templates, layouts, alerts, colours. Copy the code on one device and paste it on another (e.g. send it to yourself on WhatsApp), or save it as a file.</div>
        <div style="display:flex;flex-wrap:wrap;gap:6px"><button data-a="bkCopy" class="pri">Copy backup code</button><button data-a="bkFile" style="border:1px solid var(--line)">Save as file</button><button data-a="bkPaste" style="border:1px solid var(--line)">Restore from code</button><button data-a="bkOpen" style="border:1px solid var(--line)">Restore from file</button></div></div>`;
    $("mBody").innerHTML=h};
-  openModal("Chart settings","",`<button id="sGuide">📖 How to use the app</button><span class="grow"></span><button class="pri" id="sDone">Done</button>`);draw_();$("sGuide").onclick=()=>openGuide();
+  openModal("Settings","",`<button id="sGuide">How to use the app</button><span class="grow"></span><button class="pri" id="sDone">Done</button>`);modal.classList.add("cwPro");draw_();$("sGuide").onclick=()=>openGuide();
   const apply=(full)=>{save();theme();if(full){makeMain();buildInds()}};
   $("mBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=AP();
     if(b.dataset.tab){tab=b.dataset.tab;draw_();return}
@@ -6391,7 +6431,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 19:45 (CW logo · Signals scroll · pro menu · smaller AI/pen)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 21:20 (swipe banner away · pro settings)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6754,8 +6794,8 @@ function divSettings(){const sel=new Set(cbdTfList());const draw_=()=>{
    <div class="dvGrid">${CBD_TFS.map(t=>`<button data-dtf="${t}" class="${sel.has(t)?"on":""}"><b>${t}</b><small>${cbdName(t)}</small></button>`).join("")}</div>
    <div style="display:flex;gap:6px;margin:8px 6px 14px"><button data-dall="1" style="border:1px solid var(--line)">All on</button><button data-dnone="1" style="border:1px solid var(--line)">All off</button><button data-dbig="1" style="border:1px solid var(--line)">Only 1h and up</button></div>
    <div class="fld"><span>⭐ Only buzz me for confluence<small style="display:block;color:var(--mute);font-weight:400;text-transform:none;letter-spacing:0;margin-top:3px;line-height:1.45">A divergence <b>plus</b> a golden pocket (0.618–0.65) and/or good support or resistance. Fewer buzzes, better ones.</small></span><input type="checkbox" id="dvConf" ${S.confOnly?"checked":""}></div>
-   <div style="padding:6px 8px 2px;color:var(--mute);font-size:12px;line-height:1.55">⭐⭐ = divergence + one more reason · ⭐⭐⭐ = all three. Golden pockets come from <b>your fibs</b> (and kept golden pockets) or the last big swing. Support/resistance comes from <b>your horizontal lines</b> or levels price has bounced off at least twice.</div>`};
-  openModal("〽️ Divergence alerts","",`<span class="grow"></span><button class="pri" id="dvOk">Save</button>`);draw_();
+   <div style="padding:6px 8px 2px;color:var(--mute);font-size:12px;line-height:1.55">Two reasons = divergence + one more · three = all of them. Golden pockets come from <b>your fibs</b> (and kept golden pockets) or the last big swing. Support/resistance comes from <b>your horizontal lines</b> or levels price has bounced off at least twice.</div>`};
+  openModal("Divergence alerts","",`<span class="grow"></span><button class="pri" id="dvOk">Save</button>`);modal.classList.add("cwPro");draw_();
   $("mBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dtf){const t=b.dataset.dtf;if(sel.has(t))sel.delete(t);else sel.add(t);b.classList.toggle("on",sel.has(t));return}
     if(b.dataset.dall)CBD_TFS.forEach(t=>sel.add(t));if(b.dataset.dnone)sel.clear();if(b.dataset.dbig){sel.clear();["1h","2h","4h","12h","1D","1W"].forEach(t=>sel.add(t))}const c=$("dvConf").checked;draw_();$("dvConf").checked=c};
   $("dvOk").onclick=()=>{S.divTfs=CBD_TFS.filter(t=>sel.has(t));S.confOnly=$("dvConf").checked;save();try{pushAlertsRemote(true)}catch(e){}try{cbdUI();cwsPaint()}catch(e){}closeModal();
@@ -7077,6 +7117,26 @@ function cwListSheet(){const cur=S.wlSort||"my",pf=document.getElementById("mhom
    <h5>Sort watchlist</h5><div class="cwL">${SO.map(([k,l])=>`<button class="cwR${cur===k?" on":""}" data-go="o:${k}">${l}${cur===k?"<em>✓</em>":""}</button>`).join("")}</div>
    <h5>Edit</h5><div class="cwL"><button class="cwR" data-go="b:mhAdd">${cwIc("plus","#2cf5bb")}Add a coin</button><button class="cwR" data-go="b:mhEdit">${cwIc("edit","#9aa3ba")}Edit / reorder list</button></div>`,go=>{const[k,v]=go.split(":");
      if(k==="v")pfMode(v==="pf");else if(k==="s")sgOpen();else if(k==="o"){if(document.getElementById("mhome").classList.contains("pfOn"))pfMode(false);const b=document.querySelector(`.wlSort [data-sort="${v}"]`);if(b)b.click();else{S.wlSort=v;save();try{window.mhRender&&window.mhRender()}catch(_){}}}else if(k==="b"){const b=$(v);b&&b.click()}})}
+
+/* ===== flick the signal banner away: swipe up, left or right ===== */
+(function(){let st=null;
+  const end=(f,out,dx,dy)=>{f.style.transition="transform .22s ease,opacity .22s ease";
+    if(out){const ux=Math.abs(dx)>Math.abs(dy)*.8;f.style.transform=ux?`translate(calc(-50% + ${dx<0?-110:110}vw),0)`:`translate(-50%,-160%)`;f.style.opacity="0";clearTimeout(CBD.flash);
+      setTimeout(()=>{f.classList.remove("on");f.style.transition="none";f.style.transform="";f.style.opacity="";void f.offsetWidth;f.style.transition=""},240)}
+    else{f.style.transform="";f.style.opacity="";setTimeout(()=>{f.style.transition=""},240)}};
+  document.addEventListener("pointerdown",e=>{const f=e.target.closest&&e.target.closest("#cbdFlash");if(!f||!f.classList.contains("on"))return;st={f,x:e.clientX,y:e.clientY,mv:false,id:e.pointerId}},true);
+  document.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;let dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.mv&&Math.hypot(dx,dy)<7)return;
+    if(!st.mv){st.mv=true;clearTimeout(CBD.flash);try{st.f.setPointerCapture(e.pointerId)}catch(_){}}e.preventDefault();
+    dy=Math.min(dy,dy*.15);const d=Math.max(Math.abs(dx),-dy);st.f.style.transition="none";st.f.style.transform=`translate(calc(-50% + ${dx}px),${dy}px)`;st.f.style.opacity=String(Math.max(.2,1-d/260))},true);
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const{f,mv}=st,dx=e.clientX-st.x,dy=e.clientY-st.y;st=null;if(!mv)return;
+    const out=dx<-60||dx>90||dy<-35;end(f,out,dx,dy);if(!out)CBD.flash=setTimeout(()=>f.classList.remove("on"),6000);
+    const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),400)};
+  document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id){end(st.f,false,0,0);st=null}},true)})();
+
+/* pro dialogs: strip cartoon emoji from labels */
+(function(){const RX=/(?![▶✓✔×])(\p{Extended_Pictographic}|[☀-➿])️?\s?/gu;let busy=0;
+  const clean=()=>{const m=$("modal");if(!m||!m.classList.contains("cwPro")||busy)return;busy=1;try{const w=document.createTreeWalker(m.querySelector(".dlg"),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest("input,textarea,select,option"))continue;if(RX.test(n.nodeValue)){RX.lastIndex=0;n.nodeValue=n.nodeValue.replace(RX,"")}RX.lastIndex=0}}catch(e){}busy=0};
+  const go=()=>{const m=$("modal");if(!m){setTimeout(go,800);return}new MutationObserver(clean).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})};go()})();
 
 }
 </script>

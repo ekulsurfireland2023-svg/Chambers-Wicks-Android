@@ -1369,6 +1369,27 @@ label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor
 #pfView .mr{position:relative}
 #pfView .pfShare{position:absolute;left:0;bottom:0;height:2px;border-radius:0 2px 2px 0;opacity:.9;box-shadow:0 0 8px currentColor;pointer-events:none}
 #pfView .pfPct{font-style:normal;font-size:11px;font-weight:800;color:#8a91a8;margin-left:8px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);vertical-align:3px}
+
+/* ===== futuristic market map ===== */
+#hmCard{position:relative;isolation:isolate;border:0!important;background:linear-gradient(180deg,rgba(14,17,30,.96),rgba(7,8,15,.98))!important;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 40px rgba(124,92,255,.12)!important}
+#hmCard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--hmA,0deg),#7c5cff,#2cf5bb,#3ab7ff,#ff4d7d,#7c5cff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;animation:hmSpin 8s linear infinite;pointer-events:none;z-index:-1}
+@property --hmA{syntax:"<angle>";initial-value:0deg;inherits:false}@keyframes hmSpin{to{--hmA:360deg}}
+#hmCard h3{display:flex;align-items:center;gap:10px}
+.hmAi{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font:800 10px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:#c8bfff;background:linear-gradient(90deg,rgba(124,92,255,.22),rgba(44,245,187,.14));box-shadow:inset 0 0 0 1px rgba(160,140,255,.45),0 0 14px rgba(124,92,255,.35)}
+.hmAi i{width:6px;height:6px;border-radius:50%;background:#2cf5bb;box-shadow:0 0 8px #2cf5bb;animation:hmBlink 1.6s ease-in-out infinite}@keyframes hmBlink{50%{opacity:.25}}
+#hmBox{background:#04050a!important;border-radius:16px!important;overflow:hidden!important;box-shadow:inset 0 0 0 1px rgba(124,92,255,.22),inset 0 0 40px rgba(124,92,255,.12)!important;
+  background-image:linear-gradient(rgba(124,92,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,255,.08) 1px,transparent 1px)!important;background-size:22px 22px!important}
+#hmBox::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.12) 48%,rgba(160,240,255,.18) 50%,transparent 62%);transform:translateX(-120%);animation:hmSweep 7s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes hmSweep{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+#hmBox>button{border-radius:8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -14px 26px rgba(0,0,0,.18)!important}
+#hmBox>button.g{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(80,255,190,.25),0 0 12px rgba(20,255,170,.22)!important}
+#hmBox>button.hot.g{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(120,255,210,.5),0 0 18px rgba(20,255,170,.5)!important}
+#hmBox>button.hot.r{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,120,150,.4),0 0 16px rgba(255,44,90,.4)!important}
+#hmBox b{font-family:-apple-system,"SF Pro Display",Inter,Roboto,sans-serif!important;font-weight:900!important;letter-spacing:.02em!important}
+#hmBox span{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace!important;font-weight:700!important;letter-spacing:-.02em}
+.hmScale i{height:6px!important;background:linear-gradient(90deg,#ff2c5a,#a3214a 30%,#2a2f42 50%,#0fb87f 66%,#14ffaa)!important;box-shadow:0 0 12px rgba(20,255,170,.25),0 0 12px rgba(255,44,90,.15)}
+.hmScale span{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+@media (prefers-reduced-motion:reduce){#hmCard::before,#hmBox::after,.hmAi i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6227,7 +6248,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 18:45 (snazzy portfolio + hide balance)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 19:00 (futuristic market map, every coin labelled)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6456,17 +6477,18 @@ function hmSquarify(items,x,y,w,h){const out=[],tot=items.reduce((s,i)=>s+i.v,0)
     const s=row.reduce((a,b)=>a+b.a,0);if(w>=h){const cw=s/h;let cy=y;for(const it of row){const ch=it.a/cw;out.push(Object.assign(it,{x,y:cy,w:cw,h:ch}));cy+=ch}x+=cw;w-=cw}else{const rh=s/w;let cx=x;for(const it of row){const cw=it.a/rh;out.push(Object.assign(it,{x:cx,y,w:cw,h:rh}));cx+=cw}y+=rh;h-=rh}
     rest=rest.slice(row.length)}return out}
 function hmCol(ch){const lim=HM.mode==="7d"?14:5,k=Math.min(1,Math.abs(ch)/lim);if(Math.abs(ch)<.12)return"linear-gradient(160deg,#3a4053,#272b38)";
-  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),t=.18+.82*Math.pow(k,.65),c=ch>=0?mix([8,120,84],[0,255,163],t):mix([128,24,48],[255,40,86],t),hi=mix(c,[255,255,255],ch>=0?.2:.14),lo=mix(c,[0,0,0],.2);
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),t=(ch>=0?.38:.28)+(ch>=0?.62:.72)*Math.pow(k,.6),c=ch>=0?mix([6,150,100],[20,255,170],t):mix([140,26,52],[255,44,90],t),hi=mix(c,[255,255,255],ch>=0?.2:.14),lo=mix(c,[0,0,0],.2);
   return`linear-gradient(160deg,rgb(${hi}),rgb(${c}) 45%,rgb(${lo}))`}
-function hmDrawMap(){const box=$("hmBox");if(!box||!HM.m)return;const W=box.clientWidth||340,H=Math.round(Math.max(280,Math.min(520,W*.62)));box.style.height=H+"px";
+function hmDrawMap(){const box=$("hmBox");if(!box||!HM.m)return;const W=box.clientWidth||340,narrow=W<600,H=Math.round(narrow?Math.max(460,W*1.3):Math.max(320,Math.min(560,W*.62)));box.style.height=H+"px";
   const key=HM.mode==="7d"?"price_change_percentage_7d_in_currency":"price_change_percentage_24h";
-  const T=hmSquarify(HM.m.map(c=>({v:Math.sqrt(+c.market_cap||1),c})),0,0,W,H);
-  box.innerHTML=T.map(t=>{const c=t.c,ch=+c[key]||0,sym=String(c.symbol).toUpperCase(),big=t.w>64&&t.h>54,mid=t.w>40&&t.h>30;const fs=Math.max(9,Math.min(26,Math.sqrt(t.w*t.h)/5.2));
-    return`<button data-pu="${esc(sym)}" style="left:${t.x+1}px;top:${t.y+1}px;width:${Math.max(0,t.w-2)}px;height:${Math.max(0,t.h-2)}px;background:${hmCol(ch)}" title="${esc(c.name)} ${ch>=0?"+":""}${ch.toFixed(2)}%">${big&&c.image?`<img src="${esc(String(c.image).replace("/large/","/small/"))}" alt="" loading="lazy" style="width:${Math.min(28,fs*1.15)}px;height:${Math.min(28,fs*1.15)}px">`:""}${mid?`<b style="font-size:${fs}px">${esc(sym)}</b><span style="font-size:${Math.max(9,fs*.62)}px">${ch>=0?"+":""}${ch.toFixed(ch>=10||ch<=-10?1:2)}%</span>`:""}</button>`}).join("")}
+  let items=HM.m.map(c=>({v:Math.pow(+c.market_cap||1,.42),c}));const sum=items.reduce((a,x)=>a+x.v,0),cap=sum*.17;items=items.map(x=>({...x,v:Math.min(x.v,cap)}));
+  const T=hmSquarify(items,0,0,W,H);
+  box.innerHTML=T.map(t=>{const c=t.c,ch=+c[key]||0,sym=String(c.symbol).toUpperCase(),w=t.w-2,h=t.h-2,big=w>62&&h>58,lab=w>26&&h>18,pct=w>36&&h>32;const fs=Math.max(8.5,Math.min(26,Math.sqrt(w*h)/(big?5.2:4.4)));
+    return`<button data-pu="${esc(sym)}" class="${ch>=0?"g":"r"}${Math.abs(ch)>=4?" hot":""}" style="left:${t.x+1}px;top:${t.y+1}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px;background:${hmCol(ch)}" title="${esc(c.name)} ${ch>=0?"+":""}${ch.toFixed(2)}%">${big&&c.image?`<img src="${esc(String(c.image).replace("/large/","/small/"))}" alt="" loading="lazy" style="width:${Math.min(30,fs*1.2)}px;height:${Math.min(30,fs*1.2)}px">`:""}${lab?`<b style="font-size:${fs}px">${esc(sym)}</b>`:""}${pct?`<span style="font-size:${Math.max(8.5,fs*.62)}px">${ch>=0?"+":""}${ch.toFixed(Math.abs(ch)>=10?1:2)}%</span>`:""}</button>`}).join("")}
 function hmInject(){const B=$("puBody"),wr=B&&B.querySelector(".wrap");if(!wr||!PLS.d)return;if(!HM.m&&!HM.busy||Date.now()-HM.at>240000)hmLoad();
   const old=$("hmCard");if(old)old.remove();const o2=$("secCard");if(o2)o2.remove();
   const mk=document.createElement("div");mk.className="puC full";mk.id="hmCard";
-  mk.innerHTML=`<h3>Market map<i></i><em>Top 50 coins · size = market cap · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}</div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div><div class="hmScale"><span>${HM.mode==="7d"?"-15%":"-6%"}</span><i></i><span>${HM.mode==="7d"?"+15%":"+6%"}</span></div>`;
+  mk.innerHTML=`<h3>Market map<i></i><span class="hmAi"><i></i>AI LIVE</span><em>Top 50 coins · size = market cap · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}</div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div><div class="hmScale"><span>${HM.mode==="7d"?"-15%":"-6%"}</span><i></i><span>${HM.mode==="7d"?"+15%":"+6%"}</span></div>`;
   const sc=document.createElement("div");sc.className="puC full";sc.id="secCard";
   const C=HM.c||[],mx=Math.max(1,...C.map(c=>Math.abs(+c.market_cap_change_24h||0)));
   sc.innerHTML=`<h3>Sector rankings<i></i><em>Which narratives are leading today · 24h</em></h3>${C.length?`<div class="secL">${C.map((c,i)=>{const ch=+c.market_cap_change_24h||0;return`<div class="secR"><span class="rk">${i+1}</span><span class="nm">${esc(c.name)}</span><span class="ic">${(c.top_3_coins||[]).slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span><span class="bar"><i class="${ch>=0?"u":"d"}" style="width:${Math.max(4,Math.abs(ch)/mx*100)}%"></i></span><b class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(2)}%</b></div>`}).join("")}</div>`:`<div class="puSk"></div><div class="puSk" style="width:60%"></div>`}`;

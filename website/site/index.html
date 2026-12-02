@@ -1340,6 +1340,35 @@ body.gold .dlg .tabs button.on{color:#f3d77a!important}
 .pfEmpty .pfBtn{min-width:240px}
 .pfFoot{gap:8px;flex-wrap:wrap}
 label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* ===== snazzy portfolio ===== */
+#mhome:not(.wide) #mhHead>button{width:38px!important;height:40px!important}
+.pfTop{display:block!important;position:relative;overflow:hidden;margin:12px 14px 8px!important;padding:16px 16px 14px!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.09)!important;
+  background:linear-gradient(160deg,#161b2b 0%,#0d1019 60%,#0a0c13 100%)!important;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)!important}
+.pfTop::before{content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;filter:blur(40px);opacity:.55;pointer-events:none}
+.pfTop.isUp::before{background:radial-gradient(circle,rgba(44,245,187,.35),transparent 65%)}.pfTop.isDn::before{background:radial-gradient(circle,rgba(255,63,88,.3),transparent 65%)}
+.pfTopRow{display:flex;align-items:center;justify-content:space-between;position:relative}
+.pfTopRow small{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a91a8}
+.pfAct{display:flex;gap:6px}.pfAct button{width:36px;height:36px;min-height:0;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .1s}
+.pfAct button:active{transform:scale(.92)}.pfAct svg{width:18px;height:18px;fill:none;stroke:#e6e9f2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pfMain{display:flex;align-items:center;gap:12px;margin-top:6px;position:relative}
+.pfNums{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pfTop b.pfTot{font-size:38px!important;font-weight:900!important;letter-spacing:-.035em;line-height:1.05;background:linear-gradient(180deg,#fff 30%,#c9cfe0);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-variant-numeric:tabular-nums}
+.pfChg{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px;border-radius:999px;font-size:13.5px!important;font-weight:800!important;font-variant-numeric:tabular-nums}
+.pfChg.up{background:rgba(44,245,187,.12);color:#2cf5bb!important;box-shadow:inset 0 0 0 1px rgba(44,245,187,.25)}.pfChg.dn{background:rgba(255,63,88,.12);color:#ff4d6a!important;box-shadow:inset 0 0 0 1px rgba(255,63,88,.28)}
+.pfChg i{font-style:normal;font-size:10px}.pfChg em{font-style:normal;opacity:.9}.pfChg u{text-decoration:none;color:#8a91a8;font-weight:600}
+.pfDonW{position:relative;width:96px;height:96px;flex:none}.pfDon{width:96px;height:96px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+.pfDonW span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#8a91a8;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.pfDonW span b{font-size:20px;color:#fff;letter-spacing:0;line-height:1}
+.pfLeg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;position:relative}
+.pfLeg span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#d6dae6}.pfLeg i{width:8px;height:8px;border-radius:3px}.pfLeg em{font-style:normal;color:#8a91a8;font-weight:600}
+.pfBar{display:none!important}
+.pfStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 10px}
+.pfStats div{padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:2px;min-width:0}
+.pfStats small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7f879f}.pfStats b{font-size:15px;color:#fff}.pfStats span{font-size:12.5px;font-weight:700;color:#aab0c2}
+.pfStats .up{color:#2cf5bb!important}.pfStats .dn{color:#ff4d6a!important}
+#pfView .mr{position:relative}
+#pfView .pfShare{position:absolute;left:0;bottom:0;height:2px;border-radius:0 2px 2px 0;opacity:.9;box-shadow:0 0 8px currentColor;pointer-events:none}
+#pfView .pfPct{font-style:normal;font-size:11px;font-weight:800;color:#8a91a8;margin-left:8px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);vertical-align:3px}
 </style>
 </head>
 <body>
@@ -6198,7 +6227,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 18:30 (portfolio in € like Pegasus)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 18:45 (snazzy portfolio + hide balance)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6612,7 +6641,7 @@ const PF_BIN={RNDR:"RENDER",MATIC:"POL",FTM:"S"};
 async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c));await Promise.all(L.map(async c=>{try{const d=await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${PF_BIN[c]||ex(c)}USDT`,8000);if(d&&d.lastPrice)PFX[c]={p:+d.lastPrice,ch:+d.priceChangePercent/100,at:Date.now()}}catch(e){}}));pfRender()}
 var PFFX={eur:null,gbp:null,at:0};
 const pfCur=()=>(S.pfCur==="eur"||S.pfCur==="gbp")&&PFFX[S.pfCur]?S.pfCur:"usd";
-const pf$=v=>{const c=pfCur(),k=c==="usd"?1:PFFX[c],sym=c==="eur"?"€":c==="gbp"?"£":"$";v=v*k;return(v<0?"-":"")+sym+(Math.abs(v)>=1000?Math.round(Math.abs(v)).toLocaleString("en-US"):Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const pf$=v=>{if(S.pfHide)return"••••";const c=pfCur(),k=c==="usd"?1:PFFX[c],sym=c==="eur"?"€":c==="gbp"?"£":"$";v=v*k;return(v<0?"-":"")+sym+(Math.abs(v)>=1000?Math.round(Math.abs(v)).toLocaleString("en-US"):Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))};
 const pfPx=p=>{const c=pfCur(),k=c==="usd"?1:PFFX[c],v=p*k;return(c==="eur"?"€":c==="gbp"?"£":"$")+fp(v,decFor(v))};
 async function pfFxLoad(){if(Date.now()-PFFX.at<600000)return;try{const d=await cgGet("simple/price?ids=tether&vs_currencies=eur,gbp",10000);if(d&&d.tether){PFFX.eur=d.tether.eur||null;PFFX.gbp=d.tether.gbp||null;PFFX.at=Date.now();pfRender()}}catch(e){}
   if(!PFFX.eur)try{const t=await getJSON(`${BIN}/api/v3/ticker/price?symbol=EURUSDT`,8000);if(t&&+t.price){PFFX.eur=1/ +t.price;PFFX.at=Date.now();pfRender()}}catch(e){}}
@@ -6699,6 +6728,31 @@ setTimeout(pfImpInput,1000);
 /* keep the CoinGecko id when coins are edited by hand */
 {const oe=pfEdit;pfEdit=function(){const keep={};for(const x of pfList())if(x.cg)keep[x.c]=x.cg;const r=oe.apply(this,arguments);const ok=$("pfOk");if(ok&&!PEG){const f=ok.onclick;ok.onclick=()=>{f();if(Array.isArray(S.pf)){S.pf.forEach(x=>{if(!x.cg&&keep[x.c])x.cg=keep[x.c]});save()}}}
   const bd=$("mBody");if(bd&&!PEG&&!bd.querySelector("[data-pfimp]")){const d=document.createElement("div");d.style.cssText="padding:10px 14px 0";d.innerHTML='<button class="pfBtn" data-pfimp="1" style="width:100%">📥 Import from Pegasus backup file</button>';bd.prepend(d);d.querySelector("button").onclick=e=>{e.stopPropagation();closeModal();pfImport()}}return r}}
+
+/* ===================== Snazzier portfolio + hide balance ===================== */
+const PF_PAL=["#7c5cff","#2cf5bb","#ff4d7d","#3ab7ff","#ffb020","#ff6bd6","#9be15d","#00d4ff"];
+const pfHid=()=>!!S.pfHide;
+function pfDonut(segs,tot){const R=38,C=2*Math.PI*R;let off=0;return`<svg viewBox="0 0 100 100" class="pfDon"><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="12"/>${segs.map(g=>{const len=g.v/tot*C,gap=segs.length>1?1.2:0,el=`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${g.col}" stroke-width="12" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)" stroke-linecap="butt"/>`;off+=len;return el}).join("")}</svg>`}
+pfRender=function(){const v=$("pfView");if(!v)return;const L=pfList();
+  if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Bring your coins across from Pegasus, or type them in — you'll see what each is worth and your total, live.</span><label class="pfBtn pri" for="pfImpIn">📥 Import from Pegasus backup</label><button class="pfBtn" data-pf="edit" style="margin-top:6px">＋ Type my coins in</button><button class="pfBtn" data-pf="peg" style="margin-top:6px">🔗 Link via Firebase sync</button></div>`;const pt=$("pfTabTot");if(pt)pt.textContent="";return}
+  let tot=0,prev=0;const rows=L.map(x=>{const pr=pfPrice(x.c),val=pr?pr.p*x.q:null,ch=pr?pr.ch:null;if(val!=null){tot+=val;prev+=val/(1+(ch||0))}return{...x,pr,val,ch}}).sort((a,b)=>(b.val||0)-(a.val||0));
+  const d=tot-prev,dp=prev?d/prev:0,up=d>=0,hid=pfHid();rows.forEach((r,i)=>r.col=i<PF_PAL.length?PF_PAL[i]:"#5b6275");
+  const top=rows.filter(r=>r.val>0).slice(0,5),rest=rows.filter(r=>r.val>0).slice(5).reduce((a,r)=>a+r.val,0),segs=top.map(r=>({v:r.val,col:r.col})).concat(rest>0?[{v:rest,col:"#3a4052"}]:[]);
+  const withCh=rows.filter(r=>r.ch!=null&&r.val),best=withCh.slice().sort((a,b)=>b.ch-a.ch)[0],worst=withCh.slice().sort((a,b)=>a.ch-b.ch)[0],pc=x=>(x>=0?"+":"")+(x*100).toFixed(2)+"%";
+  const eye=hid?"M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A9.6 9.6 0 0112 5c5 0 9 5 9 7a11 11 0 01-2.2 3.2M6.6 6.6C4.3 8 3 10.3 3 12c0 2 4 7 9 7a9.4 9.4 0 004.4-1.1":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z";
+  v.innerHTML=`<div class="pfTop ${up?"isUp":"isDn"}">
+     <div class="pfTopRow"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· Pegasus</i>`:""}</small><span class="pfAct"><button data-pfx="eye" title="${hid?"Show":"Hide"} balance"><svg viewBox="0 0 24 24"><path d="${eye}"/></svg></button><button data-pf="edit" title="Edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></span></div>
+     <div class="pfMain"><div class="pfNums"><b class="pfTot">${pf$(tot)}</b><span class="pfChg ${up?"up":"dn"}"><i>${up?"▲":"▼"}</i>${hid?"••••":(up?"+":"−")+pf$(Math.abs(d))} <em>${pc(dp)}</em> <u>today</u></span></div>
+       <div class="pfDonW">${pfDonut(segs,tot||1)}<span><b>${rows.length}</b>coins</span></div></div>
+     <div class="pfLeg">${top.map(r=>`<span><i style="background:${r.col}"></i>${esc(r.c)}<em>${tot?(r.val/tot*100).toFixed(0):0}%</em></span>`).join("")}${rest>0?`<span><i style="background:#3a4052"></i>Others<em>${(rest/tot*100).toFixed(0)}%</em></span>`:""}</div></div>
+   ${withCh.length?`<div class="pfStats"><div><small>Best today</small><b>${esc(best.c)}</b><span class="${best.ch>=0?"up":"dn"}">${pc(best.ch)}</span></div><div><small>Worst today</small><b>${esc(worst.c)}</b><span class="${worst.ch>=0?"up":"dn"}">${pc(worst.ch)}</span></div><div><small>Largest</small><b>${esc(rows[0].c)}</b><span>${tot?(rows[0].val/tot*100).toFixed(1):0}%</span></div></div>`:""}`+
+   rows.map(r=>pfRow(r,tot)).join("")+`<div class="pfFoot">${PEG?`<button class="pfBtn" data-pf="edit">🔗 Pegasus link · refresh</button>`:`<label class="pfBtn" for="pfImpIn">📥 Import Pegasus backup</label><button class="pfBtn" data-pf="edit">＋ Add or change</button>`}</div>`;
+  v.querySelectorAll(".mr[data-s]").forEach((el,i)=>{const r=rows[i];if(!r)return;const sub=el.querySelector(".nm span");if(sub)sub.textContent=`${hid?"•••":pfQ(r.q)} ${r.c}${r.pr?` · ${pfPx(r.pr.p)}`:""}`;
+    const bar=document.createElement("i");bar.className="pfShare";bar.style.cssText=`width:${tot&&r.val?Math.max(1.5,r.val/tot*100):0}%;background:${r.col}`;el.appendChild(bar);
+    const sh=document.createElement("em");sh.className="pfPct";sh.textContent=tot&&r.val?(r.val/tot*100).toFixed(1)+"%":"";const nm=el.querySelector(".nm b");if(nm)nm.appendChild(sh)});
+  const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):"";
+  v.querySelectorAll(".mr[data-s]").forEach(r=>{const sy=r.dataset.s,sp=r.querySelector(".msp");if(!sp)return;if(typeof WLX!=="undefined"&&WLX.spk&&WLX.spk[sy])sp.innerHTML=wlSparkSVG(WLX.spk[sy]);else try{wlSpark(sy).then(d=>{if(d)sp.innerHTML=wlSparkSVG(d)})}catch(e){}})};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#pfView [data-pfx=eye]");if(!b)return;e.stopPropagation();S.pfHide=!S.pfHide;save();pfRender();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true);
 
 }
 </script>

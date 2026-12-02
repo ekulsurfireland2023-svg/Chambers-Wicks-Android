@@ -3796,6 +3796,7 @@ PLAIN ENGLISH SUMMARY — ALWAYS: finish EVERY answer (chart reads, setups, teac
 \`\`\`
 Never skip the summary.`;
 const AI_SYS=`You are the built-in chart analyst inside "Chambers Wicks Charts", a TradingView-style crypto charting app. The trader asks what you think of the chart they are looking at. You receive the chart's data as JSON (recent candles, swing pivots, the trader's own drawings such as trend lines, fibs and levels with their current values, the indicators on the chart with latest values, and higher-timeframe candles) and, when available, a screenshot of the chart.
+The JSON also contains "app": the live state of the whole app — every watchlist coin with its 1–99 setup score, price, 24h change and fresh Cipher B divergences (with ⭐ confluence), how the score is calculated ("score_method"), a point-by-point "score_breakdowns" for any coin the trader mentions (and the coin on screen), their alerts, divergence-alert settings, market mood, sector rankings and trade-journal stats. Use it to answer ANY question about the watchlist or the app, even when it has nothing to do with the chart on screen. The trader usually speaks (voice), so coin names may arrive spelt oddly ("near" = NEAR, "ripple"/"x r p" = XRP, "swee" = SUI) — match them to the watchlist. When asked why a coin has its score, list what earned points and what didn't (from score_breakdowns), any divergence adjustments, and what would raise it — briefly. Never say you can't see the watchlist, the scores or the app.
 Read it like an experienced technical analyst and answer directly — the trader wants it straight and to the point, no padding.
 Default structure (adapt to the question):
 **Read:** one line — bullish / bearish / neutral-range, and how strong.
@@ -6041,7 +6042,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 15:15 (scores never hidden)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 15:30 (AI knows your whole watchlist)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6126,26 +6127,27 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout
 
 /* ===================== Setup score (1–99) + watchlist-wide Cipher B divergence watcher ===================== */
 var CWS={d:{},busy:false,at:0};try{CWS.d=JSON.parse(localStorage.getItem("cwsD")||"{}")}catch(e){CWS.d={}}
-function cwsCalc(h4,d1,divs){const L=a=>{for(let i=a.length-1;i>=0;i--)if(isN(a[i]))return a[i];return null};let pts=0,max=0;const why=[];const add=(ok,w,txt)=>{max+=w;if(ok){pts+=w;if(txt)why.push(txt)}};
+function cwsCalc(h4,d1,divs){const L=a=>{for(let i=a.length-1;i>=0;i--)if(isN(a[i]))return a[i];return null};let pts=0,max=0;const why=[],parts=[];
+  const add=(ok,w,txt,lab)=>{max+=w;parts.push([lab||txt,!!ok,w]);if(ok){pts+=w;if(txt)why.push(txt)}};
   if(d1&&d1.length>60){const c=d1.map(b=>b.close),p=c[c.length-1],e21=ema(c,21),e50=ema(c,50),e200=c.length>=200?ema(c,200):null;
-    add(p>L(e21),7);add(p>L(e50),8,"above daily 50 EMA");if(e200){add(p>L(e200),10,"above daily 200 EMA");add(L(e50)>L(e200),5)}
-    add(isN(e21[e21.length-6])&&L(e21)>e21[e21.length-6],5,"daily trend rising");const r=L(rsiA(c,14));add(r>50,5);add(r>45&&r<75,3)}
+    add(p>L(e21),7,null,"Daily: price above 21 EMA");add(p>L(e50),8,"above daily 50 EMA","Daily: price above 50 EMA");if(e200){add(p>L(e200),10,"above daily 200 EMA","Daily: price above 200 EMA");add(L(e50)>L(e200),5,null,"Daily: 50 EMA above 200 EMA (golden-cross trend)")}
+    add(isN(e21[e21.length-6])&&L(e21)>e21[e21.length-6],5,"daily trend rising","Daily: 21 EMA rising over 5 days");const r=L(rsiA(c,14));add(r>50,5,null,`Daily: RSI above 50 (now ${isN(r)?r.toFixed(0):"?"})`);add(r>45&&r<75,3,null,"Daily: RSI in the healthy 45–75 zone")}
   const c=h4.map(b=>b.close),p=c[c.length-1],e21=ema(c,21),e50=ema(c,50),r4=L(rsiA(c,14));
-  add(p>L(e21),6);add(p>L(e50),6,"above 4h 50 EMA");add(isN(e21[e21.length-4])&&L(e21)>e21[e21.length-4],5);add(r4>50&&r4<72,6,"healthy 4h momentum");
-  const n=c.length;add(n>43&&p>c[n-43],5,"up over 7 days");
+  add(p>L(e21),6,null,"4h: price above 21 EMA");add(p>L(e50),6,"above 4h 50 EMA","4h: price above 50 EMA");add(isN(e21[e21.length-4])&&L(e21)>e21[e21.length-4],5,null,"4h: 21 EMA rising");add(r4>50&&r4<72,6,"healthy 4h momentum",`4h: RSI between 50 and 72 (now ${isN(r4)?r4.toFixed(0):"?"})`);
+  const n=c.length;add(n>43&&p>c[n-43],5,"up over 7 days","Up over the last 7 days");
   const W=cipherWT({hlc3:h4.map(b=>(b.high+b.low+b.close)/3)},{wtChannel:9,wtAverage:12,wtMA:3});const w1=L(W.wt1),w2=L(W.wt2),w2p=W.wt2[W.wt2.length-3];
-  add(w1>w2,6,"Cipher B pointing up");add(isN(w2p)&&w2>w2p,4);
-  let vs=0,vl=0;for(let i=n-6;i<n;i++)vs+=h4[i].volume;for(let i=n-56;i<n-6;i++)vl+=h4[Math.max(0,i)].volume;add(vs/6>vl/50*1.2&&p>c[n-7],5,"volume rising with price");
-  let s=1+98*pts/(max||1);const dv=divs||[];const big=t=>({"1W":12,"1D":10,"12h":9,"4h":8,"2h":7,"1h":6,"30m":4,"15m":3,"5m":2,"3m":1,"1m":1})[t]||2;
-  for(const d of dv){s+=(d.bull?1:-1)*big(d.tf);why.push((d.bull?"bullish":"bearish")+" divergence "+d.tf)}
-  return{s:Math.max(1,Math.min(99,Math.round(s))),why:why.slice(0,5).join(" · ")}}
+  add(w1>w2,6,"Cipher B pointing up","4h Cipher B: fast wave above slow wave (pointing up)");add(isN(w2p)&&w2>w2p,4,null,`4h Cipher B: slow wave rising (now ${isN(w2)?w2.toFixed(0):"?"})`);
+  let vs=0,vl=0;for(let i=n-6;i<n;i++)vs+=h4[i].volume;for(let i=n-56;i<n-6;i++)vl+=h4[Math.max(0,i)].volume;add(vs/6>vl/50*1.2&&p>c[n-7],5,"volume rising with price","4h: volume 20%+ above normal while price rises");
+  const base=1+98*pts/(max||1);let s=base;const dv=divs||[],adj=[];const big=t=>({"1W":12,"1D":10,"12h":9,"4h":8,"2h":7,"1h":6,"30m":4,"15m":3,"5m":2,"3m":1,"1m":1})[t]||2;
+  for(const d of dv){const v=(d.bull?1:-1)*big(d.tf);s+=v;adj.push([(d.bull?"Bullish":"Bearish")+" Cipher B divergence on "+d.tf+((d.cn||1)>=2?" (confluence)":""),v]);why.push((d.bull?"bullish":"bearish")+" divergence "+d.tf)}
+  return{s:Math.max(1,Math.min(99,Math.round(s))),why:why.slice(0,5).join(" · "),parts,base:Math.round(base),pts,max,adj}}
 function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)&&!isPerp(x)}catch(e){return false}})}
 async function cwsK(sym,bin,lim){const k=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${bin}&limit=${lim}`,9000);return k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
 const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
   const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k],cwZones(sy))){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age,cn:d.conf?d.conf.n:1});
       const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init&&cbdWant(k,d))cbdAlert(sy,k,d)}}}
-  const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,at:Date.now()};cwsPaint()}
+  const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,at:Date.now(),parts:sc.parts,base:sc.base,adj:sc.adj,px:o["4h"][o["4h"].length-1].close};cwsPaint()}
 async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)return;CWS.busy=true;CWS.init=localStorage.getItem("cwsInit")==="1";
   try{const L=cwsSyms();let i=0;const work=async()=>{while(i<L.length){const sy=L[i++];try{await cwsOne(sy)}catch(e){}}};await Promise.all([work(),work()]);CWS.at=Date.now()}
   finally{CWS.busy=false;if(!CWS.init)try{localStorage.setItem("cwsInit","1")}catch(e){}
@@ -6202,8 +6204,27 @@ function aiTagData(q){const x={};const tags=[...String(q).matchAll(/@([A-Za-z0-9
   if(CWS.d[S.sym])x.this_coin_setup_score={score:CWS.d[S.sym].s,why:CWS.d[S.sym].why};
   return Object.keys(x).length?x:null}
 {const oc=aiCtx;aiCtx=function(){const c=oc.apply(this,arguments);if(c&&AIX)Object.assign(c,AIX);return c}}
-{const oa=aiAsk;aiAsk=async function(q,shown){if(/rank my watchlist|@watchlist|@wl\b/i.test(q)&&!Object.keys(CWS.d).length){toast("Scoring your watchlist first…");await cwsRun(true)}
-  AIX=aiTagData(q);try{return await oa.call(this,q,shown)}finally{AIX=null}}}
+function aiSpokenCoins(q){const t=" "+String(q).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b([a-z]) (?=[a-z]\b)/g,"$1")+" ",out=[];
+  const SAY={ripple:"XRP",xrp:"XRP",bitcoin:"BTC",ethereum:"ETH",ether:"ETH",solana:"SOL",near:"NEAR","near protocol":"NEAR",doge:"DOGE",dogecoin:"DOGE",cardano:"ADA",sui:"SUI",swee:"SUI",hype:"HYPE",hyperliquid:"HYPE",zcash:"ZEC","z cash":"ZEC",zec:"ZEC",imx:"IMX","immutable":"IMX",chainlink:"LINK",link:"LINK",avalanche:"AVAX",avax:"AVAX",polkadot:"DOT",litecoin:"LTC",binance:"BNB",bnb:"BNB",pepe:"PEPE",tron:"TRX",shiba:"SHIB",injective:"INJ",render:"RENDER",fetch:"FET",bittensor:"TAO",tao:"TAO",ondo:"ONDO",aave:"AAVE",ethena:"ENA",jupiter:"JUP",kaspa:"KAS",sei:"SEI",celestia:"TIA",arbitrum:"ARB",optimism:"OP",aptos:"APT",toncoin:"TON",stellar:"XLM",hedera:"HBAR",bonk:"BONK",wif:"WIF","dog wif hat":"WIF"};
+  for(const s_ of cwsSyms()){const b=String(ex(s_)).toUpperCase(),nm=String((typeof NAMES!=="undefined"&&NAMES[b])||"").toLowerCase();
+    const hit=t.includes(" "+b.toLowerCase()+" ")||t.includes(" "+b.toLowerCase()+"usdt ")||(nm&&nm.length>2&&t.includes(" "+nm+" "))||Object.entries(SAY).some(([w,c])=>c===b&&t.includes(" "+w+" "));if(hit&&!out.includes(s_))out.push(s_)}
+  return out}
+function aiAppState(q){const tk=s=>TK[s]||{},f=v=>isN(v)?+(+v).toPrecision(6):null,row=s=>{const d=CWS.d[s],t=tk(s);return{coin:SL(s),score:d?d.s:"not scored yet",price:f(t.last),change_24h_pct:isN(t.chg)?+(t.chg*100).toFixed(2):null,
+      divergences:d?(d.divs||[]).filter(x=>cbdTfOn(x.tf)).map(x=>(x.bull?"bullish ":"bearish ")+x.tf+((x.cn||1)>=2?" ⭐confluence":"")+(x.age===0?" (just now)":` (${x.age} candles ago)`)):[]}};
+  const o={what_this_is:"Live state of the trader's Chambers Wicks app right now — use it to answer any question about their watchlist, scores, divergences, alerts or settings.",
+    score_method:"Setup score 1–99 = points earned ÷ points available across daily and 4-hour checks (trend vs 21/50/200 EMAs, EMA slopes, RSI zone, 7-day move, Cipher B WaveTrend direction, volume) scaled to 1–99, then fresh Cipher B divergences add (bullish) or subtract (bearish): 1W ±12, 1D ±10, 12h ±9, 4h ±8, 2h ±7, 1h ±6, 30m ±4, 15m ±3, 5m ±2, 1m/3m ±1. 70+ strong (green), 50–69 okay (yellow), 30–49 weak (orange), under 30 poor (red). Rescored every 4 minutes from Binance.",
+    watchlist:cwsSyms().map(row),chart_open:{coin:SL(S.sym),timeframe:S.tf},
+    divergence_alerts:{timeframes_on:cbdTfList(),only_confluence:!!S.confOnly,robot_24_7:!!(S.srv&&S.srv.url)},
+    my_alerts:(typeof alerts!=="undefined"?alerts:[]).slice(0,30).map(a=>{try{return(a.on?"on: ":"off: ")+alertDesc(a)}catch(e){return""}}).filter(Boolean)};
+  const asked=aiSpokenCoins(q);if(!asked.includes(S.sym)&&CWS.d[S.sym])asked.unshift(S.sym);
+  if(asked.length)o.score_breakdowns=Object.fromEntries(asked.slice(0,6).filter(s=>CWS.d[s]&&CWS.d[s].parts).map(s=>{const d=CWS.d[s];return[SL(s),{score:d.s,points:`${d.parts.filter(x=>x[1]).reduce((a,x)=>a+x[2],0)} of ${d.parts.reduce((a,x)=>a+x[2],0)} → base ${d.base}`,
+      passed:d.parts.filter(x=>x[1]).map(x=>`+${x[2]} ${x[0]}`),failed:d.parts.filter(x=>!x[1]).map(x=>`0/${x[2]} ${x[0]}`),divergence_adjustments:(d.adj||[]).map(x=>`${x[1]>0?"+":""}${x[1]} ${x[0]}`)}]}));
+  try{if(PLS&&PLS.d)o.market_mood={mood:PLS.d.mood,score:PLS.d.score,summary:String(PLS.d.head||"")}}catch(e){}
+  try{if(HM.c)o.sectors_24h=HM.c.slice(0,14).map(c=>`${c.name} ${(+c.market_cap_change_24h||0).toFixed(2)}%`)}catch(e){}
+  try{const j=jrStats();if(j.n||j.open)o.trade_journal={closed_trades:j.n,open:j.open,win_rate_pct:Math.round(j.wr*100),total_R:+j.tot.toFixed(2)}}catch(e){}
+  return o}
+{const oa=aiAsk;aiAsk=async function(q,shown){if(!Object.keys(CWS.d).length&&(/rank|watch ?list|score|divergen/i.test(q)||aiSpokenCoins(q).length)){toast("Scoring your watchlist first…");await cwsRun(true)}
+  AIX=Object.assign({app:aiAppState(q)},aiTagData(q)||{});try{return await oa.call(this,q,shown)}finally{AIX=null}}}
 const AI_SLASH=[["rank","🏆","Rank my watchlist","Rank my watchlist: give me the 3 best long setups and the 3 coins to avoid right now, using the setup scores and Cipher B divergences. Keep it short."],
  ["divs","〽️","Divergences in my watchlist","Which coins in my watchlist show Cipher B divergences right now, on which timeframes, and which ones matter most?"],
  ["brief","📰","Today's market brief","Give me a short market brief for today: Bitcoin, alts, which sectors are leading and lagging, and what to watch."],

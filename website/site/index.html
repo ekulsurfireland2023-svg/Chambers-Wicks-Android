@@ -6296,7 +6296,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 20:10 (confluence rated /10 + EMAs, VWAPs, opens, POCs, value areas + mute coins)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 20:20 (21-week MA added to confluence)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6602,7 +6602,7 @@ function cwLevels(B){const L=[],add=(p,name,kind)=>{if(isFinite(p)&&p>0)L.push({
     const mo=moKey(last.t),tm=span(grp(moKey,mo)),pm=span(grp(moKey,mo-1));if(tm)add(tm.o,"Monthly open","open");if(pm){add(pm.h,"Previous month high","hl");add(pm.l,"Previous month low","hl")}
     const tq=span(grp(qKey,qKey(last.t)));if(tq&&D.filter(b=>qKey(b.t)===qKey(last.t)).length<D.length)add(tq.o,"Quarterly open","open");
     const ty=span(grp(yKey,yKey(last.t)));if(ty&&D[0]&&yKey(D[0].t)<yKey(last.t))add(ty.o,"Yearly open","open")}
-  if(W&&W.length>20){const c=W.map(b=>b.c);for(const n of[20,50,100,200]){const v=emaL(c,n);if(v)add(v,n+"W EMA","ma")}const s20=smaL(c,20);if(s20)add(s20,"20W SMA","ma")}
+  if(W&&W.length>20){const c=W.map(b=>b.c);for(const n of[20,21,50,100,200]){const v=emaL(c,n);if(v)add(v,n+"W EMA","ma")}const s20=smaL(c,20);if(s20)add(s20,"20W SMA","ma");const s21=smaL(c,21);if(s21)add(s21,"21W SMA","ma")}
   const vwap=(bars,from)=>{let pv=0,vv=0;for(const b of bars)if(b.t>=from){const tp=(b.h+b.l+b.c)/3;pv+=tp*b.v;vv+=b.v}return vv>0?pv/vv:null};
   if(H1&&H1.length>24){const t=H1[H1.length-1].t,day=Math.floor(t/86400)*86400,wk=(wkKey(t)*7-3)*86400;add(vwap(H1,day),"Daily VWAP","vwap");add(vwap(H1,wk),"Weekly VWAP","vwap")}
   if(H4&&H4.length>30){const t=H4[H4.length-1].t,d=new Date(t*1000),ms=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000;if(H4[0].t<=ms)add(vwap(H4,ms),"Monthly VWAP","vwap");
@@ -6627,7 +6627,7 @@ function cwLevelsVA(B,L){const add=(p,name)=>{if(isFinite(p)&&p>0)L.push({p,name
   const w=cwVA(prevGroup(B.H4,wkKey));if(w){add(w.vah,"Previous week VAH");add(w.val,"Previous week VAL");add(w.poc,"Previous week POC")}return L}
 /* how much each reason counts towards the 1–10 confluence rating */
 function cwLvW(name){const n=String(name);
-  if(/200W/.test(n))return 2;if(/100W/.test(n))return 1.6;if(/50W/.test(n))return 1.5;if(/20W/.test(n))return 1.4;
+  if(/200W/.test(n))return 2;if(/100W/.test(n))return 1.6;if(/50W/.test(n))return 1.5;if(/2[01]W/.test(n))return 1.4;
   if(/200D/.test(n))return 1.5;if(/100D/.test(n))return 1.2;if(/50D/.test(n))return 1.1;if(/20D/.test(n))return .8;
   if(/Yearly open/.test(n))return 1.8;if(/Quarterly open|Monthly open/.test(n))return 1.5;if(/Weekly open/.test(n))return 1.2;if(/Daily open/.test(n))return .7;
   if(/month (high|low)/.test(n))return 1.4;if(/week (high|low)/.test(n))return 1.1;if(/day (high|low)/.test(n))return .7;

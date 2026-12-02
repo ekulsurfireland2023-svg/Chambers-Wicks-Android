@@ -2,7 +2,7 @@
 //  • price and candle-close alerts (every minute)
 //  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
-import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME } from "../lib/cw.mjs";
+import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf } from "../lib/cw.mjs";
 
 async function priceAlerts(st, u, now, get) {
   const fired = [];
@@ -32,13 +32,19 @@ async function priceAlerts(st, u, now, get) {
 async function divAlerts(st, u, now, get, minute) {
   if (u.divs === false || !(u.wl || []).length || !(u.subs || []).length) return false;
   u.seen = u.seen || {}; const first = !u.divInit; let changed = false;
+  const want = Array.isArray(u.divTfs) && u.divTfs.length ? new Set(u.divTfs) : null;
   for (const [sym, base] of u.wl) for (const [tf, bin, lim, every] of DIV_TF) {
-    if (minute % every) continue;
+    if (minute % every || (want && !want.has(tf))) continue;
     const k = await get(base, bin, lim); if (!k || k.length < 90) continue;
+    const cl = k.slice(0, -1), H = cl.map(b => b.h), L = cl.map(b => b.l), Cc = cl.map(b => b.c), zones = (u.zones || {})[sym] || null;
     for (const d of divergences(k, 2)) {
       const key = sym + "|" + tf + "|" + (d.bull ? "b" : "s") + "|" + d.tq; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
+      const cf = cwConf(H, L, Cc, d.q, d.bull, zones); if (u.confOnly && cf.n < 2) continue;
       const word = d.bull ? "Bullish" : "Bearish", coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, "");
-      for (const sb of u.subs) { const s = await push(st, sb, { title: `${d.bull ? "🟢" : "🔴"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body: `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+      let title = `${d.bull ? "🟢" : "🔴"} ${coin} ${word} divergence · ${TFNAME[tf]}`, body = `Cipher B shows ${word.toLowerCase()} divergence on the ${TFNAME[tf]} chart. Tap to open it.`;
+      if (cf.n >= 2) { const why = [`Cipher B ${word.toLowerCase()} divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}${cf.gp.src === "yours" ? " (your fib)" : ""}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}${cf.sr.src === "yours" ? " (your line)" : cf.sr.touches ? ` (${cf.sr.touches} touches)` : ""}`);
+        title = `${"⭐".repeat(cf.n)} ${coin} ${word} confluence · ${TFNAME[tf]}`; body = why.join(" + ") + ". Tap to open it." }
+      for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1", ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
     }
   }
   const cut = now - 14 * 86400; for (const k in u.seen) if (u.seen[k] < cut) { delete u.seen[k]; changed = true }

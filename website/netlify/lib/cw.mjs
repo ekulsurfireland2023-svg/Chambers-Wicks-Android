@@ -76,3 +76,14 @@ export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1),
 export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 200, 5], ["15m", "15m", 200, 5], ["30m", "30m", 200, 5], ["1h", "1h", 200, 5], ["2h", "2h", 200, 5], ["4h", "4h", 300, 5], ["12h", "12h", 300, 5], ["1D", "1d", 300, 5], ["1W", "1w", 300, 5]];
 // [timeframe, Binance interval, candles, how often to check in minutes]
 export const TFNAME = { "1m": "1 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "2h": "2 hour", "4h": "4 hour", "12h": "12 hour", "1D": "Daily", "1W": "Weekly" };
+
+// ---------- Confluence: divergence + golden pocket (0.618–0.65) + support/resistance ----------
+export function cwConf(H,L,C,q,bull,zones){const n=H.length;let tr=0,k=0;for(let i=Math.max(1,q-13);i<=q;i++){tr+=Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]));k++}const atr=tr/(k||1);
+  const P=bull?L[q]:H[q],tol=Math.max(atr*.3,P*.0015),out={gp:null,sr:null},s0=Math.max(0,q-150);
+  if(bull){let hi=s0;for(let i=s0;i<q;i++)if(H[i]>H[hi])hi=i;let lo=s0;for(let i=s0;i<=hi;i++)if(L[i]<L[lo])lo=i;const R=H[hi]-L[lo];if(hi>lo&&R>=3*atr){const a=H[hi]-R*.65,b=H[hi]-R*.618;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
+  else{let lo=s0;for(let i=s0;i<q;i++)if(L[i]<L[lo])lo=i;let hi=s0;for(let i=s0;i<=lo;i++)if(H[i]>H[hi])hi=i;const R=H[hi]-L[lo];if(lo>hi&&R>=3*atr){const a=L[lo]+R*.618,b=L[lo]+R*.65;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
+  if(zones&&zones.gp)for(const g of zones.gp){const lo=Math.min(g[0],g[1]),hi=Math.max(g[0],g[1]);if(P>=lo-tol&&P<=hi+tol){out.gp={lo,hi,src:"yours"};break}}
+  if(zones&&zones.lv)for(const v of zones.lv)if(Math.abs(P-v)<=tol){out.sr={p:v,src:"yours"};break}
+  if(!out.sr){const piv=[];for(let i=5;i<q-3&&i<n-5;i++){let ph=true,pl=true;for(let j=1;j<=5;j++){if(!(H[i]>H[i-j]&&H[i]>H[i+j]))ph=false;if(!(L[i]<L[i-j]&&L[i]<L[i+j]))pl=false}if(ph)piv.push(H[i]);if(pl)piv.push(L[i])}
+    const near=piv.filter(v=>Math.abs(v-P)<=tol);if(near.length>=2)out.sr={p:near.reduce((a,b)=>a+b,0)/near.length,src:"auto",touches:near.length}}
+  out.n=1+(out.gp?1:0)+(out.sr?1:0);return out}

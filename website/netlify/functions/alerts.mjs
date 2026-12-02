@@ -13,7 +13,13 @@ export default async (req) => {
     const old = (await st.get("u:" + b.key, { type: "json" })) || {};
     const keep = new Map((old.alerts || []).map(a => [a.id, a.last])); for (const a of alerts) if (keep.get(a.id)) a.last = keep.get(a.id);
     const wl = Array.isArray(b.wl) ? b.wl.slice(0, 40).filter(x => Array.isArray(x) && /^[A-Z0-9]{2,15}$/.test(String(x[1] || "").toUpperCase())).map(x => [String(x[0]).slice(0, 30), String(x[1]).toUpperCase()]) : (old.wl || []);
-    await st.setJSON("u:" + b.key, Object.assign(old, { subs: old.subs || [], alerts, wl, divs: b.divs !== false, at: Date.now() }));
+    const TFK = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "12h", "1D", "1W"];
+    const divTfs = Array.isArray(b.divTfs) ? b.divTfs.filter(t => TFK.includes(t)) : (old.divTfs || null);
+    const num = v => +v, okn = v => isFinite(v) && v > 0, zones = {};
+    if (b.zones && typeof b.zones === "object") for (const [sym, z] of Object.entries(b.zones).slice(0, 40)) {
+      const lv = (z.lv || []).map(num).filter(okn).slice(0, 30), gp = (z.gp || []).filter(g => Array.isArray(g) && okn(+g[0]) && okn(+g[1])).map(g => [+g[0], +g[1]]).slice(0, 30);
+      if (lv.length || gp.length) zones[String(sym).slice(0, 30)] = { lv, gp } }
+    await st.setJSON("u:" + b.key, Object.assign(old, { subs: old.subs || [], alerts, wl, divs: b.divs !== false, divTfs, confOnly: !!b.confOnly, zones: b.zones ? zones : (old.zones || {}), at: Date.now() }));
     await addUser(b.key); return json({ ok: true, count: alerts.filter(a => a.on).length, watching: wl.length });
   }
   if (p === "/sub" && req.method === "POST") {

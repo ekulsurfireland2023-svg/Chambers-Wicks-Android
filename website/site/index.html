@@ -1173,6 +1173,14 @@ body.mh #cbdStrip,body.mh #chartBox #cbdFlash{display:none}
 .mr .nm b .cwsW,#wl .row .n .cwsW{display:inline-flex!important;margin:0 0 0 7px!important;padding:0!important;vertical-align:3px;overflow:visible!important;white-space:nowrap}
 .mr .nm b .cwsW i{display:inline-block}
 #hmCard h3{padding-right:100px}@media(max-width:600px){#hmCard h3 em{display:none}}
+
+.cwsW .cwd.c{font-size:10px;text-shadow:0 0 6px rgba(255,214,0,.7)}
+#cbdStrip button.conf,#cbdStrip button:has(i:first-child){}
+#cbdFlash.conf{border-color:#ffd600!important;box-shadow:0 0 26px rgba(255,214,0,.45)!important}#cbdFlash.conf i{background:rgba(255,214,0,.16)!important;color:#ffd600!important}
+.dvGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 6px}@media(max-width:420px){.dvGrid{grid-template-columns:repeat(3,1fr)}}
+.dvGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);min-height:0;cursor:pointer}
+.dvGrid button b{font-size:15px;color:var(--txt)}.dvGrid button small{font-size:10.5px}
+.dvGrid button.on{background:rgba(44,245,187,.13);border-color:rgba(44,245,187,.65);color:#2cf5bb;box-shadow:0 0 10px rgba(44,245,187,.18)}.dvGrid button.on b{color:#2cf5bb}
 </style>
 </head>
 <body>
@@ -3370,7 +3378,7 @@ function srvKey(){S.srv=S.srv||{};if(!S.srv.key){const a=new Uint8Array(16);cryp
 function srvAlerts(){const out=[],skip=[];for(const al of alerts){if(!al.on)continue;if(isStk(al.sym)||isCap(al.sym)||isPair(al.sym)||isPerp(al.sym)){skip.push(al);continue}
   let type=al.type,value=al.value;if(type==="draw"){const d=(draws[al.sym]||[]).find(x=>x.id===al.did);if(d&&(d.k==="hline"||d.k==="hray")){type="price";value=d.pts[0].p}else{skip.push(al);continue}}
   out.push({id:al.id,base:ex(al.sym),type,cond:al.cond,value,tf:al.tf,vol:!!al.vol,freq:al.freq,msg:al.msg||"",desc:alertDesc(al),title:noteTitle(al),what:noteWhat(al),sym:al.sym,ctf:al.tf||al.ctf||S.tf,on:1})}return{out,skip}}
-let SRVT=null;function pushAlertsRemote(now){if(!S.srv||!S.srv.url)return;clearTimeout(SRVT);SRVT=setTimeout(async()=>{try{const{out}=srvAlerts();const r=await fetch(S.srv.url.replace(/\/+$/,"")+"/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:srvKey(),tg:null,alerts:out,wl:(typeof cwsSyms==="function"?cwsSyms():[]).slice(0,40).map(s=>[s,ex(s)]),divs:S.cbdOff?false:true})});const j=await r.json().catch(()=>({}));S.srv.ok=!!j.ok;S.srv.at=Date.now();S.srv.count=j.count||0}catch(e){S.srv.ok=false}},now?0:1200)}
+let SRVT=null;function pushAlertsRemote(now){if(!S.srv||!S.srv.url)return;clearTimeout(SRVT);SRVT=setTimeout(async()=>{try{const{out}=srvAlerts();const r=await fetch(S.srv.url.replace(/\/+$/,"")+"/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:srvKey(),tg:null,alerts:out,wl:(typeof cwsSyms==="function"?cwsSyms():[]).slice(0,40).map(s=>[s,ex(s)]),divs:S.cbdOff?false:true,divTfs:Array.isArray(S.divTfs)?S.divTfs:null,confOnly:!!S.confOnly,zones:(typeof cwZonesAll==="function"?cwZonesAll():{})})});const j=await r.json().catch(()=>({}));S.srv.ok=!!j.ok;S.srv.at=Date.now();S.srv.count=j.count||0}catch(e){S.srv.ok=false}},now?0:1200)}
 async function pullAlertsRemote(){if(!S.srv||!S.srv.url)return;try{const r=await fetch(S.srv.url.replace(/\/+$/,"")+"/state?key="+srvKey());const j=await r.json();if(!j.ok||!j.fired||!j.fired.length)return;
   for(const f of j.fired){const al=alerts.find(a=>a.id===f.id);if(al){al.lastFire=f.t;al.count=(al.count||0)+1;if(al.freq!=="every")al.on=0}alog.unshift({t:f.t,sym:al?al.sym:"",m:"🌙 "+f.m,p:f.p})}
   saveA();syncAlertLines();badge();toast(`🌙 ${j.fired.length} alert${j.fired.length>1?"s":""} fired while you were away — see Alerts`)}catch(e){}}
@@ -3469,6 +3477,7 @@ function alertsPanel(){const render_=()=>{const list=alerts.slice().reverse();
   $("mBody").innerHTML=`<div class="btns" style="border:0;justify-content:flex-start;padding-top:4px"><button class="pri" data-a="new">${ico("M12 5v14M5 12h14")}Create alert</button><span class="grow"></span>${alerts.length?`<button data-a="clear" style="color:var(--dn)">Delete all</button>`:""}</div>`+
    `<div class="fld"><span>✦ AI explains each alert when it fires</span><input type="checkbox" data-x="ai"${S.aiAlerts!==false?" checked":""}></div>`+
    `<div class="fld" style="display:block"><span>✦ Describe an alert in plain English</span><div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="aiAlTxt" placeholder="e.g. tell me when NEAR closes a 1h candle above 3.17 on volume" style="flex:1"><button class="pri" data-a="aial">Create</button></div><div id="aiAlOut" style="font-size:13px;margin-top:6px"></div></div>`+
+   `<div class="fld"><span>〽️ Divergence &amp; ⭐ confluence alerts <small style="display:block;color:var(--mute);font-weight:400;text-transform:none;letter-spacing:0">${cbdTfList().length} of 11 timeframes${S.confOnly?" · confluence only":""}</small></span><button data-a="divset" style="border:1px solid var(--line)">Choose</button></div>`+
    `<div class="fld"><span>🌙 24/7 alerts — keep working when the app is closed${S.srv&&S.srv.url?` <b style="color:var(--up)">· connected</b>`:""}</span><button data-a="srv" style="border:1px solid var(--line)">${S.srv&&S.srv.url?"Manage":"Set up"}</button></div>`+
    noteRow()+`<div class="fld"><span>📱 Send alerts to my phone (Telegram)${S.tg&&S.tg.token&&S.tg.chat?` <b style="color:var(--up)">· on</b>`:""}</span><button data-a="tg" style="border:1px solid var(--line)">${S.tg&&S.tg.token?"Edit":"Set up"}</button></div>`+
    `<div class="h" style="padding:6px 16px;color:var(--mute);font-size:12px">Alerts (${alerts.length})</div>`+(list.length?list.map(al=>`<div class="li"><span style="width:8px;height:8px;border-radius:50%;background:${al.on?"var(--up)":"var(--mute)"};flex:none"></span><span style="flex:1;min-width:0"><div>${esc(alertDesc(al))}</div><div style="color:var(--mute);font-size:12px">${esc((FREQ.find(f=>f[0]===al.freq)||FREQ[0])[1])} · ${al.on?"Active":al.count?"Triggered":"Paused"}${al.count?` · fired ${al.count}×`:""}</div></span>
@@ -3476,7 +3485,7 @@ function alertsPanel(){const render_=()=>{const list=alerts.slice().reverse();
    `<div class="h" style="padding:14px 16px 6px;color:var(--mute);font-size:12px">Log</div>`+(alog.length?alog.slice(0,50).map(l=>`<div class="li" style="min-height:36px"><span>${esc(l.m)}${l.ai?`<div style="color:var(--mute);font-size:12px;margin-top:3px;white-space:normal">✦ ${esc(l.ai)}</div>`:""}</span><span class="sub">${esc(new Date(l.t*1000).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span></div>`).join("")+`<div style="padding:6px 16px"><button data-a="clog" style="border:1px solid var(--line)">Clear log</button></div>`:`<div style="padding:4px 16px 12px;color:var(--mute)">Nothing has fired yet.</div>`)};
   openModal("Alerts","");render_();$("mBody").onchange=e=>{if(e.target.dataset.x==="ai"){S.aiAlerts=e.target.checked;save()}};$("mBody").onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="aiAlTxt"){e.preventDefault();const b=$("mBody").querySelector('[data-a="aial"]');b&&b.click()}};
   $("mBody").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const al=alerts.find(x=>x.id===b.dataset.id);
-    switch(b.dataset.a){case"aial":{const t=($("aiAlTxt")||{}).value||"";if(!t.trim())return;b.disabled=true;aiAlertCreate(t.trim(),$("aiAlOut")).then(m=>{b.disabled=false;if(m.length)setTimeout(render_,2600)});return}case"tg":tgSetup();return;case"srv":srvSetup();return;case"new":alertDialog();return;case"edit":if(al&&al.type==="close"){toast("Candle-close alerts: delete and describe it again to change it");return}if(al){if(al.sym!==S.sym){setSym(al.sym)}alertDialog(al)}return;case"tog":if(al){al.on=al.on?0:1;delete al.lastFire}break;case"del":alerts=alerts.filter(x=>x!==al);break;case"clear":alerts=[];break;case"clog":alog=[];break}
+    switch(b.dataset.a){case"aial":{const t=($("aiAlTxt")||{}).value||"";if(!t.trim())return;b.disabled=true;aiAlertCreate(t.trim(),$("aiAlOut")).then(m=>{b.disabled=false;if(m.length)setTimeout(render_,2600)});return}case"tg":tgSetup();return;case"srv":srvSetup();return;case"divset":divSettings();return;case"new":alertDialog();return;case"edit":if(al&&al.type==="close"){toast("Candle-close alerts: delete and describe it again to change it");return}if(al){if(al.sym!==S.sym){setSym(al.sym)}alertDialog(al)}return;case"tog":if(al){al.on=al.on?0:1;delete al.lastFire}break;case"del":alerts=alerts.filter(x=>x!==al);break;case"clear":alerts=[];break;case"clog":alog=[];break}
     saveA();syncAlertLines();badge();render_()}}
 $("alertBtn").onclick=e=>{e.stopPropagation();const s=dl().find(d=>d.id===sel&&ALERTABLE.has(d.k));
   openPop($("alertBtn"),(s?`<button data-t="sel">${ico("M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2")}Alert on selected ${esc(TOOLS[s.k].name.toLowerCase())}</button>`:"")+`<button data-t="new">${ico("M12 5v14M5 12h14")}Create alert</button><button data-t="list">${ico("M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01")}Manage alerts (${alerts.length})</button>`,k=>k==="sel"&&s?alertDialog({type:"draw",did:s.id}):k==="new"?alertDialog():alertsPanel())};
@@ -6028,7 +6037,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 14:55 (divergences on 11 timeframes)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 15:20 (timeframe switches + ⭐ confluence alerts)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6063,7 +6072,7 @@ setTimeout(()=>cwLoadLogos(),2500);
 var CBD={sym:null,res:{},busy:false,flash:null};
 var CBD_TFS=["1m","3m","5m","15m","30m","1h","2h","4h","12h","1D","1W"];
 var CBD_SEEN;try{CBD_SEEN=JSON.parse(localStorage.getItem("cbdSeen")||"{}")}catch(e){CBD_SEEN={}}
-function cbdDetect(bars){/* closed candles only — same rules as the Cipher B indicator (VuManChu): 5-bar WT2 fractals, regular divergences beyond 45/−65, 2nd pass 15/−40 */
+function cbdDetect(bars,zones){/* closed candles only — same rules as the Cipher B indicator (VuManChu): 5-bar WT2 fractals, regular divergences beyond 45/−65, 2nd pass 15/−40 */
   const d=bars.slice(0,-1),n=d.length;if(n<80)return[];const B={hlc3:d.map(b=>(b.high+b.low+b.close)/3)};
   const wt2=cipherWT(B,{wtChannel:9,wtAverage:12,wtMA:3}).wt2,h=d.map(b=>b.high),l=d.map(b=>b.low),frT=[],frB=[];
   for(let i=4;i<n;i++){const m=wt2[i-2];if(!isN(m)||!isN(wt2[i-4]))continue;if(wt2[i-4]<m&&wt2[i-3]<m&&m>wt2[i-1]&&m>wt2[i])frT.push(i-2);else if(wt2[i-4]>m&&wt2[i-3]>m&&m<wt2[i-1]&&m<wt2[i])frB.push(i-2)}
@@ -6071,32 +6080,32 @@ function cbdDetect(bars){/* closed candles only — same rules as the Cipher B i
   const scan=(list,top,lim)=>{const L=list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim);for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<n-40)continue;
     if(top?h[q]>h[p]&&wt2[q]<wt2[p]:l[q]<l[p]&&wt2[q]>wt2[p])add(p,q,!top)}};
   scan(frT,true,45);scan(frB,false,-65);scan(frT,true,15);scan(frB,false,-40);
-  return out.filter(o=>o.age<=5).sort((a,b)=>a.age-b.age)}
+  return out.filter(o=>o.age<=5).sort((a,b)=>a.age-b.age).map(o=>{try{o.conf=cwConf(h,l,d.map(b=>b.close),o.q,o.bull,zones)}catch(e){o.conf={n:1}}return o})}
 async function cbdBars(sym,tfk){const T=TFS.find(t=>t.k===tfk);if(!T)return null;const so=srcOf(sym);if(src==="demo"||usingDemo||!SRC[so]||!SRC[so].supports(T))return null;
   let p;TFO=tfk;try{p=SRC[so].hist(sym,null)}catch(e){p=null}finally{TFO=null}if(!p)return null;try{return await withTimeout(p,15000)}catch(e){return null}}
 async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym=S.sym;if(!sym)return;CBD.busy=true;
   if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};cbdUI()}
   try{for(const tfk of CBD_TFS){if(S.sym!==sym)break;const b=await cbdBars(sym,tfk);if(S.sym!==sym)break;if(!b||b.length<90)continue;
-      const r=cbdDetect(b);CBD.res[tfk]=r;for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();cbdAlert(sym,tfk,o)}}
+      const r=cbdDetect(b,cwZones(sym));CBD.res[tfk]=r;for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
       cbdUI()}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
 function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}
 function cbdCoin(sym){return String(sym||"").replace(/^[A-Z]+:/,"").replace(/(USDT|USDC|USD)(\.P)?$/,"")}
-function cbdAlert(sym,tfk,o){const word=o.bull?"Bullish":"Bearish",coin=cbdCoin(sym);
-  try{phoneNote(`${o.bull?"🟢":"🔴"} ${coin} ${word} divergence · ${cbdName(tfk)}`,`Cipher B shows ${word.toLowerCase()} divergence on the ${cbdName(tfk)} chart.`,"cbd-"+sym+"-"+tfk,sym,false)}catch(e){}
+function cbdAlert(sym,tfk,o){const word=o.bull?"Bullish":"Bearish",coin=cbdCoin(sym),cf=o.conf||{n:1};
+  try{if(cf.n>=2)phoneNote(`${"⭐".repeat(cf.n)} ${coin} ${word} confluence · ${cbdName(tfk)}`,cbdWhy(o)+".","cbd-"+sym+"-"+tfk,sym,false);else phoneNote(`${o.bull?"🟢":"🔴"} ${coin} ${word} divergence · ${cbdName(tfk)}`,`Cipher B shows ${word.toLowerCase()} divergence on the ${cbdName(tfk)} chart.`,"cbd-"+sym+"-"+tfk,sym,false)}catch(e){}
   CBDQ.push([sym,tfk,o]);if(!CBDQT)cbdPump()}
 function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]=it,word=o.bull?"Bullish":"Bearish",coin=cbdCoin(sym);
   try{alSound(S.alSnd||"chime")}catch(e){}try{navigator.vibrate&&navigator.vibrate([90,50,90])}catch(e){}
   const onChart=sym===S.sym&&!document.body.classList.contains("mh"),box=onChart?$("chartBox"):document.body;
   if(box){let f=$("cbdFlash");if(!f){f=document.createElement("div");f.id="cbdFlash"}if(f.parentNode!==box)box.appendChild(f);
-    f.className=(o.bull?"bull":"bear")+(onChart?"":" fx");f.innerHTML=`<i>${o.bull?"▲":"▼"}</i><div><b>${word} divergence</b><span>Cipher B · ${esc(coin)} · ${cbdName(tfk)}${CBDQ.length?` · +${CBDQ.length} more`:""}</span></div><em>${onChart&&S.tf===tfk?"On this chart":"Tap to view"}</em>`;
+    const cn=(o.conf&&o.conf.n)||1;f.className=(o.bull?"bull":"bear")+(cn>=2?" conf":"")+(onChart?"":" fx");f.innerHTML=`<i>${cn>=2?"⭐":o.bull?"▲":"▼"}</i><div><b>${cn>=2?"⭐".repeat(cn)+" "+esc(coin)+" "+word.toLowerCase()+" confluence":word+" divergence"}</b><span>${cn>=2?esc(cbdWhy(o,1))+" · ":"Cipher B · "}${esc(coin)} · ${cbdName(tfk)}${CBDQ.length?` · +${CBDQ.length} more`:""}</span></div><em>${onChart&&S.tf===tfk?"On this chart":"Tap to view"}</em>`;
     f.onclick=()=>{f.classList.remove("on");try{if(sym!==S.sym)setSym(sym);if(S.tf!==tfk)setTf(tfk);if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}}catch(e){}};
     void f.offsetWidth;f.classList.add("on");clearTimeout(CBD.flash);CBD.flash=setTimeout(()=>f.classList.remove("on"),CBDQ.length?5000:9000)}
   CBDQT=setTimeout(cbdPump,CBDQ.length?5600:400)}
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
     s.addEventListener("click",e=>{const z=e.target.closest("[data-score]");if(z){e.stopPropagation();const d=CWS.d[S.sym];toast(d?`Setup score ${d.s}/99${d.why?" — "+d.why:""}`:"Scoring…");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();if(S.tf!==c.dataset.tf)setTf(c.dataset.tf)})}
-  const chips=[];for(const tfk of CBD_TFS){const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
-      chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${k?"▲":"▼"}</i>${tfk}<small>${k?"Bull div":"Bear div"}</small></button>`)}}
+  const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
+      chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
 function cbdPos(){const s=$("cbdStrip");if(!s||s.style.display==="none")return;let ph=0;try{ph=chart.panes()[0].getHeight()}catch(e){}if(!ph)return;s.style.top=Math.max(40,ph-s.offsetHeight-8)+"px"}
 /* draw the divergence onto the candles when you're on that timeframe */
@@ -6130,8 +6139,8 @@ function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!
 async function cwsK(sym,bin,lim){const k=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${bin}&limit=${lim}`,9000);return k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
 const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
-  const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k])){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age});
-      const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init)cbdAlert(sy,k,d)}}}
+  const divs=[];for(const k of CBD_TFS){if(!o[k]||o[k].length<90)continue;for(const d of cbdDetect(o[k],cwZones(sy))){if(!divs.some(x=>x.tf===k&&x.bull===d.bull))divs.push({tf:k,bull:d.bull,age:d.age,cn:d.conf?d.conf.n:1});
+      const key=sy+"|"+k+"|"+(d.bull?"b":"s")+"|"+d.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(CWS.init&&cbdWant(k,d))cbdAlert(sy,k,d)}}}
   const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,at:Date.now()};cwsPaint()}
 async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)return;CWS.busy=true;CWS.init=localStorage.getItem("cwsInit")==="1";
   try{const L=cwsSyms();let i=0;const work=async()=>{while(i<L.length){const sy=L[i++];try{await cwsOne(sy)}catch(e){}}};await Promise.all([work(),work()]);CWS.at=Date.now()}
@@ -6139,8 +6148,8 @@ async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)re
     try{const keep={};for(const k of cwsSyms())if(CWS.d[k])keep[k]=CWS.d[k];CWS.d=Object.assign({},CWS.d);localStorage.setItem("cwsD",JSON.stringify(keep));localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}
     cwsPaint();try{cbdUI()}catch(e){}}}
 function cwsCol(s){return s>=70?"g":s>=50?"y":s>=30?"o":"r"}
-function cwsBadge(sy){const d=CWS.d[sy];if(!d)return"";const dv=d.divs||[],B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf);
-  return`<i class="cws ${cwsCol(d.s)}" title="Setup score ${d.s}/99${d.why?" — "+esc(d.why):""}">${d.s}</i>${B.length?`<i class="cwd b" title="Bullish divergence: ${B.join(", ")}">▲</i>`:""}${R.length?`<i class="cwd s" title="Bearish divergence: ${R.join(", ")}">▼</i>`:""}`}
+function cwsBadge(sy){const d=CWS.d[sy];if(!d)return"";const dv=(d.divs||[]).filter(x=>cbdTfOn(x.tf)),B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf),CF=dv.filter(x=>(x.cn||1)>=2);
+  return`${CF.length?`<i class="cwd c" title="Confluence: ${CF.map(x=>(x.bull?"bullish ":"bearish ")+x.tf).join(", ")}">⭐</i>`:""}<i class="cws ${cwsCol(d.s)}" title="Setup score ${d.s}/99${d.why?" — "+esc(d.why):""}">${d.s}</i>${B.length?`<i class="cwd b" title="Bullish divergence: ${B.join(", ")}">▲</i>`:""}${R.length?`<i class="cwd s" title="Bearish divergence: ${R.join(", ")}">▼</i>`:""}`}
 let cwsPT=0;function cwsPaint(){cancelAnimationFrame(cwsPT);cwsPT=requestAnimationFrame(()=>{document.querySelectorAll("#mhList .mr[data-s],#wl .row[data-s]").forEach(el=>{const host=el.querySelector(".nm b")||el.querySelector(".n");if(!host)return;
     const h=cwsBadge(el.dataset.s);let w=host.querySelector(".cwsW");if(!h){if(w)w.remove();return}if(!w){w=document.createElement("span");w.className="cwsW";host.appendChild(w)}if(w.innerHTML!==h)w.innerHTML=h})})}
 {const ob=new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains("cwsW")&&!(n.closest&&n.closest(".cwsW")))))cwsPaint()});
@@ -6275,6 +6284,54 @@ async function ownSrvBoot(){if(!syncOK())return;const u=location.origin+"/api/al
 setTimeout(ownSrvBoot,5000);setInterval(()=>{if(S.srv&&S.srv.url&&!document.hidden)pushAlertsRemote(true)},600000);
 {const os=srvSetup;srvSetup=function(){const r=os.apply(this,arguments);try{if(S.srv&&S.srv.own){const u=$("srvU");if(u){const f=u.closest(".fld");if(f)f.innerHTML=`<span>1. Your alert robot</span><b style="color:var(--up);text-transform:none;letter-spacing:0">✓ Lives on your own site — nothing to set up</b>`}
       const intro=$("mBody")&&$("mBody").firstElementChild;if(intro)intro.innerHTML=`<b style="color:var(--txt)">Get alerts even when the app is closed or your phone is locked.</b><br><br>Your alert robot checks prices every minute and Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily and weekly every 5 minutes. Just tap <b>Turn on</b> below on each phone or computer you want buzzed.`}}catch(e){}return r}}
+
+/* ===================== Divergence timeframe switches + ⭐ confluence (divergence + golden pocket + support/resistance) ===================== */
+function cwConf(H,L,C,q,bull,zones){const n=H.length;let tr=0,k=0;for(let i=Math.max(1,q-13);i<=q;i++){tr+=Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]));k++}const atr=tr/(k||1);
+  const P=bull?L[q]:H[q],tol=Math.max(atr*.3,P*.0015),out={gp:null,sr:null},s0=Math.max(0,q-150);
+  if(bull){let hi=s0;for(let i=s0;i<q;i++)if(H[i]>H[hi])hi=i;let lo=s0;for(let i=s0;i<=hi;i++)if(L[i]<L[lo])lo=i;const R=H[hi]-L[lo];if(hi>lo&&R>=3*atr){const a=H[hi]-R*.65,b=H[hi]-R*.618;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
+  else{let lo=s0;for(let i=s0;i<q;i++)if(L[i]<L[lo])lo=i;let hi=s0;for(let i=s0;i<=lo;i++)if(H[i]>H[hi])hi=i;const R=H[hi]-L[lo];if(lo>hi&&R>=3*atr){const a=L[lo]+R*.618,b=L[lo]+R*.65;if(P>=a-tol&&P<=b+tol)out.gp={lo:a,hi:b,src:"auto"}}}
+  if(zones&&zones.gp)for(const g of zones.gp){const lo=Math.min(g[0],g[1]),hi=Math.max(g[0],g[1]);if(P>=lo-tol&&P<=hi+tol){out.gp={lo,hi,src:"yours"};break}}
+  if(zones&&zones.lv)for(const v of zones.lv)if(Math.abs(P-v)<=tol){out.sr={p:v,src:"yours"};break}
+  if(!out.sr){const piv=[];for(let i=5;i<q-3&&i<n-5;i++){let ph=true,pl=true;for(let j=1;j<=5;j++){if(!(H[i]>H[i-j]&&H[i]>H[i+j]))ph=false;if(!(L[i]<L[i-j]&&L[i]<L[i+j]))pl=false}if(ph)piv.push(H[i]);if(pl)piv.push(L[i])}
+    const near=piv.filter(v=>Math.abs(v-P)<=tol);if(near.length>=2)out.sr={p:near.reduce((a,b)=>a+b,0)/near.length,src:"auto",touches:near.length}}
+  out.n=1+(out.gp?1:0)+(out.sr?1:0);return out}
+
+function cbdTfList(){return Array.isArray(S.divTfs)?S.divTfs.filter(t=>CBD_TFS.includes(t)):CBD_TFS.slice()}
+function cbdTfOn(tfk){return!Array.isArray(S.divTfs)||S.divTfs.includes(tfk)}
+function cbdWant(tfk,o){return cbdTfOn(tfk)&&(!S.confOnly||(o.conf&&o.conf.n>=2))}
+function cbdWhy(o,short){const cf=o.conf||{},w=o.bull?"bullish":"bearish",f=v=>fp(v,decFor(v)),a=[short?"Divergence":`Cipher B ${w} divergence`];
+  if(cf.gp)a.push(short?"golden pocket":`golden pocket ${f(cf.gp.lo)}–${f(cf.gp.hi)}${cf.gp.src==="yours"?" (your fib)":""}`);
+  if(cf.sr)a.push(short?(o.bull?"support":"resistance"):`${o.bull?"support":"resistance"} ${f(cf.sr.p)}${cf.sr.src==="yours"?" (your line)":cf.sr.touches?` (${cf.sr.touches} touches)`:""}`);return a.join(" + ")}
+function cwZones(sym){const L=(typeof draws!=="undefined"&&draws&&draws[sym])||[],z={lv:[],gp:[]};
+  for(const d of L){try{if(!d||d.hidden||!d.pts||!d.pts[0])continue;if(d.k==="hline"||d.k==="hray")z.lv.push(+d.pts[0].p);
+    else if(d.k==="fib"&&d.pts.length>=2){const p1=d.rev?d.pts[1].p:d.pts[0].p,p2=d.rev?d.pts[0].p:d.pts[1].p;z.gp.push([p2+(p1-p2)*.618,p2+(p1-p2)*.65])}
+    else if(d.k==="rect"&&/golden pocket/i.test(d.note||"")&&d.pts.length>=2)z.gp.push([+d.pts[0].p,+d.pts[1].p])}catch(e){}}
+  z.lv=z.lv.filter(isFinite).slice(0,30);z.gp=z.gp.slice(0,30);return z}
+function cwZonesAll(){const o={};for(const s of cwsSyms().slice(0,40)){const z=cwZones(s);if(z.lv.length||z.gp.length)o[s]=z}return o}
+function divSettings(){const sel=new Set(cbdTfList());const draw_=()=>{
+  $("mBody").innerHTML=`<div style="padding:2px 6px 10px;color:var(--mute);font-size:13px;line-height:1.55">Tap a timeframe to switch its alerts on or off. <b style="color:var(--txt)">Green = on.</b> Works in the app and in the 24/7 robot.</div>
+   <div class="dvGrid">${CBD_TFS.map(t=>`<button data-dtf="${t}" class="${sel.has(t)?"on":""}"><b>${t}</b><small>${cbdName(t)}</small></button>`).join("")}</div>
+   <div style="display:flex;gap:6px;margin:8px 6px 14px"><button data-dall="1" style="border:1px solid var(--line)">All on</button><button data-dnone="1" style="border:1px solid var(--line)">All off</button><button data-dbig="1" style="border:1px solid var(--line)">Only 1h and up</button></div>
+   <div class="fld"><span>⭐ Only buzz me for confluence<small style="display:block;color:var(--mute);font-weight:400;text-transform:none;letter-spacing:0;margin-top:3px;line-height:1.45">A divergence <b>plus</b> a golden pocket (0.618–0.65) and/or good support or resistance. Fewer buzzes, better ones.</small></span><input type="checkbox" id="dvConf" ${S.confOnly?"checked":""}></div>
+   <div style="padding:6px 8px 2px;color:var(--mute);font-size:12px;line-height:1.55">⭐⭐ = divergence + one more reason · ⭐⭐⭐ = all three. Golden pockets come from <b>your fibs</b> (and kept golden pockets) or the last big swing. Support/resistance comes from <b>your horizontal lines</b> or levels price has bounced off at least twice.</div>`};
+  openModal("〽️ Divergence alerts","",`<span class="grow"></span><button class="pri" id="dvOk">Save</button>`);draw_();
+  $("mBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dtf){const t=b.dataset.dtf;if(sel.has(t))sel.delete(t);else sel.add(t);b.classList.toggle("on",sel.has(t));return}
+    if(b.dataset.dall)CBD_TFS.forEach(t=>sel.add(t));if(b.dataset.dnone)sel.clear();if(b.dataset.dbig){sel.clear();["1h","2h","4h","12h","1D","1W"].forEach(t=>sel.add(t))}const c=$("dvConf").checked;draw_();$("dvConf").checked=c};
+  $("dvOk").onclick=()=>{S.divTfs=CBD_TFS.filter(t=>sel.has(t));S.confOnly=$("dvConf").checked;save();try{pushAlertsRemote(true)}catch(e){}try{cbdUI();cwsPaint()}catch(e){}closeModal();
+    toast(`〽️ ${S.divTfs.length} timeframe${S.divTfs.length===1?"":"s"} on${S.confOnly?" · ⭐ confluence only":""}`)}}
+/* show the golden pocket and the level on the chart when a confluence is on this timeframe */
+{const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym)return;const r=CBD.res[S.tf];if(!r||!cbdTfOn(S.tf))return;const c=octx;
+  for(const o of r){const cf=o.conf;if(!cf||cf.n<2)continue;const x1=X(o.tp),x2=X(o.tq);if(x1==null||x2==null)continue;const xa=Math.min(x1,x2)-40,xb=Math.min(PW,Math.max(x1,x2)+120);c.save();
+    if(cf.gp){const y1=Y(cf.gp.hi),y2=Y(cf.gp.lo);if(y1!=null&&y2!=null){const col=o.bull?"255,214,0":"242,54,69";c.fillStyle=`rgba(${col},.16)`;c.fillRect(xa,Math.min(y1,y2),xb-xa,Math.max(2,Math.abs(y2-y1)));c.strokeStyle=`rgba(${col},.8)`;c.lineWidth=1;c.strokeRect(xa,Math.min(y1,y2),xb-xa,Math.max(2,Math.abs(y2-y1)));
+      c.font="700 10px -apple-system,Segoe UI,sans-serif";c.fillStyle=`rgb(${col})`;c.textAlign="left";c.textBaseline="bottom";c.fillText("Golden pocket",xa+4,Math.min(y1,y2)-2)}}
+    if(cf.sr){const y=Y(cf.sr.p);if(y!=null){c.strokeStyle=o.bull?"#2cf5bb":"#ff3f58";c.lineWidth=1.5;c.setLineDash([6,4]);c.beginPath();c.moveTo(xa,y);c.lineTo(xb,y);c.stroke();c.setLineDash([]);
+      c.font="700 10px -apple-system,Segoe UI,sans-serif";c.fillStyle=o.bull?"#2cf5bb":"#ff3f58";c.textAlign="right";c.textBaseline="bottom";c.fillText(o.bull?"Support":"Resistance",xb-4,y-2)}}
+    const t="⭐".repeat(cf.n)+" Confluence";c.font="800 11px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+14,yy=(Y(o.bull?o.pq:o.pq)||0)+(o.bull?34:-34);
+    c.fillStyle="#ffd600";c.beginPath();c.roundRect?c.roundRect(x2-w/2,yy-9,w,18,9):c.rect(x2-w/2,yy-9,w,18);c.fill();c.fillStyle="#1a1400";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,yy);c.restore()}}catch(e){}}}
+/* scanner preset: confluence */
+SCANS.splice(3,0,["conf","⭐ Confluence (divergence + golden pocket / S&R)","A fresh Cipher B divergence that also lands in a golden pocket (0.618–0.65) and/or on support or resistance price has respected before."]);
+{const of=scanFilter;scanFilter=function(R){if(SCN.scan==="conf")return R.filter(r=>(r.cbb&&r.cbb.conf&&r.cbb.conf.n>=2)||(r.cbs&&r.cbs.conf&&r.cbs.conf.n>=2)).sort((a,b)=>{const n=r=>Math.max(r.cbb&&r.cbb.conf?r.cbb.conf.n:0,r.cbs&&r.cbs.conf?r.cbs.conf.n:0);return n(b)-n(a)});return of.apply(this,arguments)}}
+{const om=scanMetric;scanMetric=function(r){if(SCN.scan==="conf"){const o=r.cbb&&r.cbb.conf&&r.cbb.conf.n>=2?r.cbb:r.cbs;return"⭐".repeat(o.conf.n)+" "+(o.bull?"bull":"bear")}return om.apply(this,arguments)}}
 
 }
 </script>

@@ -1181,6 +1181,10 @@ body.mh #cbdStrip,body.mh #chartBox #cbdFlash{display:none}
 .dvGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);min-height:0;cursor:pointer}
 .dvGrid button b{font-size:15px;color:var(--txt)}.dvGrid button small{font-size:10.5px}
 .dvGrid button.on{background:rgba(44,245,187,.13);border-color:rgba(44,245,187,.65);color:#2cf5bb;box-shadow:0 0 10px rgba(44,245,187,.18)}.dvGrid button.on b{color:#2cf5bb}
+
+.mr .nm b:has(.cwsW),#wl .row .n:has(.cwsW){display:flex!important;align-items:center;min-width:0;overflow:visible!important}
+.mr .nm b .tk,#wl .row .n .tk{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.mr .nm b .cwsW,#wl .row .n .cwsW{flex:none!important}
 </style>
 </head>
 <body>
@@ -6037,7 +6041,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 15:20 (timeframe switches + ⭐ confluence alerts)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 15:15 (scores never hidden)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6151,7 +6155,7 @@ function cwsCol(s){return s>=70?"g":s>=50?"y":s>=30?"o":"r"}
 function cwsBadge(sy){const d=CWS.d[sy];if(!d)return"";const dv=(d.divs||[]).filter(x=>cbdTfOn(x.tf)),B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf),CF=dv.filter(x=>(x.cn||1)>=2);
   return`${CF.length?`<i class="cwd c" title="Confluence: ${CF.map(x=>(x.bull?"bullish ":"bearish ")+x.tf).join(", ")}">⭐</i>`:""}<i class="cws ${cwsCol(d.s)}" title="Setup score ${d.s}/99${d.why?" — "+esc(d.why):""}">${d.s}</i>${B.length?`<i class="cwd b" title="Bullish divergence: ${B.join(", ")}">▲</i>`:""}${R.length?`<i class="cwd s" title="Bearish divergence: ${R.join(", ")}">▼</i>`:""}`}
 let cwsPT=0;function cwsPaint(){cancelAnimationFrame(cwsPT);cwsPT=requestAnimationFrame(()=>{document.querySelectorAll("#mhList .mr[data-s],#wl .row[data-s]").forEach(el=>{const host=el.querySelector(".nm b")||el.querySelector(".n");if(!host)return;
-    const h=cwsBadge(el.dataset.s);let w=host.querySelector(".cwsW");if(!h){if(w)w.remove();return}if(!w){w=document.createElement("span");w.className="cwsW";host.appendChild(w)}if(w.innerHTML!==h)w.innerHTML=h})})}
+    const h=cwsBadge(el.dataset.s);if(h&&!host.querySelector(".tk")){const t=[...host.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(t.length){const e=document.createElement("em");e.className="tk";t.forEach(n=>e.appendChild(n));host.insertBefore(e,host.firstChild)}}let w=host.querySelector(".cwsW");if(!h){if(w)w.remove();return}if(!w){w=document.createElement("span");w.className="cwsW";host.appendChild(w)}if(w.innerHTML!==h)w.innerHTML=h})})}
 {const ob=new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains("cwsW")&&!(n.closest&&n.closest(".cwsW")))))cwsPaint()});
   const hook=()=>{for(const id of["mhList","wl"]){const e=$(id);if(e&&!e.dataset.cwsOb){e.dataset.cwsOb=1;ob.observe(e,{childList:true,subtree:true})}}};hook();setTimeout(hook,1500);setTimeout(hook,5000)}
 setTimeout(()=>cwsRun(),6000);setInterval(()=>cwsRun(),240000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-CWS.at>120000)setTimeout(()=>cwsRun(),1500)});

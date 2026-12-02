@@ -6198,7 +6198,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 18:20 (import your Pegasus backup)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 18:30 (portfolio in € like Pegasus)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6608,21 +6608,27 @@ function cbdHide(sym,tf,o){CBD_HIDE[cbdKey(sym,tf,o)]=Date.now();const cut=Date.
 var PFX={};const PF_STABLE=new Set(["USDT","USDC","FDUSD","DAI","TUSD","USDE","PYUSD","USD1","BUSD"]);
 function pfList(){S.pf=Array.isArray(S.pf)?S.pf:[];return S.pf}
 function pfPrice(c){if(PF_STABLE.has(c))return{p:1,ch:0};const t=TK[c]||TK[c+"USDT"];const x=PFX[c];if(x&&Date.now()-x.at<120000)return x;if(t&&isN(t.last))return{p:t.last,ch:isN(t.chg)?t.chg:0};return x||null}
-async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c));await Promise.all(L.map(async c=>{try{const d=await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${ex(c)}USDT`,8000);if(d&&d.lastPrice)PFX[c]={p:+d.lastPrice,ch:+d.priceChangePercent/100,at:Date.now()}}catch(e){}}));pfRender()}
-const pf$=v=>"$"+(Math.abs(v)>=1000?Math.round(v).toLocaleString("en-US"):v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const PF_BIN={RNDR:"RENDER",MATIC:"POL",FTM:"S"};
+async function pfFetch(){const L=pfList().map(x=>x.c).filter(c=>!PF_STABLE.has(c));await Promise.all(L.map(async c=>{try{const d=await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${PF_BIN[c]||ex(c)}USDT`,8000);if(d&&d.lastPrice)PFX[c]={p:+d.lastPrice,ch:+d.priceChangePercent/100,at:Date.now()}}catch(e){}}));pfRender()}
+var PFFX={eur:null,gbp:null,at:0};
+const pfCur=()=>(S.pfCur==="eur"||S.pfCur==="gbp")&&PFFX[S.pfCur]?S.pfCur:"usd";
+const pf$=v=>{const c=pfCur(),k=c==="usd"?1:PFFX[c],sym=c==="eur"?"€":c==="gbp"?"£":"$";v=v*k;return(v<0?"-":"")+sym+(Math.abs(v)>=1000?Math.round(Math.abs(v)).toLocaleString("en-US"):Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const pfPx=p=>{const c=pfCur(),k=c==="usd"?1:PFFX[c],v=p*k;return(c==="eur"?"€":c==="gbp"?"£":"$")+fp(v,decFor(v))};
+async function pfFxLoad(){if(Date.now()-PFFX.at<600000)return;try{const d=await cgGet("simple/price?ids=tether&vs_currencies=eur,gbp",10000);if(d&&d.tether){PFFX.eur=d.tether.eur||null;PFFX.gbp=d.tether.gbp||null;PFFX.at=Date.now();pfRender()}}catch(e){}
+  if(!PFFX.eur)try{const t=await getJSON(`${BIN}/api/v3/ticker/price?symbol=EURUSDT`,8000);if(t&&+t.price){PFFX.eur=1/ +t.price;PFFX.at=Date.now();pfRender()}}catch(e){}}
 const pfQ=q=>q>=1000?Math.round(q).toLocaleString("en-US"):(+q.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:6});
 function pfRender(){const v=$("pfView");if(!v)return;const L=pfList();
   if(!L.length){v.innerHTML=`<div class="pfEmpty"><div class="ic">💼</div><b>Your portfolio is empty</b><span>Add the coins you hold and how many — you'll see what each is worth and your total, live.</span><label class="pfBtn pri" for="pfImpIn">📥 Import from Pegasus backup</label><button class="pfBtn" data-pf="edit" style="margin-top:6px">＋ Type my coins in</button><button class="pfBtn" data-pf="peg" style="margin-top:6px">🔗 Link via Firebase sync</button></div>`;return}
   let tot=0,prev=0;const rows=L.map(x=>{const pr=pfPrice(x.c),val=pr?pr.p*x.q:null,ch=pr?pr.ch:null;if(val!=null){tot+=val;prev+=val/(1+(ch||0))}return{...x,pr,val,ch}}).sort((a,b)=>(b.val||0)-(a.val||0));
   const d=tot-prev,dp=prev?d/prev:0,cls=d>=0?"up":"dn",COLS=["#f7931a","#627eea","#26a17b","#e84142","#8247e5","#2a5ada","#00d1b2","#ff6d00","#e91e63","#3f51b5"],colOf=c=>COLS[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
-  v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· from Astonishing Pegasus${PEG.at?" · "+new Date(PEG.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</i>`:""}</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d)).slice(1).replace(/^/,"$")} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
+  v.innerHTML=`<div class="pfTop"><div class="l"><small>Total value${PEG&&PEG.hold?` <i class="pegSrc">· from Astonishing Pegasus${PEG.at?" · "+new Date(PEG.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</i>`:""}</small><b>${pf$(tot)}</b><span class="${cls}">${d>=0?"+":"−"}${pf$(Math.abs(d))} (${d>=0?"+":""}${(dp*100).toFixed(2)}%) <em>today</em></span></div><button class="pfBtn" data-pf="edit">Edit</button>
      <div class="pfBar">${rows.filter(r=>r.val>0).map(r=>`<i style="width:${(r.val/tot*100).toFixed(2)}%;background:${colOf(r.c)}" title="${esc(r.c)} ${(r.val/tot*100).toFixed(1)}%"></i>`).join("")}</div></div>`+
    rows.map(r=>pfRow(r,tot)).join("")+`<div class="pfFoot">${PEG?`<button class="pfBtn" data-pf="edit">🔗 Pegasus link · refresh</button>`:`<label class="pfBtn" for="pfImpIn">📥 Import Pegasus backup</label><button class="pfBtn" data-pf="edit">＋ Add or change</button>`}</div>`;
   const pt=$("pfTabTot");if(pt)pt.textContent=tot?pf$(tot):"";
   v.querySelectorAll(".mr[data-s]").forEach(r=>{const sy=r.dataset.s,sp=r.querySelector(".msp");if(!sp)return;if(typeof WLX!=="undefined"&&WLX.spk&&WLX.spk[sy])sp.innerHTML=wlSparkSVG(WLX.spk[sy]);else try{wlSpark(sy).then(d=>{if(d)sp.innerHTML=wlSparkSVG(d)})}catch(e){}})}
 function pfRow(r,tot){if(typeof window.mhRow!=="function")return"";const box=document.createElement("div");box.innerHTML=window.mhRow(r.c);const el=box.firstElementChild;if(!el)return"";
   el.classList.remove("cur");el.querySelectorAll(".cy,.mv,.rm").forEach(x=>x.remove());
-  const sub=el.querySelector(".nm span");if(sub)sub.textContent=`${pfQ(r.q)} ${r.c}${r.pr?` · ${fp(r.pr.p,decFor(r.pr.p))}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}`;
+  const sub=el.querySelector(".nm span");if(sub)sub.textContent=`${pfQ(r.q)} ${r.c}${r.pr?` · ${pfPx(r.pr.p)}`:""}${tot&&r.val?` · ${(r.val/tot*100).toFixed(1)}%`:""}`;
   const pr=el.querySelector(".pr");if(pr&&!pr.querySelector(".msp")){const sp=document.createElement("span");sp.className="msp";el.insertBefore(sp,pr)}
   const pb=el.querySelector(".pr b"),pc=el.querySelector(".pr span");
   if(pb){pb.setAttribute("data-p","pf:"+r.c);pb.textContent=r.val!=null?pf$(r.val):"—"}
@@ -6674,7 +6680,7 @@ function pegManage(){openModal("💼 Portfolio · Astonishing Pegasus",`<div cla
 {const ol=pfList;pfList=function(){if(PEG&&Array.isArray(PEG.hold))return PEG.hold;return ol.apply(this,arguments)}}
 {const oe=pfEdit;pfEdit=function(){if(PEG)return pegManage();return oe.apply(this,arguments)}}
 /* coins Binance doesn't list (small caps) get their price from CoinGecko using Pegasus's own coin ids */
-{const of=pfFetch;pfFetch=async function(){await of.apply(this,arguments);try{const miss=pfList().filter(x=>!PF_STABLE.has(x.c)&&!(PFX[x.c]&&Date.now()-PFX[x.c].at<120000)&&!(TK[x.c]&&isN(TK[x.c].last)));
+{const of=pfFetch;pfFetch=async function(){pfFxLoad();await of.apply(this,arguments);try{const miss=pfList().filter(x=>!PF_STABLE.has(x.c)&&!(PFX[x.c]&&Date.now()-PFX[x.c].at<120000)&&!(TK[x.c]&&isN(TK[x.c].last)));
   const ids=[...new Set(miss.map(x=>x.cg).filter(Boolean))];if(ids.length){const d=await cgGet(`simple/price?ids=${encodeURIComponent(ids.join(","))}&vs_currencies=usd&include_24hr_change=true`,12000);
     for(const x of miss){const r=d&&d[x.cg];if(r&&isN(r.usd))PFX[x.c]={p:r.usd,ch:isN(r.usd_24h_change)?r.usd_24h_change/100:0,at:Date.now()}}pfRender()}}catch(e){}}}
 setInterval(()=>{const h=$("mhome");if(PEG&&!document.hidden&&h&&h.classList.contains("pfOn"))pegRefresh(true)},60000);
@@ -6684,7 +6690,7 @@ setTimeout(()=>{if(PEG)pegRefresh(true)},3500);
 function pfImpInput(){let inp=$("pfImpIn");if(!inp){inp=document.createElement("input");inp.type="file";inp.id="pfImpIn";inp.accept="application/json,.json,text/plain";inp.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.appendChild(inp);
     inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.value="";if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),L=Array.isArray(j)?j:j.holdings;if(!Array.isArray(L))throw 0;
         const m={};for(const h of L){const c=String(h.symbol||h.c||"").toUpperCase().trim().replace(/USDT$/,"");const q=+(h.quantity??h.q)||0;if(!c||!(q>0))continue;if(!m[c])m[c]={c,q:0,cg:h.id||h.cg||null};m[c].q+=q}
-        const out=Object.values(m);if(!out.length)throw 0;S.pf=out.map(x=>({c:x.c,q:+x.q.toPrecision(12),cg:x.cg}));if(PEG){PEG=null;PEGK=null;localStorage.removeItem("cwPeg")}save();
+        const out=Object.values(m);if(!out.length)throw 0;S.pf=out.map(x=>({c:x.c,q:+x.q.toPrecision(12),cg:x.cg}));if(j&&j.currency)S.pfCur=String(j.currency).toLowerCase();if(PEG){PEG=null;PEGK=null;localStorage.removeItem("cwPeg")}save();
         toast(`📥 Imported ${out.length} coin${out.length===1?"":"s"} from Pegasus${j.exportedAt?" ("+new Date(j.exportedAt).toLocaleDateString()+")":""}`);pfMode(true);pfRender();pfFetch()}
       catch(e){toast("That file isn't a Pegasus backup — in Pegasus tap Export backup, then pick that file here")}};rd.readAsText(f)}}
   return inp}

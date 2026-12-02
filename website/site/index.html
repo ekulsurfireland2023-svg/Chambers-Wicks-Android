@@ -1885,9 +1885,9 @@ SRC.stock={name:"Markets",live:1,supports:T=>!!YHI[T.k]||!!TDI[T.k],
     if(err)STKERR=String(err.message||err);throw err||new Error("nodata")},
   async tickers(list){list=list.filter(isStk);const cl=list.filter(isCap);list=list.filter(s=>!isCap(s));if(cl.length)await Promise.all(cl.map(async s=>{try{const t=await capTick(s.slice(1));if(t)TK[s]=t}catch(e){}}));
     if(!list.length)return;const now=Date.now();if(now-(SRC.stock.at||0)<12000)return;SRC.stock.at=now;
-    if(/netlify\.app$/i.test(location.hostname)||location.hostname==="localhost"){try{const j=await getJSON(`/api/quote?s=${encodeURIComponent(list.slice(0,30).map(x=>x.slice(1)).join(","))}`,9000);let got=0;
-      for(const s of list){const q=j&&j.q&&j.q[s.slice(1)];if(!q||!q.last)continue;got++;TK[s]={last:q.last,chg:q.chg||0,high:q.high||q.last,low:q.low||q.last,qv:(q.vol||0)*q.last,cur:q.cur,ext:q.ext||0,src:q.src}}
-      if(got===list.length)return}catch(e){}}
+    {let ok=false;try{const j=await getJSON(`/api/quote?s=${encodeURIComponent(list.slice(0,60).map(x=>x.slice(1)).join(","))}`,12000);ok=!!(j&&j.q);
+      for(const s of list){const q=j&&j.q&&(j.q[s.slice(1).toUpperCase()]||j.q[s.slice(1)]);if(!q||!q.last)continue;TK[s]={last:q.last,chg:q.chg||0,high:q.high||q.last,low:q.low||q.last,qv:(q.vol||0)*q.last,cur:q.cur,ext:q.ext||0,src:q.src}}}catch(e){}
+      if(ok)return}
     if(await pxCheck()){await Promise.all(list.slice(0,24).map(async s=>{try{const j=await getJSON(`/api/yf/v8/finance/chart/${encodeURIComponent(s.slice(1))}?range=1d&interval=1d`,8000);const m=j.chart.result[0].meta,c=+m.regularMarketPrice,pc=+(m.chartPreviousClose||m.previousClose);
       TK[s]={last:c,chg:pc?(c-pc)/pc:0,high:+m.regularMarketDayHigh||c,low:+m.regularMarketDayLow||c,qv:(+m.regularMarketVolume||0)*c,cur:m.currency}}catch(e){}}));return}
     if(!tdKey())return;const pl=list.filter(s=>/^\$[A-Z.]{1,8}$/.test(s)).slice(0,5);if(!pl.length)return;try{const j=await tdGet(`quote?symbol=${encodeURIComponent(pl.map(s=>s.slice(1)).join(","))}`);const one=pl.length===1?{[pl[0].slice(1)]:j}:j;
@@ -3527,7 +3527,7 @@ function symSearch(addMode,q0="",pickCb=null){openModal(addMode?"Add to watchlis
     const coinFilter=x=>exF==="All"||expand.includes(x)||(exF==="Binance"&&BINSET&&BINSET.has(ex(x)));
     $("sres").innerHTML=res.filter(coinFilter).map(x=>{const t=TK[x],so=srcOf(x),rk=COIN[x]?(COIN[x].rank<1000?COIN[x].rank:COIN[x].r2||""):"";const tag=so==="demo"&&src!=="demo"?`<span class="tag">demo here</span>`:"";
       return`<button class="li" data-s="${esc(x)}"><span class="rk">${rk}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x)}USDT</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(nm(x)||x)}</span></span>${tag}<span class="sub">${t&&isN(t.last)?esc(fp(t.last,decFor(t.last))):""}</span><span style="width:28px;text-align:center;color:${S.wl.includes(x)?"#f5a623":"var(--mute)"}" data-star="${esc(x)}">★</span></button>`+exRows(x)}).join("");
-    if(any)$("sres").insertAdjacentHTML(res.length?"beforeend":"afterbegin",`<button class="li" data-s="${esc(s)}"><span class="rk">→</span><span style="display:flex;flex-direction:column;align-items:flex-start"><b>Open ${esc(s)}USDT</b><span style="color:var(--mute);font-size:12px">Not in the list · load it anyway${src==="binance"?"":" (live prices on Netlify)"}</span></span></button>`);
+    if(any)$("sres").insertAdjacentHTML(res.length?"beforeend":"afterbegin",`<button class="li anyRow" data-s="${esc(s)}"><span class="rk">→</span><span style="display:flex;flex-direction:column;align-items:flex-start"><b>Open ${esc(s)}USDT</b><span style="color:var(--mute);font-size:12px">Not in the list · load it anyway${src==="binance"?"":" (live prices on Netlify)"}</span></span></button>`);try{cwStkMix(s,res)}catch(_){}
     {const u=s.replace(/^\$/,"");const mk=[].concat(...MKT.map(m=>m.L)).filter((r,i,A)=>A.findIndex(z=>z[0]===r[0])===i).filter(([y,d,n])=>u?(d.startsWith(u)||(u.length>=3&&(d.includes(u)||n.toLowerCase().includes(sl)))):MKT[0].L.some(z=>z[0]===y));
       if(mk.length&&exF==="All"){const k=mk.slice(0,u?6:8).map(([y,d,n])=>{const sy="$"+y,t=TK[sy];return`<button class="li" data-s="${esc(sy)}"><span class="rk">${/\.D$/.test(d)?"%":d==="DXY"?"$":"Σ"}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(d)}</b><span style="color:var(--mute);font-size:12px">${esc(n)}</span></span><span class="tag">index</span><span class="sub">${t&&isN(t.last)?esc(fp(t.last,decFor(t.last))):""}</span><span style="width:28px;text-align:center;color:${S.wl.includes(sy)?"#f5a623":"var(--mute)"}" data-star="${esc(sy)}">★</span></button>`}).join("");
         $("sres").insertAdjacentHTML(!u||mk.some(z=>z[1]===u)?"afterbegin":"beforeend",`<div class="h" style="padding:10px 16px 4px;color:var(--mute);font-size:12px">Market cap, dominance &amp; DXY</div>`+k)}}
@@ -6474,7 +6474,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 23:45 (top strip filled once at launch)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 00:05 (live prices for all indices, ETFs, metals, shares)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7336,6 +7336,28 @@ spkListSheet=coinAlertsSheet;
   const watch=()=>{["sgP","puP","cwSheet","modal"].forEach(id=>{const el=$(id);if(el&&!el.__aiw){el.__aiw=1;new MutationObserver(q).observe(el,{attributes:true,attributeFilter:["class"]})}})};watch();setInterval(watch,3000);setInterval(re,4000)})();
 /* never get stuck on demo prices: if the first connection check was slow, keep retrying and switch to live when it answers */
 (function(){let n=0;const retry=async()=>{if(src!=="demo"||n++>40)return;try{const s2=await detect();if(s2!=="demo"&&src==="demo"){src=s2;TK={};srcNote="";try{const u=await withTimeout(SRC[s2].universe(),10000);if(u&&u.length){UNI=u;if(s2==="binance")BINSET=new Set(u);else CDCSET=new Set(u)}}catch(e){}try{load()}catch(e){}try{pollTickers()}catch(e){}try{toast("Connected — live prices")}catch(e){}return}}catch(e){}setTimeout(retry,8000)};setTimeout(retry,6000)})();
+
+/* ===== one search box finds everything: typing IGV, AAPL, SPX, GOLD… in the coin search also shows shares, ETFs & indices ===== */
+const CWSTK={};
+function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");if(q.length<2)return;const draw=L=>{const box=$("sres"),inp=$("sq");if(!box||!inp||String(inp.value||"").trim().toUpperCase().replace(/^\$/,"")!==q.toUpperCase())return;const old=box.querySelector("#stkMix");if(old)old.remove();if(!L||!L.length)return;
+    const exact=L.some(x=>x.symbol.toUpperCase()===q.toUpperCase()),crypt=(res||[]).some(x=>x===q.toUpperCase());if(!crypt){const a=box.querySelector(".anyRow");if(a)a.remove()}
+    const ty=x=>({ETF:"ETF",EQUITY:"Share",INDEX:"Index",MUTUALFUND:"Fund",FUTURE:"Futures",CURRENCY:"FX"})[x.quoteType]||x.typeDisp||"";
+    const d=document.createElement("div");d.id="stkMix";d.innerHTML=`<div class="h" style="padding:10px 16px 4px;color:var(--mute);font-size:12px">Shares, ETFs &amp; indices</div>`+L.slice(0,7).map(x=>{const sy="$"+x.symbol,t=TK[sy];return`<button class="li" data-s="${esc(sy)}"><span class="rk">${esc((ty(x)||"·")[0])}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x.symbol)}</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.longname||x.shortname||"")}</span></span><span class="tag">${esc(ty(x))}</span><span class="sub" style="font-weight:600;letter-spacing:.02em">${esc(String(x.exchDisp||x.exchange||"").toUpperCase())}</span><span style="width:28px;text-align:center;color:${S.wl.includes(sy)?"#f5a623":"var(--mute)"}" data-star="${esc(sy)}">★</span></button>`}).join("");
+    if(!crypt&&(exact||!(res||[]).length))box.prepend(d);else box.appendChild(d)};
+  const k=q.toUpperCase();if(CWSTK[k]){draw(CWSTK[k]);return}
+  clearTimeout(cwStkMix.t);cwStkMix.t=setTimeout(async()=>{try{const j=await getJSON(`/api/yf/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=15&newsCount=0&listsCount=0`,9000);
+    const L=(j.quotes||[]).filter(x=>x.symbol&&!/OPTION|CRYPTOCURRENCY/.test(x.quoteType||"")&&!/\d{6}[CP]\d/.test(x.symbol));
+    L.sort((a,b)=>(b.symbol.toUpperCase()===k)-(a.symbol.toUpperCase()===k)||(!/\./.test(b.symbol))-(!/\./.test(a.symbol)));CWSTK[k]=L;draw(L)}catch(e){CWSTK[k]=[]}},280)}
+
+/* fix old watchlist entries that were added as a "coin" by mistake (e.g. DXY, IGV, SPX typed into the coin search) → the real index / ETF / share */
+(function cwFixWl(){let done=false;const run=async()=>{if(done||!S||!Array.isArray(S.wl))return;done=true;
+  const MK={};try{for(const m of MKT)for(const r of m.L)MK[r[1]]=r[0]}catch(e){}
+  const bad=S.wl.filter(sy=>!isStk(sy)&&!/[\/:]|\.P$/.test(sy)&&!(BINSET&&BINSET.has(ex(sy)))&&!(TK[sy]&&isN(TK[sy].last))&&!(COIN[ex(sy)]));
+  let changed=0;for(const sy of bad.slice(0,15)){const b=ex(sy);let y=MK[b]||null;
+    if(!y){try{const j=await getJSON(`/api/yf/v1/finance/search?q=${encodeURIComponent(b)}&quotesCount=6&newsCount=0`,8000);const h=(j.quotes||[]).find(x=>String(x.symbol).toUpperCase()===b&&!/OPTION|CRYPTOCURRENCY/.test(x.quoteType||""));if(h)y=h.symbol}catch(e){}}
+    if(y){const ny="$"+y,i=S.wl.indexOf(sy);if(i>=0&&!S.wl.includes(ny)){S.wl[i]=ny;changed++}else if(i>=0){S.wl.splice(i,1);changed++}}}
+  if(changed){save();try{uiWl()}catch(e){}try{window.mhRender&&window.mhRender()}catch(e){}try{pollTickers()}catch(e){}toast(`Fixed ${changed} watchlist item${changed>1?"s":""} — now showing the real market prices`)}};
+  setTimeout(run,25000)})();
 
 }
 </script>

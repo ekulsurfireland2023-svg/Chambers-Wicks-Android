@@ -21,10 +21,24 @@ async function nasdaq(s) {
   } catch (e) { } }
   return null;
 }
+// batch: Yahoo "spark" answers up to 20 symbols in ONE request (indices ^RUT, futures GC=F, FX EURUSD=X, DXY DX-Y.NYB, shares, ETFs)
+async function spark(list) {
+  const out = {};
+  for (let i = 0; i < list.length; i += 20) { const part = list.slice(i, i + 20);
+    for (const h of ["query1", "query2"]) { try {
+      const j = await get(`https://${h}.finance.yahoo.com/v7/finance/spark?symbols=${part.map(encodeURIComponent).join(",")}&range=1d&interval=5m&includePrePost=true`);
+      for (const r of (j.spark && j.spark.result) || []) { const x = r.response && r.response[0]; if (!x || !x.meta) continue; const m = x.meta, cl = (x.indicators && x.indicators.quote && x.indicators.quote[0] && x.indicators.quote[0].close) || [];
+        let last = +m.regularMarketPrice; for (let k = cl.length - 1; k >= 0; k--) if (cl[k] != null) { if (x.timestamp && x.timestamp[k] > (m.regularMarketTime || 0)) last = +cl[k]; break }
+        const reg = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose);
+        if (reg) out[r.symbol.toUpperCase()] = { last, reg, chg: pc ? (reg - pc) / pc : 0, ext: last !== reg && reg ? (last - reg) / reg : 0, high: +m.regularMarketDayHigh || reg, low: +m.regularMarketDayLow || reg, vol: +m.regularMarketVolume || 0, cur: m.currency || "USD", ts: m.regularMarketTime, src: "yahoo", name: m.longName || m.shortName || "" } }
+      break } catch (e) { } } }
+  return out;
+}
 export default async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-  const list = [...new Set(String(new URL(req.url).searchParams.get("s") || "").toUpperCase().split(",").map(x => x.trim().replace(/^\$/, "")).filter(x => /^[A-Z0-9.^=\-]{1,12}$/.test(x)))].slice(0, 30);
-  const out = {}; await Promise.all(list.map(async s => { out[s] = (await yahoo(s)) || (await nasdaq(s)) }));
+  const list = [...new Set(String(new URL(req.url).searchParams.get("s") || "").toUpperCase().split(",").map(x => x.trim().replace(/^\$/, "")).filter(x => /^[A-Z0-9.^=\-]{1,15}$/.test(x)))].slice(0, 60);
+  const out = await spark(list);
+  const miss = list.filter(s => !out[s]).slice(0, 8); await Promise.all(miss.map(async s => { out[s] = (await yahoo(s)) || (await nasdaq(s)) }));
   return new Response(JSON.stringify({ ok: true, at: Date.now(), q: out }), { headers: { ...CORS, "content-type": "application/json", "cache-control": "public, max-age=5" } });
 };
 export const config = { path: "/api/quote" };

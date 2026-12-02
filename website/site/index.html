@@ -1589,6 +1589,23 @@ body.cwTV #mnav{justify-content:space-around!important}body.cwTV #mnav button{fl
 .cwSw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .18s}.cwSw:checked{background:#22c38e}.cwSw:checked::after{transform:translateX(18px)}
 label.cwR2{cursor:pointer}
 .spkB{font-style:normal;flex:none;margin-left:6px;font:700 9.5px/1 -apple-system,Inter,Roboto,sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:rgba(251,191,36,.14);color:#fbbf24;box-shadow:inset 0 0 0 1px rgba(251,191,36,.35);cursor:pointer;vertical-align:middle}
+
+/* ===== 𝕏 coin news ===== */
+.wlHint.xn{background:linear-gradient(270deg,#1d2230,transparent);justify-content:flex-end;color:#f2f4f8}.wlHint.al{background:linear-gradient(90deg,#1f3b2f,transparent)!important;color:#2cf5bb}
+.xg{font-weight:900;font-family:-apple-system,"Segoe UI Symbol",sans-serif}
+.spkHd b em{font-style:normal;font-size:14px;font-weight:600;margin-left:6px}.spkHd b em.up{color:#2cf5bb}.spkHd b em.dn{color:#ff5470}.spkHd>div>b{color:#f2f4f8!important}
+.cnRf{flex:none;width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:#1f2330;display:grid;place-items:center;cursor:pointer}.cnRf svg{width:17px;height:17px;fill:none;stroke:#cfd5e2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnSpk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:0;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid;text-align:left;cursor:pointer;background:rgba(44,245,187,.07);border-color:rgba(44,245,187,.35)}.cnSpk.dn{background:rgba(255,84,112,.07);border-color:rgba(255,84,112,.35)}
+.cnSpk b{font-size:13px;color:#2cf5bb}.cnSpk.dn b{color:#ff5470}.cnSpk span{font-size:12.5px;color:#c9cfdb;line-height:1.4}
+.spkHd+.spkWhy,.cnSpk+.spkWhy{margin-top:10px}
+.cnM{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;text-transform:capitalize;background:#1f2330;color:#aab1c3}.cnM.bullish{color:#2cf5bb;background:rgba(44,245,187,.1)}.cnM.bearish{color:#ff5470;background:rgba(255,84,112,.1)}
+.cnXL{display:flex;flex-direction:column;gap:8px}
+.cnX{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;min-height:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:#151821;color:#eef0f5;text-align:left;cursor:pointer}
+.cnX:active{background:#1a1e29}.cnXh{display:flex;align-items:center;gap:7px}.cnXh .xg{width:22px;height:22px;border-radius:6px;background:#000;color:#fff;display:grid;place-items:center;font-size:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.cnXh b:not(.xg){font-size:13.5px;font-weight:700}.cnXh small{margin-left:auto;font-size:11.5px;color:#7d8598}
+.cnXt{white-space:normal;word-break:break-word;font-size:14px;line-height:1.45;color:#dfe3ec;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cnBusy{display:inline-block;width:11px;height:11px;margin-left:6px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#2cf5bb;animation:cwSpin .8s linear infinite;vertical-align:-1px}
+.cnFoot{margin:14px 6px 2px;font-size:11.5px;line-height:1.45;color:#5d6478;text-align:center}
 </style>
 </head>
 <body>
@@ -6347,10 +6364,11 @@ function wlEnhance(list,opt){opt=opt||{};let busy=false;
   /* ---- swipe a row: right = set alert, left = remove (with undo) ---- */
   let hint=null;const swipeMove=(r,dx)=>{const c=Math.max(-110,Math.min(110,dx));r.classList.add("wswipe");r.style.transform=`translateX(${c}px)`;
     if(!hint){hint=document.createElement("div");hint.className="wlHint";list.appendChild(hint)}hint.style.top=r.offsetTop+"px";hint.style.height=r.offsetHeight+"px";
-    hint.className="wlHint "+(c>0?"al":"rm")+(Math.abs(c)>70?" go":"");hint.innerHTML=c>0?"<span>🔔 Alerts</span>":"<span>Remove ✕</span>"};
+    hint.className="wlHint "+(c>0?"al":"xn")+(Math.abs(c)>70?" go":"");hint.innerHTML=c>0?"<span>Alerts &amp; options</span>":`<span><b class="xg">𝕏</b> News</span>`};
   const swipeEnd=(r,dx)=>{r.style.transition="transform .2s";r.style.transform="";setTimeout(()=>{r.style.transition="";r.classList.remove("wswipe")},210);if(hint){hint.remove();hint=null}
     const sy=r.dataset.s;if(dx>70){try{wlRowMenu(sy)}catch(_){const t=TK[sy];try{alertDialog({sym:sy,value:t&&t.last||0})}catch(__){}}}
-    else if(dx<-70){const i=S.wl.indexOf(sy);if(i<0)return;S.wl.splice(i,1);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender();wlUndo(`Removed ${SL(sy)}`,()=>{S.wl.splice(Math.min(i,S.wl.length),0,sy);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender()})}};
+    else if(dx<-70){try{coinNews(sy)}catch(_){}}};
+  WLX.remove=sy=>{const i=S.wl.indexOf(sy);if(i<0)return;S.wl.splice(i,1);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender();wlUndo(`Removed ${SL(sy)}`,()=>{S.wl.splice(Math.min(i,S.wl.length),0,sy);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender()})};
   /* ---- pull down to refresh ---- */
   if(opt.pull!==false){let p0=null,pd=0;const pi=document.createElement("div");pi.className="wlPull";pi.innerHTML="<i></i><span>Pull to refresh</span>";list.parentNode.insertBefore(pi,list);
     list.addEventListener("touchstart",e=>{p0=list.scrollTop<=0&&e.touches.length===1?e.touches[0].clientY:null;pd=0},{passive:true});
@@ -6447,7 +6465,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 21:45 (big-move news + X · swipe banner · pro settings)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 22:05 (swipe coin left → 𝕏 news)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6880,7 +6898,7 @@ async function cbdGo(sym,tfk,bull,o0){try{const c=$("cbdCard");if(c)c.classList.
   try{lastSig=""}catch(e){}setTimeout(()=>{cbdCard(tfk,o.bull)},350)}catch(e){}}
 
 /* tap ⭐ ▲ ▼ next to a coin in the watchlist → straight into that signal */
-{const go=e=>{const m=e.target.closest&&e.target.closest("[data-cgo]");if(!m)return;const row=m.closest("[data-s]");if(!row)return;e.stopPropagation();if(e.type!=="click")return;e.preventDefault();cbdGo(row.dataset.s,m.dataset.cgo,m.dataset.cb==="1")};
+{const go=e=>{const m=e.target.closest&&e.target.closest("[data-cgo]");if(!m)return;const row=m.closest("[data-s]");if(!row)return;if(/^(touch|pointerdown|mousedown)/.test(e.type))return;e.stopPropagation();if(e.type!=="click")return;e.preventDefault();cbdGo(row.dataset.s,m.dataset.cgo,m.dataset.cb==="1")};
   ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup","click"].forEach(t=>document.addEventListener(t,go,{capture:true,passive:false}))}
 
 /* ===================== Press and hold a signal tab (~2s) → Delete it from the chart ===================== */
@@ -7221,13 +7239,59 @@ function spkListSheet(){const L=cwsSyms();cwSheet("News alerts",`<p class="spkP"
 function spkBadges(){document.querySelectorAll("#mhList [data-s]").forEach(r=>{const sy=r.dataset.s,n=SPKX.news[sy],ok=n&&Date.now()-n.t<6*3600e3&&newsOn(sy);let b=r.querySelector(".spkB");
   if(ok&&!b){b=document.createElement("i");b.className="spkB";b.dataset.spk=sy;b.textContent="NEWS";const t=r.querySelector("em.tk")||r.querySelector("b");if(t&&t.parentNode)t.parentNode.insertBefore(b,t.nextSibling);else r.appendChild(b)}else if(!ok&&b)b.remove();if(b)b.classList.toggle(n&&n.pct<0?"dn":"up",true)})}
 (function(){const go=()=>{const l=$("mhList");if(!l){setTimeout(go,1000);return}let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(spkBadges,120)}).observe(l,{childList:true,subtree:true});spkBadges()};go()})();
-["pointerdown","click"].forEach(t=>document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(".spkB");if(!b)return;e.stopPropagation();e.preventDefault();if(t==="click")spkSheet(b.dataset.spk)},true));
+["pointerdown","click"].forEach(t=>document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(".spkB");if(!b)return;e.stopPropagation();e.preventDefault();if(t==="click")coinNews(b.dataset.spk)},true));
 /* tapping a big-move phone notification → straight to the "why" sheet */
 {const of=openFromNote;openFromNote=function(url){const q=new URLSearchParams(String(url||"").split("?")[1]||"");if(q.get("why")&&q.get("sym")){const sy=q.get("sym");setTimeout(()=>{const n=SPKX.news[sy];if(!n||Date.now()-n.t>30*60e3){const v=SPKX.seen[sy]||{pct:0};spkExplain(sy,v.pct||0,"the last hour",1)}spkSheet(sy)},500);return true}return of.apply(this,arguments)}}
 /* Signals screen: a News section at the top */
 {const od=sgDraw;sgDraw=function(){od.apply(this,arguments);try{const p=$("sgP"),L=p&&p.querySelector(".sgL");if(!L||L.querySelector("#sgNews"))return;const N=Object.entries(SPKX.news).filter(([,n])=>Date.now()-n.t<24*3600e3).sort((a,b)=>b[1].t-a[1].t);if(!N.length)return;
   const s=document.createElement("section");s.id="sgNews";s.innerHTML=`<h4><i>📰</i>Big moves &amp; news<span>Why your coins moved — news sites + X</span><em>${N.length}</em></h4>${N.map(([sy,n])=>`<button class="sgR ${n.pct<0?"be":"bu"}" data-spks="${esc(sy)}"><span class="av2">${esc(cbdCoin(SL(sy))[0])}${cwLogoImg(cbdCoin(SL(sy)))}</span><span class="sgM"><span class="sgT"><b>${esc(cbdCoin(SL(sy)))}</b><em class="dir ${n.pct<0?"be":"bu"}">${n.pct<0?"▼":"▲"} ${n.pct>0?"+":""}${(+n.pct).toFixed(1)}%</em></span><span class="sgW" style="white-space:normal;color:#aab1c3;font-size:12.5px;line-height:1.4">${esc((n.why||"Tap to see the news").slice(0,140))}</span></span><span class="sgS"><span class="tf2">${esc(n.win||"")}</span><span class="ag2">${Math.max(1,Math.round((Date.now()-n.t)/60000))<60?Math.max(1,Math.round((Date.now()-n.t)/60000))+" min ago":Math.round((Date.now()-n.t)/3600e3)+"h ago"}</span></span><i class="go2">›</i></button>`).join("")}`;
   s.addEventListener("click",e=>{const r=e.target.closest("[data-spks]");if(!r)return;e.stopPropagation();spkSheet(r.dataset.spks)});L.prepend(s)}catch(e){}}}
+
+/* ===================== 𝕏 News per coin: swipe a watchlist row LEFT → latest X posts + biggest news ===================== */
+const CNEWS={d:ls.get("cw_cnews",{}),busy:{}};
+const cnSave=()=>{try{const cut=Date.now()-3*864e5;for(const k in CNEWS.d)if(CNEWS.d[k].t<cut)delete CNEWS.d[k];ls.set("cw_cnews",CNEWS.d)}catch(e){}};
+async function cnFetch(sy,force){const old=CNEWS.d[sy];if(!force&&old&&Date.now()-old.t<30*60e3)return old;if(CNEWS.busy[sy])return CNEWS.busy[sy];
+  return CNEWS.busy[sy]=(async()=>{const b=ex(sy),nm=cwName(b),c=cbdCoin(SL(sy)),n={t:Date.now(),sum:"",mood:"",x:[],news:[],rss:[],err:"",ai:false};
+    try{await newsLoad()}catch(e){}const rx=COINW[b]||new RegExp(`(^|[^A-Za-z0-9])\\$?${b}([^A-Za-z0-9]|$)${nm&&nm.toUpperCase()!==b&&nm.length>3?`|\\b${nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`:""}`,COINW[b]?"i":"");
+    n.rss=(HUB.news||[]).filter(x=>Date.now()-x.t<72*3600e3&&(rx.test(x.title)||(x.tags||[]).includes(b))).slice(0,8).map(x=>({title:x.title,source:x.src,url:x.link,t:x.t}));
+    const key=ls.get("cw3_aikey","");if(!key)n.err="nokey";else{try{
+      const q=`Give me the latest on ${nm} ($${c}) crypto from the last 48 hours.
+1) Search X (Twitter): the latest notable posts about ${nm} / $${c} — the project's official account, its founders/team, and big crypto news or analyst accounts. Use searches like site:x.com "${nm}" and site:x.com "$${c}".
+2) Search the web for the biggest news stories about ${nm} in that time.
+Reply with ONLY this JSON:
+{"summary":"2 short plain-English sentences: what's going on with ${c} right now","mood":"bullish|bearish|mixed|quiet","x":[{"handle":"@name","text":"what the post says, short","url":"https://x.com/...","when":"e.g. 3h ago"}],"news":[{"title":"","source":"","url":"https://…","when":""}]}
+Up to 6 X posts (newest first) and 5 news stories. Real links only — never invent a post or link. If you find no X posts, return an empty x list.`;
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,system:"You are a fast, factual crypto news desk. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:6}],messages:[{role:"user",content:q}]})});
+      const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join(""),m=txt.match(/\{[\s\S]*\}/);
+      if(m){const o=JSON.parse(m[0]),ok=x=>x&&/^https?:\/\//.test(x.url||"");n.sum=String(o.summary||"").slice(0,400);n.mood=String(o.mood||"");n.x=(o.x||[]).filter(ok).slice(0,6).map(x=>({handle:String(x.handle||"").slice(0,40),text:String(x.text||"").slice(0,280),url:x.url,when:String(x.when||"")}));n.news=(o.news||[]).filter(ok).slice(0,5).map(x=>({title:String(x.title||"").slice(0,200),source:String(x.source||""),url:x.url,when:String(x.when||"")}));n.ai=true}
+    }catch(e){n.err=String(e.message||e).slice(0,160)}}
+    CNEWS.d[sy]=n;cnSave();delete CNEWS.busy[sy];const sh=$("cwSheet");if(sh&&sh.classList.contains("on")&&sh.dataset.cn===sy)coinNews(sy,1);return n})()}
+function coinNews(sy,redraw){const b=ex(sy),c=cbdCoin(SL(sy)),n=CNEWS.d[sy],busy=!!CNEWS.busy[sy],t=TK[sy]||TK[b]||{},ago=x=>{const m=Math.round((Date.now()-x)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+  const links=[],L=u=>{links.push(u);return links.length-1},sp=SPKX.news[sy];
+  const xs=(n&&n.x||[]).map(p=>`<button class="cnX" data-go="u:${L(p.url)}"><span class="cnXh"><b class="xg">𝕏</b><b>${esc(p.handle||"post")}</b><small>${esc(p.when||"")}</small></span><span class="cnXt">${esc(p.text)}</span></button>`).join("");
+  const row=x=>`<button class="cwR2 spkI" data-go="u:${L(x.url)}">${cwIc("news","#9aa3ba")}<span class="tx"><b>${esc(x.title)}</b><small>${esc(x.source||"")}${x.when?" · "+esc(x.when):x.t?" · "+ago(x.t):""}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></button>`;
+  const seenT=new Set(),news=[...(n&&n.news||[]),...(n&&n.rss||[])].filter(x=>{const k=(x.title||"").toLowerCase().slice(0,50);if(seenT.has(k))return false;seenT.add(k);return true}).slice(0,8);
+  const mood=n&&n.mood?`<span class="cnM ${esc(n.mood)}">${esc(n.mood)}</span>`:"",chg=t.chg!=null?`<em class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${(t.chg*100).toFixed(2)}%</em>`:"";
+  const h=`<div class="spkHd"><span class="av3">${cwLogoImg(c)}</span><div style="flex:1;min-width:0"><b>${esc(c)} ${chg}</b><small>${esc(cwName(b))}${t.last?" · "+esc(String(t.last)):""}${n?" · updated "+ago(n.t):""}</small></div><button class="cnRf" data-go="r:1" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button></div>
+   ${sp&&Date.now()-sp.t<24*3600e3?`<button class="cnSpk ${sp.pct<0?"dn":"up"}" data-go="s:1"><b>${sp.pct>0?"▲ +":"▼ "}${(+sp.pct).toFixed(1)}% in ${esc(sp.win)}</b><span>${esc((sp.why||"See why it moved").slice(0,120))}</span></button>`:""}
+   ${busy&&!n?`<div class="spkWhy"><div class="spkLd"><i></i>Reading X and the news for ${esc(c)}…</div></div>`:n&&n.sum?`<div class="spkWhy"><p>${esc(n.sum)}</p>${mood}</div>`:""}
+   <h5>Latest on 𝕏${busy&&n?` <i class="cnBusy"></i>`:""}</h5>${xs?`<div class="cnXL">${xs}</div>`:`<div class="spkWhy"><p class="mu">${busy?"Searching X…":n&&n.err==="nokey"?"Add your Anthropic key in the AI analyst (Menu → AI analyst) and this fills with the latest X posts about "+esc(c)+".":n&&n.err?"Couldn't search X this time ("+esc(n.err)+"). Pull refresh to try again.":"No notable X posts found in the last 48 hours."}</p></div>`}
+   <h5>Biggest news</h5>${news.length?`<div class="cwL2">${news.map(row).join("")}</div>`:`<div class="spkWhy"><p class="mu">${busy?"Loading…":"No big headlines about "+esc(c)+" in the last few days."}</p></div>`}
+   <div class="cwL2" style="margin-top:14px"><button class="cwR2" data-go="c:1">${cwIc("trend","#34d399")}<span class="tx"><b>Open the ${esc(c)} chart</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><label class="cwR2">${cwIc("alerts","#fbbf24")}<span class="tx"><b>Big-move news alerts</b><small>Tell me why when ${esc(c)} moves fast</small></span><input type="checkbox" class="cwSw" id="cnOn" ${newsOn(sy)?"checked":""}></label></div>
+   <p class="cnFoot">Swipe a coin left on your watchlist to open this. 𝕏 posts are found by the AI's web search, so it shows the notable ones, not every post.</p>`;
+  const sh0=$("cwSheet"),keep=redraw&&sh0&&sh0.classList.contains("on")?sh0.querySelector(".cwS").scrollTop:0;
+  cwSheet(`${c} · News`,h,go=>{const[k,v]=go.split(":");if(k==="u"){const u=links[+v];if(u)window.open(u,"_blank","noopener")}else if(k==="c"){try{if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}if(sy!==S.sym)setSym(sy)}catch(e){}}else if(k==="s")spkSheet(sy);else if(k==="r"){cnFetch(sy,1);setTimeout(()=>coinNews(sy,1),40)}});
+  const sh=$("cwSheet");sh.dataset.cn=sy;delete sh.dataset.spk;if(keep)sh.querySelector(".cwS").scrollTop=keep;
+  sh.querySelectorAll(".cnX,.spkI,.cnRf").forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();const[k,v]=x.dataset.go.split(":");if(k==="u"){const u=links[+v];if(u)window.open(u,"_blank","noopener")}else{cnFetch(sy,1);setTimeout(()=>coinNews(sy,1),40)}}));
+  const sw=$("cnOn");if(sw)sw.onchange=e=>newsToggle(sy,e.target.checked);
+  if(!redraw&&(!n||Date.now()-n.t>30*60e3)&&!busy){cnFetch(sy);setTimeout(()=>coinNews(sy,1),40)}}
+/* coin menu: News + Remove (remove used to be swipe-left) */
+{const ow=wlRowMenu;wlRowMenu=function(sy){ow.apply(this,arguments);try{const d=document.createElement("div");d.className="fld";d.innerHTML=`<span>𝕏 Latest X posts &amp; news<span class="hint">Or swipe the coin left on your watchlist</span></span><button id="wmX">Open</button>`;$("mBody").prepend(d);$("wmX").onclick=()=>{closeModal();coinNews(sy)};
+  if((S.wl||[]).includes(sy)){const r=document.createElement("div");r.className="fld";r.innerHTML=`<span>Remove from watchlist</span><button id="wmRm" style="color:#ff5470!important">Remove</button>`;$("mBody").appendChild(r);$("wmRm").onclick=()=>{closeModal();try{WLX.remove?WLX.remove(sy):(S.wl.splice(S.wl.indexOf(sy),1),save(),window.mhRender&&window.mhRender())}catch(e){}}}
+  modal.classList.add("cwPro")}catch(e){}}}
+/* desktop: right-click a watchlist row → news (mouse can't swipe) */
+document.addEventListener("contextmenu",e=>{const r=e.target.closest&&e.target.closest("#mhList .mr");if(!r||matchMedia("(pointer:coarse)").matches)return;e.preventDefault();coinNews(r.dataset.s)},true);
+/* the NEWS tag on a row now opens the full coin news */
 
 }
 </script>

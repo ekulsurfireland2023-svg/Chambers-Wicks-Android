@@ -1216,6 +1216,19 @@ body.mh #cbdCard{display:none}
 @keyframes cbdBreatheR{0%,100%{box-shadow:0 0 0 0 rgba(255,63,88,0)}50%{box-shadow:0 0 0 3px rgba(255,63,88,.18),0 0 14px rgba(255,63,88,.45)}}
 @keyframes cbdBreatheY{0%,100%{box-shadow:0 0 0 0 rgba(255,214,0,0)}50%{box-shadow:0 0 0 3px rgba(255,214,0,.2),0 0 16px rgba(255,214,0,.5)}}
 @media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf]{animation:none!important}}
+
+/* nicer live look: gradient outline, soft breathing glow and a small "live" dot */
+#cbdStrip{touch-action:none;cursor:grab}#cbdStrip.drag{cursor:grabbing;opacity:.9}#cbdStrip.drag button{animation:none!important}
+#cbdStrip button[data-tf]{--c1:#2cf5bb;--c2:#38b6ff;--g:44,245,187;position:relative;padding-left:15px!important;border:1px solid transparent!important;
+  background:linear-gradient(rgba(10,12,20,.92),rgba(10,12,20,.92)) padding-box,linear-gradient(120deg,var(--c1),var(--c2)) border-box!important}
+#cbdStrip button[data-tf].bear{--c1:#ff3f6c;--c2:#ff9a3c;--g:255,70,90}
+#cbdStrip button[data-tf].cf{--c1:#ffe14d;--c2:#ff9f1c;--g:255,190,40}
+#cbdStrip button[data-tf] i{color:var(--c1)!important}
+#cbdStrip button[data-tf]::before{content:"";position:absolute;left:6px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--c1);box-shadow:0 0 6px var(--c1);animation:cbdDot 3s ease-out infinite}
+@keyframes cbdDot{0%{box-shadow:0 0 0 0 rgba(var(--g),.75)}70%{box-shadow:0 0 0 6px rgba(var(--g),0)}100%{box-shadow:0 0 0 0 rgba(var(--g),0)}}
+#cbdStrip button[data-tf].bull,#cbdStrip button[data-tf].bear,#cbdStrip button[data-tf].cf{animation:cbdGlow 5s ease-in-out infinite!important}
+@keyframes cbdGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--g),0),0 2px 8px rgba(0,0,0,.35)}50%{box-shadow:0 0 12px 1px rgba(var(--g),.38),0 2px 8px rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf],#cbdStrip button[data-tf]::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6073,7 +6086,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="2 Dec 2026 · 16:10 (signal tabs pulse slowly)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="2 Dec 2026 · 16:15 (drag the signal tabs anywhere)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast("✨ Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6139,7 +6152,7 @@ function cbdPump(){const it=CBDQ.shift();if(!it){CBDQT=0;return}const[sym,tfk,o]
     void f.offsetWidth;f.classList.add("on");clearTimeout(CBD.flash);CBD.flash=setTimeout(()=>f.classList.remove("on"),CBDQ.length?5000:9000)}
   CBDQT=setTimeout(cbdPump,CBDQ.length?5600:400)}
 function cbdUI(){const box=$("chartBox");if(!box)return;let s=$("cbdStrip");if(!s){s=document.createElement("div");s.id="cbdStrip";box.appendChild(s);
-    s.addEventListener("click",e=>{const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdCard(c.dataset.tf,c.classList.contains("bull"))})}
+    s.addEventListener("click",e=>{if(e.target.closest(".lab")){const n=Date.now();if(n-(s._lt||0)<450&&Array.isArray(S.cbdXY)){delete S.cbdXY;save();cbdPos();toast("Signal tabs back in their usual spot")}s._lt=n;return}const z=e.target.closest("[data-score]");if(z){e.stopPropagation();cbdCard("score");return}const c=e.target.closest("[data-tf]");if(!c)return;e.stopPropagation();cbdCard(c.dataset.tf,c.classList.contains("bull"))})}
   const chips=[];for(const tfk of CBD_TFS){if(!cbdTfOn(tfk))continue;const r=(CBD.sym===S.sym&&CBD.res[tfk])||[];for(const k of[true,false]){const o=r.find(x=>x.bull===k);if(!o)continue;
       chips.push(`<button data-tf="${tfk}" class="${k?"bull":"bear"}${o.conf&&o.conf.n>=2?" cf":""}${o.age<=1?" new":""}${S.tf===tfk?" cur":""}" title="${k?"Bullish":"Bearish"} divergence on ${cbdName(tfk)} — ${o.age===0?"just confirmed":o.age+" candle"+(o.age>1?"s":"")+" ago"}"><i>${o.conf&&o.conf.n>=2?"⭐":k?"▲":"▼"}</i>${tfk}<small>${o.conf&&o.conf.n>=2?(k?"Bull":"Bear")+" confluence":k?"Bull div":"Bear div"}</small></button>`)}}
   const scc=cbdScoreChip();s.innerHTML=(chips.length||scc)?scc+(chips.length?`<span class="lab">Cipher B</span>`+chips.join(""):""):"";s.style.display=(chips.length||scc)?"":"none";cbdPos();try{lastSig=""}catch(e){}}
@@ -6147,7 +6160,8 @@ function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(
   const br=box.getBoundingClientRect();let top=34,left=8;const lg=$("legend"),tg=lg&&lg.querySelector(".lgt"),l1=lg&&lg.querySelector(".lg");
   if(tg&&tg.offsetParent){const r=tg.getBoundingClientRect();top=r.top-br.top+(r.height-s.offsetHeight)/2;left=r.right-br.left+10}
   else if(l1&&l1.offsetParent){const r=l1.getBoundingClientRect();top=r.bottom-br.top+4}
-  s.style.top=Math.round(Math.max(2,top))+"px";s.style.left=Math.round(left)+"px";s.style.bottom="auto";top=Math.max(top+s.offsetHeight,tg?tg.getBoundingClientRect().bottom-br.top:0)-s.offsetHeight;const c=$("cbdCard");if(c){c.style.top=Math.round(top+s.offsetHeight+6)+"px";c.style.bottom="auto"}
+  if(Array.isArray(S.cbdXY)){left=Math.max(0,Math.min(br.width-s.offsetWidth-4,S.cbdXY[0]*br.width));top=Math.max(0,Math.min(br.height-s.offsetHeight-4,S.cbdXY[1]*br.height))}
+  s.style.top=Math.round(Math.max(2,top))+"px";s.style.left=Math.round(left)+"px";s.style.bottom="auto";top=Math.max(top+s.offsetHeight,tg?tg.getBoundingClientRect().bottom-br.top:0)-s.offsetHeight;const c=$("cbdCard");if(c){const sr=s.getBoundingClientRect(),below=sr.bottom-br.top+6,ch=c.offsetHeight||260;let ct=below;if(below+ch>br.height-8&&sr.top-br.top-ch-6>0)ct=sr.top-br.top-ch-6;c.style.top=Math.round(ct)+"px";c.style.left=Math.round(Math.max(6,Math.min(br.width-c.offsetWidth-70,sr.left-br.left)))+"px";c.style.bottom="auto"}
   cbdSee(true)}
 /* if the floating toolbar sits on top of the signal tabs (or their summary box), fade it so you can see through */
 function cbdSee(on){const fb=$("favbar");if(!fb)return;let hit=false;if(on){const a=fb.getBoundingClientRect(),hitR=el=>{if(!el||el.style.display==="none"||!el.offsetParent)return false;const b=el.getBoundingClientRect();return b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};
@@ -6420,6 +6434,16 @@ function cbdCard(tfk,bull){const box=$("chartBox");if(!box)return;let c=$("cbdCa
   c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
 
 document.addEventListener("pointerup",()=>setTimeout(()=>{try{cbdPos()}catch(e){}},60),true);
+/* drag the signal tabs anywhere on the chart (they remember the spot) */
+(function(){let st=null;const box=()=>$("chartBox");
+  document.addEventListener("pointerdown",e=>{const s=$("cbdStrip");if(!s||!s.contains(e.target)||e.button>0)return;const r=s.getBoundingClientRect(),b=box().getBoundingClientRect();st={x:e.clientX,y:e.clientY,l:r.left-b.left,t:r.top-b.top,mv:false}},true);
+  document.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.mv&&Math.hypot(dx,dy)<8)return;st.mv=true;e.preventDefault();e.stopPropagation();
+    const s=$("cbdStrip"),b=box();if(!s||!b)return;const L=Math.max(0,Math.min(b.clientWidth-s.offsetWidth-4,st.l+dx)),T=Math.max(0,Math.min(b.clientHeight-s.offsetHeight-4,st.t+dy));
+    s.style.left=L+"px";s.style.top=T+"px";s.classList.add("drag");S.cbdXY=[L/b.clientWidth,T/b.clientHeight];const c=$("cbdCard");if(c)c.classList.remove("on");try{cbdSee(true)}catch(_){}},{capture:true,passive:false});
+  document.addEventListener("pointerup",e=>{if(!st)return;const mv=st.mv;st=null;const s=$("cbdStrip");if(s)s.classList.remove("drag");
+    if(mv){save();toast("📌 Moved — double-tap “Cipher B” to put them back");const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),450);try{cbdPos()}catch(_){}}},true);
+  document.addEventListener("pointercancel",()=>{st=null},true)})();
+
 }
 </script>
 </body>

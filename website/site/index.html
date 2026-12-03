@@ -3304,16 +3304,22 @@ function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{DP
   /* how far round its middle the stroke travels */
   const cx=P.reduce((a,q)=>a+q.x,0)/P.length,cy=P.reduce((a,q)=>a+q.y,0)/P.length;let sweep=0,pa=Math.atan2(P[0].y-cy,P[0].x-cx);for(let i=1;i<P.length;i++){const a=Math.atan2(P[i].y-cy,P[i].x-cx);let da=a-pa;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sweep+=da;pa=a}
   const closed=big>14&&(chord<Math.max(30,big*.32)||Math.abs(sweep)>Math.PI*1.6);
+  /* OPEN zig-zag (up-down-up moves) → straight legs joined into one path with an arrow at the end */
+  if(!closed&&L>=chord*1.35&&big>30){const rdp=(pts,eps)=>{if(pts.length<3)return pts;let dm=0,ix=0;const A=pts[0],B=pts[pts.length-1],len=Math.hypot(B.x-A.x,B.y-A.y)||1;for(let i=1;i<pts.length-1;i++){const dd=Math.abs((B.x-A.x)*(A.y-pts[i].y)-(A.x-pts[i].x)*(B.y-A.y))/len;if(dd>dm){dm=dd;ix=i}}return dm>eps?rdp(pts.slice(0,ix+1),eps).slice(0,-1).concat(rdp(pts.slice(ix),eps)):[A,B]};
+    const V=rdp(P,Math.max(9,big*.07));if(V.length>=3&&V.length<=9){let maxDev=0;for(const q of P){let m=1/0;for(let i=1;i<V.length;i++){const A=V[i-1],B=V[i],vx=B.x-A.x,vy=B.y-A.y,l2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((q.x-A.x)*vx+(q.y-A.y)*vy)/l2));m=Math.min(m,Math.hypot(q.x-A.x-vx*t,q.y-A.y-vy*t))}maxDev=Math.max(maxDev,m)}
+      let turns=0;for(let i=1;i<V.length-1;i++){const a1=Math.atan2(V[i].y-V[i-1].y,V[i].x-V[i-1].x),a2=Math.atan2(V[i+1].y-V[i].y,V[i+1].x-V[i].x);let t=Math.abs(a2-a1);if(t>Math.PI)t=2*Math.PI-t;if(t>Math.PI*.35)turns++}
+      const legsOk=V.slice(1).every((q,i)=>Math.hypot(q.x-V[i].x,q.y-V[i].y)>big*.08);
+      if(turns>=1&&turns===V.length-2&&legsOk&&maxDev<Math.max(14,big*.12)){const up=V[V.length-1].y<V[V.length-2].y;smartFx(up?"↗ Moves up":"↘ Moves down");return Object.assign(base,{k:"path",pts:V.map(q=>aim(q,true))})}}}
   /* OPEN stroke → straight line (best-fit through the stroke, trimmed to where you started and stopped) */
   if(!closed){if(L<6)return Object.assign(d,{k:"brush"});
     if(L<chord*2.4||chord>big*.7){let sx=0,sy=0;for(const q of P){sx+=q.x;sy+=q.y}sx/=P.length;sy/=P.length;let a=0,b=0,c=0;for(const q of P){const u=q.x-sx,v=q.y-sy;a+=u*u;b+=u*v;c+=v*v}
-      const th=.5*Math.atan2(2*b,a-c),ux=Math.cos(th),uy=Math.sin(th),pr=q=>{const t=(q.x-sx)*ux+(q.y-sy)*uy;return{x:sx+ux*t,y:sy+uy*t}};let A=pr(f),B=pr(l);
+      const th=.5*Math.atan2(2*b,a-c),ux=Math.cos(th),uy=Math.sin(th),pr=q=>{const t=(q.x-sx)*ux+(q.y-sy)*uy;return{x:sx+ux*t,y:sy+uy*t}};{let dv=0;for(const q of P)dv=Math.max(dv,Math.abs(-(q.x-sx)*uy+(q.y-sy)*ux));if(dv>Math.max(16,big*.11)){smartFx("〰 Free draw");return Object.assign(d,{k:"brush"})}}let A=pr(f),B=pr(l);
       if(Math.hypot(B.x-A.x,B.y-A.y)<chord*.6){A=f;B=l}
       const ang=Math.abs(Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI),flat=ang<4||ang>176,vert=Math.abs(ang-90)<3;
       if(flat){const y=(A.y+B.y)/2;A={x:A.x,y};B={x:B.x,y}}else if(vert){const x=(A.x+B.x)/2;A={x,y:A.y};B={x,y:B.y}}
       let pA=aim(A,true),pB=aim(B,true),sn="";if(!vert&&S.penWick!==0){const sA=wickSnap(pA),sB=wickSnap(pB);if(flat){const c=[sA,sB].filter((z,i)=>z!==[pA,pB][i]);if(c.length){const pp=c[0].p;pA={t:pA.t,p:pp};pB={t:pB.t,p:pp};sn=" · on wick"}}else{if(sA!==pA||sB!==pB)sn=" · on wicks";pA=sA;pB=sB}}
       smartFx((flat?"— Flat line":vert?"│ Vertical line":"╱ Trend line")+sn);return Object.assign(base,{k:"trend",pts:[pA,pB]})}
-    return Object.assign(d,{k:"brush"})}
+    smartFx("〰 Free draw");return Object.assign(d,{k:"brush"})}
   /* CLOSED stroke → rectangle if it has corners or hugs its box; otherwise circle / ellipse */
   let corners=0;{const k=4,turn=[];for(let i=0;i<P.length;i++){const a=P[(i-k+P.length)%P.length],o=P[i],b=P[(i+k)%P.length];const a1=Math.atan2(o.y-a.y,o.x-a.x),a2=Math.atan2(b.y-o.y,b.x-o.x);let t=Math.abs(a2-a1);if(t>Math.PI)t=2*Math.PI-t;turn.push(t)}
     for(let i=0;i<turn.length;i++){const t=turn[i];if(t>Math.PI*.3&&t>=turn[(i-1+turn.length)%turn.length]&&t>=turn[(i+1)%turn.length]){corners++;i+=k}}}
@@ -3369,7 +3375,7 @@ addEventListener("pointermove",e=>{if(!PEN.on||e.pointerId!==PEN.id)return;const
   if(!PEN.drawing){if(Math.hypot(p.x-PEN.start.x,p.y-PEN.start.y)>(PEN.touch?9:5)){PEN.moved=true;if(PEN.t){clearTimeout(PEN.t);PEN.t=null}}return}
   e.stopPropagation();e.preventDefault();const l=draft&&draft.pts.at(-1),q=aim(p,true);if(draft&&Math.hypot(X(q.t)-X(l.t),Y(q.p)-Y(l.p))>2){draft.pts.push(q);const n=performance.now();if(!PEN.pt||n-PEN.pt>40){PEN.pt=n;try{const g_=smartShape({id:"pv",c:draft.c,w:draft.w,pts:draft.pts.slice()},true);PEN.pred=g_&&g_.k!=="brush"?g_:null}catch(_){PEN.pred=null}}}PEN.last=p;RD++},true);
 const penUp=e=>{if(!PEN.on||e.pointerId!==PEN.id)return;PEN.endT=Date.now();const was=PEN.drawing,moved=PEN.moved,st=PEN.start;if(PEN.t)clearTimeout(PEN.t);PEN.on=false;PEN.drawing=false;PEN.t=null;
-  if(was){e.stopPropagation();const d=draft;draft=null;PEN.pred=null;try{chart.applyOptions({handleScroll:true,handleScale:true})}catch(_){}box.classList.remove("pendraw");penRing(null,false);if(d&&d.pts.length>2){const xs=d.pts.map(q=>X(q.t)),ys=d.pts.map(q=>Y(q.p));if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>=10)commit(S.penFree?Object.assign(d,{k:"brush",w:2}):smartShape(d))}RD++;return}
+  if(was){e.stopPropagation();const d=draft;draft=null;PEN.pred=null;try{chart.applyOptions({handleScroll:true,handleScale:true})}catch(_){}box.classList.remove("pendraw");penRing(null,false);if(d&&d.pts.length>2){const xs=d.pts.map(q=>X(q.t)),ys=d.pts.map(q=>Y(q.p));if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>=10)commit(smartShape(d))}RD++;return}
   if(!moved&&e.type==="pointerup"){const h=hitAt(st,PEN.touch?14:6);if(h){sel=h.id;selbar();RD++}else if(sel){sel=null;selbar();RD++}}};
 addEventListener("pointerup",penUp,true);box.addEventListener("touchmove",e=>{if(PEN.drawing){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});addEventListener("pointercancel",e=>{if(PEN.on&&e.pointerId===PEN.id){penCancel();penRing(null,false)}},true);
 
@@ -6550,7 +6556,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (pen on panels, Free/Snap pen, faded buttons, AI why-pumping X search)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (one smart pen: lines, zig-zag arrows, free squiggles)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7770,7 +7776,7 @@ setInterval(()=>{try{cbdTidy()}catch(e){}},700);
 function penModeBtn(){const f=chartFab();let b=$("penMode");const on=tool==="smart";if(!on){if(b)b.style.display="none";return}
   if(!b){b=document.createElement("button");b.id="penMode";b.addEventListener("pointerdown",e=>{window.__penTap=Date.now();e.stopPropagation()},true);b.onclick=e=>{e.stopPropagation();window.__penTap=Date.now();S.penFree=!S.penFree;save();penModeBtn();toast(S.penFree?"Free pen — squiggles, arrows, anything stays exactly as you draw it":"Snap pen — lines, circles and boxes tidy themselves up")}}
   const pp=$("penPill");if(pp&&b.nextSibling!==pp)f.insertBefore(b,pp);b.style.display="";b.textContent=S.penFree?"Free":"Snap";b.classList.toggle("free",!!S.penFree)}
-setInterval(()=>{try{penModeBtn()}catch(e){}},400);
+setTimeout(()=>{const b=document.getElementById("penMode");b&&b.remove()},500);
 /* ‹ Watchlist + Show panels: faded away until you touch the chart */
 (function(){const show=()=>{document.body.classList.add("cwBtnShow");clearTimeout(show.t);show.t=setTimeout(()=>document.body.classList.remove("cwBtnShow"),3500)};box.addEventListener("pointerdown",show,true);box.addEventListener("mousemove",show);document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#cfsBack,#cfsP"))show()},true)})();
 /* AI: "why is NEAR pumping?" → searches X and the news live and tells you */

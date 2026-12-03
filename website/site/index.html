@@ -1675,6 +1675,8 @@ input,select,textarea{font-family:inherit}
 #favTab.l{left:0;border-left:0;border-radius:0 10px 10px 0}#favTab.r{right:0;border-right:0;border-radius:10px 0 0 10px}#favTab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
 #cbdStrip.tidy>button:not(.sc):not(#cbdMore){display:none!important}#cbdStrip .lab{display:none}
 #cbdMore{border-color:rgba(212,175,55,.55)!important;color:#e8c25a!important;gap:6px!important}#cbdMore i{font-style:normal;font-size:11px}#cbdMore i.g{color:#2cf5bb}#cbdMore i.r{color:#ff3f58}
+#penMode{height:30px;padding:0 10px;border-radius:15px;background:rgba(14,14,18,.86);border:1px solid rgba(212,175,55,.5);color:#e8c25a;font:700 11px -apple-system,Roboto,sans-serif;margin-right:4px}#penMode.free{background:#e8c25a;color:#111}
+#cfsBack,#cfsP{opacity:.12!important;transition:opacity .3s}body.cwBtnShow #cfsBack,body.cwBtnShow #cfsP{opacity:1!important}
 </style>
 </head>
 <body>
@@ -3293,7 +3295,7 @@ const WHT=()=>S.theme==="light"?"#131722":"#ffffff";const defCol=k=>k==="highlig
 /* pen: pull a line's ends onto the nearest candle wick (high or low) when it's close — on/off in Settings → App */
 function wickSnap(q,tol){try{if(S.penWick===0||!q||!bars.length)return q;const x0=X(q.t),y0=Y(q.p);if(!isFinite(x0)||!isFinite(y0))return q;let lo=0,hi=bars.length-1;while(lo<hi){const m=(lo+hi)>>1;if(bars[m].time<q.t)lo=m+1;else hi=m}
   let best=null,bd=tol||28;for(let i=Math.max(0,lo-3);i<=Math.min(bars.length-1,lo+3);i++){const b=bars[i],bx=X(b.time);if(!isFinite(bx))continue;const pr=y0<(Y(b.high)+Y(b.low))/2?b.high:b.low;{const d=Math.hypot((bx-x0)*.6,Y(pr)-y0);if(d<bd){bd=d;best={t:b.time,p:pr}}}}return best||q}catch(e){return q}}
-function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{const P0=d.pts.map(q=>({x:X(q.t),y:Y(q.p)})).filter(q=>isFinite(q.x)&&isFinite(q.y));DPN=d.pn||0;const base={id:d.id,pn:d.pn||undefined,v:d.v,c:d.c,w:d.w||2};if(P0.length<2)return Object.assign(d,{k:"brush"});
+function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{DPN=d.pn||0;const P0=d.pts.map(q=>({x:X(q.t),y:Y(q.p)})).filter(q=>isFinite(q.x)&&isFinite(q.y));const base={id:d.id,pn:d.pn||undefined,v:d.v,c:d.c,w:d.w||2};if(P0.length<2)return Object.assign(d,{k:"brush"});
   /* even spacing so fast and slow parts of the stroke count the same */
   let L=0;for(let i=1;i<P0.length;i++)L+=Math.hypot(P0[i].x-P0[i-1].x,P0[i].y-P0[i-1].y);
   const N=64,P=[P0[0]];if(L>0){const st=L/(N-1);let acc=0,prev=P0[0];for(let i=1;i<P0.length;i++){let cur=P0[i],seg=Math.hypot(cur.x-prev.x,cur.y-prev.y);while(acc+seg>=st&&seg>0){const t=(st-acc)/seg;prev={x:prev.x+(cur.x-prev.x)*t,y:prev.y+(cur.y-prev.y)*t};P.push(prev);seg=Math.hypot(cur.x-prev.x,cur.y-prev.y);acc=0}acc+=seg;prev=cur}}if(P.length<N)P.push(P0[P0.length-1]);
@@ -3344,7 +3346,7 @@ function aiBoxWire(p){const hd=p.querySelector("header");let st=null;
   hd.addEventListener("dblclick",e=>{if(e.target.closest("button"))return;delete S.aiBox;delete S.aiSh;save();aiBoxApply()});addEventListener("resize",aiBoxApply)}
 /* ===== glowing ✦ AI orb on the chart (next to the pen) ===== */
 function aiOrb(){const fab=chartFab();let b=$("aiOrbBtn");if(!b){b=document.createElement("button");b.id="aiOrbBtn";b.title="Ask the AI about this chart";b.innerHTML=`<i class="r"></i><i class="c"></i><b>✦</b><em>AI</em>`;fab.insertBefore(b,fab.firstChild);
-  b.addEventListener("pointerdown",e=>e.stopPropagation(),true);b.onclick=e=>{e.stopPropagation();const p=$("aiPanel");if(p&&p.classList.contains("on")){p.classList.remove("on")}else{aiPanel();const q=$("aiPanel");if(q&&!q.classList.contains("on"))q.classList.add("on");b.classList.remove("new");setTimeout(()=>{try{$("aiIn").focus()}catch(_){}},250)}aiOrb()}}
+  b.addEventListener("pointerdown",e=>{window.__penTap=Date.now();e.stopPropagation()},true);b.onclick=e=>{window.__penTap=Date.now();e.stopPropagation();const p=$("aiPanel");if(p&&p.classList.contains("on")){p.classList.remove("on")}else{aiPanel();const q=$("aiPanel");if(q&&!q.classList.contains("on"))q.classList.add("on");b.classList.remove("new");setTimeout(()=>{try{$("aiIn").focus()}catch(_){}},250)}aiOrb()}}
   const p=$("aiPanel"),open=!!(p&&p.classList.contains("on"));b.classList.toggle("open",open);b.classList.toggle("busy",!!(window.AI&&AI.busy)||!!(typeof AI!=="undefined"&&AI.busy))}
 function chartFab(){let f=$("chartFab");if(!f){f=document.createElement("div");f.id="chartFab";$("chartBox").appendChild(f);fabPlace()}const pp=$("penPill");if(pp&&pp.parentNode!==f)f.appendChild(pp);return f}
 /* sit the corner buttons down in the date strip, just left of the price scale — off the chart itself */
@@ -3367,7 +3369,7 @@ addEventListener("pointermove",e=>{if(!PEN.on||e.pointerId!==PEN.id)return;const
   if(!PEN.drawing){if(Math.hypot(p.x-PEN.start.x,p.y-PEN.start.y)>(PEN.touch?9:5)){PEN.moved=true;if(PEN.t){clearTimeout(PEN.t);PEN.t=null}}return}
   e.stopPropagation();e.preventDefault();const l=draft&&draft.pts.at(-1),q=aim(p,true);if(draft&&Math.hypot(X(q.t)-X(l.t),Y(q.p)-Y(l.p))>2){draft.pts.push(q);const n=performance.now();if(!PEN.pt||n-PEN.pt>40){PEN.pt=n;try{const g_=smartShape({id:"pv",c:draft.c,w:draft.w,pts:draft.pts.slice()},true);PEN.pred=g_&&g_.k!=="brush"?g_:null}catch(_){PEN.pred=null}}}PEN.last=p;RD++},true);
 const penUp=e=>{if(!PEN.on||e.pointerId!==PEN.id)return;PEN.endT=Date.now();const was=PEN.drawing,moved=PEN.moved,st=PEN.start;if(PEN.t)clearTimeout(PEN.t);PEN.on=false;PEN.drawing=false;PEN.t=null;
-  if(was){e.stopPropagation();const d=draft;draft=null;PEN.pred=null;try{chart.applyOptions({handleScroll:true,handleScale:true})}catch(_){}box.classList.remove("pendraw");penRing(null,false);if(d&&d.pts.length>2){const xs=d.pts.map(q=>X(q.t)),ys=d.pts.map(q=>Y(q.p));if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>=10)commit(smartShape(d))}RD++;return}
+  if(was){e.stopPropagation();const d=draft;draft=null;PEN.pred=null;try{chart.applyOptions({handleScroll:true,handleScale:true})}catch(_){}box.classList.remove("pendraw");penRing(null,false);if(d&&d.pts.length>2){const xs=d.pts.map(q=>X(q.t)),ys=d.pts.map(q=>Y(q.p));if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>=10)commit(S.penFree?Object.assign(d,{k:"brush",w:2}):smartShape(d))}RD++;return}
   if(!moved&&e.type==="pointerup"){const h=hitAt(st,PEN.touch?14:6);if(h){sel=h.id;selbar();RD++}else if(sel){sel=null;selbar();RD++}}};
 addEventListener("pointerup",penUp,true);box.addEventListener("touchmove",e=>{if(PEN.drawing){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});addEventListener("pointercancel",e=>{if(PEN.on&&e.pointerId===PEN.id){penCancel();penRing(null,false)}},true);
 
@@ -3423,7 +3425,7 @@ function delSel(){if(!sel)return;snap();const _d=dl().find(x=>x.id===sel),_gp=fi
 /* ================= pointer handling ================= */
 let g=null,block=false,lastClick=0,dTap={id:null,t:0};
 const loc=e=>{const r=box.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-const inPane=p=>p.x>=0&&p.x<PW&&p.y>=0&&p.y<PH;
+const inPane=p=>{if(!(p.x>=0&&p.x<PW&&p.y>=0))return false;if(p.y<PH)return true;try{const T=paneTops(),l=T[T.length-1];return p.y<l[0]+l[1]}catch(e){return false}};
 const clampC=p=>({x:Math.max(2,Math.min(PW-2,p.x)),y:Math.max(2,Math.min(PH-2,p.y))});
 function setCross(pt){try{const l=Math.round(tToL(pt.t));if(l>=0&&l<bars.length)chart.setCrosshairPosition(pt.p,bars[l].time,main);else chart.clearCrosshairPosition()}catch(e){}}
 const AREA_SEL=new Set(["fvp","vprof","anchvp"]);
@@ -6511,7 +6513,7 @@ function wdOpenAi(q){const p=$("aiPanel");if(!p||!p.classList.contains("on")){tr
   h.addEventListener("dblclick",()=>{delete S.wlSplit;home.style.removeProperty("--wlw");save();dispatchEvent(new Event("resize"))})})();
 
 /* ===== tap the toolbar timeframe → every timeframe appears right underneath it ===== */
-function tfPickOpen(anchor){let P=$("tfPick");if(P&&P.classList.contains("on")){tfPickClose();return}
+function tfPickOpen(anchor){if(!anchor||Date.now()-(window.__penTap||0)<900)return;{const rr=anchor.getBoundingClientRect();if(!rr.width||!rr.height)return}let P=$("tfPick");if(P&&P.classList.contains("on")){tfPickClose();return}
   if(!P){P=document.createElement("div");P.id="tfPick";document.body.appendChild(P);
     P.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;e.stopPropagation();const k=b.dataset.pk;tfPickClose();if(k!==S.tf)try{setTf(k)}catch(_){}});
     document.addEventListener("pointerdown",e=>{const p=$("tfPick");if(p&&p.classList.contains("on")&&!p.contains(e.target)&&!e.target.closest("#favbar .tfwrap"))tfPickClose()},true);
@@ -6548,7 +6550,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (tidy + startup safety net)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (pen on panels, Free/Snap pen, faded buttons, AI why-pumping X search)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7670,7 +7672,7 @@ async function autoFlip(){if(S.autoLv===false||document.hidden||!S.sym||isStk(S.
     const txt=base+(testing?" · testing now":(role==="s"&&!isSup&&d.flip)||(role==="r"&&isSup&&d.flip)?" · flipped":""),c=/1-year low|nPOC/.test(d.txt||"")?d.c:role==="s"?"#22c38e":"#ff5470";
     if(txt!==d.txt||c!==d.c){if(d.flip&&((role==="s")!==isSup))toast(`${b}: ${d.tg} ${fp(p)} flipped to ${role==="s"?"support":"resistance"} (1h close ${role==="s"?"above":"below"})`);d.txt=txt;d.c=c;ch=true}}
   if(ch){saveD();RD++}}
-setInterval(autoFlip,60000);window.cwDbg={fx:u=>{for(let i=0;i<3;i++)setTimeout(()=>fxBurst(u,1),i*150)},px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
+setInterval(autoFlip,60000);window.cwDbg={pen:()=>JSON.stringify({on:PEN.on,dr:PEN.drawing,tool,draft:draft?{pn:draft.pn,n:draft.pts.length}:null,n:dl().length}),fx:u=>{for(let i=0;i<3;i++)setTimeout(()=>fxBurst(u,1),i*150)},px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
 
 /* GP AL — golden pocket that follows price: last big swing (ZigZag), zone 0.618–0.65, green when price is above it (support), red/gold when below (resistance) */
 function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bars.length<80||usingDemo){if(dl().some(x=>x.autoGP)){draws[S.sym]=dl().filter(x=>!x.autoGP);RD++}return}
@@ -7763,6 +7765,31 @@ function cbdTidy(){const st=$("cbdStrip");if(!st)return;const pills=[...st.query
   if(m.parentNode!==st||st.lastElementChild!==m)st.appendChild(m);const open=!!S.cbdOpen,bu=pills.filter(b=>b.classList.contains("bull")).length,be=pills.length-bu;
   st.classList.toggle("tidy",!open);const h=open?`<span>Hide</span> ‹`:`<span>${pills.length} signals</span>${bu?`<i class="g">${bu}▲</i>`:""}${be?`<i class="r">${be}▼</i>`:""} ›`;if(m._h!==h){m._h=h;m.innerHTML=h}}
 setInterval(()=>{try{cbdTidy()}catch(e){}},700);
+
+/* pen: Snap (lines/circles tidy up) or Free (squiggles stay exactly as drawn) — small switch next to the pen */
+function penModeBtn(){const f=chartFab();let b=$("penMode");const on=tool==="smart";if(!on){if(b)b.style.display="none";return}
+  if(!b){b=document.createElement("button");b.id="penMode";b.addEventListener("pointerdown",e=>{window.__penTap=Date.now();e.stopPropagation()},true);b.onclick=e=>{e.stopPropagation();window.__penTap=Date.now();S.penFree=!S.penFree;save();penModeBtn();toast(S.penFree?"Free pen — squiggles, arrows, anything stays exactly as you draw it":"Snap pen — lines, circles and boxes tidy themselves up")}}
+  const pp=$("penPill");if(pp&&b.nextSibling!==pp)f.insertBefore(b,pp);b.style.display="";b.textContent=S.penFree?"Free":"Snap";b.classList.toggle("free",!!S.penFree)}
+setInterval(()=>{try{penModeBtn()}catch(e){}},400);
+/* ‹ Watchlist + Show panels: faded away until you touch the chart */
+(function(){const show=()=>{document.body.classList.add("cwBtnShow");clearTimeout(show.t);show.t=setTimeout(()=>document.body.classList.remove("cwBtnShow"),3500)};box.addEventListener("pointerdown",show,true);box.addEventListener("mousemove",show);document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#cfsBack,#cfsP"))show()},true)})();
+/* AI: "why is NEAR pumping?" → searches X and the news live and tells you */
+const AIWHY_RX=/\b(why|what'?s (going on|happening)|reason|news)\b.*\b(pump|pumping|dump|dumping|moon|mooning|rall|crash|tank|up|down|moving|spik|drop|bleed|rip|surg|fall)/i;
+function aiWhyCoin(q){const ws=String(q).replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/).filter(Boolean);const wl=(S.wl||[]).map(String);
+  for(const w of ws){const lw=w.toLowerCase(),uw=w.toUpperCase();const hit=wl.find(x=>x.toUpperCase()===uw);if(hit)return hit;if(AI_COINS[lw])return AI_COINS[lw];if(w.length>=2&&w.length<=8&&w===uw&&/^[A-Z][A-Z0-9]+$/.test(w)&&!/^(AI|X|US|UK|ETF|USD|USDT)$/.test(w))return w}
+  return isStk(S.sym)||isPerp(S.sym)?SL(S.sym):S.sym}
+{const oa=aiAsk;aiAsk=async function(q,shown){if(AI.busy||!AIWHY_RX.test(q))return oa.apply(this,arguments);const key=ls.get("cw3_aikey","");if(!key)return oa.apply(this,arguments);
+  const c=aiWhyCoin(q);let mv="";try{const k=await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${ex(c)}USDT`,6000);if(k&&k.priceChangePercent)mv=` It is ${(+k.priceChangePercent).toFixed(2)}% over 24h, price ${k.lastPrice}.`}catch(e){}
+  aiBubble("me",esc(shown||q));const bb=aiBubble("bot",`<i>Searching 𝕏 and the news for ${esc(c)}…</i>`);AI.busy=true;
+  try{const today=new Date().toISOString().slice(0,10);
+    const pr=`Today is ${today}. The user asks: "${q}". Coin: ${c}.${mv} Search X (twitter.com / x.com posts from the last 48 hours) AND crypto news for why ${c} is moving right now. Answer in plain simple English for a trader, short: 1) one-line verdict of the main reason, 2) 2–4 bullet points of the evidence (who posted / which outlet, roughly when), 3) if nothing real is found, say clearly it looks like a market-wide or technical move (BTC, funding, liquidations) and no specific news. Never invent posts, quotes or links. No emoji.`;
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,system:"You are a fast, factual crypto news desk. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:6}],messages:[{role:"user",content:pr}]})});
+    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");
+    const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim()||"I couldn't find anything specific.";
+    const links=[];for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<5&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});
+    bb.innerHTML=(typeof aiMd==="function"?aiMd(txt):esc(txt).replace(/\n/g,"<br>"))+(links.length?`<div class="aiSrc" style="margin-top:8px;font-size:12px;opacity:.8">Sources: ${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t.slice(0,50))}</a>`).join(" · ")}</div>`:"");
+    try{AI.msgs&&AI.msgs.push({role:"user",content:q},{role:"assistant",content:txt})}catch(e){}}
+  catch(e){bb.innerHTML="Couldn't search right now: "+esc(e.message||String(e))}finally{AI.busy=false;try{$("aiLog").scrollTop=1e9}catch(_){}}}}
 
 }
 </script>

@@ -146,7 +146,7 @@ body.clean #rail{position:fixed;left:0;top:40px;bottom:0;z-index:55;background:v
 body.clean.rev #legend,body.clean.rev .plg{left:56px}@media(max-width:600px){body.clean.rev #legend,body.clean.rev .plg{left:8px}}body.clean.rev #top{transform:none}body.clean.rev #rail{transform:none}
 body.clean:not(.rev) #legend,body.clean:not(.rev) #plegs,body.clean:not(.rev) .sech{display:none}
 @media(max-width:600px){body.clean #rail{top:auto;left:0;right:0;bottom:0;height:46px;transform:translateY(100%)}body.clean.rev #rail{transform:none}}
-@media(prefers-reduced-motion:reduce){body.clean #top,body.clean #rail{transition:none}}
+@media(prefers-reduced-motion:reduce) and (max-width:1px){body.clean #top,body.clean #rail{transition:none}}
 #grid{flex:1;display:grid;gap:2px;background:var(--line);min-height:0;min-width:0}#grid>*{min-width:0;min-height:0}
 #grid.l1{grid-template-columns:1fr}#grid.l2{grid-template-columns:1fr 1fr}#grid.l3{grid-template-columns:repeat(3,1fr)}#grid.l4c{grid-template-columns:repeat(4,1fr)}
 #grid.lm2{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}#grid.lm2 #chartBox{grid-row:1/3}#grid.l22{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
@@ -161,7 +161,7 @@ body.clean:not(.rev) #legend,body.clean:not(.rev) #plegs,body.clean:not(.rev) .s
 @media(max-width:900px){#side{position:absolute;right:0;top:0;bottom:0;z-index:15;transform:translateX(102%);transition:transform .18s;box-shadow:-8px 0 24px #0006}#side.open{transform:none}}
 @media(max-width:700px){#tfFav{display:none}.lbl{display:none}}
 @media(max-width:600px){#body{flex-direction:column-reverse}#rail{width:auto;height:46px;flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto;padding:0 4px}#rail .sep{width:1px;height:28px;margin:0 4px}#side{width:86vw}}
-@media(prefers-reduced-motion:reduce){#side{transition:none}}
+@media(prefers-reduced-motion:reduce) and (max-width:1px){#side{transition:none}}
 
 /* ===== slick motion ===== */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
@@ -177,7 +177,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #aiPanel{transition:transform .17s cubic-bezier(.2,.9,.25,1)!important}
 #toast{transition:opacity .15s,transform .15s cubic-bezier(.2,.9,.25,1)!important}
 .pop,.dlg{box-shadow:0 14px 44px #000a,0 2px 8px #0006!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){*{animation:none!important;transition:none!important}}
 
 /* ===== OLED mode: true black + punchier colours (AMOLED screens) ===== */
 body.oled{--bg:#000!important;--pop:#0b0b0d!important;--hl:#1a1a1f!important;background:#000!important}
@@ -794,7 +794,7 @@ body.mh #chartFab{display:none}
 @keyframes aiHolo{to{background-position:300% 0}}
 #aiPanel,#aiPanel *{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #aiOrbBtn .r,.aiOrb i,#aiPanel::before{will-change:transform,background-position}
-@media (prefers-reduced-motion:reduce){#aiPanel .aiEdge,#aiPanel::after,#aiOrbBtn::after{animation:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){#aiPanel .aiEdge,#aiPanel::after,#aiOrbBtn::after{animation:none}}
 #aiPanel.think{border-color:rgba(34,211,238,.6)!important;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(34,211,238,.25),inset 0 1px 0 rgba(255,255,255,.06)!important}
 #aiPanel.think .aiOrb i{animation-duration:.9s}
 #aiPanel.think::before{animation-duration:1.2s}
@@ -1215,7 +1215,7 @@ body.mh #cbdCard{display:none}
 @keyframes cbdBreatheG{0%,100%{box-shadow:0 0 0 0 rgba(44,245,187,0)}50%{box-shadow:0 0 0 3px rgba(44,245,187,.18),0 0 14px rgba(44,245,187,.45)}}
 @keyframes cbdBreatheR{0%,100%{box-shadow:0 0 0 0 rgba(255,63,88,0)}50%{box-shadow:0 0 0 3px rgba(255,63,88,.18),0 0 14px rgba(255,63,88,.45)}}
 @keyframes cbdBreatheY{0%,100%{box-shadow:0 0 0 0 rgba(255,214,0,0)}50%{box-shadow:0 0 0 3px rgba(255,214,0,.2),0 0 16px rgba(255,214,0,.5)}}
-@media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf]{animation:none!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){#cbdStrip button[data-tf]{animation:none!important}}
 
 /* nicer live look: gradient outline, soft breathing glow and a small "live" dot */
 #cbdStrip{touch-action:none;cursor:grab}#cbdStrip.drag{cursor:grabbing;opacity:.9}#cbdStrip.drag button{animation:none!important}
@@ -1228,7 +1228,7 @@ body.mh #cbdCard{display:none}
 @keyframes cbdDot{0%{box-shadow:0 0 0 0 rgba(var(--g),.75)}70%{box-shadow:0 0 0 6px rgba(var(--g),0)}100%{box-shadow:0 0 0 0 rgba(var(--g),0)}}
 #cbdStrip button[data-tf].bull,#cbdStrip button[data-tf].bear,#cbdStrip button[data-tf].cf{animation:cbdGlow 5s ease-in-out infinite!important}
 @keyframes cbdGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--g),0),0 2px 8px rgba(0,0,0,.35)}50%{box-shadow:0 0 12px 1px rgba(var(--g),.38),0 2px 8px rgba(0,0,0,.35)}}
-@media (prefers-reduced-motion:reduce){#cbdStrip button[data-tf],#cbdStrip button[data-tf]::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){#cbdStrip button[data-tf],#cbdStrip button[data-tf]::before{animation:none!important}}
 
 /* ===================== Slick menus: one design system for every dialog in the app ===================== */
 #modal{background:rgba(3,4,9,.58)!important;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
@@ -1389,13 +1389,13 @@ label.pfBtn{display:inline-flex;align-items:center;justify-content:center;cursor
 #hmBox span{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace!important;font-weight:700!important;letter-spacing:-.02em}
 .hmScale i{height:6px!important;background:linear-gradient(90deg,#ff2c5a,#a3214a 30%,#2a2f42 50%,#0fb87f 66%,#14ffaa)!important;box-shadow:0 0 12px rgba(20,255,170,.25),0 0 12px rgba(255,44,90,.15)}
 .hmScale span{font-family:ui-monospace,"SF Mono",Menlo,monospace}
-@media (prefers-reduced-motion:reduce){#hmCard::before,#hmBox::after,.hmAi i{animation:none!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){#hmCard::before,#hmBox::after,.hmAi i{animation:none!important}}
 
 #hmBox>button.best{z-index:3;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1.5px rgba(160,255,220,.85),0 0 22px rgba(30,255,175,.75),0 0 44px rgba(30,255,175,.35)!important;animation:hmBest 2.4s ease-in-out infinite}
 #hmBox>button.worst{z-index:3;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1.5px rgba(255,150,170,.85),0 0 22px rgba(255,36,84,.7),0 0 44px rgba(255,36,84,.3)!important;animation:hmWorst 2.4s ease-in-out infinite}
 @keyframes hmBest{50%{filter:brightness(1.15) saturate(1.15)}}@keyframes hmWorst{50%{filter:brightness(1.12) saturate(1.15)}}
 .hmTag{position:absolute;top:4px;left:5px;font:900 8.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;font-style:normal;padding:3px 5px;border-radius:5px;background:rgba(0,0,0,.35);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-@media (prefers-reduced-motion:reduce){#hmBox>button.best,#hmBox>button.worst{animation:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){#hmBox>button.best,#hmBox>button.worst{animation:none}}
 
 #hmBox>button.g{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(120,255,205,.3),0 0 6px rgba(14,184,124,.1)!important}
 #hmBox>button.r{box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,140,165,.28),0 0 6px rgba(200,44,72,.09)!important}
@@ -1615,7 +1615,7 @@ label.cwR2{cursor:pointer}
 body #mhTop #mhBrand{position:relative!important;overflow:hidden!important;isolation:isolate}
 body #mhTop #mhBrand::after{content:""!important;display:block!important;position:absolute!important;inset:-20% auto -20% -60%!important;width:45%!important;background:linear-gradient(105deg,transparent 0%,rgba(255,244,210,0) 20%,rgba(255,244,210,.55) 48%,rgba(255,255,255,.9) 50%,rgba(255,244,210,.55) 52%,rgba(255,244,210,0) 80%,transparent 100%)!important;transform:skewX(-18deg)!important;mix-blend-mode:screen;pointer-events:none;border-radius:0!important;animation:cwShine 4.8s cubic-bezier(.45,.05,.25,1) infinite!important;z-index:2}
 @keyframes cwShine{0%{left:-60%}38%{left:130%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){body #mhTop #mhBrand::after{animation-duration:9s!important}}
+@media (prefers-reduced-motion:reduce) and (max-width:1px){body #mhTop #mhBrand::after{animation-duration:9s!important}}
 
 .rbSel,.rbIn{background:#1f2330;border:0;color:#eef0f5;border-radius:9px;min-height:32px;padding:0 10px;font:600 14px -apple-system,Inter,Roboto,sans-serif;max-width:150px}.rbIn{width:120px;text-align:right}
 
@@ -6669,7 +6669,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (quantum blue floating blobs v6)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (all animations on, even with reduce motion)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

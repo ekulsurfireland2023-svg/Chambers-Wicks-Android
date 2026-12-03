@@ -6724,7 +6724,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (signals scan 4 timeframes at once, current one first)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Remove drawings keeps the signal in the list; faster signals)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7117,7 +7117,7 @@ SCANS.splice(3,0,["conf","★ Confluence (divergence + golden pocket / S&R)","A 
 /* ===================== Tap a chip → small summary box on the chart ===================== */
 function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
   if(!c){c=document.createElement("div");c.id="cbdCard";box.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;e.stopPropagation();const a=b.dataset.cc;
-      if(a==="x")c.classList.remove("on");else if(a==="off"){const tf_=b.dataset.tf,bl=b.dataset.b==="1";let n=0,mx=0;for(const o of (CBD.res[tf_]||[]))if(!!o.bull===bl){cbdHide(S.sym,tf_,o);n++;mx=Math.max(mx,+o.tq||0)}const F=CBD.form[tf_]||[];for(const f of F)if(!!f.bull===bl){n++;mx=Math.max(mx,+(f.tq||f.t||0))}CBD.form[tf_]=F.filter(f=>!!f.bull!==bl);CBD_REM[S.sym+"|"+tf_+"|"+(bl?1:0)]={tq:mx||Date.now()/1000,at:Date.now()};try{localStorage.setItem("cbdRem",JSON.stringify(CBD_REM))}catch(_){}try{cbdUI()}catch(_){}c.classList.remove("on");RD++;try{cbdDraw()}catch(_){}try{cbdStripUI&&cbdStripUI()}catch(_){}toast(n?"Signal removed from the chart":"Nothing to remove")}else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
+      if(a==="x")c.classList.remove("on");else if(a==="off"){const tf_=b.dataset.tf,bl=b.dataset.b==="1";CBD_ND[S.sym+"|"+tf_+"|"+(bl?1:0)]=Date.now();try{localStorage.setItem("cbdNd",JSON.stringify(CBD_ND))}catch(_){}c.classList.remove("on");RD++;toast("Drawings removed — the signal stays in your list, tap it to see it again")}else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
     document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
   c.dataset.k=tfk+":"+bull;const f=v=>fp(v,decFor(v)),coin=cbdCoin(S.sym);let h="";
   if(tfk==="score"){const d=CWS.d[S.sym];if(!d){toast("Scoring this coin…");return}const P=d.parts||[],ok=P.filter(x=>x[1]),no=P.filter(x=>!x[1]);
@@ -7135,7 +7135,7 @@ function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("
     h=`<div class="hd"><b class="${n>=2?"cf sc"+(cf.score>=9?"9":cf.score>=7?"7":cf.score>=5?"5":cf.score>=3?"3":"1"):bull?"g":"r"}">${n>=2?(cf.score||"")+"<i>/10</i>":bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${o.forming?w+" divergence forming":n>=2?w+" confluence":w+" divergence"}</span><small>${o.forming?`◷ Forming — confluence ${cf.score}/10 · ${n} reasons`:n>=2?`Confluence ${cf.score}/10 · ${n} reasons line up`:"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
      <ul>${L.join("")}</ul><div class="idea">${esc(idea)} Not financial advice — confirm with your own read.</div>
      <div class="ft">${S.tf!==tfk?`<button data-cc="tf" data-tf="${tfk}">Open ${tfk} chart</button>`:""}<button data-cc="ai" data-q="Explain the ${w.toLowerCase()} ${n>=2?"confluence":"divergence"} on ${esc(coin)} ${tfk}: how strong is it, where would I enter, where's the stop, and what would invalidate it?" data-s="Explain this ${tfk} ${w.toLowerCase()} ${n>=2?"confluence":"divergence"}">✦ Ask AI</button></div>`}
-  if(tfk!=="score")h+=`<div class="ccOff"><button data-cc="off" data-tf="${esc(tfk)}" data-b="${bull?1:0}">Remove from chart</button></div>`;c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
+  if(tfk!=="score")h+=`<div class="ccOff"><button data-cc="off" data-tf="${esc(tfk)}" data-b="${bull?1:0}">Remove drawings from chart</button></div>`;c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
 
 document.addEventListener("pointerup",()=>setTimeout(()=>{try{cbdPos()}catch(e){}},60),true);
 /* drag the signal tabs anywhere on the chart (they remember the spot) */
@@ -8140,6 +8140,13 @@ var TFO_CUR="";
 
 /* one-time: un-hide every signal hidden by earlier versions so nothing is missing */
 try{if(!localStorage.getItem("cbdReset1")){localStorage.setItem("cbdReset1","1");for(const k in CBD_HIDE)delete CBD_HIDE[k];localStorage.setItem("cbdHide","{}");CBD_REM={};localStorage.setItem("cbdRem","{}");setTimeout(()=>{try{cbdScan()}catch(e){}},2500)}}catch(e){}
+
+/* "Remove drawings from chart": hides only the drawings; the signal stays in the list. Opening it again brings the drawings back */
+var CBD_ND={};try{CBD_ND=JSON.parse(localStorage.getItem("cbdNd")||"{}")}catch(e){}var __cbdDr=false;
+{const ch2=cbdHidden;cbdHidden=function(sym,tf,o){if(__cbdDr&&o&&CBD_ND[sym+"|"+tf+"|"+(o.bull?1:0)])return true;return ch2.apply(this,arguments)}}
+{const d0=cbdDraw;cbdDraw=function(){__cbdDr=true;try{return d0.apply(this,arguments)}finally{__cbdDr=false}}}
+{const g0=cbdGo;cbdGo=function(sym,tfk,bull){try{delete CBD_ND[sym+"|"+tfk+"|"+(bull?1:0)];localStorage.setItem("cbdNd",JSON.stringify(CBD_ND))}catch(e){}return g0.apply(this,arguments)}}
+{const c0=cbdCard;cbdCard=function(tfk,bull,form){try{if(tfk!=="score"){delete CBD_ND[S.sym+"|"+tfk+"|"+(bull?1:0)];localStorage.setItem("cbdNd",JSON.stringify(CBD_ND));RD++}}catch(e){}return c0.apply(this,arguments)}}
 
 }
 </script>

@@ -90,7 +90,7 @@ export async function scalpRun(st, u, now, get, minute) {
   const why = [`${d.bull ? "bullish" : "bearish"} Cipher B divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}`); for (const x of (cf.lv || []).slice(0, 3)) why.push(`${x.name} ${fmt(x.p)}`);
   cardAdd(u, { kind: "scalp", b, tf, dir: d.bull ? 1 : -1, entry: last, stop, tp: tp1 });
   u.x.scl[best.key] = now; u.x.sclLast = now; u.x.sclLastScore = cf.score; for (const kk in u.x.scl) if (now - u.x.scl[kk] > 7200) delete u.x.scl[kk];
-  for (const sb of u.subs) { const s = await push(st, sb, { title: `★ GOLD SCALP · ${b} ${d.bull ? "LONG" : "SHORT"} · ${tf} · ${cf.score}/10`, body: `${why.join(" + ")}. Entry ~${fmt(last)} · stop ${fmt(stop)} · TP1 ${fmt(tp1)} · TP2 ${fmt(tp2)}${sizeTxt(u, last, stop)}. Quick in-and-out — best of your whole watchlist right now.`, tag: "scalp-" + b, url: `/?sym=${b}USDT&tf=${tf}&div=1&b=${d.bull ? 1 : 0}`, urgent: cf.score >= 9 ? 1 : 0 }); if (s === 404 || s === 410) sb.dead = 1 }
+  for (const sb of u.subs) { const s = await push(st, sb, { title: `★ GOLD SCALP · ${b} ${d.bull ? "LONG" : "SHORT"} · ${tf} · ${cf.score}/10`, body: `${why.join(" + ")}. Entry ~${fmt(last)} · stop ${fmt(stop)} · TP1 ${fmt(tp1)} · TP2 ${fmt(tp2)}${sizeTxt(u, last, stop)}. Quick in-and-out — best of your whole watchlist right now.`, tag: "scalp-" + b, url: `/?sym=${b}USDT&tf=${tf}&div=1&b=${d.bull ? 1 : 0}` + setupQ(last, stop, tp1), urgent: cf.score >= 9 ? 1 : 0 }); if (s === 404 || s === 410) sb.dead = 1 }
   return true;
 }
 
@@ -113,13 +113,13 @@ export async function batch3(st, u, now, get, minute, L, all, on) {
         const bull = wasBelow && seg.slice(4).some(x => x.c > p * 1.004) && last.l <= p * 1.0015 && last.c > p, bear = wasAbove && seg.slice(4).some(x => x.c < p * .996) && last.h >= p * .9985 && last.c < p; if (!bull && !bear) continue;
         const key = b + v.name; if (u.x.rt[key] && now - u.x.rt[key] < 6 * 3600) continue; u.x.rt[key] = now; ch = true; const stop = bull ? Math.min(last.l, p) * .996 : Math.max(last.h, p) * 1.004, R = Math.abs(last.c - stop), tp = last.c + (bull ? 1 : -1) * R * 2;
         cardAdd(u, { kind: "retest", b, tf: "15m", dir: bull ? 1 : -1, entry: last.c, stop, tp });
-        await all(st, u, { title: `${bull ? "▲" : "▼"} ${b} broke ${v.name} ${fmt(p)} and retested it`, body: `${bull ? "Broke above and came back to test it as support — it held" : "Broke below and came back to test it as resistance — it rejected"}. Entry ~${fmt(last.c)} · stop ${fmt(stop)} · target ${fmt(tp)}${sizeTxt(u, last.c, stop)}.`, tag: "rt-" + b, url: `/?sym=${b}USDT&tf=15m` }); break } } }
+        await all(st, u, { title: `${bull ? "▲" : "▼"} ${b} broke ${v.name} ${fmt(p)} and retested it`, body: `${bull ? "Broke above and came back to test it as support — it held" : "Broke below and came back to test it as resistance — it rejected"}. Entry ~${fmt(last.c)} · stop ${fmt(stop)} · target ${fmt(tp)}${sizeTxt(u, last.c, stop)}.`, tag: "rt-" + b, url: `/?sym=${b}USDT&tf=15m` + setupQ(last.c, stop, tp) }); break } } }
   // 5. stop-hunt sweep & reclaim (5m, every 5 min): wick through a key level / 1-day swing by ≥0.5 ATR, close back inside on 2× volume
   if (on("sweep") && minute % 5 === 0) { u.x.sw = u.x.sw || {}; for (const b of coins) { const k = await get(b, "5m", 200); if (!k || k.length < 60) continue; const cl = k.slice(0, -1), c = cl[cl.length - 1], prev = cl.slice(-60, -1);
       const atr = prev.slice(-14).reduce((a, x) => a + (x.h - x.l), 0) / 14, av = prev.slice(-20).reduce((a, x) => a + x.v, 0) / 20, lo = Math.min(...prev.map(x => x.l)), hi = Math.max(...prev.map(x => x.h));
       const bull = c.l < lo - atr * .5 && c.c > lo && c.v > av * 2, bear = c.h > hi + atr * .5 && c.c < hi && c.v > av * 2; if (!bull && !bear) continue; if (u.x.sw[b] && now - u.x.sw[b] < 3 * 3600) continue; u.x.sw[b] = now; ch = true;
       const stop = bull ? c.l * .998 : c.h * 1.002, R = Math.abs(c.c - stop), tp = c.c + (bull ? 1 : -1) * R * 2; cardAdd(u, { kind: "sweep", b, tf: "5m", dir: bull ? 1 : -1, entry: c.c, stop, tp });
-      await all(st, u, { title: `${bull ? "▲" : "▼"} ${b} liquidity sweep & reclaim`, body: `Wicked ${bull ? "below the 5-hour low" : "above the 5-hour high"} ${fmt(bull ? lo : hi)} on ${(c.v / av).toFixed(1)}× volume and snapped back — stops taken, classic reversal. Entry ~${fmt(c.c)} · stop ${fmt(stop)} · target ${fmt(tp)}${sizeTxt(u, c.c, stop)}.`, tag: "sw-" + b, url: `/?sym=${b}USDT&tf=5m` }) } }
+      await all(st, u, { title: `${bull ? "▲" : "▼"} ${b} liquidity sweep & reclaim`, body: `Wicked ${bull ? "below the 5-hour low" : "above the 5-hour high"} ${fmt(bull ? lo : hi)} on ${(c.v / av).toFixed(1)}× volume and snapped back — stops taken, classic reversal. Entry ~${fmt(c.c)} · stop ${fmt(stop)} · target ${fmt(tp)}${sizeTxt(u, c.c, stop)}.`, tag: "sw-" + b, url: `/?sym=${b}USDT&tf=5m` + setupQ(c.c, stop, tp) }) } }
   // 6. grade the scorecard every 15 min
   if (minute % 15 === 0) { try { if (await cardGrade(u, get, now)) ch = true } catch (e) { } }
   // 7. event calendar: high-impact USD events, 60 and 10 minutes before
@@ -140,3 +140,19 @@ export async function batch3(st, u, now, get, minute, L, all, on) {
   return ch;
 }
 export function resetRun3() { CAL = null }
+// ======== batch 4: multi-timeframe alignment + daily range planner; setup lines on alert links
+const ema = (a, n) => { const k = 2 / (n + 1); let e = a[0]; for (const v of a) e = v * k + e * (1 - k); return e };
+export const setupQ = (e, s, t) => `&e=${+(+e).toPrecision(8)}&s=${+(+s).toPrecision(8)}&t=${+(+t).toPrecision(8)}`;
+export async function batch4(st, u, now, get, minute, L, all, on) {
+  let ch = false; u.x = u.x || {}; const coins = (u.scalpWl && u.scalpWl.length ? u.scalpWl : (u.wl || []).map(x => x[1])).slice(0, 25);
+  if (on("mtf") && minute % 15 === 0) { u.x.mtf = u.x.mtf || {}; for (const b of coins) { const T = [];
+      for (const [tf, n] of [["15m", 200], ["1h", 200], ["4h", 300], ["1d", 300]]) { const k = await get(b, tf, n); if (!k || k.length < 60) { T.push(0); continue } const c = k.map(x => x.c), e20 = ema(c, 20), e50 = ema(c, 50), last = c[c.length - 1]; T.push(last > e20 && e20 > e50 ? 1 : last < e20 && e20 < e50 ? -1 : 0) }
+      const all1 = T.every(x => x === 1) ? 1 : T.every(x => x === -1) ? -1 : 0, prev = u.x.mtf[b] || { s: 0, t: 0 }; if (!all1) { if (prev.s) u.x.mtf[b] = { s: 0, t: now }; continue }
+      if (prev.s === all1 && now - prev.t < 24 * 3600) continue; u.x.mtf[b] = { s: all1, t: now }; ch = true;
+      await all(st, u, { title: `${all1 > 0 ? "▲" : "▼"} ${b}: 15m, 1h, 4h and daily all ${all1 > 0 ? "BULLISH" : "BEARISH"}`, body: `Every timeframe is lined up ${all1 > 0 ? "up" : "down"} (price ${all1 > 0 ? "above" : "below"} the 20 & 50 EMAs on all four). Trends run hardest when this happens — look for ${all1 > 0 ? "dips to buy" : "bounces to sell"}.`, tag: "mtf-" + b, url: `/?sym=${b}USDT&tf=1h` }) } }
+  if (on("range") && L.h === (+(u.briefH ?? 8)) && L.m >= 2 && u.x.range !== L.day) { u.x.range = L.day; ch = true; const top = Object.entries(u.scores || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s]) => String(s).replace(/^[A-Z]+:/, "").replace(/\.P(:.*)?$/, "").replace(/(USDT|USDC|USD)$/, ""));
+    const list = [...new Set(["BTC", ...top])].slice(0, 4), lines = [];
+    for (const b of list) { const d = await get(b, "1d", 20); if (!d || d.length < 16) continue; const y = d[d.length - 2], P = (y.h + y.l + y.c) / 3, R1 = 2 * P - y.l, S1 = 2 * P - y.h, atr = d.slice(-15, -1).reduce((a, x) => a + (x.h - x.l), 0) / 14, c = d[d.length - 1].c;
+      lines.push(`${b} ${fmt(c)}: range ~${fmt(c - atr / 2)}–${fmt(c + atr / 2)} · buy zone ${fmt(S1)} · sell zone ${fmt(R1)} · pivot ${fmt(P)}`) }
+    if (lines.length) await all(st, u, { title: `◎ Today's range plan`, body: lines.join("\n"), tag: "range-" + L.day, url: "/", urgent: 1 }) }
+  return ch }

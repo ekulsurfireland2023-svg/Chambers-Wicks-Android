@@ -1845,6 +1845,23 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 @keyframes odoU{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}@keyframes odoD{from{transform:translateY(-70%);opacity:0}to{transform:none;opacity:1}}
 #legend i.odo{font-style:normal;display:inline-block}#legend i.odo.u{animation:odoU .28s cubic-bezier(.2,.9,.2,1)}#legend i.odo.d{animation:odoD .28s cubic-bezier(.2,.9,.2,1)}
 @media(min-width:1300px){#puBody #hmCard{column-span:all;-webkit-column-span:all;margin-bottom:12px}}
+#sideTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 10px 8px;border-bottom:1px solid var(--line)}#sideTabs::-webkit-scrollbar{display:none}
+#sideTabs button{flex:none;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#aab0c0;font:700 12px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+#sideTabs button.on{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}#sideTabs .wlAdd{border-style:dashed;color:#8a8f98;font-size:16px;padding:0 10px}
+#sideTabs .qT span{background:linear-gradient(90deg,#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#c06cff,#ff4fa3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qOrb 6s linear infinite}
+#sideTabs .qT .qAt{animation:qAtom 4s linear infinite;transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px rgba(124,108,255,.9))}
+#sideTabs .qT.on{position:relative;isolation:isolate;border:0;background:radial-gradient(90% 120% at 25% 25%,rgba(79,70,229,.45),transparent 60%),radial-gradient(80% 120% at 85% 95%,rgba(190,24,93,.28),transparent 60%),#0c0d1e;animation:qGlowP 2.6s ease-in-out infinite}
+#sideTabs .qT.on::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--qa),#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#ff4fa3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:qRot 3s linear infinite;pointer-events:none}
+@keyframes sideHaze{0%{background-position:0% 0%,100% 40%,30% 100%}50%{background-position:70% 50%,20% 80%,90% 20%}100%{background-position:0% 0%,100% 40%,30% 100%}}
+#side.qTheme{background:radial-gradient(closest-side,rgba(37,99,235,.20),transparent) ,radial-gradient(closest-side,rgba(56,189,248,.12),transparent),radial-gradient(closest-side,rgba(79,70,229,.18),transparent),linear-gradient(180deg,#0b1130,#070a1c)!important;background-size:130% 45%,120% 40%,130% 45%,100% 100%!important;background-repeat:no-repeat!important;animation:sideHaze 24s ease-in-out infinite}
+#side.qTheme #wl,#side.qTheme #wl *{background-color:transparent}
+#sideNews{flex:1;min-height:0;overflow:auto;padding:10px 12px;border-top:1px solid var(--line);font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+#sideNews .snH{display:flex;align-items:center;gap:8px;margin-bottom:8px}#sideNews .snH b{font-size:13px;color:#e8e9ee}#sideNews .snH em{font-style:normal;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#ccc}#sideNews .snH em.bullish{color:#2cf5bb}#sideNews .snH em.bearish{color:#ff5470}
+#sideNews .snH button{margin-left:auto;height:24px;padding:0 9px;border-radius:7px;border:1px solid rgba(124,108,255,.5);background:rgba(124,108,255,.12);color:#c9c2ff;font:700 11px inherit;cursor:pointer}
+#sideNews .snS{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:#cfd3dc}
+#sideNews .snI{padding:8px 9px;margin-bottom:6px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:12.5px;line-height:1.35;color:#e3e5ea;cursor:pointer}#sideNews .snI:hover{background:rgba(255,255,255,.07)}
+#sideNews .snI small{display:block;margin-top:3px;color:#8a8f98;font-size:11px}#sideNews .snI.x b{color:#9fd8ff}#sideNews .snE{color:#8a8f98;font-size:12px;padding:6px 2px}
+#side{display:flex;flex-direction:column}#side #wl{flex:none;max-height:55%;overflow:auto}
 </style>
 </head>
 <body>
@@ -6729,7 +6746,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (price ripple off by default)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (desktop: list tabs, quantum look, coin news under the list)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8209,6 +8226,29 @@ window.cwFx2=(q)=>{if(q)return JSON.stringify([F2.R.length,F2.SH.length,F2.CM.le
 (function hmRO(){let ro=null,lw=0;setInterval(()=>{const b=$("hmBox");if(!b||b._ro)return;b._ro=1;ro=new ResizeObserver(()=>{const w=b.clientWidth;if(Math.abs(w-lw)>4){lw=w;clearTimeout(b._t);b._t=setTimeout(()=>{try{hmDrawMap()}catch(e){}},80)}});ro.observe(b)},700)})();
 {const hl=hmLoad;hmLoad=async function(){if(!HM.m){try{const c=JSON.parse(localStorage.getItem("hmCache")||"null");if(c&&c.m&&Date.now()-c.at<6*36e5){HM.m=c.m;HM.at=0;setTimeout(()=>{try{hmDrawMap()}catch(e){}},0)}}catch(e){}}
   const r=await hl.apply(this,arguments);try{if(HM.m)localStorage.setItem("hmCache",JSON.stringify({at:Date.now(),m:HM.m.map(x=>({id:x.id,symbol:x.symbol,name:x.name,image:x.image,market_cap:x.market_cap,current_price:x.current_price,price_change_percentage_24h:x.price_change_percentage_24h,price_change_percentage_7d_in_currency:x.price_change_percentage_7d_in_currency}))}))}catch(e){}return r}}
+
+/* ===== desktop side panel: list tabs (Watchlist · ⚛ Quantum coins · +), quantum look, coin news under the list ===== */
+(function sideBoot(){const sd=$("side"),hd=sd&&sd.querySelector("header");if(!hd){setTimeout(sideBoot,900);return}
+  let tb=$("sideTabs");if(!tb){tb=document.createElement("div");tb.id="sideTabs";hd.after(tb);
+    tb.addEventListener("click",e=>{const a=e.target.closest("[data-wladd]");if(a){askText("New list",t=>{if(t&&t.trim()){wlSetsInit();S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlSets.push({n:t.trim().slice(0,40),l:[]});save();wlSwitch(S.wlSets.length-1);sideTabs();try{uiWl()}catch(_){}}});return}
+      const b=e.target.closest("[data-wl]");if(!b)return;wlSwitch(+b.dataset.wl);sideTabs();try{uiWl()}catch(_){}});
+    tb.addEventListener("contextmenu",e=>{if(e.target.closest("[data-wl]")){e.preventDefault();wlSheet()}})}
+  let nw=$("sideNews");if(!nw){nw=document.createElement("div");nw.id="sideNews";const det=$("det");sd.insertBefore(nw,det);nw.addEventListener("click",e=>{const u=e.target.closest("[data-u]");if(u){window.open(u.dataset.u,"_blank","noopener");return}if(e.target.closest("[data-ai]")){cnFetch(S.sym,true).then(()=>sideNews(1));sideNews(1)}})}
+  sideTabs();sideNews();setInterval(()=>{sideTabs();sideNews()},2500)})();
+function sideTabs(){const tb=$("sideTabs");if(!tb)return;wlSetsInit();const at='<svg class="qAt" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="url(#qG2)" stroke-width="1.5"><defs><linearGradient id="qG2" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8" fill="#f3f0ff" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>';
+  const h=S.wlSets.map((x,i)=>{const q=/quantum/i.test(x.n);return`<button data-wl="${i}" class="${i===S.wlCur?"on":""}${q?" qT":""}" title="Right-click to rename / delete">${q?at:""}<span>${esc(x.n)}</span></button>`}).join("")+`<button data-wladd="1" class="wlAdd" title="New watchlist">+</button>`;
+  if(tb._h!==h){tb._h=h;tb.innerHTML=h}$("side").classList.toggle("qTheme",/quantum/i.test(S.wlSets[S.wlCur].n))}
+function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)return;const sy=S.sym;if(isStk(sy)){nw.innerHTML="";return}const key=sy+"|"+((CNEWS.d[sy]||{}).t||0)+"|"+!!CNEWS.busy[sy]+"|"+((HUB.news||[]).length);if(!force&&nw._k===key)return;nw._k=key;
+  const b=ex(isPerp(sy)?pBase(sy):sy),nm=cwName(b),c=cbdCoin(SL(sy)),n=CNEWS.d[sy];if(!HUB.news||!HUB.news.length){try{newsLoad().then(()=>sideNews(1))}catch(e){}}
+  const rx=new RegExp(`(^|[^A-Za-z0-9])\\$?${b}([^A-Za-z0-9]|$)`+(nm&&nm.length>3&&nm.toUpperCase()!==b?`|\\b${nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`:""),"i");
+  const ago=x=>{const m=Math.round((Date.now()-x)/60000);return m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"};
+  const rss=(HUB.news||[]).filter(x=>Date.now()-x.t<36*3600e3&&(rx.test(x.title)||(x.tags||[]).includes(b))).slice(0,6);
+  const xs=(n&&n.x||[]).slice(0,4),ai=n&&n.news||[];
+  nw.innerHTML=`<div class="snH"><b>${esc(c)} news today</b>${n&&n.mood?`<em class="${esc(n.mood)}">${esc(n.mood)}</em>`:""}<button data-ai="1" title="Search 𝕏 + news with AI">${CNEWS.busy[sy]?"Searching…":"𝕏 + AI"}</button></div>`+
+    (n&&n.sum?`<p class="snS">${esc(n.sum)}</p>`:"")+xs.map(p=>`<div class="snI x" data-u="${esc(p.url)}"><b>𝕏 ${esc(p.handle||"")}</b> ${esc(p.text)}<small>${esc(p.when||"")}</small></div>`).join("")+
+    [...ai.map(x=>({title:x.title,src:x.source,link:x.url,when:x.when})),...rss.map(x=>({title:x.title,src:x.src,link:x.link,when:ago(x.t)}))].slice(0,7).map(x=>`<div class="snI" data-u="${esc(x.link||"")}">${esc(x.title)}<small>${esc(x.src||"")}${x.when?" · "+esc(x.when):""}</small></div>`).join("")+
+    (!rss.length&&!ai.length&&!xs.length?`<div class="snE">No ${esc(c)} headlines in the last day yet. Tap “𝕏 + AI” to search 𝕏 and the web.</div>`:"")}
+{const ss=setSym;setSym=function(){const r=ss.apply(this,arguments);try{sideNews(1)}catch(e){}return r}}
 
 }
 </script>

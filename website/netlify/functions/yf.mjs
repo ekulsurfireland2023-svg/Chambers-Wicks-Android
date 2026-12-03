@@ -49,7 +49,7 @@ export default async (req) => {
   const u = new URL(req.url), path = u.pathname.replace(/^\/api\/yf\/?/, ""), qs = u.search;
   if (/^tv\/search/.test(path)) { // every market TradingView lists (crypto spot + perps on every exchange, shares, funds, indices, futures, FX)
     const q = u.searchParams.get("q") || "";
-    try { const r = await fx(`https://symbol-search.tradingview.com/symbol_search/v3/?text=${encodeURIComponent(q)}&hl=0&exchange=&lang=en&search_type=undefined&domain=production&sort_by_country=US`, { headers: { ...H, origin: "https://www.tradingview.com", referer: "https://www.tradingview.com/" } }, 7000);
+    try { const r = await fx(`https://symbol-search.tradingview.com/symbol_search/v3/?text=${encodeURIComponent(q)}&hl=0&exchange=${encodeURIComponent((u.searchParams.get("ex") || "").toUpperCase().replace(/[^A-Z0-9]/g, ""))}&lang=en&search_type=undefined&domain=production&sort_by_country=US`, { headers: { ...H, origin: "https://www.tradingview.com", referer: "https://www.tradingview.com/" } }, 7000);
       const j = await r.json(); const L = (Array.isArray(j) ? j : (j.symbols || [])).map(x => ({ s: String(x.symbol || "").replace(/<\/?em>/g, ""), d: String(x.description || "").replace(/<\/?em>/g, ""), t: x.type, e: x.source_id || x.exchange, ex: x.exchange, c: x.country, ts: x.typespecs || [], y: tvToYahoo(x) }));
       return out({ ok: true, r: L });
     } catch (e) { return out({ ok: false, r: [] }) }

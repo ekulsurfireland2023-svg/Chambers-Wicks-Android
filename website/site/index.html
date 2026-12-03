@@ -3515,7 +3515,7 @@ function askText(v,cb){openModal("Text",`<div style="padding:8px 16px"><input ty
   const i=$("txtIn");i.value=v||"";setTimeout(()=>i.focus(),30);const ok=()=>{const t=i.value.trim();closeModal();cb(t)};$("tOk").onclick=ok;$("tC").onclick=()=>{closeModal();cb(null)};i.onkeydown=e=>{if(e.key==="Enter")ok()}}
 
 /* symbol search */
-function symSearch(addMode,q0="",pickCb=null){openModal(addMode?"Add to watchlist":"Symbol search",`<div class="chips" id="smode" style="padding:6px 16px 0"><button data-m="crypto">Crypto</button><button data-m="perp">Futures &amp; perps</button><button data-m="stk">Stocks, indices &amp; ETFs</button></div><div style="padding:4px 16px 8px"><input type="search" id="sq" placeholder="Search coin or name, e.g. HYPE or Monero" autocomplete="off"></div>${src==="binance"?`<div id="sxc" class="chips"></div>`:""}<div id="sres"></div>`);let exF="All";const EXCHIPS=["All","Binance","Bybit","OKX","Coinbase","MEXC","KuCoin","Bitget","WEEX"];
+function symSearch(addMode,q0="",pickCb=null){openModal(addMode?"Add to watchlist":"Symbol search",`<div class="chips" id="smode" style="padding:6px 16px 0"><button data-m="crypto">Crypto</button><button data-m="perp">Futures &amp; perps</button><button data-m="stk">Stocks, indices &amp; ETFs</button></div><div style="padding:4px 16px 8px"><input type="search" id="sq" placeholder="Search coin or name, e.g. HYPE or Monero" autocomplete="off"></div>${src==="binance"?`<div id="sxc" class="chips"></div>`:""}<div id="sres"></div>`);let exF="All";const EXCHIPS=["All","Binance","Bybit","OKX","Coinbase","MEXC","KuCoin","Bitget","Gate","HTX","BingX","Kraken","Bitfinex","Crypto.com","Hyperliquid","WEEX","BloFin","Bitunix","Toobit","KCEX","Upbit","Bithumb","Bitstamp","Gemini","Bitvavo","WhiteBIT","Poloniex","BitMart","LBank","CoinEx","XT.COM","Phemex","Pionex","Deribit","BitMEX","Binance US","Coinbase Intl","Bitpanda","Kraken Futures","Woo X","Ascendex","ProBit","Bitrue","Toobit","BTSE"].filter((x,i,a)=>a.indexOf(x)===i);
   const q=$("sq");q.value=q0;q.dataset.mode=isStk(S.sym)&&!addMode?"stk":isPerp(S.sym)&&!addMode?"perp":"crypto";const modeUI=()=>{for(const b of $("smode").querySelectorAll("button"))b.classList.toggle("on",b.dataset.m===q.dataset.mode);q.placeholder=q.dataset.mode==="stk"?"Search stocks & ETFs, e.g. NVDA, SPY, Nasdaq":q.dataset.mode==="perp"?"Search futures, e.g. BTC, ETH, SOL":"Search coin or name, e.g. HYPE or Monero";if($("sxc"))$("sxc").style.display=q.dataset.mode!=="crypto"?"none":""};
   $("smode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;q.dataset.mode=b.dataset.m;modeUI();run();q.focus()};
   const run=()=>{modeUI();if(q.dataset.mode==="stk"){$("sres").innerHTML=stkRows(q.value);return}if(q.dataset.mode==="perp"){if(src!=="binance"&&src!=="cdc"){$("sres").innerHTML=`<div style="padding:16px;color:var(--mute)">Futures need live prices.</div>`;return}if(src==="cdc"){const u=q.value.trim().toUpperCase().replace(/USDT?(\.P)?$/,"")||"BTC";$("sres").innerHTML=`<button class="li" data-s="${esc(u)}.P"><span class="rk"></span><span style="display:flex;flex-direction:column;align-items:flex-start"><b>${esc(u)}USD-PERP</b><span style="color:var(--mute);font-size:12px">Crypto.com perpetual · full futures list on Netlify</span></span></button>`;return}$("sres").innerHTML=perpRows(q.value,true);const pc=$("pxc");if(pc)pc.onclick=e=>{const c=e.target.closest("[data-px]");if(c){PXF=c.dataset.px;run()}};return}const raw=q.value.trim(),s=raw.toUpperCase().replace(/[\/_-]?USDT?$/,""),sl=raw.toLowerCase();
@@ -6480,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 00:20 (search every exchange like TradingView · live indices/ETFs/metals · shining logo)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 00:30 (every crypto exchange in search)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7347,8 +7347,10 @@ spkListSheet=coinAlertsSheet;
 const CWSTK={};
 const TVEX={BINANCE:"Binance",BYBIT:"Bybit",OKX:"OKX",COINBASE:"Coinbase",MEXC:"MEXC",KUCOIN:"KuCoin",BITGET:"Bitget",WEEX:"WEEX",GATEIO:"Gate",GATE:"Gate",HTX:"HTX",HUOBI:"HTX",BINGX:"BingX",KRAKEN:"Kraken",BITFINEX:"Bitfinex",UPBIT:"Upbit",CRYPTOCOM:"Crypto.com",BITSTAMP:"Bitstamp",PHEMEX:"Phemex",DERIBIT:"Deribit",HYPERLIQUID:"Hyperliquid",BLOFIN:"BloFin",WHITEBIT:"WhiteBIT",POLONIEX:"Poloniex",BITMEX:"BitMEX"};
 const tvExN=e=>TVEX[String(e||"").toUpperCase().replace(/[^A-Z]/g,"")]||String(e||"").replace(/^./,c=>c.toUpperCase());
-function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");if(q.length<2)return;const K=q.toUpperCase();
-  const draw=D=>{const box=$("sres"),inp=$("sq");if(!box||!inp||String(inp.value||"").trim().toUpperCase().replace(/^\$/,"")!==K)return;box.querySelectorAll(".stkMix").forEach(x=>x.remove());if(!D)return;
+const TVCODE={"Gate":"GATE","Crypto.com":"CRYPTOCOM","XT.COM":"XTCOM","Binance US":"BINANCEUS","Coinbase Intl":"COINBASEINTX","Kraken Futures":"KRAKENFUTURES","Woo X":"WOONETWORK"};
+const exNow=()=>{const b=document.querySelector("#sxc button.on");return b?b.dataset.x:"All"};
+function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");const XF=exNow();if(q.length<2){if(XF!=="All"&&$("sres")&&!q){$("sres").innerHTML=`<div style="padding:18px 16px;color:var(--mute);font-size:13px">Type a coin to search ${esc(XF)} — e.g. BTC, SOL, HYPE</div>`}return}const K=q.toUpperCase(),CK=K+"|"+XF;
+  const draw=D=>{const box=$("sres"),inp=$("sq");if(!box||!inp||String(inp.value||"").trim().toUpperCase().replace(/^\$/,"")!==K||exNow()!==XF)return;if(XF!=="All")D=D.filter(x=>!x.y&&tvExN(x.e||x.ex).toLowerCase()===XF.toLowerCase().replace(/ .*$/,"")||tvExN(x.e||x.ex).toLowerCase()===XF.toLowerCase());box.querySelectorAll(".stkMix").forEach(x=>x.remove());if(!D)return;
     const crypt=(res||[]).some(x=>x===K),star=sy=>`<span style="width:28px;text-align:center;color:${S.wl.includes(sy)?"#f5a623":"var(--mute)"}" data-star="${esc(sy)}">★</span>`;
     const sec=(title,rows)=>{if(!rows.length)return null;const d=document.createElement("div");d.className="stkMix";d.innerHTML=`<div class="h" style="padding:10px 16px 4px;color:var(--mute);font-size:12px">${title}</div>`+rows.join("");return d};
     const tyN=x=>({stock:"Share",fund:"ETF",dr:"Share",index:"Index",futures:"Futures",forex:"FX",bond:"Bond",spot:"Spot",swap:"Perp"})[x.t]||x.t||"";
@@ -7357,21 +7359,23 @@ function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");if(q.length<2)
       if(x.y){if(seen.has(x.y))continue;seen.add(x.y);const sy="$"+x.y;mkt.push(`<button class="li" data-s="${esc(sy)}"><span class="rk">${esc((tyN(x)||"·")[0])}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x.s)}</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.d)}</span></span><span class="tag">${esc(tyN(x))}</span><span class="sub" style="font-weight:600;letter-spacing:.02em">${esc(String(x.ex||x.e||"").toUpperCase())}</span>${star(sy)}</button>`);continue}
       if(x.t!=="crypto"&&x.t!=="spot"&&x.t!=="swap"&&x.t!=="futures")continue;
       const perp=/\.P$/.test(x.s)||(x.ts||[]).includes("perpetual")||x.t==="swap",raw=x.s.replace(/\.P$/,""),m=raw.match(/^(.+?)(USDT|USDC|USD|PERP)$/);if(!m)continue;const b=m[1],qt=m[2]==="PERP"?"USDT":m[2],en=tvExN(x.e||x.ex);
-      let sy,via="";if(perp){const E=String(x.e||x.ex).toUpperCase();sy=/BYBIT/.test(E)?b+".P:BYBIT":/OKX/.test(E)?b+".P:OKX":/HYPERLIQUID/.test(E)?b+".P:HL":b+".P";if(!/BINANCE|BYBIT|OKX|HYPERLIQUID/.test(E))via="chart via Binance"}else{sy=b}
+      let sy,via="";if(perp){const E=String(x.e||x.ex).toUpperCase();sy=/BYBIT/.test(E)?b+".P:BYBIT":/OKX/.test(E)?b+".P:OKX":/HYPERLIQUID/.test(E)?b+".P:HL":b+".P";if(!/BINANCE|BYBIT|OKX|HYPERLIQUID/.test(E))via="chart via Binance"}else{sy=b;if(!TV_CHARTABLE.test(en))via="chart via best exchange"}
       const k=sy+"|"+en+"|"+perp;if(seen.has(k))continue;seen.add(k);
       cry.push(`<button class="li" data-s="${esc(sy)}" ${perp?"":`data-tve="${esc(en+"|"+(qt==="USD"?"USD":"USDT"))}"`}><span class="rk">${perp?"P":"S"}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x.s)}</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.d)}${via?" · "+via:""}</span></span><span class="tag">${perp?"perp":"spot"}</span><span class="sub" style="font-weight:600;letter-spacing:.02em">${esc(en.toUpperCase())}</span>${star(sy)}</button>`)}
     const a=box.querySelector(".anyRow");if(a&&(mkt.length||cry.length)&&!crypt)a.remove();
-    const s1=sec("Shares, ETFs, indices &amp; futures",mkt.slice(0,10)),s2=sec("Every exchange (spot &amp; perpetuals)",cry.slice(0,30));
+    const s1=sec("Shares, ETFs, indices &amp; futures",mkt.slice(0,10)),s2=sec(XF==="All"?"Every exchange (spot &amp; perpetuals)":esc(XF)+" — spot &amp; perpetuals",cry.slice(0,40));if(XF!=="All"&&!cry.length&&!mkt.length){const d=document.createElement("div");d.className="stkMix";d.innerHTML=`<div style="padding:14px 16px;color:var(--mute);font-size:13px">No ${esc(K)} markets found on ${esc(XF)}.</div>`;box.prepend(d)}
     const top=!crypt&&mkt.length&&mkt.some((_,i)=>D.find(x=>x.y)&&String(D.find(x=>x.y).s).toUpperCase()===K);
     if(s1){if(top||!(res||[]).length)box.prepend(s1);else box.appendChild(s1)}if(s2)box.appendChild(s2)};
-  if(CWSTK[K]){draw(CWSTK[K]);return}
-  clearTimeout(cwStkMix.t);cwStkMix.t=setTimeout(async()=>{let D=[];
-    try{const j=await getJSON(`/api/yf/tv/search?q=${encodeURIComponent(q)}`,9000);D=(j&&j.r)||[]}catch(e){}
+  if(CWSTK[CK]){draw(CWSTK[CK]);return}
+  clearTimeout(cwStkMix.t);cwStkMix.t=setTimeout(async()=>{let D=[];const code=XF==="All"?"":(TVCODE[XF]||XF.toUpperCase().replace(/[^A-Z]/g,""));
+    try{const j=await getJSON(`/api/yf/tv/search?q=${encodeURIComponent(q)}${code?"&ex="+code:""}`,9000);D=(j&&j.r)||[]}catch(e){}
+    if(code&&!D.length){try{const j=await getJSON(`/api/yf/tv/search?q=${encodeURIComponent(q)}`,9000);D=(j&&j.r)||[]}catch(e){}}
     if(!D.some(x=>x.y)){try{const j=await getJSON(`/api/yf/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=15&newsCount=0&listsCount=0`,9000);
       for(const x of (j.quotes||[]))if(x.symbol&&!/OPTION|CRYPTOCURRENCY/.test(x.quoteType||"")&&!/\d{6}[CP]\d/.test(x.symbol))D.push({s:x.symbol,d:x.longname||x.shortname||"",t:({ETF:"fund",EQUITY:"stock",INDEX:"index",FUTURE:"futures",CURRENCY:"forex"})[x.quoteType]||"stock",ex:x.exchDisp||x.exchange,y:x.symbol})}catch(e){}}
-    CWSTK[K]=D;draw(D)},280)}
+    CWSTK[CK]=D;draw(D)},280)}
 /* picking a coin on a particular exchange remembers that exchange */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sres [data-tve]");if(!b||e.target.closest("[data-star]"))return;const[e_,t]=b.dataset.tve.split("|");S.exPick=S.exPick||{};S.exPick[b.dataset.s]={e:e_,t};save()},true);
+const TV_CHARTABLE=/^(Binance|Bybit|OKX|Coinbase|MEXC|KuCoin|Bitget|WEEX)$/;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sres [data-tve]");if(!b||e.target.closest("[data-star]"))return;const[e_,t]=b.dataset.tve.split("|");if(!TV_CHARTABLE.test(e_))return;S.exPick=S.exPick||{};S.exPick[b.dataset.s]={e:e_,t};save()},true);
 
 /* fix old watchlist entries that were added as a "coin" by mistake (e.g. DXY, IGV, SPX typed into the coin search) → the real index / ETF / share */
 (function cwFixWl(){let done=false;const run=async()=>{if(done||!S||!Array.isArray(S.wl))return;done=true;

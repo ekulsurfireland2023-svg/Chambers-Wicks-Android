@@ -24,6 +24,9 @@ export default async (req) => {
       scores: b.scores && typeof b.scores === "object" ? Object.fromEntries(Object.entries(b.scores).slice(0, 60).map(([k, v]) => [String(k).slice(0, 30), Math.max(0, Math.min(99, +v || 0))])) : (old.scores || null),
       plans: Array.isArray(b.plans) ? b.plans.slice(0, 30).map(p => { const o = (old.plans || []).find(x => x.id === p.id) || {}; return { id: String(p.id).slice(0, 20), base: String(p.base || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), side: p.side === "short" ? "short" : "long", entry: +p.entry, stop: +p.stop, tp: +p.tp, state: o.state || p.state || "wait", openAt: o.openAt, result: o.result, pnl: o.pnl } }).filter(p => p.base && p.entry > 0 && p.stop > 0 && p.tp > 0) : (old.plans || []),
       scalpWl: Array.isArray(b.scalpWl) ? b.scalpWl.map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, "")).filter(Boolean).slice(0, 30) : (old.scalpWl || []),
+      acct: +b.acct > 0 ? +b.acct : (old.acct || 0), riskPct: +b.riskPct > 0 ? Math.min(10, +b.riskPct) : (old.riskPct || 1),
+      pf: Array.isArray(b.pf) ? b.pf.slice(0, 60).map(x => [String(x[0]).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), +x[1] || 0]).filter(x => x[0] && x[1] > 0) : (old.pf || []), pfDrop: +b.pfDrop > 0 ? +b.pfDrop : (old.pfDrop || 8),
+      card: old.card,
       quiet: b.quiet ? { on: !!b.quiet.on, from: +b.quiet.from || 23, to: +b.quiet.to || 7 } : (old.quiet || null),
       extras: b.extras && typeof b.extras === "object" ? b.extras : (old.extras || null), briefH: b.briefH != null ? +b.briefH : (old.briefH ?? 8), tz: b.tz || old.tz || "Europe/Dublin",
       held: old.held, planLog: old.planLog, x: old.x, spk: old.spk,
@@ -40,6 +43,8 @@ export default async (req) => {
     const key = url.searchParams.get("key"); if (!key) return json({ ok: false }, 400);
     const f = (await st.get("f:" + key, { type: "json" })) || []; if (f.length) await st.delete("f:" + key); return json({ ok: true, fired: f });
   }
+  if (p === "/score") { const key = url.searchParams.get("key"); if (!key) return json({ ok: false }, 400); const u = (await st.get("u:" + key, { type: "json" })) || {};
+    return json({ ok: true, card: (u.card || []).slice(-300), plans: u.plans || [], planLog: (u.planLog || []).slice(-100) }) }
   if (p === "/test" && req.method === "POST") {
     const b = await req.json().catch(() => ({})); const u = b.key ? await st.get("u:" + b.key, { type: "json" }) : null;
     if (!u || !(u.subs || []).length) return json({ ok: false, error: "No devices connected yet" });

@@ -2,7 +2,7 @@
 //  • price and candle-close alerts (every minute)
 //  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
-import { extrasRun, scalpRun, resetRun, inQuiet, localNow } from "../lib/extras.mjs";
+import { extrasRun, scalpRun, resetRun, inQuiet, localNow, batch3, resetRun3 } from "../lib/extras.mjs";
 import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs, spikeCheck, headlines, newsFor } from "../lib/cw.mjs";
 
 async function priceAlerts(st, u, now, get) {
@@ -81,7 +81,7 @@ async function spikeAlerts(st, u, now, get, minute) {
 }
 
 export default async () => {
-  HL = null; resetRun();
+  HL = null; resetRun(); resetRun3();
   const st = getStore("cw-alerts"), now = Date.now() / 1000, minute = Math.floor(now / 60), t0 = Date.now();
   const idx = (await st.get("users", { type: "json" })) || [], cache = new Map();
   const get = (sym, iv, lim) => { const k = sym + iv + lim; if (!cache.has(k)) cache.set(k, klines(sym, iv, lim)); return cache.get(k) };
@@ -101,6 +101,8 @@ export default async () => {
       try { if (await spikeAlerts(st, u, now, get, minute)) changed = true } catch (e) { }
       try { if (await extrasRun(st, u, now, get, minute)) changed = true } catch (e) { }
       try { if (await scalpRun(st, u, now, get, minute)) changed = true } catch (e) { }
+      try { const X = u.extras || {}, on = k => X[k] !== false, allp = async (st_, u_, msg) => { for (const sb of u_.subs || []) { const s = await push(st_, sb, msg); if (s === 404 || s === 410) sb.dead = 1 } };
+        if ((u.subs || []).length && await batch3(st, u, now, get, minute, localNow(u.tz), allp, on)) changed = true } catch (e) { }
       if (Q.held.length !== (u.held || []).length) { u.held = Q.held.slice(-60); changed = true }
       if (Q.log.length) { u.x = u.x || {}; u.x.sigWeek = (u.x.sigWeek || 0) + Q.log.filter(t => /^cbd/.test(t)).length; changed = true }
       globalThis.__cwQ = null;

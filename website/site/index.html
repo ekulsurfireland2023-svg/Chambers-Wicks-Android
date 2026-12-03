@@ -1818,6 +1818,10 @@ body.cbdDocked #cbdStrip{display:none!important}
 #cbdTab .ctL,#cbdTab .ctC{display:none!important}
 #cbdTab .ctS{font-size:12.5px!important}#cbdTab .ctD{width:14px!important;margin:3px 0!important}
 #cbdTab .ctN{font-size:10.5px!important}#cbdTab .ctA{font-size:8.5px!important;line-height:1.25!important}
+#cbdTab{width:22px!important;height:64px!important;padding:0!important;justify-content:center!important;gap:6px!important;border-radius:0 10px 10px 0!important;background:rgba(14,14,18,.88)!important;border:1px solid rgba(212,175,55,.5)!important;border-left:0!important;animation:none!important;box-shadow:0 2px 10px rgba(0,0,0,.4)!important;touch-action:none}
+#cbdTab::before{display:none!important}
+#cbdTab .ctS,#cbdTab .ctN{width:100%;text-align:center;font:800 10.5px/1 -apple-system,Roboto,Segoe UI,sans-serif!important;letter-spacing:-.02em;text-shadow:none!important}
+#cbdTab .ctN{font-size:9.5px!important;color:#e8c25a}#cbdTab .ctN.g{color:#2cf5bb}#cbdTab .ctN.r{color:#ff5470}
 </style>
 </head>
 <body>
@@ -3584,7 +3588,7 @@ const AREA_SEL=new Set(["fvp","vprof","anchvp"]);
 box.addEventListener("pointerdown",e=>{const p=loc(e),touch=e.pointerType!=="mouse";if(touch!==lastTouch){lastTouch=touch;hint()}
   if(e.target.closest("#legend button,#plegs button,#selbar,.lr,#finBtn"))return;
   if(!main||!inPane(p)||e.button>0)return;
-  if(e.target&&e.target.closest&&e.target.closest("#aiPanel,#hubP,#tcP,#chartFab,#calFlash,#aiCardEl,#modal,#favbar,#selbar,#pcChip,#cbdStrip,#favTab"))return;
+  if(e.target&&e.target.closest&&e.target.closest("#aiPanel,#hubP,#tcP,#chartFab,#calFlash,#aiCardEl,#modal,#favbar,#selbar,#pcChip,#cbdStrip,#favTab,#cbdTab,#btcMini"))return;
   if(g&&g.touch&&touch){g.multi=true;return}
   const st={start:p,last:p,moved:false,touch,id:e.pointerId};
   if(tool==="smart"){const hs=sel&&(handleAt(p,touch?18:9)||((hitAt(p,touch?12:6)||{}).id===sel));if(!hs){if(PEN.on&&touch){penCancel();return}penStart(e,p,touch);if(PEN.drawing){e.stopPropagation();e.preventDefault()}return}}
@@ -6702,7 +6706,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (slimmer tucked-signals tab)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (signals tab: toolbar-size, tap opens, drag up/down)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8060,14 +8064,19 @@ setInterval(()=>{if(!document.hidden)btcPre()},4000);
 /* signals tucked into the left edge: a glowing tab with the score + signal count; tap to slide them back out */
 function cbdDockUI(){const box=$("chartBox");if(!box)return;let t=$("cbdTab");const on=!!S.cbdDock&&!BCL.contains("mh");document.body.classList.toggle("cbdDocked",on);
   if(!on){if(t)t.style.display="none";return}
-  if(!t){t=document.createElement("button");t.id="cbdTab";box.appendChild(t);t.addEventListener("pointerdown",e=>e.stopPropagation(),true);
-    t.onclick=e=>{e.stopPropagation();S.cbdDock=false;S.cbdXY=[.03,S.cbdDockY||.3];save();cbdDockUI();try{cbdPos()}catch(_){}const st=$("cbdStrip");if(st)try{st.animate([{transform:"translateX(-60px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.9,.2,1)"})}catch(_){}}}
+  if(!t){t=document.createElement("button");t.id="cbdTab";box.appendChild(t);t.__open=()=>{S.cbdDock=false;S.cbdXY=[.03,S.cbdDockY||.3];save();cbdDockUI();try{cbdPos()}catch(_){}const st=$("cbdStrip");if(st)try{st.animate([{transform:"translateX(-60px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.9,.2,1)"})}catch(_){}}}
   const st=$("cbdStrip");let sc="",scC="",n=0,bu=0,be=0,star=0;if(st){const b=st.querySelector("button.sc b");if(b){sc=b.textContent.trim();scC=(st.querySelector("button.sc")||{}).className||""}
     const P=[...st.querySelectorAll(":scope > button:not(.sc):not(#cbdMore)")];n=P.length;bu=P.filter(x=>x.classList.contains("bull")).length;be=P.filter(x=>x.classList.contains("bear")).length;star=P.filter(x=>/★/.test(x.textContent)).length}
   const scn=+sc,col=scn>=70?"g":scn>=50?"y":scn?"r":"";
-  const h=`<span class="ctS ${col}">${sc||"–"}</span><span class="ctL">score</span><span class="ctD"></span><span class="ctN">${star?"★":""}${n}</span><span class="ctL">signal${n===1?"":"s"}</span>${bu?`<span class="ctA g">▲${bu}</span>`:""}${be?`<span class="ctA r">▼${be}</span>`:""}<span class="ctC">›</span>`;
+  const h=`<span class="ctS ${col}">${sc||"–"}</span><span class="ctN ${be>bu?"r":bu>be?"g":""}">${star?"★":""}${n}</span>`;
   if(t._h!==h){t._h=h;t.innerHTML=h}t.style.display="flex";t.style.top=((S.cbdDockY||.3)*100)+"%"}
 setInterval(()=>{try{cbdDockUI()}catch(e){}},1000);setTimeout(cbdDockUI,1200);
+
+window.addEventListener("pointerdown",e=>{const t=e.target&&e.target.closest&&e.target.closest("#cbdTab");if(!t)return;e.stopPropagation();e.preventDefault();const box=$("chartBox").getBoundingClientRect(),st={y:e.clientY,drag:false};
+  const mv=ev=>{if(!st.drag&&Math.abs(ev.clientY-st.y)>6)st.drag=true;if(st.drag){ev.preventDefault();const y=Math.max(.08,Math.min(.9,(ev.clientY-box.top)/box.height));S.cbdDockY=y;t.style.top=(y*100)+"%"}};
+  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(st.drag){save()}else{try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}t.__open&&t.__open()}
+    const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),400)};
+  addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},true);
 
 }
 </script>

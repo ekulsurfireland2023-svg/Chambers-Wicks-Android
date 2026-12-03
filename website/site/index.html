@@ -1684,6 +1684,14 @@ input,select,textarea{font-family:inherit}
 #hmNews .hnS{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}#hmNews .hnS a{font-size:11.5px;color:#8fb3ff;background:rgba(41,98,255,.12);padding:3px 8px;border-radius:8px;text-decoration:none}
 #hmNews h3{position:relative}#hmNews .hnRf{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.15);color:#ccc;border-radius:8px;width:28px;height:26px}
 @media(max-width:699px){#hmCard .hmAi{display:none}}
+#mhTabs .wlDd{font-size:.75em;opacity:.7;margin-left:2px}.wlsR{cursor:pointer}.wlsR.on{outline:1px solid rgba(212,175,55,.6);border-radius:12px}
+.wlsB{margin-left:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#ddd;border-radius:8px;padding:5px 9px;font:600 12px -apple-system,Roboto,sans-serif}.wlsB.del{color:#ff5470;border-color:rgba(255,84,112,.4)}
+#qrCard .qrL{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:699px){#qrCard .qrL{grid-template-columns:1fr}}
+#qrCard .qrR{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px;color:#e9e9ee;cursor:pointer}
+#qrCard .qrR img,#qrCard .qrI{width:26px;height:26px;border-radius:50%;flex:none}#qrCard .qrI{display:flex;align-items:center;justify-content:center;background:#2a2f3f;font-style:normal;font-weight:800}
+#qrCard .qn{flex:1;min-width:0;display:flex;flex-direction:column}#qrCard .qn b{font-size:14px}#qrCard .qn small{font-size:11.5px;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qrCard .qs{font:700 10.5px -apple-system,Roboto,sans-serif;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.06);color:#c9ccd3;white-space:nowrap}#qrCard .qs.l{background:rgba(44,245,187,.15);color:#2cf5bb}#qrCard .qs.p{background:rgba(232,194,90,.15);color:#e8c25a}
+#qrCard em{font-style:normal;font-weight:800;font-size:13px;min-width:58px;text-align:right}#qrCard em.u{color:#2cf5bb}#qrCard em.d{color:#ff5470}
 </style>
 </head>
 <body>
@@ -6568,7 +6576,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (panel arrows no longer open the profile edit bar)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Quantum-resistant watchlist + Pulse card)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7832,6 +7840,36 @@ setInterval(()=>{try{if($("hmBox")&&!document.hidden)hmLive()}catch(e){}},30000)
 
 /* collapsed (swiped-away) panels: don't paint their dots / colour strips */
 {const pi0=paintInds;paintInds=function(tops){try{if(S.pcar&&Array.isArray(tops))tops=tops.map((t,i)=>i>0&&t&&t[1]<8?[-99999,0]:t)}catch(e){}return pi0.call(this,tops)}}
+
+/* ===== several watchlists (tap "Watchlist" again to switch / rename / add) — starts with a Quantum-resistant list ===== */
+function wlSetsInit(){if(!Array.isArray(S.wlSets)||!S.wlSets.length){S.wlSets=[{n:"Watchlist",l:(S.wl||[]).slice()},{n:"Quantum coins",l:["ALGO","NEAR","SOL","XRP","IOTA","HBAR","APT","SUI","TRX","ZEC","ADA","ETH"]}];S.wlCur=0;save()}if(!(S.wlCur>=0&&S.wlCur<S.wlSets.length))S.wlCur=0}
+function wlSwitch(i){wlSetsInit();if(i===S.wlCur)return;S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlCur=i;S.wl=S.wlSets[i].l.slice();save();try{window.mhRender&&window.mhRender()}catch(e){}wlTabName();try{CWS&&cwScanSyms&&0}catch(e){}}
+function wlTabName(){wlSetsInit();const b=document.querySelector('#mhTabs [data-v="wl"]');if(!b)return;const n=S.wlSets[S.wlCur].n;b.innerHTML=`${esc(n.length>12?n.slice(0,11)+"…":n)} <span class="wlDd">▾</span>`;const t=$("mhTitle");if(t&&!$("mhome").classList.contains("pfOn"))t.textContent=n}
+function wlSheet(){wlSetsInit();S.wlSets[S.wlCur].l=(S.wl||[]).slice();
+  const h=`<div class="cwL2">${S.wlSets.map((x,i)=>`<div class="cwR2 wlsR${i===S.wlCur?" on":""}" data-go="s:${i}"><span class="tx"><b>${esc(x.n)}</b><small>${x.l.length} coins</small></span><button class="wlsB" data-go="r:${i}">Rename</button>${S.wlSets.length>1?`<button class="wlsB del" data-go="d:${i}">Delete</button>`:""}</div>`).join("")}</div><div class="cwL2"><div class="cwR2" data-go="n:0"><span class="tx"><b>+ New list</b><small>Start an empty watchlist</small></span></div></div>`;
+  cwSheet("Your watchlists",h,go=>{const[k,v]=go.split(":"),i=+v;
+    if(k==="s"){closeSheet0();wlSwitch(i)}
+    else if(k==="r"){askText(S.wlSets[i].n,t=>{if(t&&t.trim()){S.wlSets[i].n=t.trim().slice(0,40);save();wlTabName();wlSheet()}})}
+    else if(k==="d"){if(!confirmLite("Delete the list “"+S.wlSets[i].n+"”?"))return;const cur=S.wlCur;S.wlSets.splice(i,1);S.wlCur=i===cur?0:(i<cur?cur-1:cur);S.wl=S.wlSets[S.wlCur].l.slice();save();try{window.mhRender&&window.mhRender()}catch(e){}wlTabName();wlSheet()}
+    else if(k==="n"){askText("My list",t=>{if(t&&t.trim()){S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlSets.push({n:t.trim().slice(0,40),l:[]});save();closeSheet0();wlSwitch(S.wlSets.length-1);toast("New list made — search a coin and add it")}})}})}
+function closeSheet0(){try{const s=$("cwSheet");s&&s.classList.remove("on")}catch(e){}}
+function confirmLite(m){try{return window.confirm(m)}catch(e){return true}}
+/* keep the active list saved whenever coins are added / removed */
+setInterval(()=>{try{wlSetsInit();const a=JSON.stringify(S.wl||[]),c=S.wlSets[S.wlCur];if(c&&JSON.stringify(c.l)!==a){c.l=JSON.parse(a);save()}}catch(e){}},2000);
+(function wlsBoot(){const tb=$("mhTabs");if(!tb){setTimeout(wlsBoot,900);return}wlSetsInit();wlTabName();
+  tb.addEventListener("click",e=>{const b=e.target.closest('[data-v="wl"]');if(!b)return;if(b.classList.contains("on")&&!$("mhome").classList.contains("pfOn")){e.stopPropagation();e.preventDefault();wlSheet()}else setTimeout(wlTabName,50)},true)})();
+
+/* Market Pulse: Quantum-resistant coins card (under "Why they moved") */
+const QR_INFO={ALGO:["Live","Falcon post-quantum signatures on mainnet since 2022; full PQ accounts by end 2027"],NEAR:["Building","Adding ML-DSA (FIPS-204) keys; aiming to be fully quantum-resistant by mid-2027"],SOL:["Partly live","Optional Winternitz quantum vault live; Falcon chosen for migration"],
+ XRP:["Building","Ripple roadmap: PQ signatures on Devnet 2026, full switch by 2028"],IOTA:["Building","Moving to NIST post-quantum signatures (hybrid)"],HBAR:["Building","Named among the more prepared networks"],APT:["Building","Rated better prepared by Coinbase's quantum board"],
+ SUI:["Building","Published quantum-security roadmap without a hard fork"],TRX:["Testnet","NIST PQ signatures on Nile testnet, mainnet planned"],ZEC:["Building","Quantum-recoverable wallets first, full PQ later"],ADA:["Research","Research-first post-quantum roadmap"],ETH:["Plan","Opt-in hash/lattice signatures via account abstraction"]};
+function qrCard(wr){const o=$("qrCard");if(o)o.remove();const anchor=$("hmNews")||$("hmCard");if(!anchor)return;const c=document.createElement("div");c.className="puC full";c.id="qrCard";
+  const lv=HM.lv||{},coin=k=>(HM.m||[]).find(x=>String(x.symbol).toUpperCase()===k);
+  c.innerHTML=`<h3>Quantum-resistant coins<i></i><em>Already using or adding post-quantum cryptography · tap to chart</em></h3><div class="qrL">${Object.keys(QR_INFO).map(k=>{const m=coin(k),ch=lv[k]!=null?lv[k]:m?+m.price_change_percentage_24h:null,[st,tx]=QR_INFO[k];
+    return`<button class="qrR" data-qr="${k}">${m&&m.image?`<img src="${esc(String(m.image).replace("/large/","/small/"))}" alt="">`:`<i class="qrI">${k[0]}</i>`}<span class="qn"><b>${k}</b><small>${esc(tx)}</small></span><span class="qs ${st==="Live"?"l":st==="Partly live"?"p":""}">${esc(st)}</span><em class="${ch==null?"":ch>=0?"u":"d"}">${ch==null?"–":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</em></button>`}).join("")}</div>`;
+  anchor.parentNode.insertBefore(c,anchor.nextSibling);c.addEventListener("click",e=>{const b=e.target.closest("[data-qr]");if(!b)return;e.stopPropagation();try{setSym(b.dataset.qr)}catch(_){}try{const pp=$("puP");pp&&pp.classList.remove("on");const cx=document.querySelector("#puP .puX,#puClose");cx&&cx.click()}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()})}
+{const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const wr=$("puBody")&&$("puBody").querySelector(".wrap");if(wr)qrCard(wr)}catch(e){}return r}}
+{const hn=hmNewsCard;hmNewsCard=function(){const r=hn.apply(this,arguments);try{if($("qrCard"))qrCard()}catch(e){}return r}}
 
 }
 </script>

@@ -3711,7 +3711,7 @@ const LCSH=[["soft","Soft white","#f4f5f8","#eceef2"],["paper","Paper","#ecebe6"
 function LCSHc(){return LCSH.find(x=>x[0]===S.lcShade)||LCSH[0]}
 function LCBG(){const z=LCSHc();return`linear-gradient(180deg,${z[2]} 0%,${z[3]} 100%)`}
 function ltc(c){if(!LCH()||S.ltc===0||!c)return c;const v=pcParse(c);if(!v)return c;return v[1]>=v[0]?"#089981":"#e5283f"}
-function theme(){document.documentElement.dataset.ui=S.theme;const a=AP(),dk=S.theme==="dark";const b=(a.bright||0)/100;const ol=!!S.oled&&dk;document.body.classList.toggle("oled",ol);const gd=!!S.gold&&!S.aurora&&dk,au=!!S.aurora&&dk;document.body.classList.toggle("light",false);const lc=LCH();document.body.classList.toggle("lchart",lc);document.body.classList.toggle("gold",gd);document.body.classList.toggle("aurora",au);
+function theme(){document.documentElement.dataset.ui=S.theme;const a=AP(),dk=S.theme==="dark";try{if(dk){const L=h=>{const[r,g,b_]=hexRgb(h||"#000");return(.299*r+.587*g+.114*b_)/255};if(L(a.bg)>.3||L(a.grad?a.bg2:a.bg)>.3){a.bg=AP_DEF.dark.bg;a.bg2=AP_DEF.dark.bg2;a.grad=0}if((a.bright||0)>12)a.bright=0}}catch(e){}const b=(a.bright||0)/100;const ol=!!S.oled&&dk;document.body.classList.toggle("oled",ol);const gd=!!S.gold&&!S.aurora&&dk,au=!!S.aurora&&dk;document.body.classList.toggle("light",false);const lc=LCH();document.body.classList.toggle("lchart",lc);document.body.classList.toggle("gold",gd);document.body.classList.toggle("aurora",au);
   const c1=shade(a.bg,b),c2=shade(a.grad?a.bg2:a.bg,b);$("chartBox").style.background=lc?LCBG():au?"radial-gradient(90% 70% at 85% -10%,rgba(124,92,255,.16) 0%,rgba(124,92,255,0) 60%),radial-gradient(80% 60% at 0% 110%,rgba(45,212,191,.10) 0%,rgba(45,212,191,0) 60%),#050812":gd?"radial-gradient(120% 90% at 70% 0%,#17130a 0%,#0b0a08 45%,#050506 100%)":ol?"#000":a.grad?`linear-gradient(${c1},${c2})`:c1;
   document.documentElement.style.setProperty("--up",ltc(S.up));document.documentElement.style.setProperty("--dn",ltc(S.dn));
   chart.applyOptions({layout:{attributionLogo:false,background:{type:LC.ColorType.Solid,color:"rgba(0,0,0,0)"},textColor:lc?"#14181f":a.text,fontSize:axFs(),fontFamily:"'SF Pro Display',Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',Ubuntu,'Helvetica Neue',sans-serif",panes:{separatorColor:a.line,separatorHoverColor:a.line+"80"}},
@@ -6480,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 01:25 (dark chart fix v2)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 01:30 (dark chart fix v3)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

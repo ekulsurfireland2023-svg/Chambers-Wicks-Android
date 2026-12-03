@@ -1635,6 +1635,9 @@ body.mh #mnav,#mnav{height:calc(58px + env(safe-area-inset-bottom,0px))!importan
 
 .autoLvB{font:800 10.5px/1 -apple-system,Inter,Roboto,sans-serif!important;letter-spacing:.06em;padding:0 9px!important;min-width:0!important;border-radius:8px!important;color:#8b93a7!important}
 .autoLvB.on{color:#0b0d13!important;background:linear-gradient(135deg,#f5d77a,#d4af37)!important}
+
+#alPill{width:28px;height:28px;border-radius:50%;border:1px solid rgba(212,175,55,.45);background:rgba(14,16,23,.85);color:#8b93a7;font:800 10px/1 -apple-system,Inter,Roboto,sans-serif;letter-spacing:.02em;display:grid;place-items:center;padding:0;cursor:pointer;backdrop-filter:blur(8px)}
+#alPill.on{color:#0b0d13;background:linear-gradient(135deg,#f5d77a,#d4af37);border-color:#f5d77a;box-shadow:0 0 10px rgba(212,175,55,.45)}
 </style>
 </head>
 <body>
@@ -3072,7 +3075,7 @@ function drawTool(d,P,c){const[a,b]=P;const tf_=tf().s;
    const lines=[`${dp>=0?"+":""}${fp(dp)} (${dp>=0?"+":""}${(dp/d.pts[0].p*100).toFixed(2)}%)`,`${nb} bars, ${dur(Math.abs(d.pts[1].t-d.pts[0].t))}`,`${ang.toFixed(1)}°`];
    const x=b.x+10,y=b.y;const cx=C2();cx.font="12px -apple-system,Segoe UI,sans-serif";const w=Math.max(...lines.map(t=>cx.measureText(t).width))+16;RECT_(x,y-30,x+w,y+30,rgba(c,.85));lines.forEach((t,i)=>TXT_(t,x+8,y-18+i*18,"#fff"));break}
  case"angle":{L_(a,b);L_(a,{x:a.x+70,y:a.y},[3,3]);const ang=Math.atan2(a.y-b.y,b.x-a.x);const cx=C2();cx.beginPath();cx.arc(a.x,a.y,40,-ang,0,ang<0?false:true);cx.stroke();TXT_(`${(ang*180/Math.PI).toFixed(1)}°`,a.x+48,a.y-(ang>0?12:-12),c);break}
- case"hline":L_({x:0,y:a.y},{x:PW,y:a.y});break;
+ case"hline":L_({x:0,y:a.y},{x:PW,y:a.y});if(d.txt&&(d.auto||d.ewAuto||d.alSetup)){try{lvLabel(C2(),d.txt+" "+fp(d.pts[0].p),Math.max(6,PW-(d.txt.length*6.4+70)),a.y,c)}catch(_){}}break;
  case"hray":L_(a,{x:PW,y:a.y});break;
  case"vline":L_({x:a.x,y:0},{x:a.x,y:PH});break;
  case"cross":L_({x:0,y:a.y},{x:PW,y:a.y});L_({x:a.x,y:0},{x:a.x,y:PH});break;
@@ -6500,7 +6503,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 09:35 (hold an alert on the chart → remove menu)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 09:45 (AL button · auto levels named on chart)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7541,7 +7544,7 @@ function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
    <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>`,()=>{});
-  $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();document.querySelectorAll(".autoLvB").forEach(x=>x.classList.toggle("on",S.autoLv!==false))})}
+  $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();alBtnUI()})}
 setInterval(()=>{try{if(S.autoLv!==false&&!document.hidden)autoDraw()}catch(e){}},2500);
 /* trade check context for the AI: funding + score + higher-timeframe trend */
 {const oc2=aiCtx;aiCtx=function(){const c=oc2.apply(this,arguments);if(c){try{const d=CWS.d[S.sym]||CWS.d[cwScanSyms().find(x=>ex(x)===ex(S.sym))];if(d)c.coin_score={score:d.s,why:d.why,parts:d.parts};c.account_for_sizing=S.acct>0?{account_usd:+S.acct,risk_pct:+S.riskPct||1}:null}catch(_){}}return c}}
@@ -7575,6 +7578,14 @@ setTimeout(jrAuto,20000);setInterval(jrAuto,5*60000);
   box.addEventListener("touchmove",e=>{if(T){const t=e.touches[0];if(Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(T);T=null}}},{capture:true,passive:true});
   box.addEventListener("touchend",()=>{clearTimeout(T);T=null},{capture:true,passive:true});
   box.addEventListener("contextmenu",e=>{if(box.__holdMenu&&Date.now()-box.__holdMenu<1500){e.preventDefault();e.stopImmediatePropagation()}},true)})();
+
+/* "AL" button beside the AI button: tap = auto levels on/off, hold = choose which parts */
+(function alBtn(){const f=$("chartFab");if(!f){setTimeout(alBtn,1500);return}let b=$("alPill");if(!b){b=document.createElement("button");b.id="alPill";b.type="button";b.textContent="AL";b.title="Auto levels (tap on/off · hold for options)";f.insertBefore(b,f.firstChild);
+    let T=0,held=false;b.addEventListener("pointerdown",()=>{held=false;clearTimeout(T);T=setTimeout(()=>{held=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}autoSheet()},550)});
+    b.addEventListener("pointerup",()=>clearTimeout(T));b.addEventListener("pointerleave",()=>clearTimeout(T));b.addEventListener("contextmenu",e=>{e.preventDefault();autoSheet()});
+    b.addEventListener("click",e=>{e.stopPropagation();if(held)return;S.autoLv=S.autoLv===false;save();if(S.autoLv===false){autoClear();toast("Auto levels off")}else{AUTOK="";autoDraw();toast("Auto levels on — hold AL to choose which ones")}alBtnUI()})}
+  alBtnUI();setTimeout(alBtn,3000)})();
+function alBtnUI(){const b=$("alPill");if(b)b.classList.toggle("on",S.autoLv!==false);document.querySelectorAll(".autoLvB").forEach(x=>x.classList.toggle("on",S.autoLv!==false))}
 
 }
 </script>

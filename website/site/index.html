@@ -1666,6 +1666,10 @@ input,select,textarea{font-family:inherit}
 #modal.cwPro table{border-collapse:collapse;width:100%}#modal.cwPro td,#modal.cwPro th{border-bottom:1px solid rgba(255,255,255,.06)!important;padding:8px 6px!important}
 .cwR2,.cwR,#mnav>button,.sgR,.li{transition:background .12s,transform .08s}.cwR2:active,.cwR:active,.sgR:active,.li:active{transform:scale(.985)}
 #mnav>button:active{transform:scale(.94)}
+#pcChip{position:absolute;left:8px;top:60%;z-index:6;display:none;align-items:center;gap:2px;height:28px;padding:0 4px;border-radius:14px;background:rgba(14,14,18,.86);border:1px solid rgba(212,175,55,.45);color:#e8c25a;font:700 12px/1 -apple-system,Segoe UI,Roboto,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto;touch-action:manipulation}
+#pcChip button{background:none;border:0;color:inherit;font:inherit;font-size:16px;height:26px;min-width:26px;padding:0 6px;display:flex;align-items:center;gap:5px;cursor:pointer}
+#pcChip button span{font-size:12px}#pcChip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+#pcChip .nm{color:#e9e9ee;padding:0 4px;white-space:nowrap}#pcChip .nm small{color:#8a8f98;font-weight:600;margin-left:3px}
 </style>
 </head>
 <body>
@@ -6537,7 +6541,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 14:40 (pen drawings stay on indicator panels)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:05 (swipe panels: one indicator at a time)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7708,6 +7712,28 @@ async function autoVW(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||usingDe
   saveD();syncLines&&syncLines();RD++}
 {const ad0=autoDraw;autoDraw=function(){const k=AUTOK,r=ad0.apply(this,arguments);if(AUTOK!==k)autoVW().catch(()=>{});return r}}
 setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoVW().catch(()=>{})}catch(e){}},300000);
+
+/* panel swipe: show ONE indicator panel at a time under the chart, swipe up/down on it (or tap ‹ ›) to flip to the next — switch on/off with the chip */
+function pcName(i){const b=built.find(x=>x.pane===i);if(!b)return "Panel "+i;return (b.c&&(b.c.sh||b.c.name))||String(b.x.k||"").toUpperCase()}
+function paneCar(){let P;try{P=chart.panes()}catch(e){return}const n=P.length-1,chip=pcChip();
+  if(n<2||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}return}
+  chip.style.display="flex";const on=!!S.pcar;document.querySelectorAll(".plg").forEach(el=>el.style.visibility=on&&+el.dataset.p!==(((S.pcarI||0)%n+n)%n+1)?"hidden":"");if(!on){if(window.__pcW){window.__pcW=0;try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1;for(let i=1;i<P.length;i++)P[i].setStretchFactor&&P[i].setStretchFactor(mf*.2)}catch(e){}}chip.innerHTML=`<button data-pc="on" title="Swipe panels">${ico("M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4")}<span>Swipe panels</span></button>`;
+    for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}pcPos();return}
+  window.__pcW=1;const a=((S.pcarI||0)%n+n)%n+1,hh=box.clientHeight,H=Math.max(120,Math.min(220,hh*.3));
+  const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1,ph=Math.max(1,hh-H);for(let i=1;i<P.length;i++)try{if(P[i].setStretchFactor)P[i].setStretchFactor(i===a?mf*H/ph:mf*.0001);else P[i].setHeight(i===a?H:0)}catch(e){}
+  for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:b.pane===a})}catch(e){}
+  chip.innerHTML=`<button data-pc="-1">‹</button><span class="nm">${esc(pcName(a))} <small>${a}/${n}</small></span><button data-pc="1">›</button><button data-pc="off" title="Show all panels stacked">${ico("M4 5h16M4 12h16M4 19h16")}</button>`;
+  setTimeout(pcPos,60);RD++}
+function pcChip(){let c=$("pcChip");if(c)return c;c=document.createElement("div");c.id="pcChip";$("chartBox").appendChild(c);
+  c.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;e.stopPropagation();const v=b.dataset.pc;
+    if(v==="on"){S.pcar=true;toast("Swipe panels on — swipe up or down on the panel to flip")}else if(v==="off"){S.pcar=false}
+    else S.pcarI=(S.pcarI||0)+(+v);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);return c}
+function pcPos(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const a=S.pcar?((S.pcarI||0)%(T.length-1)+(T.length-1))%(T.length-1)+1:1;const t=T[a];if(t){c.style.top=Math.round(t[0]+24)+"px"}}catch(e){}}
+{const bi=buildInds;buildInds=function(){const r=bi.apply(this,arguments);try{paneCar()}catch(e){}return r}}
+window.cwPC=o=>{if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
+/* swipe up/down on the active panel flips to the next one */
+{let sw=null;box.addEventListener("touchstart",e=>{if(!S.pcar||e.touches.length!==1||PEN.drawing)return;const r=box.getBoundingClientRect(),y=e.touches[0].clientY-r.top;let T;try{T=paneTops()}catch(_){return}if(T.length<3)return;const k=paneAt(y);if(k>0)sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};else sw=null},{passive:true,capture:true});
+ box.addEventListener("touchend",e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,q=sw;sw=null;if(PEN.drawing||Date.now()-q.t>700)return;if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.5){S.pcarI=(S.pcarI||0)+(dy<0?1:-1);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true,capture:true})}
 
 }
 </script>

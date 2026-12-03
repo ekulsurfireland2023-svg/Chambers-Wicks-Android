@@ -1768,6 +1768,11 @@ input,select,textarea{font-family:inherit}
 #mhome.qTheme::after{background:radial-gradient(closest-side,rgba(37,99,235,.34),transparent),radial-gradient(closest-side,rgba(56,189,248,.24),transparent),radial-gradient(closest-side,rgba(99,102,241,.28),transparent),radial-gradient(closest-side,rgba(168,85,247,.14),transparent)!important;
  background-size:120% 60%,110% 55%,120% 60%,90% 45%!important;background-repeat:no-repeat!important;animation:qMove 16s ease-in-out infinite,qBreathe 5s ease-in-out infinite!important}
 #mhome.qTheme #mhList{background:linear-gradient(180deg,rgba(15,23,60,.55),rgba(8,12,35,.55))!important}
+
+@keyframes qAtom{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+#mhome #mhTabs .qT .qAt{width:30px!important;height:30px!important;flex:none;transform-origin:50% 50%;transform-box:fill-box;animation:qAtom 4s linear infinite!important;filter:drop-shadow(0 0 5px rgba(124,108,255,.9)) drop-shadow(0 0 10px rgba(79,209,255,.5))!important;margin:-6px 0}
+#mhome #mhTabs .qT .qAt ellipse{stroke-width:1.6}
+#mhome #mhTabs .qT{gap:8px!important}
 </style>
 </head>
 <body>
@@ -6652,7 +6657,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (quantum moving blue hue)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (bigger spinning atom)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

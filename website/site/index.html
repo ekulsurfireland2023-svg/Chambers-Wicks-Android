@@ -6503,7 +6503,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 09:45 (AL button · auto levels named on chart)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 09:50 (auto levels show on Clean too)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7478,7 +7478,7 @@ window.cwEW=ewAnalyze;window.cwEWDraw=ewDraw;
 function ewDraw(silent){const e=ewAnalyze(),b=e._best;if(!b){if(!silent)toast("No clean Elliott count on this timeframe — try a higher one");return}
   snap&&snap();draws[S.sym]=dl().filter(x=>!x.ewAuto);const k=b.type==="impulse"?"ew5":"ew3";
   dl().push({id:uid(),k,pts:b.waves.map(w=>({t:w.t,p:w.price})),c:b.dir==="up"?"#2cf5bb":"#ff5470",w:2,ewAuto:1});
-  dl().push({id:uid(),k:"hline",pts:[{t:bars[bars.length-1].time,p:b.invalidation}],c:"#ff5470",w:1,ewAuto:1,txt:"EW invalidation"});
+  dl().push({id:uid(),k:"hline",pts:[{t:bars[bars.length-1].time,p:b.invalidation}],c:"#ff5470",w:1,ewAuto:1,txt:"EW invalidation"});__vb();
   saveD();syncLines&&syncLines();RD++;if(!silent)toast(`Elliott: ${b.status} · ${b.score}% confidence`)}
 {const oa=aiAsk;aiAsk=async function(q){const r=await oa.apply(this,arguments);try{if(/elliott|wave count|\bwaves?\b.*(count|1-5|12345|abc)|which wave/i.test(q||""))ewDraw(true)}catch(e){}return r}}
 
@@ -7526,6 +7526,7 @@ async function scoreSheet(){cwSheet("Signal scorecard",`<div class="spkWhy"><div
      <p class="spkP">${open} alert${open===1?"":"s"} still playing out.${PL.length?` Trade plans: ${pw}/${PL.length} wins, ${pt>=0?"+":""}${pt.toFixed(1)}% total.`:""}</p>`,()=>{})}
   catch(e){cwSheet("Signal scorecard",`<div class="spkWhy"><p class="mu">Couldn't reach your robot right now.</p></div>`,()=>{})}}
 /* ===================== AUTO levels: support/resistance, golden pocket, Elliott count — drawn for you (toggle: AUTO on the chart toolbar) ===================== */
+function __vb(){try{for(const x of dl())if((x.auto||x.ewAuto||x.alSetup)&&x.v!=="both")x.v="both"}catch(e){}}
 let AUTOK="";function autoClear(){try{for(const k in draws)if(Array.isArray(draws[k]))draws[k]=draws[k].filter(x=>!x.auto&&!x.ewAuto);saveD();syncLines&&syncLines();RD++}catch(e){}}
 function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return;const key=S.sym+"|"+S.tf+"|"+bars[0].time;if(AUTOK===key)return;AUTOK=key;
   try{draws[S.sym]=dl().filter(x=>!x.auto&&!x.ewAuto);const B=bars,n=B.length,last=B[n-1].close,t1=B[n-1].time;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;
@@ -7539,8 +7540,8 @@ function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return
     let hiI=0,loI=0;const W=Math.min(n,150);for(let i=n-W;i<n;i++){if(B[i].high>B[hiI].high||hiI<n-W)hiI=i;if(B[i].low<B[loI].low||loI<n-W)loI=i}
     const H=B[hiI].high,Lo=B[loI].low,up=loI<hiI,g1=up?H-(H-Lo)*.618:Lo+(H-Lo)*.618,g2=up?H-(H-Lo)*.65:Lo+(H-Lo)*.65;
     if(AP_.gp!==false&&H-Lo>atr*4)dl().push({id:uid(),k:"rect",pts:[{t:B[Math.min(hiI,loI)].time,p:Math.max(g1,g2)},{t:t1,p:Math.min(g1,g2)}],c:"#f5c542",w:1,auto:1,txt:"Auto golden pocket"});
-    saveD();syncLines&&syncLines();RD++}catch(e){}
-  try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}}
+    __vb();saveD();syncLines&&syncLines();RD++}catch(e){}
+  try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
    <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>`,()=>{});
@@ -7552,7 +7553,7 @@ setInterval(()=>{try{if(S.autoLv!==false&&!document.hidden)autoDraw()}catch(e){}
 /* ===================== tap an alert → the setup is drawn: entry, stop, target ===================== */
 {const of2=openFromNote;openFromNote=function(url){const r=of2.apply(this,arguments);try{const q=new URLSearchParams(String(url||"").split("?")[1]||""),e=+q.get("e"),st_=+q.get("s"),t=+q.get("t");
   if(e>0&&st_>0&&t>0){let n=0;const go=()=>{if(!bars||!bars.length||n++>40){if(n<=40)setTimeout(go,500);return}const sy=S.sym;draws[sy]=dl().filter(x=>!x.alSetup);const t1=bars[bars.length-1].time,R=Math.abs(e-st_),rr=(Math.abs(t-e)/R).toFixed(1);
-    dl().push({id:uid(),k:"hline",pts:[{t:t1,p:e}],c:"#d1d4dc",w:2,alSetup:1,txt:"Entry"},{id:uid(),k:"hline",pts:[{t:t1,p:st_}],c:"#ff5470",w:2,alSetup:1,txt:"Stop"},{id:uid(),k:"hline",pts:[{t:t1,p:t}],c:"#2cf5bb",w:2,alSetup:1,txt:`Target (${rr}R)`});saveD();syncLines&&syncLines();RD++;toast("Setup drawn: entry, stop and target")};setTimeout(go,1200)}}catch(e_){}return r}}
+    dl().push({id:uid(),k:"hline",pts:[{t:t1,p:e}],c:"#d1d4dc",w:2,alSetup:1,txt:"Entry"},{id:uid(),k:"hline",pts:[{t:t1,p:st_}],c:"#ff5470",w:2,alSetup:1,txt:"Stop"},{id:uid(),k:"hline",pts:[{t:t1,p:t}],c:"#2cf5bb",w:2,alSetup:1,txt:`Target (${rr}R)`});__vb();saveD();syncLines&&syncLines();RD++;toast("Setup drawn: entry, stop and target")};setTimeout(go,1200)}}catch(e_){}return r}}
 /* ===================== auto journal: every closed trade plan is logged in your Journal ===================== */
 async function jrAuto(){if(!S.srv||!S.srv.url||S.jrAuto===false)return;try{const j=await getJSON(S.srv.url.replace(/\/+$/,"")+"/score?key="+encodeURIComponent(srvKey()),9000),L=j.planLog||[];S.jrSeen=S.jrSeen||[];let add=0;
   for(const x of L){const k=x.base+"|"+x.t;if(S.jrSeen.includes(k))continue;S.jrSeen.push(k);const pl=(j.plans||[]).find(p=>p.base===x.base&&p.pnl===x.pnl)||{};

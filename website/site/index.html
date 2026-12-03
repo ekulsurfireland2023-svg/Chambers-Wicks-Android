@@ -1730,7 +1730,9 @@ input,select,textarea{font-family:inherit}
 </div>
 <div id="pop" class="pop"></div><button id="zenBtn" aria-label="Show menus"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="toast" role="status"></div>
 <div id="modal"><div class="dlg" role="dialog" aria-modal="true"><header><span id="mTitle"></span><span class="grow"></span><button id="mClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="mBody" class="bd"></div><div id="mBtns"></div><div id="dlgRz" title="Drag to resize"><svg viewBox="0 0 16 16"><path d="M14 6L6 14M14 10l-4 4"/></svg></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
+<script>/* startup safety net: if anything breaks while opening, show what and offer a fix instead of a dead screen */
+(function(){var shown=0;function bar(m){if(shown++)return;var go=function(){var d=document.createElement("div");d.id="cwErrBar";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#2a0d12;border:1px solid #ff5470;color:#fff;font:13px -apple-system,Roboto,sans-serif;padding:10px 12px;border-radius:12px";d.innerHTML="<b>Something broke while opening</b><div style='opacity:.8;margin:4px 0 8px;word-break:break-word'>"+String(m).replace(/[<>&]/g,"")+"</div><button style='background:#e8c25a;border:0;border-radius:8px;padding:7px 12px;font-weight:700'>Reset layout &amp; reload</button>";d.querySelector("button").onclick=function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(v&&v.charAt(0)==="{"&&/"pcar"|"favDock"|"cbdOpen"/.test(v)){var o=JSON.parse(v);delete o.pcar;delete o.pcarI;delete o.favDock;delete o.cbdOpen;localStorage.setItem(k,JSON.stringify(o))}}}catch(e){}location.reload()};(document.body||document.documentElement).appendChild(d)};document.body?go():addEventListener("DOMContentLoaded",go)}
+addEventListener("error",function(e){if(Date.now()-T0<15000&&e&&e.message&&!/ResizeObserver|Script error/.test(e.message))bar(e.message+(e.lineno?" (line "+e.lineno+")":""))});var T0=Date.now()})();</script><script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 {
 var RD=0;
@@ -6546,7 +6548,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (tidy: signal pills fold away, panels, toolbar tuck-away)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (tidy + startup safety net)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

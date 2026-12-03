@@ -3176,11 +3176,16 @@ function tToL(t){const n=bars.length;if(!n)return 0;const s=tf().s;if(t<=bars[0]
   let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(bars[m].time<=t)lo=m;else hi=m}return lo+(t-bars[lo].time)/(bars[hi].time-bars[lo].time)}
 function lToT(l){const n=bars.length,s=tf().s;if(l<=0)return bars[0].time+l*s;if(l>=n-1)return bars[n-1].time+(l-n+1)*s;const i=Math.floor(l);return bars[i].time+(l-i)*(bars[i+1].time-bars[i].time)}
 const X=t=>L2X(tToL(t));
-const Y=p=>main?main.priceToCoordinate(p):null;
+let DPN=0;
+function paneSer(i){if(!i)return main;try{const P=chart.panes()[i];const L=P&&P.getSeries?P.getSeries():[];return L&&L.length?L[0]:null}catch(e){return null}}
+function paneTop(i){if(!i)return 0;try{const T=paneTops();return T[i]?T[i][0]:null}catch(e){return null}}
+function paneAt(y){try{const T=paneTops();for(let i=0;i<T.length;i++)if(y>=T[i][0]&&y<=T[i][0]+T[i][1])return i}catch(e){}return 0}
+function c2p(y){if(!DPN)return main.coordinateToPrice(y);const s=paneSer(DPN),t=paneTop(DPN);return s&&t!=null?s.coordinateToPrice(y-t):null}
+const Y=p=>{if(!main)return null;if(!DPN)return main.priceToCoordinate(p);const s=paneSer(DPN),t=paneTop(DPN);if(!s||t==null)return null;const v=s.priceToCoordinate(p);return v==null?null:v+t};
 let PW=0,PH=0;
 function xToL(x){let l=null;try{l=ts().coordinateToLogical(x)}catch(e){}if(l==null||!isFinite(l)){const r=ts().getVisibleLogicalRange();l=r?r.from+(x/(PW||1))*(r.to-r.from):0}return l}
-function aim(p,free){const lf=xToL(p.x),l=free||!S.magnet?lf:Math.round(lf);let price=main.coordinateToPrice(p.y);const b=bars[Math.round(lf)];
-  if(!free&&S.magnet&&b){let best=null,bd=28;for(const v of[b.open,b.high,b.low,b.close]){const d=Math.abs(Y(v)-p.y);if(d<bd){bd=d;best=v}}if(best!=null)price=best}
+function aim(p,free){DPN=typeof draft!=="undefined"&&draft?(draft.pn||0):paneAt(p.y);const lf=xToL(p.x),l=free||!S.magnet?lf:Math.round(lf);let price=c2p(p.y);const b=bars[Math.round(lf)];
+  if(!free&&S.magnet&&b&&!DPN){let best=null,bd=28;for(const v of[b.open,b.high,b.low,b.close]){const d=Math.abs(Y(v)-p.y);if(d<bd){bd=d;best=v}}if(best!=null)price=best}
   return{t:lToT(l),p:price}}
 function pix(d){const P=d.pts.map(q=>({x:X(q.t),y:Y(q.p)}));return P.some(q=>q.x==null||q.y==null)?null:P}
 let sel=null,hot=null,draft=null,cur=null,tool="cursor",lastTouch=matchMedia("(pointer:coarse)").matches;
@@ -3199,18 +3204,19 @@ const BCL=document.body.classList;let BW=box.clientWidth,BH=box.clientHeight;try
 /* the overlay (levels, drawings, indicator fills) is painted INSIDE the chart's own paint, so it can never lag the candles
    (the chart applies fling momentum and auto-scale during its paint; drawing before that left the overlay a frame behind) */
 function frame(){requestAnimationFrame(frame);if(performance.now()-hookAt<60)return;drawOv()}
-function drawOv(){if(!main||BCL.contains("mh"))return;const bw=BW,bh=BH;try{cdown(bw)}catch(e){}
+function drawOv(){DPN=0;if(!main||BCL.contains("mh"))return;const bw=BW,bh=BH;try{cdown(bw)}catch(e){}
   const sig=frameSig(bw,bh);if(sig===lastSig){return}lastSig=sig;const dpr=hdScale(bw,bh);
   if(ov.width!==Math.round(bw*dpr)||ov.height!==Math.round(bh*dpr)){ov.width=Math.round(bw*dpr);ov.height=Math.round(bh*dpr);ov.style.width=bw+"px";ov.style.height=bh+"px"}
   octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,bw,bh);posPlegs();
   try{PW=ts().width()}catch(e){PW=0}if(!PW)PW=Math.max(50,bw-70);try{PH=chart.panes()[0].getHeight()}catch(e){PH=0}if(!PH)PH=Math.max(50,bh-30);
   const tops=paneTops();posWm();paintInds(tops);try{indNotes(tops)}catch(e){}if(maxP&&maxP!=="main"){for(const C of SECS)try{secFrame(C)}catch(e){}return}try{octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();aiLvDraw();octx.restore()}catch(e){octx.restore()}
   octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();RECS.clear();
-  if(!S.hide)for(const d of dl())if(!d.hidden&&!offView(d)&&d.k!=="aitag"&&d.k!=="aiplan")render(d,d.id===sel?"sel":d.id===hot?"hot":"");
+  if(!S.hide)for(const d of dl())if(!d.pn&&!d.hidden&&!offView(d)&&d.k!=="aitag"&&d.k!=="aiplan")render(d,d.id===sel?"sel":d.id===hot?"hot":"");
+  if(!S.hide){const sub=dl().filter(d=>d.pn&&!d.hidden&&!offView(d));if(sub.length){octx.restore();const T=paneTops();for(const d of sub){const t=T[d.pn];if(!t)continue;DPN=d.pn;octx.save();octx.beginPath();octx.rect(0,t[0],PW,t[1]);octx.clip();try{render(d,d.id===sel?"sel":d.id===hot?"hot":"")}catch(e){}octx.restore()}DPN=0;octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip()}}
   AIU=[];if(!S.hide)try{aiPlanRender()}catch(e){}
   if(!S.hide)try{aiTagsDraw()}catch(e){}
   try{aiCard()}catch(e){}
-  if(draft){if(draft.k==="smart"&&PEN.drawing&&PEN.pred){try{octx.save();octx.globalAlpha=.35;render(draft,"draft");octx.restore()}catch(_){}render(PEN.pred,"sel")}else render(draft,"draft")};
+  if(draft){if(draft.pn){const T=paneTops(),t=T[draft.pn];if(t){octx.restore();DPN=draft.pn;octx.save();octx.beginPath();octx.rect(0,t[0],PW,t[1]);octx.clip();try{render(draft,"draft")}catch(_){}octx.restore();DPN=0;octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip()}}else if(draft.k==="smart"&&PEN.drawing&&PEN.pred){try{octx.save();octx.globalAlpha=.35;render(draft,"draft");octx.restore()}catch(_){}render(PEN.pred,"sel")}else render(draft,"draft")};
   if(cur&&isDraw(tool)&&lastTouch){const q=aim(cur,TOOLS[tool].n===0),y=Y(q.p)??cur.y,x=X(q.t)??cur.x;octx.strokeStyle="#9598a1";octx.lineWidth=1;octx.setLineDash([4,4]);octx.beginPath();octx.moveTo(x,0);octx.lineTo(x,PH);octx.moveTo(0,y);octx.lineTo(PW,y);octx.stroke();octx.setLineDash([]);
     octx.beginPath();octx.arc(x,y,4,0,7);octx.fillStyle="#2962ff";octx.fill();lbl(fp(q.p),PW-2,y,"#2962ff")}
   octx.restore();for(const C of SECS)try{secFrame(C)}catch(e){}}
@@ -3226,7 +3232,7 @@ function cdown(bw){const el=$("cdown"),b=bars[bars.length-1];if(!b||!main||RP.on
 const offView=d=>!!(d&&d.v!=="both"&&(d.v||"full")!==(S.view==="clean"?"clean":"full"));
 function hitAt(p,tol){if(S.hide||S.lock)return null;const L=dl();for(let j=L.length-1;j>=0;j--){if(offView(L[j])||L[j].hidden)continue;const r=RECS.get(L[j].id);if(r&&hitPrims(r,p,tol))return L[j]}return null}
 function handleAt(p,tol){if(S.hide||S.lock)return null;const L=dl();const order=L.slice().reverse();const s=L.find(d=>d.id===sel);if(s)order.unshift(s);
-  for(const d of order){if(d.hidden||d.locked||offView(d))continue;const P=pix(d);if(!P)continue;for(const h of handles(d,P))if(Math.hypot(h.x-p.x,h.y-p.y)<tol)return{d,i:h.i}}return null}
+  for(const d of order){if(d.hidden||d.locked||offView(d))continue;DPN=d.pn||0;const P=pix(d);if(!P)continue;for(const h of handles(d,P))if(Math.hypot(h.x-p.x,h.y-p.y)<tol){return{d,i:h.i}}}DPN=0;return null}
 
 /* price-axis labels for horizontal lines */
 const plines=new Map();
@@ -3334,7 +3340,7 @@ addEventListener("keydown",e=>{if((e.key==="p"||e.key==="P")&&!e.ctrlKey&&!e.met
   if(e.key==="Escape"&&tool==="smart"){setTool("cursor");try{rail();favbar()}catch(_){}}});
 setTimeout(penPill,800);
 function commit(d){snap();dl().push(d);sel=d.id;saveD();syncLines();selbar()}
-function newD(pt){const d={id:uid(),v:S.view==="clean"?"clean":"full",k:tool,pts:[pt],c:tool==="text"?(S.theme==="dark"?"#d1d4dc":"#131722"):defCol(tool),w:tool==="brush"||tool==="smart"?2:1};if(tool==="fib"&&S.fibDef)Object.assign(d,JSON.parse(JSON.stringify(S.fibDef)));return d}
+function newD(pt){const d={id:uid(),pn:DPN||undefined,v:S.view==="clean"?"clean":"full",k:tool,pts:[pt],c:tool==="text"?(S.theme==="dark"?"#d1d4dc":"#131722"):defCol(tool),w:tool==="brush"||tool==="smart"?2:1};if(tool==="fib"&&S.fibDef)Object.assign(d,JSON.parse(JSON.stringify(S.fibDef)));return d}
 function place(pt){const T=TOOLS[tool];
   if(!draft){const d=newD(pt);
     if(tool==="long"||tool==="short"){const r=Math.abs(main.coordinateToPrice(0)-main.coordinateToPrice(PH))*.05||pt.p*.01,s=tool==="long"?1:-1,t2=pt.t+25*tf().s;d.pts=[pt,{t:t2,p:pt.p+2*r*s},{t:t2,p:pt.p-r*s}];commit(d);return endTool()}
@@ -3400,7 +3406,7 @@ box.addEventListener("pointerdown",e=>{const p=loc(e),touch=e.pointerType!=="mou
   /* phone/tablet: a drawing only moves once it's selected — a swipe across it just scrolls the chart; tap it first to select */
   /* big area drawings (volume profiles) also need a click to select before they move with the mouse, so dragging over them pans the chart like TradingView */
   if(d&&d.id!==sel&&(touch||(!h&&AREA_SEL.has(d.k)))){PEND={id:d.id,x:e.clientX,y:e.clientY,t:Date.now()};if(sel){sel=null;selbar()}return}
-  if(d){block=true;e.stopPropagation();e.preventDefault();sel=d.id;selbar();snap();st.mode=h?"handle":"move";st.d=d;st.hi=h?h.i:-1;st.orig=JSON.parse(JSON.stringify(d.pts));st.l0=xToL(p.x);st.p0=main.coordinateToPrice(p.y);
+  if(d){block=true;e.stopPropagation();e.preventDefault();sel=d.id;selbar();snap();st.mode=h?"handle":"move";st.d=d;st.hi=h?h.i:-1;st.orig=JSON.parse(JSON.stringify(d.pts));st.l0=xToL(p.x);DPN=d.pn||0;st.p0=c2p(p.y);
     try{chart.applyOptions({handleScroll:false,handleScale:false})}catch(_){}g=st;return}
   if(sel){sel=null;selbar()}},true);
 addEventListener("pointermove",e=>{if(!g&&e.pointerType!=="mouse")return;const p=loc(e);
@@ -3411,10 +3417,10 @@ addEventListener("pointermove",e=>{if(!g&&e.pointerType!=="mouse")return;const p
   else if(g.mode==="aim"){cur=clampC({x:g.c0.x+dx,y:g.c0.y+dy});const q=aim(cur);moveDraft(q);setCross(q)}
   else if(g.mode==="mdraw"){const q=aim(p);moveDraft(q);if(g.touch)setCross(q)}
   else if(g.moved&&(g.mode==="handle"||g.mode==="move")){const d=g.d,o=g.orig;
-    if(g.mode==="move"){const dl_=(S.magnet?Math.round:x=>x)(xToL(p.x)-g.l0),dp=main.coordinateToPrice(p.y)-g.p0;d.pts=o.map(q=>({t:lToT(tToL(q.t)+dl_),p:q.p+dp}))}
+    if(g.mode==="move"){DPN=d.pn||0;const dl_=(S.magnet?Math.round:x=>x)(xToL(p.x)-g.l0),dp=c2p(p.y)-g.p0;d.pts=o.map(q=>({t:lToT(tToL(q.t)+dl_),p:q.p+dp}))}
     else{const q=aim(p);
       if(d.k==="long"||d.k==="short"){const pts=JSON.parse(JSON.stringify(o));if(g.hi===0){const dp=q.p-o[0].p,dt=q.t-o[0].t;pts.forEach(z=>{z.p+=dp;z.t+=dt})}else if(g.hi===1)pts[1].p=q.p;else if(g.hi===2)pts[2].p=q.p;else{pts[1].t=pts[2].t=Math.max(q.t,o[0].t+tf().s)}d.pts=pts}
-      else if((d.k==="channel"||d.k==="fibchan")&&g.hi===2){const P=o.map(z=>({x:X(z.t),y:Y(z.p)}));const mp=main.coordinateToPrice((P[0].y+P[1].y)/2),off=main.coordinateToPrice(p.y)-mp;d.pts=[o[0],o[1],{t:lToT((tToL(o[0].t)+tToL(o[1].t))/2),p:(o[0].p+o[1].p)/2+off}]}
+      else if((d.k==="channel"||d.k==="fibchan")&&g.hi===2){const P=o.map(z=>({x:X(z.t),y:Y(z.p)}));const mp=c2p((P[0].y+P[1].y)/2),off=c2p(p.y)-mp;d.pts=[o[0],o[1],{t:lToT((tToL(o[0].t)+tToL(o[1].t))/2),p:(o[0].p+o[1].p)/2+off}]}
       else d.pts[g.hi]=q}
     syncLines()}
   g.last=p;e.stopPropagation()},true);
@@ -6503,7 +6509,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 11:25 (auto levels: D/W/M supports + naked POCs)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 12:00 (draw on indicator panels · levels flip support⇄resistance)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7559,7 +7565,7 @@ async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);
   /* merge levels that sit together → "D+W support" (stronger) */
   out.sort((a,c)=>a.p-c.p);const mg=[];for(const x of out){const m=mg.find(y=>y.s===x.s&&Math.abs(y.p-x.p)/x.p<.006);if(m){if(!m.tags.includes(x.tag))m.tags.push(x.tag);m.n+=x.n;m.p=(m.p+x.p)/2}else mg.push({p:x.p,s:x.s,n:x.n,tags:[x.tag]})}
   draws[sym]=(draws[sym]||[]).filter(x=>!x.autoD);const add=(p,c,txt,w,dash)=>draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p}],c,w,auto:1,autoD:1,v:"both",txt,...(dash?{ls:2}:{})});
-  const ord=["M","W","D"];for(const x of mg){x.tags.sort((a,c)=>ord.indexOf(a)-ord.indexOf(c));const big=x.tags.includes("M")||x.tags.includes("W")||x.tags.length>1;add(x.p,x.s>0?"#22c38e":"#ff5470",`${x.tags.join("+")} ${x.s>0?"support":"resistance"} (${x.n} touches)`,big?3:2)}
+  const ord=["M","W","D"];for(const x of mg){x.tags.sort((a,c)=>ord.indexOf(a)-ord.indexOf(c));const big=x.tags.includes("M")||x.tags.includes("W")||x.tags.length>1;add(x.p,x.s>0?"#22c38e":"#ff5470",`${x.tags.join("+")} ${x.s>0?"support":"resistance"} (${x.n} touches)`,big?3:2);const dd=draws[sym][draws[sym].length-1];dd.flip=1;dd.tg=x.tags.join("+");dd.nt=x.n}
   const yl=Math.min(...D.slice(-365).map(x=>x.l));if(!mg.some(x=>x.s>0&&x.p<=yl*1.01))add(yl,"#f5c542","1-year low",1);
   /* naked POCs (volume magnets price tends to come back to) */
   try{let lv=(CWS.lv||{})[sym]||(CWS.lv||{})[cwScanSyms().find(x=>(isPerp(x)?ex(pBase(x)):ex(x))===b)];
@@ -7612,6 +7618,18 @@ setTimeout(jrAuto,20000);setInterval(jrAuto,5*60000);
     b.addEventListener("click",e=>{e.stopPropagation();if(held)return;S.autoLv=S.autoLv===false;save();if(S.autoLv===false){autoClear();toast("Auto levels off")}else{AUTOK="";autoDraw();toast("Auto levels on — hold AL to choose which ones")}alBtnUI()})}
   alBtnUI();setTimeout(alBtn,3000)})();
 function alBtnUI(){const b=$("alPill");if(b)b.classList.toggle("on",S.autoLv!==false);document.querySelectorAll(".autoLvB").forEach(x=>x.classList.toggle("on",S.autoLv!==false))}
+
+/* support ⇄ resistance flip: once a 1-hour candle CLOSES above a resistance it becomes support (and below a support → resistance) */
+async function autoFlip(){if(S.autoLv===false||document.hidden||!S.sym||isStk(S.sym))return;const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);let k=null;
+  try{k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=1h&limit=3`,8000)}catch(e){}if(!k||k.length<2){try{k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=1h&limit=3`,8000)}catch(e){}}
+  if(!k||k.length<2||S.sym!==sym)return;const cl=+k[k.length-2][4],live=+k[k.length-1][4];let ch=false;
+  for(const d of (draws[sym]||[])){if(!d.autoD||d.k!=="hline")continue;const p=d.pts[0].p,isSup=/support/.test(d.txt||"");let role=isSup?"s":"r";
+    if(cl>p*1.001)role="s";else if(cl<p*.999)role="r";const testing=Math.abs(live-p)/p<.003;
+    const base=d.flip?`${d.tg} ${role==="s"?"support":"resistance"} (${d.nt} touches)`:(d.txt||"").replace(/ ·.*$/,"").replace(/support|resistance/,role==="s"?"support":"resistance");
+    const txt=base+(testing?" · testing now":(role==="s"&&!isSup&&d.flip)||(role==="r"&&isSup&&d.flip)?" · flipped":""),c=/1-year low|nPOC/.test(d.txt||"")?d.c:role==="s"?"#22c38e":"#ff5470";
+    if(txt!==d.txt||c!==d.c){if(d.flip&&((role==="s")!==isSup))toast(`${b}: ${d.tg} ${fp(p)} flipped to ${role==="s"?"support":"resistance"} (1h close ${role==="s"?"above":"below"})`);d.txt=txt;d.c=c;ch=true}}
+  if(ch){saveD();RD++}}
+setInterval(autoFlip,60000);window.cwDbg={px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
 
 }
 </script>

@@ -6519,7 +6519,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 12:25 (GP AL golden pocket follows price)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 13:40 (candle sparks animation)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7585,7 +7585,9 @@ async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);
   saveD();syncLines&&syncLines();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
-   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>`,()=>{});
+   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>
+   <h5>Effects</h5><div class="cwL2"><label class="cwR2">${cwIc("bolt","#ffffff")}<span class="tx"><b>Candle sparks</b><small>Tiny white fragments burst up when the live candle rises, red when it falls</small></span><input type="checkbox" class="cwSw" id="fxOn" ${S.fx!==false?"checked":""}></label></div>`,()=>{});
+  $("fxOn").onchange=e=>{S.fx=e.target.checked;save()};
   $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();alBtnUI()})}
 setInterval(()=>{try{if(S.autoLv!==false&&!document.hidden)autoDraw()}catch(e){}},2500);
 /* trade check context for the AI: funding + score + higher-timeframe trend */
@@ -7639,7 +7641,7 @@ async function autoFlip(){if(S.autoLv===false||document.hidden||!S.sym||isStk(S.
     const txt=base+(testing?" · testing now":(role==="s"&&!isSup&&d.flip)||(role==="r"&&isSup&&d.flip)?" · flipped":""),c=/1-year low|nPOC/.test(d.txt||"")?d.c:role==="s"?"#22c38e":"#ff5470";
     if(txt!==d.txt||c!==d.c){if(d.flip&&((role==="s")!==isSup))toast(`${b}: ${d.tg} ${fp(p)} flipped to ${role==="s"?"support":"resistance"} (1h close ${role==="s"?"above":"below"})`);d.txt=txt;d.c=c;ch=true}}
   if(ch){saveD();RD++}}
-setInterval(autoFlip,60000);window.cwDbg={px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
+setInterval(autoFlip,60000);window.cwDbg={fx:u=>{for(let i=0;i<3;i++)setTimeout(()=>fxBurst(u,1),i*150)},px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
 
 /* GP AL — golden pocket that follows price: last big swing (ZigZag), zone 0.618–0.65, green when price is above it (support), red/gold when below (resistance) */
 function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bars.length<80||usingDemo){if(dl().some(x=>x.autoGP)){draws[S.sym]=dl().filter(x=>!x.autoGP);RD++}return}
@@ -7653,6 +7655,20 @@ function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bar
   if(ex_&&!force&&ex_.txt===txt&&ex_.pts[0].t===t0&&ex_.pts[1].t===t1)return;
   draws[S.sym]=dl().filter(x=>!x.autoGP);dl().push({id:uid(),k:"rect",pts:[{t:t0,p:hi},{t:t1,p:lo}],c:col,w:1,auto:1,autoGP:1,v:"both",xr:1,txt});RD++}
 setInterval(()=>{try{if(!document.hidden)autoGP()}catch(e){}},5000);
+
+/* ===================== candle sparks: tiny fragments burst from the live candle — white going up, red going down ===================== */
+const FX={c:null,x:null,P:[],run:false,last:null,at:0};
+function fxInit(){const box=$("chartBox");if(!box||FX.c)return;const c=document.createElement("canvas");c.id="fxC";c.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:4";box.appendChild(c);FX.c=c;FX.x=c.getContext("2d");
+  const rs=()=>{const r=box.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
+function fxBurst(up,mag){if(S.fx===false||document.hidden||BCL.contains("mh"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
+  try{x=ts().timeToCoordinate(l.time);y=main.priceToCoordinate(l.close)}catch(e){}if(x==null||y==null||x<0||y<0||y>PH)return;
+  const n=Math.min(22,7+Math.round(mag*8)),col=up?[255,255,255]:[255,64,96];
+  for(let i=0;i<n;i++){const a=(up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*1.6,v=1.2+Math.random()*2.6*(.6+mag);FX.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,sz:1.3+Math.random()*2.4,col})}
+  if(FX.P.length>160)FX.P.splice(0,FX.P.length-160);if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){const g=FX.x,c=FX.c;if(!g){FX.run=false;return}g.clearRect(0,0,c.width,c.height);
+  for(const p of FX.P){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.02;p.life-=.022;if(p.life<=0)continue;g.globalAlpha=Math.max(0,p.life);g.fillStyle=`rgb(${p.col})`;g.shadowColor=`rgba(${p.col},.9)`;g.shadowBlur=6;g.beginPath();g.arc(p.x,p.y,p.sz*p.life+.3,0,6.283);g.fill()}
+  g.shadowBlur=0;g.globalAlpha=1;FX.P=FX.P.filter(p=>p.life>0);if(FX.P.length)requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}}
+{const ob=onBar;onBar=function(b){const pv=FX.last;const r=ob.apply(this,arguments);try{const l=bars[bars.length-1];if(l&&pv!=null&&l.close!==pv&&Date.now()-FX.at>140){FX.at=Date.now();const ch=Math.abs(l.close-pv)/pv*1e4;fxBurst(l.close>pv,Math.min(1.5,ch/3))}FX.last=l?l.close:null}catch(e){}return r}}
 
 }
 </script>

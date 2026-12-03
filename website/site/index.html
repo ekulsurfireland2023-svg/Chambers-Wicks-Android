@@ -1862,6 +1862,16 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 #sideNews .snI{padding:8px 9px;margin-bottom:6px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:12.5px;line-height:1.35;color:#e3e5ea;cursor:pointer}#sideNews .snI:hover{background:rgba(255,255,255,.07)}
 #sideNews .snI small{display:block;margin-top:3px;color:#8a8f98;font-size:11px}#sideNews .snI.x b{color:#9fd8ff}#sideNews .snE{color:#8a8f98;font-size:12px;padding:6px 2px}
 #side{display:flex;flex-direction:column}#side #wl{flex:none;max-height:55%;overflow:auto}
+#side .szB{height:26px;min-width:30px;padding:0 6px;margin-left:2px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#d8dbe4;font:800 12px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}
+#side .szB:hover{background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.5)}
+/* brighter blue quantum panel */
+#side.qTheme{background:radial-gradient(closest-side,rgba(59,130,246,.42),transparent),radial-gradient(closest-side,rgba(56,189,248,.28),transparent),radial-gradient(closest-side,rgba(99,102,241,.36),transparent),linear-gradient(180deg,#13205a,#0b1338)!important;background-size:130% 45%,120% 40%,130% 45%,100% 100%!important;background-repeat:no-repeat!important}
+/* futuristic, clearer rows */
+#side #wl>div,#side #wl .row{border-bottom:1px solid rgba(255,255,255,.05)}
+#side #wl *{font-variant-numeric:tabular-nums}
+#side #wl [class*="sc"],#side #wl .scB,#side #wl b.sc{font-weight:900!important}
+#side.qTheme #wl>div:hover{background:linear-gradient(90deg,rgba(79,209,255,.10),rgba(124,108,255,.08))!important}
+#sideNews .snS,#sideNews .snI{font-size:13.5px}#det{font-size:14px}
 </style>
 </head>
 <body>
@@ -6746,7 +6756,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (desktop: list tabs, quantum look, coin news under the list)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (desktop panel A−/A+ text size, brighter quantum blue)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8249,6 +8259,13 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
     [...ai.map(x=>({title:x.title,src:x.source,link:x.url,when:x.when})),...rss.map(x=>({title:x.title,src:x.src,link:x.link,when:ago(x.t)}))].slice(0,7).map(x=>`<div class="snI" data-u="${esc(x.link||"")}">${esc(x.title)}<small>${esc(x.src||"")}${x.when?" · "+esc(x.when):""}</small></div>`).join("")+
     (!rss.length&&!ai.length&&!xs.length?`<div class="snE">No ${esc(c)} headlines in the last day yet. Tap “𝕏 + AI” to search 𝕏 and the web.</div>`:"")}
 {const ss=setSym;setSym=function(){const r=ss.apply(this,arguments);try{sideNews(1)}catch(e){}return r}}
+
+/* desktop side panel: A− / A+ text size (remembered) */
+(function sideZoom(){const hd=$("side")&&$("side").querySelector("header");if(!hd){setTimeout(sideZoom,900);return}if($("szDn"))return;
+  const mk=(id,t,tt)=>{const b=document.createElement("button");b.id=id;b.className="szB";b.textContent=t;b.title=tt;return b};const dn=mk("szDn","A−","Smaller text"),up=mk("szUp","A+","Bigger text");const g=hd.querySelector(".grow");g.after(dn,up);
+  const ap=()=>{const z=S.sideZ||1;for(const id of["wl","sideNews","det","sideTabs"]){const e=$(id);if(e)e.style.zoom=z}document.querySelector("#side .wh")&&(document.querySelector("#side .wh").style.zoom=z);const sd=$("side");if(sd)sd.style.width=Math.round(290*Math.max(1,z))+"px";try{setTimeout(()=>{chart&&chart.applyOptions({});window.dispatchEvent(new Event("resize"))},50)}catch(_){}};
+  dn.onclick=()=>{S.sideZ=Math.max(.8,Math.round(((S.sideZ||1)-.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};up.onclick=()=>{S.sideZ=Math.min(2,Math.round(((S.sideZ||1)+.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};
+  ap();setInterval(ap,3000)})();
 
 }
 </script>

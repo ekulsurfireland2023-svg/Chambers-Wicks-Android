@@ -6561,7 +6561,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (smart pen: arrows, lines, zig-zags, free squiggles)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (fix blank full-screen panel)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7702,7 +7702,7 @@ setInterval(()=>{try{if(!document.hidden)autoGP()}catch(e){}},5000);
 const FX={c:null,x:null,P:[],run:false,last:null,at:0};
 function fxInit(){const box=$("chartBox");if(!box||FX.c)return;const c=document.createElement("canvas");c.id="fxC";c.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:4";box.appendChild(c);FX.c=c;FX.x=c.getContext("2d");
   const rs=()=>{const r=box.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
-function fxBurst(up,mag){if(S.fx===false||document.hidden||BCL.contains("mh"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
+function fxBurst(up,mag){if(S.fx===false||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
   try{x=ts().timeToCoordinate(l.time);y=main.priceToCoordinate(l.close)}catch(e){}if(x==null||y==null||x<0||y<0||y>PH)return;
   const n=Math.min(22,7+Math.round(mag*8)),col=up?[255,255,255]:[255,64,96];
   for(let i=0;i<n;i++){const a=(up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*1.6,v=1.2+Math.random()*2.6*(.6+mag);FX.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,sz:1.3+Math.random()*2.4,col})}
@@ -7736,7 +7736,7 @@ setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoVW().catch(()=>{}
 /* panel swipe: show ONE indicator panel at a time under the chart, swipe up/down on it (or tap ‹ ›) to flip to the next — switch on/off with the chip */
 function pcName(i){const b=built.find(x=>x.pane===i);if(!b)return "Panel "+i;return (b.c&&(b.c.sh||b.c.name))||String(b.x.k||"").toUpperCase()}
 function paneCar(){let P;try{P=chart.panes()}catch(e){return}const n=P.length-1,chip=pcChip();
-  if(n<2||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}return}
+  if(n<1||n<2&&!(maxP&&maxP!=="main")||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1,mi=maxP&&maxP!=="main";if(mi||window.__pcW){window.__pcW=0;for(let i=1;i<P.length;i++){P[i].setStretchFactor&&P[i].setStretchFactor(mi?mf*30:mf*.2);const h=P[i].getHTMLElement&&P[i].getHTMLElement();if(h)h.style.visibility=""}}}catch(e){}for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}return}
   chip.style.display="flex";const on=!!S.pcar;document.querySelectorAll(".plg").forEach(el=>el.style.visibility=on&&+el.dataset.p!==(((S.pcarI||0)%n+n)%n+1)?"hidden":"");if(!on){if(window.__pcW){window.__pcW=0;try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1;for(let i=1;i<P.length;i++)P[i].setStretchFactor&&P[i].setStretchFactor(mf*.2)}catch(e){}}chip.innerHTML=`<button data-pc="on" title="Swipe panels">${ico("M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4")}<span>Swipe panels</span></button>`;
     for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}for(let i=1;i<P.length;i++)try{const h=P[i].getHTMLElement&&P[i].getHTMLElement();if(h)h.style.visibility=""}catch(e){}pcPos();return}
   window.__pcW=1;const a=((S.pcarI||0)%n+n)%n+1,hh=box.clientHeight,H=Math.max(120,Math.min(220,hh*.3));
@@ -7750,7 +7750,7 @@ function pcChip(){let c=$("pcChip");if(c)return c;c=document.createElement("div"
     else S.pcarI=(S.pcarI||0)+(+v);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);return c}
 function pcPos(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const a=S.pcar?((S.pcarI||0)%(T.length-1)+(T.length-1))%(T.length-1)+1:1;const t=T[a];if(t){c.style.top=Math.round(t[0]+24)+"px"}}catch(e){}}
 {const bi=buildInds;buildInds=function(){const r=bi.apply(this,arguments);try{paneCar()}catch(e){}return r}}
-window.cwPC=o=>{if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
+window.cwPC=o=>{if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
 
 /* panel chip: hidden until you touch / hover the panel; swipe left/right ON the chip to flip */
 function pcShow(){const c=$("pcChip");if(!c||c.style.display==="none")return;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),3500)}

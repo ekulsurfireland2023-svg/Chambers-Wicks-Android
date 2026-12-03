@@ -6756,7 +6756,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (desktop panel A−/A+ text size, brighter quantum blue)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (auto levels: 20W/50W/100W/200W EMAs)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7822,7 +7822,7 @@ async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);
   saveD();syncLines&&syncLines();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
-   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}${row("vw","trend","#38bdf8","VWAPs (daily, weekly, monthly, yearly)","Blue dashed lines, say if price is above or below")}${row("hl","signals","#f5c542","6-month & 1-year high, low, midpoint","Gold lines for the big ranges")}</div>
+   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}${row("vw","trend","#38bdf8","VWAPs (daily, weekly, monthly, yearly)","Blue dashed lines, say if price is above or below")}${row("hl","signals","#f5c542","6-month & 1-year high, low, midpoint","Gold lines for the big ranges")}${row("wema","trend","#facc15","Weekly EMAs (20W, 50W, 100W, 200W)","Cyan, blue, purple, gold lines")}</div>
    <h5>Effects</h5><div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>All chart animations</b><small>Master switch for the effects below</small></span><input type="checkbox" class="cwSw" id="fx2All" ${S.fx2a!==false?"checked":""}></label>${FX2K.map(([k,n,d])=>`<label class="cwR2">${cwIc("bolt","#9aa0b4")}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-fx2="${k}" ${fx2on(k)||(S.fx2a===false&&!FX2OFF[k])?"checked":""}></label>`).join("")}<label class="cwR2">${cwIc("bolt","#9aa0b4")}<span class="tx"><b>Volume bar brightness</b><small id="vbV">${S.volA==null?70:S.volA}%</small></span><input type="range" id="vbR" min="15" max="100" step="5" value="${S.volA==null?70:S.volA}" style="width:120px"></label><label class="cwR2">${cwIc("bolt","#ffffff")}<span class="tx"><b>Candle sparks</b><small>Tiny white fragments burst up when the live candle rises, red when it falls</small></span><input type="checkbox" class="cwSw" id="fxOn" ${S.fx!==false?"checked":""}></label></div>`,()=>{});
   $("fxOn").onchange=e=>{S.fx=e.target.checked;save()};{const A=$("fx2All");if(A)A.onchange=e=>{S.fx2a=e.target.checked;save()};$("cwSheet").querySelectorAll("[data-fx2]").forEach(x=>x.onchange=e=>{S.fx2=S.fx2||{};S.fx2[x.dataset.fx2]=e.target.checked;save()})}{const r=$("vbR");if(r)r.oninput=e=>{S.volA=+e.target.value;$("vbV").textContent=S.volA+"%";save();clearTimeout(window.__vbT);window.__vbT=setTimeout(()=>{try{buildInds()}catch(_){}},120)}}
   $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();alBtnUI()})}
@@ -8266,6 +8266,17 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
   const ap=()=>{const z=S.sideZ||1;for(const id of["wl","sideNews","det","sideTabs"]){const e=$(id);if(e)e.style.zoom=z}document.querySelector("#side .wh")&&(document.querySelector("#side .wh").style.zoom=z);const sd=$("side");if(sd)sd.style.width=Math.round(290*Math.max(1,z))+"px";try{setTimeout(()=>{chart&&chart.applyOptions({});window.dispatchEvent(new Event("resize"))},50)}catch(_){}};
   dn.onclick=()=>{S.sideZ=Math.max(.8,Math.round(((S.sideZ||1)-.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};up.onclick=()=>{S.sideZ=Math.min(2,Math.round(((S.sideZ||1)+.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};
   ap();setInterval(ap,3000)})();
+
+/* EMA AL: 20W / 50W / 100W / 200W weekly EMAs as auto levels */
+async function autoWEMA(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||usingDemo)return;const on=(S.autoP||{}).wema!==false;const clr=()=>{draws[sym]=(draws[sym]||[]).filter(x=>!x.autoWE)};if(!on){clr();RD++;return}
+  const b=isPerp(sym)?ex(pBase(sym)):ex(sym);const W=await adK(b,"1w",500);if(S.sym!==sym||!W||W.length<25)return;const C=W.map(x=>x.c);
+  const ema=n=>{if(C.length<Math.min(n,C.length))return null;const k=2/(n+1);let e=C[0];for(let i=1;i<C.length;i++)e=C[i]*k+e*(1-k);return e};
+  const last=bars.length?bars[bars.length-1].close:C[C.length-1],t1=bars.length?bars[bars.length-1].time:W[W.length-1].t;clr();
+  for(const[n,c,w]of[[20,"#22d3ee",1],[50,"#3b82f6",2],[100,"#a855f7",2],[200,"#facc15",3]]){if(C.length<Math.min(n,40))continue;const v=ema(n);if(!v||!isFinite(v))continue;
+    draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p:v}],c,w,auto:1,autoWE:1,v:"both",ls:0,txt:`${n}W EMA${C.length<n?" (short history)":""} ${last>=v?"(support)":"(resistance)"}`})}
+  saveD();RD++}
+{const ad1=autoDraw;autoDraw=function(){const k=AUTOK,r=ad1.apply(this,arguments);if(AUTOK!==k)autoWEMA().catch(()=>{});return r}}
+setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoWEMA().catch(()=>{})}catch(e){}},600000);
 
 }
 </script>

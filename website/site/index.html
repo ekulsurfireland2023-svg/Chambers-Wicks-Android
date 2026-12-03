@@ -3282,7 +3282,7 @@ const WHT=()=>S.theme==="light"?"#131722":"#ffffff";const defCol=k=>k==="highlig
 /* pen: pull a line's ends onto the nearest candle wick (high or low) when it's close — on/off in Settings → App */
 function wickSnap(q,tol){try{if(S.penWick===0||!q||!bars.length)return q;const x0=X(q.t),y0=Y(q.p);if(!isFinite(x0)||!isFinite(y0))return q;let lo=0,hi=bars.length-1;while(lo<hi){const m=(lo+hi)>>1;if(bars[m].time<q.t)lo=m+1;else hi=m}
   let best=null,bd=tol||28;for(let i=Math.max(0,lo-3);i<=Math.min(bars.length-1,lo+3);i++){const b=bars[i],bx=X(b.time);if(!isFinite(bx))continue;const pr=y0<(Y(b.high)+Y(b.low))/2?b.high:b.low;{const d=Math.hypot((bx-x0)*.6,Y(pr)-y0);if(d<bd){bd=d;best={t:b.time,p:pr}}}}return best||q}catch(e){return q}}
-function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{const P0=d.pts.map(q=>({x:X(q.t),y:Y(q.p)})).filter(q=>isFinite(q.x)&&isFinite(q.y));const base={id:d.id,v:d.v,c:d.c,w:d.w||2};if(P0.length<2)return Object.assign(d,{k:"brush"});
+function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{const P0=d.pts.map(q=>({x:X(q.t),y:Y(q.p)})).filter(q=>isFinite(q.x)&&isFinite(q.y));DPN=d.pn||0;const base={id:d.id,pn:d.pn||undefined,v:d.v,c:d.c,w:d.w||2};if(P0.length<2)return Object.assign(d,{k:"brush"});
   /* even spacing so fast and slow parts of the stroke count the same */
   let L=0;for(let i=1;i<P0.length;i++)L+=Math.hypot(P0[i].x-P0[i-1].x,P0[i].y-P0[i-1].y);
   const N=64,P=[P0[0]];if(L>0){const st=L/(N-1);let acc=0,prev=P0[0];for(let i=1;i<P0.length;i++){let cur=P0[i],seg=Math.hypot(cur.x-prev.x,cur.y-prev.y);while(acc+seg>=st&&seg>0){const t=(st-acc)/seg;prev={x:prev.x+(cur.x-prev.x)*t,y:prev.y+(cur.y-prev.y)*t};P.push(prev);seg=Math.hypot(cur.x-prev.x,cur.y-prev.y);acc=0}acc+=seg;prev=cur}}if(P.length<N)P.push(P0[P0.length-1]);
@@ -6537,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 14:30 (volume profile: only POC/VAH/VAL lines open edit)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 14:40 (pen drawings stay on indicator panels)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

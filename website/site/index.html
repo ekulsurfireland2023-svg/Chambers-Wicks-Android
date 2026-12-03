@@ -1797,6 +1797,11 @@ input,select,textarea{font-family:inherit}
 #btcMini.free{position:absolute!important;z-index:8;font:700 12px/1 -apple-system,Roboto,sans-serif!important;padding:4px!important;margin:0!important}
 #btcMini.drag{opacity:.8;transform:scale(1.3)}
 #legend #btcMini,#btcMini{position:relative}#btcMini::after{content:"";position:absolute;inset:-12px -10px}
+#cbdCard .ccOff{padding:8px 12px 10px}#cbdCard .ccOff button{width:100%;height:34px;border-radius:10px;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.45);color:#ff8095;font:700 13px -apple-system,Roboto,sans-serif}
+/* tidy signal strip when opened: one neat scrolling row */
+#cbdStrip:not(.tidy){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 140px)!important;-webkit-mask:linear-gradient(90deg,#000 92%,transparent);mask:linear-gradient(90deg,#000 92%,transparent);padding-right:18px}
+#cbdStrip:not(.tidy)::-webkit-scrollbar{display:none}
+#cbdStrip button{flex:none;font-size:11.5px!important;padding:2px 8px 2px 6px!important;height:24px}#cbdStrip button small{font-size:10px!important}
 </style>
 </head>
 <body>
@@ -6681,7 +6686,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Pulse stops jumping; double-tap full screen; panel no longer shrinks)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (neater signal row + Remove from chart)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7074,7 +7079,7 @@ SCANS.splice(3,0,["conf","★ Confluence (divergence + golden pocket / S&R)","A 
 /* ===================== Tap a chip → small summary box on the chart ===================== */
 function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
   if(!c){c=document.createElement("div");c.id="cbdCard";box.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;e.stopPropagation();const a=b.dataset.cc;
-      if(a==="x")c.classList.remove("on");else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
+      if(a==="x")c.classList.remove("on");else if(a==="off"){const tf_=b.dataset.tf,bl=b.dataset.b==="1";let n=0;for(const o of (CBD.res[tf_]||[]))if(!!o.bull===bl){cbdHide(S.sym,tf_,o);n++}c.classList.remove("on");RD++;try{cbdDraw()}catch(_){}try{cbdStripUI&&cbdStripUI()}catch(_){}toast(n?"Signal removed from the chart":"Nothing to remove")}else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
     document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
   c.dataset.k=tfk+":"+bull;const f=v=>fp(v,decFor(v)),coin=cbdCoin(S.sym);let h="";
   if(tfk==="score"){const d=CWS.d[S.sym];if(!d){toast("Scoring this coin…");return}const P=d.parts||[],ok=P.filter(x=>x[1]),no=P.filter(x=>!x[1]);
@@ -7092,7 +7097,7 @@ function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("
     h=`<div class="hd"><b class="${n>=2?"cf sc"+(cf.score>=9?"9":cf.score>=7?"7":cf.score>=5?"5":cf.score>=3?"3":"1"):bull?"g":"r"}">${n>=2?(cf.score||"")+"<i>/10</i>":bull?"▲":"▼"}</b><div><span>${esc(coin)} · ${cbdName(tfk)} · ${o.forming?w+" divergence forming":n>=2?w+" confluence":w+" divergence"}</span><small>${o.forming?`◷ Forming — confluence ${cf.score}/10 · ${n} reasons`:n>=2?`Confluence ${cf.score}/10 · ${n} reasons line up`:"Divergence on its own — no golden pocket or level here"}</small></div><button data-cc="x" aria-label="Close">×</button></div>
      <ul>${L.join("")}</ul><div class="idea">${esc(idea)} Not financial advice — confirm with your own read.</div>
      <div class="ft">${S.tf!==tfk?`<button data-cc="tf" data-tf="${tfk}">Open ${tfk} chart</button>`:""}<button data-cc="ai" data-q="Explain the ${w.toLowerCase()} ${n>=2?"confluence":"divergence"} on ${esc(coin)} ${tfk}: how strong is it, where would I enter, where's the stop, and what would invalidate it?" data-s="Explain this ${tfk} ${w.toLowerCase()} ${n>=2?"confluence":"divergence"}">✦ Ask AI</button></div>`}
-  c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
+  if(tfk!=="score")h+=`<div class="ccOff"><button data-cc="off" data-tf="${esc(tfk)}" data-b="${bull?1:0}">Remove from chart</button></div>`;c.innerHTML=h;cbdPos();void c.offsetWidth;c.classList.add("on");setTimeout(cbdPos,30)}
 
 document.addEventListener("pointerup",()=>setTimeout(()=>{try{cbdPos()}catch(e){}},60),true);
 /* drag the signal tabs anywhere on the chart (they remember the spot) */

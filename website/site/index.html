@@ -1885,7 +1885,6 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 /* revert desktop watchlist look to the earlier version */
 #side.qTheme::after{display:none!important}
 #side.qTheme{background:radial-gradient(closest-side,rgba(37,99,235,.20),transparent),radial-gradient(closest-side,rgba(56,189,248,.12),transparent),radial-gradient(closest-side,rgba(79,70,229,.18),transparent),linear-gradient(180deg,#0b1130,#070a1c)!important;background-size:130% 45%,120% 40%,130% 45%,100% 100%!important;background-repeat:no-repeat!important}
-#side #wl,#side #sideNews,#side #det,#side #sideTabs,#side .wh{zoom:1!important}#side .szB,#side .tSz{display:none!important}
 </style>
 </head>
 <body>
@@ -6770,7 +6769,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (desktop watchlist back to previous look)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (size buttons back, colour kept)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8275,7 +8274,7 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
 {const ss=setSym;setSym=function(){const r=ss.apply(this,arguments);try{sideNews(1)}catch(e){}return r}}
 
 /* desktop side panel: A− / A+ text size (remembered) */
-(function sideZoom(){if(true)return;const hd=$("side")&&$("side").querySelector("header");if(!hd){setTimeout(sideZoom,900);return}if($("szDn"))return;
+(function sideZoom(){const hd=$("side")&&$("side").querySelector("header");if(!hd){setTimeout(sideZoom,900);return}if($("szDn"))return;
   const mk=(id,t,tt)=>{const b=document.createElement("button");b.id=id;b.className="szB";b.textContent=t;b.title=tt;return b};const dn=mk("szDn","A−","Smaller text"),up=mk("szUp","A+","Bigger text");const g=hd.querySelector(".grow");g.after(dn,up);
   const ap=()=>{const z=S.sideZ||1,zn=S.sideZN||1,zd=S.sideZD||1;for(const id of["wl","sideTabs"]){const e=$(id);if(e)e.style.zoom=z}const wh=document.querySelector("#side .wh");if(wh)wh.style.zoom=z;const n=$("sideNews");if(n)n.style.zoom=zn;const d=$("det");if(d)d.style.zoom=zd;const sd=$("side");if(sd)sd.style.width=""};window.__sideAp=ap;
   dn.onclick=()=>{S.sideZ=Math.max(.8,Math.round(((S.sideZ||1)-.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};up.onclick=()=>{S.sideZ=Math.min(2,Math.round(((S.sideZ||1)+.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};
@@ -8295,8 +8294,8 @@ setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoWEMA().catch(()=>
 /* separate size buttons for the news tile and the price tile (panel width never changes) */
 function sideStep(k,d){S[k]=Math.max(.8,Math.min(2,Math.round(((S[k]||1)+d)*10)/10));save();try{window.__sideAp&&window.__sideAp()}catch(e){}toast("Text "+Math.round(S[k]*100)+"%")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sz]");if(!b)return;e.stopPropagation();const[k,d]=b.dataset.sz.split(":");sideStep(k,+d)},true);
-{const sn=sideNews;sideNews=function(){const r=sn.apply(this,arguments);try{const h=null;if(h&&!h.querySelector(".tSz"))h.insertAdjacentHTML("beforeend",`<span class="tSz"><button data-sz="sideZN:-0.1">A−</button><button data-sz="sideZN:0.1">A+</button></span>`)}catch(e){}return r}}
-setInterval(()=>{const d=null;if(d&&!d.querySelector(".tSz")&&d.children.length){d.style.position="relative";d.insertAdjacentHTML("beforeend",`<span class="tSz dT"><button data-sz="sideZD:-0.1">A−</button><button data-sz="sideZD:0.1">A+</button></span>`)}},1500);
+{const sn=sideNews;sideNews=function(){const r=sn.apply(this,arguments);try{const h=document.querySelector("#sideNews .snH");if(h&&!h.querySelector(".tSz"))h.insertAdjacentHTML("beforeend",`<span class="tSz"><button data-sz="sideZN:-0.1">A−</button><button data-sz="sideZN:0.1">A+</button></span>`)}catch(e){}return r}}
+setInterval(()=>{const d=$("det");if(d&&!d.querySelector(".tSz")&&d.children.length){d.style.position="relative";d.insertAdjacentHTML("beforeend",`<span class="tSz dT"><button data-sz="sideZD:-0.1">A−</button><button data-sz="sideZD:0.1">A+</button></span>`)}},1500);
 
 /* instant watchlist prices: show the last known prices straight away, then fetch every list coin in one go */
 (function tkFast(){try{const c=JSON.parse(localStorage.getItem("cwTK")||"{}");if(c&&c.at&&Date.now()-c.at<12*36e5)for(const k in c.d)if(!TK[k])TK[k]=c.d[k]}catch(e){}

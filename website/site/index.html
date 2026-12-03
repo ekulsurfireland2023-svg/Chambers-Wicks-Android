@@ -1648,6 +1648,24 @@ body.mh #mnav,#mnav{height:calc(58px + env(safe-area-inset-bottom,0px))!importan
 #sgP .sgL section{content-visibility:auto;contain-intrinsic-size:auto 64px}
 #chartBox canvas{will-change:transform}
 html{-webkit-tap-highlight-color:transparent}button,a,[data-go],[data-s]{touch-action:manipulation}
+
+/* ===================== global polish pass ===================== */
+html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+#toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;z-index:9999!important;background:rgba(21,24,33,.97)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:999px!important;padding:10px 18px!important;font:600 13.5px/1.35 -apple-system,"SF Pro Text",Inter,Roboto,sans-serif!important;color:#eef0f5!important;max-width:min(92vw,520px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55)!important;transform:translateX(-50%) translateY(8px)!important}
+#toast.on{transform:translateX(-50%) translateY(0)!important}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(44,245,187,.55);outline-offset:2px}
+button{-webkit-user-select:none;user-select:none}
+#mhList,#sgP,.cwL2,#mBody,.wdNum,#pfP{font-variant-numeric:tabular-nums}
+input,select,textarea{font-family:inherit}
+#modal.cwPro input[type=text],#modal.cwPro input[type=number],#modal.cwPro input:not([type]),#modal.cwPro textarea{background:#1f2330!important;border:1px solid transparent!important;color:#eef0f5!important;border-radius:9px!important;padding:8px 10px!important;min-height:34px}
+#modal.cwPro input:focus,#modal.cwPro textarea:focus,#modal.cwPro select:focus{border-color:rgba(44,245,187,.45)!important;outline:none}
+#modal.cwPro .dlg{border-radius:18px!important;box-shadow:0 30px 80px rgba(0,0,0,.65)!important}
+#modal.cwPro .hint{color:#7d8598!important}
+#modal.cwPro table{border-collapse:collapse;width:100%}#modal.cwPro td,#modal.cwPro th{border-bottom:1px solid rgba(255,255,255,.06)!important;padding:8px 6px!important}
+.cwR2,.cwR,#mnav>button,.sgR,.li{transition:background .12s,transform .08s}.cwR2:active,.cwR:active,.sgR:active,.li:active{transform:scale(.985)}
+#mnav>button:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -3522,7 +3540,7 @@ document.addEventListener("click",e=>{if(pop.classList.contains("on")&&!pop.cont
 const modal=$("modal");
 function fldHints(root){(root||$("mBody")).querySelectorAll(".fld>span").forEach(sp=>{if(sp.dataset.h||sp.children.length)return;const t=sp.textContent;if(t.length<34)return;
   let m=t.match(/^(.{4,60}?)\s+[—–-]\s+(.+)$/)||t.match(/^(.{4,60}?)\s*\((.+)\)\s*$/);if(!m)return;sp.dataset.h=1;sp.textContent=m[1].replace(/[:,]\s*$/,"");const h=document.createElement("span");h.className="hint";h.textContent=m[2].replace(/^\((.*)\)$/,"$1");h.textContent=h.textContent.charAt(0).toUpperCase()+h.textContent.slice(1);sp.appendChild(h)})}
-function openModal(title,body,btns){modal.at=Date.now();$("mTitle").textContent=title;$("mBody").innerHTML=body;$("mBtns").innerHTML=btns?`<div class="btns">${btns}</div>`:"";modal.classList.add("on");fldHints();try{dlgSize()}catch(e){}}
+function openModal(title,body,btns){modal.at=Date.now();modal.classList.add("cwPro");$("mTitle").textContent=title;$("mBody").innerHTML=body;$("mBtns").innerHTML=btns?`<div class="btns">${btns}</div>`:"";modal.classList.add("on");fldHints();try{dlgSize()}catch(e){}}
 new MutationObserver(()=>{if(modal.classList.contains("on"))fldHints()}).observe($("mBody"),{childList:true,subtree:true});
 function closeModal(){modal.classList.remove("on","cwPro");$("mBody").innerHTML=""}
 $("mClose").onclick=closeModal;
@@ -6519,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 13:40 (candle sparks animation)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 13:55 (polish pass: every dialog, toasts, taps, numbers)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

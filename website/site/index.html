@@ -3620,7 +3620,7 @@ $("exBtn").onclick=async e=>{e.stopPropagation();const btn=$("exBtn"),sym=S.sym,
   const list=await exchangesFor(sym);if(!$("pop").classList.contains("on"))return;
   const fv_=v=>v>=1e9?(v/1e9).toFixed(1)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?(v/1e3).toFixed(0)+"K":v.toFixed(0);
   $("pop").innerHTML=`<div class="h">Exchange for ${esc(sym)}</div>`+head+`<div class="h">${list.length?"Exchanges trading "+esc(sym)+" · 24h volume":"No exchange list found for "+esc(sym)}</div>`+list.map(x=>row(x.e+"|"+x.t,`${x.e} · ${sym}/${x.t}${DIRECT_EX[x.e.toLowerCase()]?" · live":""}`,"$"+fv_(x.v))).join("")+`<div class="h">Other</div>`+foot}
-function setSym(s){if(s===S.sym)return;S.sym=s;sel=null;draft=null;undo=[];redo=[];save();uiTop();selbar();$("side").classList.remove("open");load()}
+function setSym(s){s=cwNormSym(s);if(s===S.sym)return;S.sym=s;sel=null;draft=null;undo=[];redo=[];save();uiTop();selbar();$("side").classList.remove("open");load()}
 
 /* indicators dialog */
 function indDialog(tgt){const T=tgt&&tgt.chart?tgt:null,LST=()=>T?T.inds:S.inds,setL=v=>{if(T){T.inds=v;S.secInds[T.i]=v}else S.inds=v},REB=()=>{save();if(T)secBuild(T);else buildInds()};let catSel=(Array.isArray(S.ess)&&S.ess.length)?"★ My essentials":"All";const render_=()=>{const q=($("iq")?.value||"").toLowerCase().trim();
@@ -6537,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 13:55 (polish pass: every dialog, toasts, taps, numbers)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 14:00 (fix fake NEARUSDTUSDT charts from alert links)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7687,6 +7687,11 @@ function fxLoop(){const g=FX.x,c=FX.c;if(!g){FX.run=false;return}g.clearRect(0,0
   for(const p of FX.P){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.02;p.life-=.022;if(p.life<=0)continue;g.globalAlpha=Math.max(0,p.life);g.fillStyle=`rgb(${p.col})`;g.shadowColor=`rgba(${p.col},.9)`;g.shadowBlur=6;g.beginPath();g.arc(p.x,p.y,p.sz*p.life+.3,0,6.283);g.fill()}
   g.shadowBlur=0;g.globalAlpha=1;FX.P=FX.P.filter(p=>p.life>0);if(FX.P.length)requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}}
 {const ob=onBar;onBar=function(b){const pv=FX.last;const r=ob.apply(this,arguments);try{const l=bars[bars.length-1];if(l&&pv!=null&&l.close!==pv&&Date.now()-FX.at>140){FX.at=Date.now();const ch=Math.abs(l.close-pv)/pv*1e4;fxBurst(l.close>pv,Math.min(1.5,ch/3))}FX.last=l?l.close:null}catch(e){}return r}}
+
+/* links and alerts sometimes say "NEARUSDT" — the app's own name is "NEAR"; fix it so we never load the fake "NEARUSDTUSDT" */
+function cwNormSym(s){s=String(s||"");if(!s||isStk(s)||isPair(s)||isPerp(s)||/[:\/$^=]/.test(s))return s;const m=s.match(/^([A-Z0-9]{2,15}?)(USDT|USDC)$/);if(m&&m[1]!=="USD")return m[1];return s}
+(function(){try{let ch=false;const f=x=>{const n=cwNormSym(x);if(n!==x)ch=true;return n};S.sym=f(S.sym);if(Array.isArray(S.wl)){S.wl=S.wl.map(f).filter((x,i,a)=>a.indexOf(x)===i)}if(ch){save();setTimeout(()=>{try{load();window.mhRender&&window.mhRender()}catch(e){}},300)}}catch(e){}})();
+{const of3=openFromNote;openFromNote=function(url){try{const u=String(url||"");if(/[?&]sym=/.test(u)){const q=new URLSearchParams(u.split("?")[1]),sy=q.get("sym"),n=cwNormSym(sy);if(n!==sy){q.set("sym",n);url=u.split("?")[0]+"?"+q.toString()}}}catch(e){}return of3.call(this,url)}}
 
 }
 </script>

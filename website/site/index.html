@@ -6537,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 14:00 (fix fake NEARUSDTUSDT charts from alert links)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 14:10 (auto levels: D/W/M/Y VWAP, 6-month & 1-year high/low/mid)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7603,7 +7603,7 @@ async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);
   saveD();syncLines&&syncLines();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
-   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>
+   <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}${row("vw","trend","#38bdf8","VWAPs (daily, weekly, monthly, yearly)","Blue dashed lines, say if price is above or below")}${row("hl","signals","#f5c542","6-month & 1-year high, low, midpoint","Gold lines for the big ranges")}</div>
    <h5>Effects</h5><div class="cwL2"><label class="cwR2">${cwIc("bolt","#ffffff")}<span class="tx"><b>Candle sparks</b><small>Tiny white fragments burst up when the live candle rises, red when it falls</small></span><input type="checkbox" class="cwSw" id="fxOn" ${S.fx!==false?"checked":""}></label></div>`,()=>{});
   $("fxOn").onchange=e=>{S.fx=e.target.checked;save()};
   $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();alBtnUI()})}
@@ -7692,6 +7692,22 @@ function fxLoop(){const g=FX.x,c=FX.c;if(!g){FX.run=false;return}g.clearRect(0,0
 function cwNormSym(s){s=String(s||"");if(!s||isStk(s)||isPair(s)||isPerp(s)||/[:\/$^=]/.test(s))return s;const m=s.match(/^([A-Z0-9]{2,15}?)(USDT|USDC)$/);if(m&&m[1]!=="USD")return m[1];return s}
 (function(){try{let ch=false;const f=x=>{const n=cwNormSym(x);if(n!==x)ch=true;return n};S.sym=f(S.sym);if(Array.isArray(S.wl)){S.wl=S.wl.map(f).filter((x,i,a)=>a.indexOf(x)===i)}if(ch){save();setTimeout(()=>{try{load();window.mhRender&&window.mhRender()}catch(e){}},300)}}catch(e){}})();
 {const of3=openFromNote;openFromNote=function(url){try{const u=String(url||"");if(/[?&]sym=/.test(u)){const q=new URLSearchParams(u.split("?")[1]),sy=q.get("sym"),n=cwNormSym(sy);if(n!==sy){q.set("sym",n);url=u.split("?")[0]+"?"+q.toString()}}}catch(e){}return of3.call(this,url)}}
+
+/* VWAP AL (daily / weekly / monthly / yearly, anchored like TradingView in UTC) + 6-month & 1-year high / low / midpoint */
+async function autoVW(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||usingDemo)return;const P=S.autoP||{},wv=P.vw!==false,wh=P.hl!==false;
+  const clr=()=>{draws[sym]=(draws[sym]||[]).filter(x=>!x.autoVW)};if(!wv&&!wh){clr();RD++;return}
+  const b=isPerp(sym)?ex(pBase(sym)):ex(sym);const [H,D]=await Promise.all([adK(b,"1h",1000),adK(b,"1d",400)]);if(S.sym!==sym||!H||!D||D.length<30)return;
+  const now=new Date(),y=now.getUTCFullYear(),m=now.getUTCMonth(),d0=Date.UTC(y,m,now.getUTCDate())/1000,wd=(now.getUTCDay()+6)%7,w0=d0-wd*86400,m0=Date.UTC(y,m,1)/1000,y0=Date.UTC(y,0,1)/1000;
+  const vw=(B,t0)=>{let pv=0,v=0;for(const x of B)if(x.t>=t0){const tp=(x.h+x.l+x.c)/3;pv+=tp*x.v;v+=x.v}return v>0?pv/v:null};
+  const t1=bars.length?bars[bars.length-1].time:D[D.length-1].t;clr();const add=(p,c,txt,w,ls)=>{if(p&&isFinite(p))draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p}],c,w,auto:1,autoVW:1,v:"both",txt,ls})};
+  if(wv){const last=bars.length?bars[bars.length-1].close:D[D.length-1].c,rl=p=>p==null?"":last>=p?" (support)":" (resistance)";
+    const dv=vw(H,d0),wvv=vw(H,w0),mv=H[0].t<=m0?vw(H,m0):vw(D,m0),yv=vw(D,y0);
+    add(dv,"#7dd3fc","Daily VWAP"+rl(dv),1,2);add(wvv,"#38bdf8","Weekly VWAP"+rl(wvv),2,2);add(mv,"#3b82f6","Monthly VWAP"+rl(mv),2,2);add(yv,"#a855f7","Yearly VWAP"+rl(yv),3,2)}
+  if(wh){const hl=(n,tag)=>{const L=D.slice(-n),hi=Math.max(...L.map(x=>x.h)),lo=Math.min(...L.map(x=>x.l));add(hi,"#f5c542",tag+" high",2,0);add(lo,"#f5c542",tag+" low",2,0);add((hi+lo)/2,"#fbbf24",tag+" midpoint",1,1)};
+    hl(182,"6-month");hl(365,"1-year")}
+  saveD();syncLines&&syncLines();RD++}
+{const ad0=autoDraw;autoDraw=function(){const k=AUTOK,r=ad0.apply(this,arguments);if(AUTOK!==k)autoVW().catch(()=>{});return r}}
+setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoVW().catch(()=>{})}catch(e){}},300000);
 
 }
 </script>

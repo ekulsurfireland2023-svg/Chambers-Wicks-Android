@@ -6681,7 +6681,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (double-tap panel full screen works again; panel no longer shrinks)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Pulse stops jumping; double-tap full screen; panel no longer shrinks)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7929,11 +7929,11 @@ async function aiXWhy(c,pct){const key=ls.get("cw3_aikey","");if(!key)throw new 
   const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:700,system:"You are a fast, factual crypto news desk. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:4}],messages:[{role:"user",content:pr}]})});
   const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");
   const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim();const links=[];for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<3&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});return{txt,links}}
-function hmNewsCard(wr,mk){if(!HM.m)return;const o=$("hmNews");if(o)o.remove();const key="price_change_percentage_24h",L=HM.m.slice().sort((a,b)=>(+b[key]||0)-(+a[key]||0)),g=L[0],l=L[L.length-1];if(!g||!l)return;
-  const c=document.createElement("div");c.className="puC full";c.id="hmNews";
+function hmNewsCard(wr,mk){if(!HM.m)return;const key="price_change_percentage_24h",L=HM.m.slice().sort((a,b)=>(+b[key]||0)-(+a[key]||0)),g=L[0],l=L[L.length-1];if(!g||!l)return;
+  let c=$("hmNews");if(!c){c=document.createElement("div");c.className="puC full";c.id="hmNews"}
   const row=(x,up)=>{const sym=String(x.symbol).toUpperCase(),ch=+x[key]||0,n=HMN[sym];return`<div class="hnR ${up?"u":"d"}"><div class="hnH">${x.image?`<img src="${esc(String(x.image).replace("/large/","/small/"))}" alt="">`:""}<b>${esc(sym)}</b><span>${up?"Biggest gainer":"Biggest loser"}</span><em>${ch>=0?"+":""}${ch.toFixed(2)}%</em></div><div class="hnB" data-hn="${esc(sym)}">${n&&n.txt?(typeof aiMd==="function"?aiMd(n.txt):esc(n.txt)):n&&n.err?`<span class="er">${esc(n.err)}</span>`:`<span class="ld">Searching 𝕏 and the news…</span>`}</div>${n&&n.links&&n.links.length?`<div class="hnS">${n.links.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.t.slice(0,48))}</a>`).join("")}</div>`:""}</div>`};
   c.innerHTML=`<h3>Why they moved<i></i><span class="hmAi"><i></i>𝕏 + NEWS</span><em>Biggest gainer and loser of the top 50 · 24h</em><button class="hnRf" title="Search again">↻</button></h3><div class="hnL">${row(g,1)}${row(l,0)}</div>`;
-  mk.parentNode.insertBefore(c,mk.nextSibling);c.querySelector(".hnRf").onclick=e=>{e.stopPropagation();for(const x of[g,l])delete HMN[String(x.symbol).toUpperCase()];hmNewsCard(wr,mk)};
+  if(c.previousSibling!==mk)mk.parentNode.insertBefore(c,mk.nextSibling);c.querySelector(".hnRf").onclick=e=>{e.stopPropagation();for(const x of[g,l])delete HMN[String(x.symbol).toUpperCase()];hmNewsCard(wr,mk)};
   for(const x of[g,l]){const sym=String(x.symbol).toUpperCase(),n=HMN[sym];if(n&&(n.busy||Date.now()-n.at<30*60e3))continue;HMN[sym]={busy:1,at:Date.now()};
     aiXWhy(sym,+x[key]||0).then(r=>{HMN[sym]={at:Date.now(),txt:r.txt||"Nothing specific found.",links:r.links}}).catch(e=>{HMN[sym]={at:Date.now()-25*60e3,err:e.message||String(e)}}).finally(()=>{try{const cc=$("hmNews");if(cc&&cc.parentNode)hmNewsCard(wr,$("hmCard"))}catch(_){}})}}
 
@@ -7984,11 +7984,11 @@ function wlStep(d){wlSetsInit();const pf=$("mhome").classList.contains("pfOn"),n
 const QR_INFO={ALGO:["Live","Falcon post-quantum signatures on mainnet since 2022; full PQ accounts by end 2027"],NEAR:["Building","Adding ML-DSA (FIPS-204) keys; aiming to be fully quantum-resistant by mid-2027"],SOL:["Partly live","Optional Winternitz quantum vault live; Falcon chosen for migration"],
  XRP:["Building","Ripple roadmap: PQ signatures on Devnet 2026, full switch by 2028"],IOTA:["Building","Moving to NIST post-quantum signatures (hybrid)"],HBAR:["Building","Named among the more prepared networks"],APT:["Building","Rated better prepared by Coinbase's quantum board"],
  SUI:["Building","Published quantum-security roadmap without a hard fork"],TRX:["Testnet","NIST PQ signatures on Nile testnet, mainnet planned"],ZEC:["Building","Quantum-recoverable wallets first, full PQ later"],ADA:["Research","Research-first post-quantum roadmap"],ETH:["Plan","Opt-in hash/lattice signatures via account abstraction"]};
-function qrCard(wr){const o=$("qrCard");if(o)o.remove();const anchor=$("hmNews")||$("hmCard");if(!anchor)return;const c=document.createElement("div");c.className="puC full";c.id="qrCard";
+function qrCard(wr){const anchor=$("hmNews")||$("hmCard");if(!anchor)return;let c=$("qrCard"),fresh=!c;if(!c){c=document.createElement("div");c.className="puC full";c.id="qrCard"}
   const lv=HM.lv||{},coin=k=>(HM.m||[]).find(x=>String(x.symbol).toUpperCase()===k);
   c.innerHTML=`<h3><span class="qHead"><svg class="qAt" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="url(#qG)" stroke-width="1.4"><defs><linearGradient id="qG" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span class="qTx">QUANTUM-SAFE</span><span class="qSub">coins</span></span><i></i><em>Already using or adding post-quantum cryptography · tap to chart</em></h3><div class="qrL">${Object.keys(QR_INFO).map(k=>{const m=coin(k),ch=lv[k]!=null?lv[k]:m?+m.price_change_percentage_24h:null,[st,tx]=QR_INFO[k];
     return`<button class="qrR" data-qr="${k}">${m&&m.image?`<img src="${esc(String(m.image).replace("/large/","/small/"))}" alt="">`:`<i class="qrI">${k[0]}</i>`}<span class="qn"><b>${k}</b><small>${esc(tx)}</small></span><span class="qs ${st==="Live"?"l":st==="Partly live"?"p":""}">${esc(st)}</span><em class="${ch==null?"":ch>=0?"u":"d"}">${ch==null?"–":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</em></button>`}).join("")}</div>`;
-  anchor.parentNode.insertBefore(c,anchor.nextSibling);c.addEventListener("click",e=>{const b=e.target.closest("[data-qr]");if(!b)return;e.stopPropagation();try{setSym(b.dataset.qr)}catch(_){}try{const pp=$("puP");pp&&pp.classList.remove("on");const cx=document.querySelector("#puP .puX,#puClose");cx&&cx.click()}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()})}
+  if(c.previousSibling!==anchor)anchor.parentNode.insertBefore(c,anchor.nextSibling);if(fresh)c.addEventListener("click",e=>{const b=e.target.closest("[data-qr]");if(!b)return;e.stopPropagation();try{setSym(b.dataset.qr)}catch(_){}try{const pp=$("puP");pp&&pp.classList.remove("on");const cx=document.querySelector("#puP .puX,#puClose");cx&&cx.click()}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()})}
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const wr=$("puBody")&&$("puBody").querySelector(".wrap");if(wr)qrCard(wr)}catch(e){}return r}}
 {const hn=hmNewsCard;hmNewsCard=function(){const r=hn.apply(this,arguments);try{if($("qrCard"))qrCard()}catch(e){}return r}}
 
@@ -8030,8 +8030,11 @@ window.addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.
 
 /* instant ₿ switch: quietly pre-load the other side (coin/BTC ↔ coin/USDT) so the flip is instant */
 async function btcPre(){try{const s=S.sym;if(isStk(s)||loading)return;let other;if(isPair(s)){const[a,b]=pairP(s);if(b!=="BTC")return;other=a}else{const b=ex(isPerp(s)?pBase(s):s);if(b==="BTC")return;other=b+"/BTC"}
-  const k=bcKey(other),h=BC.get(k);if(h&&Date.now()-h.at<10*60e3)return;const sr=srcOf(other),d=await withTimeout(SRC[sr].hist(other,null),12000);if(d&&d.length)bcPut(k,cleanBars(aggBars(d,tf())),sr)}catch(e){}}
+  const k=bcKey(other),h=BC.get(k);if(h&&Date.now()-h.at<10*60e3)return;window.__bpT=window.__bpT||{};if(Date.now()-(window.__bpT[k]||0)<5*60e3)return;window.__bpT[k]=Date.now();const sr=srcOf(other),d=await withTimeout(SRC[sr].hist(other,null),12000);if(d&&d.length)bcPut(k,cleanBars(aggBars(d,tf())),sr)}catch(e){}}
 setInterval(()=>{if(!document.hidden)btcPre()},4000);
+
+/* Market Pulse: keep your scroll place when cards refresh */
+{const hi=hmInject;hmInject=function(){const B=$("puBody"),st=B?B.scrollTop:0;const keep=[$("hmNews"),$("qrCard")].filter(Boolean);const r=hi.apply(this,arguments);try{const mk=$("hmCard");if(mk&&keep.length){let a=mk;const sc=$("secCard");for(const k of keep){if(!k.isConnected){a.parentNode.insertBefore(k,a.nextSibling)}a=k}if(sc&&keep.length&&sc.previousSibling!==a)a.parentNode.insertBefore(sc,a.nextSibling)}}catch(e){}if(B&&B.scrollTop!==st)B.scrollTop=st;return r}}
 
 }
 </script>

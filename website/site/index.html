@@ -1773,6 +1773,12 @@ input,select,textarea{font-family:inherit}
 #mhome #mhTabs .qT .qAt{width:30px!important;height:30px!important;flex:none;transform-origin:50% 50%;transform-box:fill-box;animation:qAtom 4s linear infinite!important;filter:drop-shadow(0 0 5px rgba(124,108,255,.9)) drop-shadow(0 0 10px rgba(79,209,255,.5))!important;margin:-6px 0}
 #mhome #mhTabs .qT .qAt ellipse{stroke-width:1.6}
 #mhome #mhTabs .qT{gap:8px!important}
+
+/* quantum haze v5: blobs roam the whole list, slightly darker */
+@keyframes qRoam{0%{background-position:10% 0%,90% 35%,30% 70%,70% 100%}25%{background-position:60% 30%,40% 80%,80% 100%,20% 55%}50%{background-position:30% 75%,80% 100%,20% 40%,60% 10%}75%{background-position:80% 100%,20% 60%,60% 0%,40% 35%}100%{background-position:10% 0%,90% 35%,30% 70%,70% 100%}}
+#mhome.qTheme::after{background:radial-gradient(closest-side,rgba(37,99,235,.27),transparent),radial-gradient(closest-side,rgba(56,189,248,.18),transparent),radial-gradient(closest-side,rgba(79,70,229,.24),transparent),radial-gradient(closest-side,rgba(30,64,175,.26),transparent)!important;
+ background-size:120% 45%,110% 40%,120% 45%,110% 45%!important;background-repeat:no-repeat!important;animation:qRoam 28s ease-in-out infinite,qBreathe 5s ease-in-out infinite!important}
+#mhome.qTheme #mhList{background:linear-gradient(180deg,rgba(13,20,52,.5),rgba(8,12,34,.5))!important}
 </style>
 </head>
 <body>
@@ -6657,7 +6663,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (bigger spinning atom)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (quantum blue roams the whole list)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

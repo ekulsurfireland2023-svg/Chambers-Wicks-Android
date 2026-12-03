@@ -1761,6 +1761,13 @@ input,select,textarea{font-family:inherit}
  background:radial-gradient(50% 28% at 15% 20%,rgba(99,102,241,.22),transparent 72%),radial-gradient(45% 26% at 90% 45%,rgba(34,211,238,.15),transparent 72%),radial-gradient(50% 28% at 30% 80%,rgba(219,39,119,.13),transparent 72%),radial-gradient(40% 22% at 80% 90%,rgba(124,108,255,.16),transparent 72%);
  animation:qHaze2 5s ease-in-out infinite}
 #qrCard h3{justify-content:center!important;text-align:center}#qrCard h3>i{display:none}#qrCard h3 em{text-align:center!important}
+
+/* quantum haze v4: moving blue hue */
+@keyframes qMove{0%{background-position:0% 0%,100% 30%,20% 100%,80% 60%}50%{background-position:60% 40%,30% 70%,90% 40%,20% 20%}100%{background-position:0% 0%,100% 30%,20% 100%,80% 60%}}
+@keyframes qBreathe{0%,100%{opacity:.7}50%{opacity:1}}
+#mhome.qTheme::after{background:radial-gradient(closest-side,rgba(37,99,235,.34),transparent),radial-gradient(closest-side,rgba(56,189,248,.24),transparent),radial-gradient(closest-side,rgba(99,102,241,.28),transparent),radial-gradient(closest-side,rgba(168,85,247,.14),transparent)!important;
+ background-size:120% 60%,110% 55%,120% 60%,90% 45%!important;background-repeat:no-repeat!important;animation:qMove 16s ease-in-out infinite,qBreathe 5s ease-in-out infinite!important}
+#mhome.qTheme #mhList{background:linear-gradient(180deg,rgba(15,23,60,.55),rgba(8,12,35,.55))!important}
 </style>
 </head>
 <body>
@@ -6645,7 +6652,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (quantum card heading centred)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (quantum moving blue hue)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

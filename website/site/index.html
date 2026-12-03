@@ -3516,6 +3516,8 @@ function smartShape(d,quiet){const smartFx=quiet?(()=>{}):window.smartFx0;try{DP
   if(!closed&&L>=chord*1.35&&big>30){const rdp=(pts,eps)=>{if(pts.length<3)return pts;let dm=0,ix=0;const A=pts[0],B=pts[pts.length-1],len=Math.hypot(B.x-A.x,B.y-A.y)||1;for(let i=1;i<pts.length-1;i++){const dd=Math.abs((B.x-A.x)*(A.y-pts[i].y)-(A.x-pts[i].x)*(B.y-A.y))/len;if(dd>dm){dm=dd;ix=i}}return dm>eps?rdp(pts.slice(0,ix+1),eps).slice(0,-1).concat(rdp(pts.slice(ix),eps)):[A,B]};
     const V=rdp(P,Math.max(9,big*.07));
     /* ARROW: a long shaft, then short flicks back at the tip (one or both sides of the head) */
+    {const VA=rdp(P,Math.max(12,big*.11));if(VA.length>=3&&VA.length<=7){const sh=Math.hypot(VA[1].x-VA[0].x,VA[1].y-VA[0].y),tip=VA[1],rest=VA.slice(2);const a1=Math.atan2(VA[1].y-VA[0].y,VA[1].x-VA[0].x),a2=Math.atan2(VA[2].y-VA[1].y,VA[2].x-VA[1].x);let tt=Math.abs(a2-a1);if(tt>Math.PI)tt=2*Math.PI-tt;let rl=0;for(let i=2;i<VA.length;i++)rl+=Math.hypot(VA[i].x-VA[i-1].x,VA[i].y-VA[i-1].y);
+      if(sh>35&&tt>Math.PI*.45&&rl<sh*1.2&&rest.every(q=>Math.hypot(q.x-tip.x,q.y-tip.y)<sh*.6)){const up=tip.y<VA[0].y;smartFx(up?"↑ Up arrow":"↓ Down arrow");return Object.assign(base,{k:"arrow",pts:[aim(VA[0],true),aim(tip,true)]})}}}
     if(V.length>=3&&V.length<=5){const sh=Math.hypot(V[1].x-V[0].x,V[1].y-V[0].y),tip=V[1],rest=V.slice(2);const a1=Math.atan2(V[1].y-V[0].y,V[1].x-V[0].x),a2=Math.atan2(V[2].y-V[1].y,V[2].x-V[1].x);let tt=Math.abs(a2-a1);if(tt>Math.PI)tt=2*Math.PI-tt;
       if(sh>40&&tt>Math.PI*.55&&rest.every(q=>Math.hypot(q.x-tip.x,q.y-tip.y)<sh*.5)){const up=tip.y<V[0].y;smartFx(up?"↑ Up arrow":"↓ Down arrow");
         const pa=aim(V[0],true),pb=aim(tip,true);return Object.assign(base,{k:"arrow",pts:[pa,pb]})}}
@@ -6769,7 +6771,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (size buttons back, colour kept)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (easier arrows with the mouse)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

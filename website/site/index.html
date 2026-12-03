@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-ui="dark">
-<head>
+<head><link rel="preconnect" href="https://data-api.binance.vision" crossorigin><link rel="preconnect" href="https://stream.binance.com:9443" crossorigin><link rel="preconnect" href="https://fapi.binance.com" crossorigin><link rel="dns-prefetch" href="https://api.coingecko.com">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Chambers Wicks Charts</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
@@ -1638,6 +1638,16 @@ body.mh #mnav,#mnav{height:calc(58px + env(safe-area-inset-bottom,0px))!importan
 
 #alPill{width:28px;height:28px;border-radius:50%;border:1px solid rgba(212,175,55,.45);background:rgba(14,16,23,.85);color:#8b93a7;font:800 10px/1 -apple-system,Inter,Roboto,sans-serif;letter-spacing:.02em;display:grid;place-items:center;padding:0;cursor:pointer;backdrop-filter:blur(8px)}
 #alPill.on{color:#0b0d13;background:linear-gradient(135deg,#f5d77a,#d4af37);border-color:#f5d77a;box-shadow:0 0 10px rgba(212,175,55,.45)}
+
+/* ===== speed: lighter effects on phones/tablets, GPU-only animations, faster sheets ===== */
+@media (pointer:coarse){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #mhTop #mhBrand img{animation:none!important;filter:drop-shadow(0 0 4px rgba(212,175,55,.45))!important}}
+#mhTop #mhBrand .cwSh::before{left:0!important;transform:translateX(-160%) skewX(-20deg);animation:cwSh3 3.6s cubic-bezier(.5,0,.2,1) infinite!important;will-change:transform}
+@keyframes cwSh3{0%{transform:translateX(-160%) skewX(-20deg)}45%{transform:translateX(260%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+#cwSheet,#cwSheet .cwS,#modal,#modal .dlg,#sgP,#puP{transition-duration:.16s!important}
+#sgP .sgL section{content-visibility:auto;contain-intrinsic-size:auto 64px}
+#chartBox canvas{will-change:transform}
+html{-webkit-tap-highlight-color:transparent}button,a,[data-go],[data-s]{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -6509,7 +6519,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 12:00 (draw on indicator panels · levels flip support⇄resistance)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 12:10 (speed pass: snappier menus & charts)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7223,9 +7233,9 @@ function cwListSheet(){const cur=S.wlSort||"my",pf=document.getElementById("mhom
   const fix=t=>{let v=t;for(const k in MAP)if(v.includes(k))v=v.split(k).join(MAP[k]);RX.lastIndex=0;if(RX.test(v)){RX.lastIndex=0;v=v.replace(RX,"")}return v};
   const walk=root=>{if(!root)return;if(root.nodeType===3){if(root.parentNode&&root.parentNode.closest&&root.parentNode.closest("input,textarea,script,style,[contenteditable]"))return;const v=fix(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
     if(root.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS|SVG)$/i.test(root.tagName))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
-  let q=new Set(),t=0;const run=()=>{t=0;const L=[...q];q.clear();obs.disconnect();try{L.forEach(walk)}catch(e){}obs.observe(document.body,{childList:true,subtree:true,characterData:true})};
-  const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")q.add(m.target);else m.addedNodes.forEach(x=>q.add(x))}if(!t)t=requestAnimationFrame(run)});
-  const go=()=>{if(!document.body){setTimeout(go,200);return}walk(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true})};go()})();
+  let q=new Set(),t=0;const run=()=>{t=0;const L=[...q];q.clear();obs.disconnect();try{L.forEach(walk)}catch(e){}obs.observe(document.body,{childList:true,subtree:true})};
+  const BUSY="#chartBox,#mhList,#mhome,#wdP,#wd,.wlRow,#tkr,#legend";const obs=new MutationObserver(ms=>{for(const m of ms){const tg=m.target.nodeType===1?m.target:m.target.parentNode;if(tg&&tg.closest&&tg.closest(BUSY))continue;m.addedNodes.forEach(x=>q.add(x))}if(q.size&&!t)t=requestAnimationFrame(run)});
+  const go=()=>{if(!document.body){setTimeout(go,200);return}walk(document.body);obs.observe(document.body,{childList:true,subtree:true})};go()})();
 
 /* ===================== ▲ Big-move news: when a watchlist coin spikes, find out WHY (news sites + X) ===================== */
 const SPKX={seen:ls.get("cw_spk",{}),news:ls.get("cw_spknews",{}),busy:{}};

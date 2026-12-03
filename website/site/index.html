@@ -1695,9 +1695,54 @@ input,select,textarea{font-family:inherit}
 @keyframes qShift{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 @keyframes qPulse{0%,100%{box-shadow:0 0 10px rgba(0,229,255,.35),0 0 22px rgba(168,85,247,.25),inset 0 0 8px rgba(0,229,255,.15)}50%{box-shadow:0 0 16px rgba(168,85,247,.55),0 0 34px rgba(0,229,255,.35),inset 0 0 12px rgba(168,85,247,.2)}}
 .qGlowT{background:linear-gradient(90deg,#00e5ff,#a855f7,#ff3cac,#00e5ff,#a855f7);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:qShift 4s linear infinite;filter:drop-shadow(0 0 6px rgba(0,229,255,.55))}
-#qrCard{position:relative;border:1px solid transparent!important;background:linear-gradient(#0d0f18,#0d0f18) padding-box,linear-gradient(90deg,#00e5ff,#a855f7,#ff3cac,#00e5ff) border-box!important;background-size:100% 100%,300% 100%!important;animation:qShift 6s linear infinite,qPulse 3s ease-in-out infinite}
+#qrCardOld{position:relative;border:1px solid transparent!important;background:linear-gradient(#0d0f18,#0d0f18) padding-box,linear-gradient(90deg,#00e5ff,#a855f7,#ff3cac,#00e5ff) border-box!important;background-size:100% 100%,300% 100%!important;animation:qShift 6s linear infinite,qPulse 3s ease-in-out infinite}
 #qrCard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,229,255,.035) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
-#mhTabs button.qGlow.on{border:1px solid transparent;background:linear-gradient(#141826,#141826) padding-box,linear-gradient(90deg,#00e5ff,#a855f7,#ff3cac,#00e5ff) border-box;background-size:100% 100%,300% 100%;animation:qShift 5s linear infinite,qPulse 3s ease-in-out infinite;color:#e6fbff;text-shadow:0 0 8px rgba(0,229,255,.8)}
+#mhTabs button.qGlowOld.on{border:1px solid transparent;background:linear-gradient(#141826,#141826) padding-box,linear-gradient(90deg,#00e5ff,#a855f7,#ff3cac,#00e5ff) border-box;background-size:100% 100%,300% 100%;animation:qShift 5s linear infinite,qPulse 3s ease-in-out infinite;color:#e6fbff;text-shadow:0 0 8px rgba(0,229,255,.8)}
+
+/* ===== tabs row ===== */
+#mhTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;scroll-snap-type:x proximity}#mhTabs::-webkit-scrollbar{display:none}
+#mhTabs button{flex:none;scroll-snap-align:start;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#mhTabs .wlAdd{width:38px;justify-content:center;font-size:22px;font-weight:300;color:#8a8f98;border:1px dashed rgba(255,255,255,.22)!important;background:transparent!important}
+.wlHint.nx{background:linear-gradient(90deg,rgba(0,229,255,.18),rgba(168,85,247,.18))!important;color:#bff6ff}
+/* ===== quantum tab ===== */
+@keyframes qSpin{to{transform:rotate(360deg)}}@keyframes qFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes qBreath{0%,100%{box-shadow:0 0 0 1px rgba(56,232,255,.55),0 0 14px rgba(56,232,255,.35),0 0 30px rgba(124,92,255,.22)}50%{box-shadow:0 0 0 1px rgba(124,92,255,.7),0 0 20px rgba(124,92,255,.45),0 0 40px rgba(56,232,255,.25)}}
+#mhTabs .qT span{background:linear-gradient(90deg,#7df9ff,#a78bfa,#38e8ff,#c4b5fd,#7df9ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qFlow 5s linear infinite;font-weight:800;letter-spacing:.02em}
+#mhTabs .qT .qAt,.qHead .qAt{width:17px;height:17px;fill:none;stroke:#7df9ff;stroke-width:1.3;filter:drop-shadow(0 0 4px #38e8ff);animation:qSpin 9s linear infinite}#mhTabs .qT .qAt circle,.qHead .qAt circle{fill:#7df9ff;stroke:none}
+#mhTabs .qT.on{background:radial-gradient(120% 140% at 0% 0%,rgba(56,232,255,.16),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(124,92,255,.2),transparent 55%),#0b1020!important;animation:qBreath 3.2s ease-in-out infinite}
+/* ===== quantum list background ===== */
+@keyframes qDrift{0%{background-position:0 0,0 0,0% 0%,100% 100%}100%{background-position:0 40px,40px 0,100% 30%,0% 70%}}
+#mhome.qTheme #mhList{background-image:linear-gradient(rgba(56,232,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,255,.035) 1px,transparent 1px),radial-gradient(60% 40% at 10% 0%,rgba(56,232,255,.07),transparent 70%),radial-gradient(60% 40% at 90% 100%,rgba(124,92,255,.08),transparent 70%);background-size:40px 40px,40px 40px,100% 100%,100% 100%;animation:qDrift 18s linear infinite alternate}
+#mhome.qTheme #mhList .mr{border-bottom-color:rgba(56,232,255,.08)!important}
+#mhome.qTheme #mhList .mr:hover,#mhome.qTheme #mhList .mr.on{background:linear-gradient(90deg,rgba(56,232,255,.06),rgba(124,92,255,.05))!important}
+/* ===== pulse heading ===== */
+.qHead{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border-radius:999px;background:radial-gradient(120% 160% at 0% 50%,rgba(56,232,255,.18),transparent 60%),rgba(10,14,30,.8);box-shadow:0 0 0 1px rgba(56,232,255,.45),0 0 18px rgba(56,232,255,.25),0 0 36px rgba(124,92,255,.18);animation:qBreath 3.2s ease-in-out infinite}
+.qHead .qTx{font:800 13px/1 -apple-system,Roboto,sans-serif;letter-spacing:.22em;background:linear-gradient(90deg,#7df9ff,#a78bfa,#38e8ff,#c4b5fd,#7df9ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qFlow 5s linear infinite}
+.qHead .qSub{font:600 11px/1 -apple-system,Roboto,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8fa3c8}
+#qrCard{background:radial-gradient(70% 50% at 0% 0%,rgba(56,232,255,.07),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(124,92,255,.08),transparent 70%),#0b0f1c!important;border:1px solid rgba(56,232,255,.25)!important;animation:none!important;box-shadow:0 0 30px rgba(56,232,255,.08)}
+#qrCard::before{display:none}
+
+/* ===== quantum v3: AI-orb colours ===== */
+@keyframes qOrb{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes qRing{to{--qa:360deg}}
+#mhTabs .qT span,.qHead .qTx{background:linear-gradient(90deg,#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#c06cff,#ff4fa3)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;animation:qOrb 6s linear infinite!important;filter:drop-shadow(0 0 6px rgba(124,108,255,.55))}
+#mhTabs .qT .qAt,.qHead .qAt{display:inline-block!important;width:17px!important;height:17px!important;stroke:url(#qG);filter:drop-shadow(0 0 4px rgba(124,108,255,.8));animation:qSpin 9s linear infinite}
+#mhTabs .qT .qAt circle,.qHead .qAt circle{fill:#f3f0ff;stroke:none}
+#mhTabs .qT.on,.qHead{position:relative;border:2px solid transparent!important;background:radial-gradient(90% 120% at 30% 30%,rgba(79,70,229,.35),transparent 60%) padding-box,radial-gradient(80% 120% at 80% 90%,rgba(190,24,93,.22),transparent 60%) padding-box,radial-gradient(70% 90% at 75% 20%,rgba(20,184,166,.22),transparent 60%) padding-box,linear-gradient(#0c0d1e,#0c0d1e) padding-box,conic-gradient(from 0deg,#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#ff4fa3) border-box!important;box-shadow:0 0 18px rgba(124,108,255,.45),0 0 34px rgba(79,209,255,.2)!important;animation:none!important}
+#mhome.qTheme #mhList,#mhome.qTheme{background:radial-gradient(55% 35% at 15% 10%,rgba(79,70,229,.10),transparent 70%),radial-gradient(50% 35% at 85% 40%,rgba(20,184,166,.07),transparent 70%),radial-gradient(55% 35% at 30% 90%,rgba(190,24,93,.07),transparent 70%),#07080f!important;animation:none!important}
+#qrCard{background:radial-gradient(60% 60% at 10% 0%,rgba(79,70,229,.16),transparent 70%),radial-gradient(50% 60% at 95% 100%,rgba(190,24,93,.10),transparent 70%),radial-gradient(50% 50% at 80% 10%,rgba(20,184,166,.10),transparent 70%),#0b0c1a!important;border:1px solid rgba(124,108,255,.35)!important;box-shadow:0 0 30px rgba(124,108,255,.12)!important}
+
+/* ===== quantum v4: rotating orb ring + pulse ===== */
+@property --qa{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes qRot{to{--qa:360deg}}
+@keyframes qGlowP{0%,100%{box-shadow:0 0 10px rgba(124,108,255,.45),0 0 22px rgba(79,209,255,.18)}50%{box-shadow:0 0 18px rgba(255,79,163,.5),0 0 38px rgba(124,108,255,.35)}}
+#mhTabs{padding:5px 4px!important;margin:-5px 0!important}
+#mhome #mhTabs button.qT.on,#qrCard .qHead{position:relative;isolation:isolate;border:0!important;background:radial-gradient(90% 120% at 25% 25%,rgba(79,70,229,.45),transparent 60%),radial-gradient(80% 120% at 85% 95%,rgba(190,24,93,.28),transparent 60%),radial-gradient(70% 90% at 80% 15%,rgba(20,184,166,.28),transparent 60%),#0c0d1e!important;animation:qGlowP 2.6s ease-in-out infinite!important;color:#fff}
+#mhome #mhTabs button.qT.on::before,#qrCard .qHead::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--qa),#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#ff4fa3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:qRot 3s linear infinite;pointer-events:none;z-index:-0}
+#mhome #mhTabs button.qT:not(.on){animation:qGlowP 2.6s ease-in-out infinite;box-shadow:none}
+#mhome.qTheme #mhList .mr{background:transparent!important}
+#mhome.qTheme #mhList{animation:qBgP 8s ease-in-out infinite alternate!important}
+@keyframes qBgP{0%{background-position:0 0,0 0,0 0}100%{background-position:30px 20px,-30px 10px,20px -20px}}
 </style>
 </head>
 <body>
@@ -6481,9 +6526,9 @@ function wlEnhance(list,opt){opt=opt||{};let busy=false;
   /* ---- swipe a row: right = set alert, left = remove (with undo) ---- */
   let hint=null;const swipeMove=(r,dx)=>{const c=Math.max(-110,Math.min(110,dx));r.classList.add("wswipe");r.style.transform=`translateX(${c}px)`;
     if(!hint){hint=document.createElement("div");hint.className="wlHint";list.appendChild(hint)}hint.style.top=r.offsetTop+"px";hint.style.height=r.offsetHeight+"px";
-    hint.className="wlHint "+(c>0?"al":"xn")+(Math.abs(c)>70?" go":"");hint.innerHTML=c>0?"<span>Alerts &amp; options</span>":`<span><b class="xg">𝕏</b> News</span>`};
+    const far=Math.abs(dx)>(list.clientWidth||innerWidth)*.42;hint.className="wlHint "+(far?"nx":c>0?"al":"xn")+(Math.abs(c)>70?" go":"");hint.innerHTML=far?`<span>${dx<0?"Next list ›":"‹ Previous list"}</span>`:c>0?"<span>Alerts &amp; options</span>":`<span><b class="xg">𝕏</b> News</span>`};
   const swipeEnd=(r,dx)=>{r.style.transition="transform .2s";r.style.transform="";setTimeout(()=>{r.style.transition="";r.classList.remove("wswipe")},210);if(hint){hint.remove();hint=null}
-    const sy=r.dataset.s;if(dx>70){try{wlRowMenu(sy)}catch(_){const t=TK[sy];try{alertDialog({sym:sy,value:t&&t.last||0})}catch(__){}}}
+    const sy=r.dataset.s;if(Math.abs(dx)>(list.clientWidth||innerWidth)*.42)return;if(dx>70){try{wlRowMenu(sy)}catch(_){const t=TK[sy];try{alertDialog({sym:sy,value:t&&t.last||0})}catch(__){}}}
     else if(dx<-70){try{coinNews(sy)}catch(_){}}};
   WLX.remove=sy=>{const i=S.wl.indexOf(sy);if(i<0)return;S.wl.splice(i,1);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender();wlUndo(`Removed ${SL(sy)}`,()=>{S.wl.splice(Math.min(i,S.wl.length),0,sy);save();try{uiWl()}catch(_){}opt.rerender&&opt.rerender()})};
   /* ---- pull down to refresh ---- */
@@ -6582,7 +6627,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Quantum AI glow)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (swipe between lists, quantum look v2)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7850,7 +7895,11 @@ setInterval(()=>{try{if($("hmBox")&&!document.hidden)hmLive()}catch(e){}},30000)
 /* ===== several watchlists (tap "Watchlist" again to switch / rename / add) — starts with a Quantum-resistant list ===== */
 function wlSetsInit(){if(!Array.isArray(S.wlSets)||!S.wlSets.length){S.wlSets=[{n:"Watchlist",l:(S.wl||[]).slice()},{n:"Quantum coins",l:["ALGO","NEAR","SOL","XRP","IOTA","HBAR","APT","SUI","TRX","ZEC","ADA","ETH"]}];S.wlCur=0;save()}if(!(S.wlCur>=0&&S.wlCur<S.wlSets.length))S.wlCur=0}
 function wlSwitch(i){wlSetsInit();if(i===S.wlCur)return;S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlCur=i;S.wl=S.wlSets[i].l.slice();save();try{window.mhRender&&window.mhRender()}catch(e){}wlTabName();try{CWS&&cwScanSyms&&0}catch(e){}}
-function wlTabName(){wlSetsInit();const b=document.querySelector('#mhTabs [data-v="wl"]');if(!b)return;const n=S.wlSets[S.wlCur].n;b.innerHTML=`${esc(n.length>14?n.slice(0,13)+"…":n)} <span class="wlDd">▾</span>`;b.classList.toggle("qGlow",/quantum/i.test(n));const t=$("mhTitle");if(t&&!$("mhome").classList.contains("pfOn"))t.textContent=n}
+function wlTabName(){wlSetsInit();const tb=$("mhTabs");if(!tb)return;const pf=$("mhome")&&$("mhome").classList.contains("pfOn");
+  const h=S.wlSets.map((x,i)=>`<button data-wl="${i}" class="wlT${!pf&&i===S.wlCur?" on":""}${/quantum/i.test(x.n)?" qT":""}">${/quantum/i.test(x.n)?`<svg class="qAt" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="url(#qG)" stroke-width="1.4"><defs><linearGradient id="qG" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>`:""}<span>${esc(x.n)}</span></button>`).join("")+`<button data-v="pf" class="${pf?"on":""}">Portfolio<em id="pfTabTot"></em></button><button data-wladd="1" class="wlAdd" title="New watchlist">+</button>`;
+  if(tb._h!==h){tb._h=h;tb.innerHTML=h}const t=$("mhTitle");if(t&&!pf)t.textContent=S.wlSets[S.wlCur].n;
+  const on=tb.querySelector(".on");if(on)try{on.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}
+  const mh=$("mhome");if(mh)mh.classList.toggle("qTheme",!pf&&/quantum/i.test(S.wlSets[S.wlCur].n))}
 function wlSheet(){wlSetsInit();S.wlSets[S.wlCur].l=(S.wl||[]).slice();
   const h=`<div class="cwL2">${S.wlSets.map((x,i)=>`<div class="cwR2 wlsR${i===S.wlCur?" on":""}" data-go="s:${i}"><span class="tx"><b>${esc(x.n)}</b><small>${x.l.length} coins</small></span><button class="wlsB" data-go="r:${i}">Rename</button>${S.wlSets.length>1?`<button class="wlsB del" data-go="d:${i}">Delete</button>`:""}</div>`).join("")}</div><div class="cwL2"><div class="cwR2" data-go="n:0"><span class="tx"><b>+ New list</b><small>Start an empty watchlist</small></span></div></div>`;
   cwSheet("Your watchlists",h,go=>{const[k,v]=go.split(":"),i=+v;
@@ -7863,7 +7912,19 @@ function confirmLite(m){try{return window.confirm(m)}catch(e){return true}}
 /* keep the active list saved whenever coins are added / removed */
 setInterval(()=>{try{wlSetsInit();const a=JSON.stringify(S.wl||[]),c=S.wlSets[S.wlCur];if(c&&JSON.stringify(c.l)!==a){c.l=JSON.parse(a);save()}}catch(e){}},2000);
 (function wlsBoot(){const tb=$("mhTabs");if(!tb){setTimeout(wlsBoot,900);return}wlSetsInit();wlTabName();
-  tb.addEventListener("click",e=>{const b=e.target.closest('[data-v="wl"]');if(!b)return;if(b.classList.contains("on")&&!$("mhome").classList.contains("pfOn")){e.stopPropagation();e.preventDefault();wlSheet()}else setTimeout(wlTabName,50)},true)})();
+  let lp=null;tb.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-wl]");if(!b)return;lp=setTimeout(()=>{lp=null;tb._lp=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}wlSheet()},550)},true);
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>tb.addEventListener(t,()=>{if(lp){clearTimeout(lp);lp=null}},true));
+  tb.addEventListener("click",e=>{if(Date.now()-(tb._lp||0)<700){e.stopPropagation();return}const a=e.target.closest("[data-wladd]");if(a){e.stopPropagation();askText("New list",t=>{if(t&&t.trim()){S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlSets.push({n:t.trim().slice(0,40),l:[]});save();pfMode(false);wlSwitch(S.wlSets.length-1);toast("New list made — search a coin and add it · hold a tab to rename")}});return}
+    const b=e.target.closest("[data-wl]");if(b){e.stopPropagation();pfMode(false);wlSwitch(+b.dataset.wl);wlTabName();return}
+    setTimeout(wlTabName,30)},true)})();
+{const pm=pfMode;pfMode=function(on){const r=pm.apply(this,arguments);try{wlTabName()}catch(e){}return r}}
+/* swipe between lists: a long swipe across the list (or the portfolio) moves to the next / previous tab */
+function wlStep(d){wlSetsInit();const pf=$("mhome").classList.contains("pfOn"),n=S.wlSets.length,pos=pf?n:S.wlCur,np=Math.max(0,Math.min(n,pos+d));if(np===pos)return false;
+  if(np===n){pfMode(true)}else{if(pf)pfMode(false);wlSwitch(np);wlTabName()}const L=$("mhList");try{(np===n?$("pfView"):L).animate([{transform:`translateX(${d>0?40:-40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}return true}
+(function(){let st=null;const W=()=>($("mhList")||document.body).clientWidth||innerWidth;
+  document.addEventListener("touchstart",e=>{const t=e.target.closest&&e.target.closest("#mhList,#pfView");st=t&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),row:!!e.target.closest(".mr")}:null},{passive:true,capture:true});
+  document.addEventListener("touchend",e=>{if(!st)return;const q=st;st=null;const c=e.changedTouches[0],dx=c.clientX-q.x,dy=c.clientY-q.y;if(Math.abs(dy)>Math.abs(dx)*.6)return;
+    if(Math.abs(dx)>W()*.42||(!q.row&&Math.abs(dx)>70)){window.__wlSwipeT=Date.now();wlStep(dx<0?1:-1)}},{passive:true,capture:true})})();
 
 /* Market Pulse: Quantum-resistant coins card (under "Why they moved") */
 const QR_INFO={ALGO:["Live","Falcon post-quantum signatures on mainnet since 2022; full PQ accounts by end 2027"],NEAR:["Building","Adding ML-DSA (FIPS-204) keys; aiming to be fully quantum-resistant by mid-2027"],SOL:["Partly live","Optional Winternitz quantum vault live; Falcon chosen for migration"],
@@ -7871,7 +7932,7 @@ const QR_INFO={ALGO:["Live","Falcon post-quantum signatures on mainnet since 202
  SUI:["Building","Published quantum-security roadmap without a hard fork"],TRX:["Testnet","NIST PQ signatures on Nile testnet, mainnet planned"],ZEC:["Building","Quantum-recoverable wallets first, full PQ later"],ADA:["Research","Research-first post-quantum roadmap"],ETH:["Plan","Opt-in hash/lattice signatures via account abstraction"]};
 function qrCard(wr){const o=$("qrCard");if(o)o.remove();const anchor=$("hmNews")||$("hmCard");if(!anchor)return;const c=document.createElement("div");c.className="puC full";c.id="qrCard";
   const lv=HM.lv||{},coin=k=>(HM.m||[]).find(x=>String(x.symbol).toUpperCase()===k);
-  c.innerHTML=`<h3><span class="qGlowT">Quantum-resistant coins</span><i></i><em>Already using or adding post-quantum cryptography · tap to chart</em></h3><div class="qrL">${Object.keys(QR_INFO).map(k=>{const m=coin(k),ch=lv[k]!=null?lv[k]:m?+m.price_change_percentage_24h:null,[st,tx]=QR_INFO[k];
+  c.innerHTML=`<h3><span class="qHead"><svg class="qAt" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="url(#qG)" stroke-width="1.4"><defs><linearGradient id="qG" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span class="qTx">QUANTUM-SAFE</span><span class="qSub">coins</span></span><i></i><em>Already using or adding post-quantum cryptography · tap to chart</em></h3><div class="qrL">${Object.keys(QR_INFO).map(k=>{const m=coin(k),ch=lv[k]!=null?lv[k]:m?+m.price_change_percentage_24h:null,[st,tx]=QR_INFO[k];
     return`<button class="qrR" data-qr="${k}">${m&&m.image?`<img src="${esc(String(m.image).replace("/large/","/small/"))}" alt="">`:`<i class="qrI">${k[0]}</i>`}<span class="qn"><b>${k}</b><small>${esc(tx)}</small></span><span class="qs ${st==="Live"?"l":st==="Partly live"?"p":""}">${esc(st)}</span><em class="${ch==null?"":ch>=0?"u":"d"}">${ch==null?"–":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</em></button>`}).join("")}</div>`;
   anchor.parentNode.insertBefore(c,anchor.nextSibling);c.addEventListener("click",e=>{const b=e.target.closest("[data-qr]");if(!b)return;e.stopPropagation();try{setSym(b.dataset.qr)}catch(_){}try{const pp=$("puP");pp&&pp.classList.remove("on");const cx=document.querySelector("#puP .puX,#puClose");cx&&cx.click()}catch(_){}const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()})}
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const wr=$("puBody")&&$("puBody").querySelector(".wrap");if(wr)qrCard(wr)}catch(e){}return r}}

@@ -1822,6 +1822,23 @@ body.cbdDocked #cbdStrip{display:none!important}
 #cbdTab::before{display:none!important}
 #cbdTab .ctS,#cbdTab .ctN{width:100%;text-align:center;font:800 10.5px/1 -apple-system,Roboto,Segoe UI,sans-serif!important;letter-spacing:-.02em;text-shadow:none!important}
 #cbdTab .ctN{font-size:9.5px!important;color:#e8c25a}#cbdTab .ctN.g{color:#2cf5bb}#cbdTab .ctN.r{color:#ff5470}
+#cbdTab{width:18px!important;height:52px!important;gap:5px!important}
+#cbdTab.flat{flex-direction:row!important;width:auto!important;height:20px!important;padding:0 7px!important;gap:6px!important;transform:none!important}
+#cbdTab.flat:not(.edge){border-radius:10px!important;border-left:1px solid rgba(212,175,55,.5)!important}
+#cbdTab.flat.edge{border-radius:0 10px 10px 0!important}
+#cbdTab.flat .ctS,#cbdTab.flat .ctN{width:auto!important}
+#cbdTab{min-height:0!important;min-width:0!important;box-sizing:border-box}#cbdTab.flat{height:20px!important;background:rgba(10,10,14,.94)!important}
+body.cbdDocked.cbdPeek #cbdStrip{display:flex!important;visibility:hidden!important}
+#cbdTab{min-height:0!important;min-width:0!important;box-sizing:border-box}
+#cbdTab.flat{height:22px!important;padding:0 9px!important;background:rgba(10,10,14,.92)!important;border:1px solid rgba(212,175,55,.45)!important;border-radius:11px!important;gap:7px!important}
+#cbdTab.flat .ctS{font-size:11.5px!important}#cbdTab.flat .ctN{font-size:10.5px!important}
+#cbdMenu{position:absolute;z-index:12;display:none;min-width:200px;max-width:280px;max-height:60%;overflow:auto;padding:6px;border-radius:14px;background:rgba(12,12,16,.96);border:1px solid rgba(212,175,55,.35);box-shadow:0 12px 34px rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:-apple-system,Roboto,Segoe UI,sans-serif}
+#cbdMenu.on{display:block;animation:cmIn .16s ease-out}@keyframes cmIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#cbdMenu .cmH{font:700 10.5px/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:#8d8a7e;padding:6px 8px 8px}
+#cbdMenu .cmR{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px;border:0;border-radius:9px;background:none;color:#e8e9ee;font:600 12.5px/1.2 inherit;cursor:pointer}
+#cbdMenu .cmR:hover,#cbdMenu .cmR:active{background:rgba(255,255,255,.06)}#cbdMenu .cmR i{font-style:normal;width:14px;text-align:center}#cbdMenu .cmR.u i{color:#2cf5bb}#cbdMenu .cmR.d i{color:#ff5470}#cbdMenu .cmR.sc i{color:#e8c25a}
+#cbdMenu .cmR span{flex:1}#cbdMenu .cmR em{font-style:normal;color:#ffd666}#cbdMenu .cmE{padding:10px 8px;color:#8a8f98;font-size:12.5px}
+#cbdMenu{position:fixed!important;z-index:120!important}
 </style>
 </head>
 <body>
@@ -6706,7 +6723,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (signals tab: toolbar-size, tap opens, drag up/down)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (signals: one tiny pill, tap for menu)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7895,7 +7912,7 @@ function pcChip(){let c=$("pcChip");if(c)return c;c=document.createElement("div"
     else S.pcarI=(S.pcarI||0)+(+v);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);return c}
 function pcPos(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const a=S.pcar?((S.pcarI||0)%(T.length-1)+(T.length-1))%(T.length-1)+1:1;const t=T[a];if(t){c.style.top=Math.round(t[0]+24)+"px"}}catch(e){}}
 {const bi=buildInds;buildInds=function(){const r=bi.apply(this,arguments);try{paneCar()}catch(e){}return r}}
-window.cwPC=o=>{if(o.dock){S.cbdDock=true;S.cbdDockY=.45;cbdDockUI();return 1}if(o.dom)return chart.panes().map(p=>{const h=p.getHTMLElement();return h?[h.tagName,h.className,h.style.visibility,h.parentElement&&h.parentElement.tagName,h.parentElement&&h.parentElement.children.length,h.getBoundingClientRect().height]:null});if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
+window.cwPC=o=>{if(o.dock){S.cbdDock=true;S.cbdDockY=o.y!=null?o.y:.45;S.cbdDockX=o.x||0;cbdDockUI();return 1}if(o.dom)return chart.panes().map(p=>{const h=p.getHTMLElement();return h?[h.tagName,h.className,h.style.visibility,h.parentElement&&h.parentElement.tagName,h.parentElement&&h.parentElement.children.length,h.getBoundingClientRect().height]:null});if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
 
 /* panel chip: hidden until you touch / hover the panel; swipe left/right ON the chip to flip */
 function pcShow(){const c=$("pcChip");if(!c||c.style.display==="none")return;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),3500)}
@@ -8064,19 +8081,31 @@ setInterval(()=>{if(!document.hidden)btcPre()},4000);
 /* signals tucked into the left edge: a glowing tab with the score + signal count; tap to slide them back out */
 function cbdDockUI(){const box=$("chartBox");if(!box)return;let t=$("cbdTab");const on=!!S.cbdDock&&!BCL.contains("mh");document.body.classList.toggle("cbdDocked",on);
   if(!on){if(t)t.style.display="none";return}
-  if(!t){t=document.createElement("button");t.id="cbdTab";box.appendChild(t);t.__open=()=>{S.cbdDock=false;S.cbdXY=[.03,S.cbdDockY||.3];save();cbdDockUI();try{cbdPos()}catch(_){}const st=$("cbdStrip");if(st)try{st.animate([{transform:"translateX(-60px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.9,.2,1)"})}catch(_){}}}
+  if(!t){t=document.createElement("button");t.id="cbdTab";box.appendChild(t);t.__open=()=>{cbdMenu();return;S.cbdDock=false;S.cbdXY=[.03,S.cbdDockY||.3];save();cbdDockUI();try{cbdPos()}catch(_){}const st=$("cbdStrip");if(st)try{st.animate([{transform:"translateX(-60px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.9,.2,1)"})}catch(_){}}}
   const st=$("cbdStrip");let sc="",scC="",n=0,bu=0,be=0,star=0;if(st){const b=st.querySelector("button.sc b");if(b){sc=b.textContent.trim();scC=(st.querySelector("button.sc")||{}).className||""}
     const P=[...st.querySelectorAll(":scope > button:not(.sc):not(#cbdMore)")];n=P.length;bu=P.filter(x=>x.classList.contains("bull")).length;be=P.filter(x=>x.classList.contains("bear")).length;star=P.filter(x=>/★/.test(x.textContent)).length}
   const scn=+sc,col=scn>=70?"g":scn>=50?"y":scn?"r":"";
   const h=`<span class="ctS ${col}">${sc||"–"}</span><span class="ctN ${be>bu?"r":bu>be?"g":""}">${star?"★":""}${n}</span>`;
-  if(t._h!==h){t._h=h;t.innerHTML=h}t.style.display="flex";t.style.top=((S.cbdDockY||.3)*100)+"%"}
+  if(t._h!==h){t._h=h;t.innerHTML=h}t.style.display="flex";cbdTabPlace(t)}
+function cbdTabPlace(t){const y=S.cbdDockY==null?.3:S.cbdDockY,x=S.cbdDockX||0,flat=y<.09||x>0;t.classList.toggle("flat",flat);t.classList.toggle("edge",x===0);t.style.top=(y*100)+"%";t.style.left=x?(x*100)+"%":"0"}
 setInterval(()=>{try{cbdDockUI()}catch(e){}},1000);setTimeout(cbdDockUI,1200);
 
 window.addEventListener("pointerdown",e=>{const t=e.target&&e.target.closest&&e.target.closest("#cbdTab");if(!t)return;e.stopPropagation();e.preventDefault();const box=$("chartBox").getBoundingClientRect(),st={y:e.clientY,drag:false};
-  const mv=ev=>{if(!st.drag&&Math.abs(ev.clientY-st.y)>6)st.drag=true;if(st.drag){ev.preventDefault();const y=Math.max(.08,Math.min(.9,(ev.clientY-box.top)/box.height));S.cbdDockY=y;t.style.top=(y*100)+"%"}};
+  st.x=e.clientX;const mv=ev=>{if(!st.drag&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)>6)st.drag=true;if(st.drag){ev.preventDefault();const y=Math.max(0,Math.min(.92,(ev.clientY-box.top)/box.height)),x=Math.max(0,Math.min(.9,(ev.clientX-box.left-10)/box.width));S.cbdDockY=y;S.cbdDockX=x<.05?0:x;cbdTabPlace(t)}};
   const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(st.drag){save()}else{try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}t.__open&&t.__open()}
     const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",kill,true),400)};
   addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},true);
+
+/* ===== signals v2: one tiny movable pill → tap for a neat menu of every signal ===== */
+if(S.cbdDock==null||!S.cbdMini2){S.cbdDock=true;S.cbdMini2=1;if(S.cbdDockY==null||S.cbdDockY>.09){S.cbdDockY=.015;S.cbdDockX=.42}}
+function cbdMenu(){const t=$("cbdTab"),st=$("cbdStrip"),box=$("chartBox");if(!t||!box)return;let m=$("cbdMenu");if(m&&m.classList.contains("on")){m.classList.remove("on");return}
+  if(!m){m=document.createElement("div");m.id="cbdMenu";document.body.appendChild(m);m.addEventListener("pointerdown",e=>e.stopPropagation(),true);
+    m.addEventListener("click",e=>{const r=e.target.closest("[data-ix]");if(!r)return;e.stopPropagation();const s2=$("cbdStrip"),B=s2?[...s2.querySelectorAll(":scope > button:not(#cbdMore)")]:[];const b=B[+r.dataset.ix];m.classList.remove("on");if(b){document.body.classList.add("cbdPeek");b.click();setTimeout(()=>document.body.classList.remove("cbdPeek"),50)}});
+    document.addEventListener("pointerdown",e=>{const mm=$("cbdMenu");if(mm&&mm.classList.contains("on")&&!mm.contains(e.target)&&!e.target.closest("#cbdTab"))mm.classList.remove("on")},true)}
+  const B=st?[...st.querySelectorAll(":scope > button:not(#cbdMore)")]:[];
+  m.innerHTML=`<div class="cmH">Signals · ${esc(cbdCoin?cbdCoin(S.sym):SL(S.sym))}</div>`+(B.length?B.map((b,i)=>{const sc=b.classList.contains("sc"),bull=b.classList.contains("bull"),bear=b.classList.contains("bear"),star=/★/.test(b.textContent);const txt=b.textContent.replace(/\s+/g," ").trim();
+    return`<button data-ix="${i}" class="cmR ${sc?"sc":bull?"u":bear?"d":""}"><i>${sc?"◎":bull?"▲":bear?"▼":"•"}</i><span>${esc(txt)}</span>${star?'<em>★</em>':""}</button>`}).join(""):`<div class="cmE">No signals right now</div>`);
+  const tr=t.getBoundingClientRect();m.classList.add("on");const mw=m.offsetWidth,mh=m.offsetHeight;let x=tr.left,y=tr.bottom+6;if(x+mw>innerWidth-8)x=innerWidth-mw-8;if(y+mh>innerHeight-8)y=Math.max(8,tr.top-mh-6);m.style.left=Math.max(4,x)+"px";m.style.top=y+"px"}
 
 }
 </script>

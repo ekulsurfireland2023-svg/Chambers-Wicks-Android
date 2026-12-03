@@ -1895,6 +1895,7 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 #sideNews .snH button[data-ai]{flex:none;margin-left:6px!important;height:24px;padding:0 9px;font-size:11px}
 #sideNews .snH .tSz{flex:none;margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.12);gap:3px}
 #sideNews .snH .tSz button{height:24px;min-width:26px;font-size:10.5px}
+#side #sideTabs,#side header,#side .wh{flex:none!important}
 </style>
 </head>
 <body>
@@ -6781,7 +6782,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (tidy news header: buttons stay small)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (list tabs fixed; separate text size per watchlist)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8266,7 +8267,7 @@ window.cwFx2=(q)=>{if(q)return JSON.stringify([F2.R.length,F2.SH.length,F2.CM.le
 (function sideBoot(){const sd=$("side"),hd=sd&&sd.querySelector("header");if(!hd){setTimeout(sideBoot,900);return}
   let tb=$("sideTabs");if(!tb){tb=document.createElement("div");tb.id="sideTabs";hd.after(tb);
     tb.addEventListener("click",e=>{const a=e.target.closest("[data-wladd]");if(a){askText("New list",t=>{if(t&&t.trim()){wlSetsInit();S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlSets.push({n:t.trim().slice(0,40),l:[]});save();wlSwitch(S.wlSets.length-1);sideTabs();try{uiWl()}catch(_){}}});return}
-      const b=e.target.closest("[data-wl]");if(!b)return;wlSwitch(+b.dataset.wl);sideTabs();try{uiWl()}catch(_){}});
+      const b=e.target.closest("[data-wl]");if(!b)return;wlSwitch(+b.dataset.wl);sideTabs();try{uiWl()}catch(_){}try{window.__sideAp&&window.__sideAp()}catch(_){}});
     tb.addEventListener("contextmenu",e=>{if(e.target.closest("[data-wl]")){e.preventDefault();wlSheet()}})}
   let nw=$("sideNews");if(!nw){nw=document.createElement("div");nw.id="sideNews";const det=$("det");sd.insertBefore(nw,det);nw.addEventListener("click",e=>{const u=e.target.closest("[data-u]");if(u){window.open(u.dataset.u,"_blank","noopener");return}if(e.target.closest("[data-ai]")){cnFetch(S.sym,true).then(()=>sideNews(1));sideNews(1)}})}
   sideTabs();sideNews();setInterval(()=>{sideTabs();sideNews()},2500)})();
@@ -8288,8 +8289,8 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
 /* desktop side panel: A− / A+ text size (remembered) */
 (function sideZoom(){const hd=$("side")&&$("side").querySelector("header");if(!hd){setTimeout(sideZoom,900);return}if($("szDn"))return;
   const mk=(id,t,tt)=>{const b=document.createElement("button");b.id=id;b.className="szB";b.textContent=t;b.title=tt;return b};const dn=mk("szDn","A−","Smaller text"),up=mk("szUp","A+","Bigger text");const g=hd.querySelector(".grow");g.after(dn,up);
-  const ap=()=>{const z=S.sideZ||1,zn=S.sideZN||1,zd=S.sideZD||1;for(const id of["wl","sideTabs"]){const e=$(id);if(e)e.style.zoom=z}const wh=document.querySelector("#side .wh");if(wh)wh.style.zoom=z;const n=$("sideNews");if(n){n.style.zoom=zn;const h=n.querySelector(".snH");if(h)h.style.zoom=1/zn}const d=$("det");if(d){d.style.zoom=zd;const t=d.querySelector(".tSz");if(t)t.style.zoom=1/zd}const sd=$("side");if(sd)sd.style.width=""};window.__sideAp=ap;
-  dn.onclick=()=>{S.sideZ=Math.max(.8,Math.round(((S.sideZ||1)-.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};up.onclick=()=>{S.sideZ=Math.min(2,Math.round(((S.sideZ||1)+.1)*10)/10);save();ap();toast("Text "+Math.round(S.sideZ*100)+"%")};
+  const ap=()=>{wlSetsInit();S.sideZL=S.sideZL||{};const z=S.sideZL[S.wlCur]||S.sideZ||1,zn=S.sideZN||1,zd=S.sideZD||1;{const e=$("wl");if(e)e.style.zoom=z;const t=$("sideTabs");if(t)t.style.zoom=1}const wh=document.querySelector("#side .wh");if(wh)wh.style.zoom=z;const n=$("sideNews");if(n){n.style.zoom=zn;const h=n.querySelector(".snH");if(h)h.style.zoom=1/zn}const d=$("det");if(d){d.style.zoom=zd;const t=d.querySelector(".tSz");if(t)t.style.zoom=1/zd}const sd=$("side");if(sd)sd.style.width=""};window.__sideAp=ap;
+  const st=d=>{wlSetsInit();S.sideZL=S.sideZL||{};const c=S.sideZL[S.wlCur]||S.sideZ||1,v=Math.max(.8,Math.min(2,Math.round((c+d)*10)/10));S.sideZL[S.wlCur]=v;save();ap();toast(S.wlSets[S.wlCur].n+" text "+Math.round(v*100)+"%")};dn.onclick=()=>st(-.1);up.onclick=()=>st(.1);window.__sideAp=ap;
   ap();setInterval(ap,3000)})();
 
 /* EMA AL: 20W / 50W / 100W / 200W weekly EMAs as auto levels */

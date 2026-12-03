@@ -3158,7 +3158,7 @@ function drawTool(d,P,c){const[a,b]=P;const tf_=tf().s;
      cx.fillStyle=rgba(UP,(inVA?.75:.3)*OPm);cx.fillRect(right?xR-wu:xL,y1,wu,h);cx.fillStyle=rgba(DN,(inVA?.75:.3)*OPm);cx.fillRect(right?xR-wu-wd:xL+wu,y1,wd,h)}
    const pocP=lo+(poc+.5)*step,py=Y(pocP),vhP=lo+(vh+1)*step,vlP=lo+vl*step;cx.lineWidth=2;
    const DSH=[[],[6,4],[2,3],[12,6]];
-   if(d.showVA!==0){cx.strokeStyle=d.cva||"#2962ff";cx.lineWidth=d.wva||2;const ds=DSH[d.lsva||0];const xe=d.extVA?PW:xR;L_({x:xL,y:yVH},{x:xe,y:yVH},ds);L_({x:xL,y:yVL},{x:xe,y:yVL},ds)}
+   d._ly=[d.showPOC!==0?py:null,d.showVA!==0?yVH:null,d.showVA!==0?yVL:null];if(d.showVA!==0){cx.strokeStyle=d.cva||"#2962ff";cx.lineWidth=d.wva||2;const ds=DSH[d.lsva||0];const xe=d.extVA?PW:xR;L_({x:xL,y:yVH},{x:xe,y:yVH},ds);L_({x:xL,y:yVL},{x:xe,y:yVL},ds)}
    if(d.showPOC!==0){cx.strokeStyle=d.cpoc||"#f23645";cx.lineWidth=d.wpoc||2;L_({x:xL,y:py},{x:d.ext?PW:xR,y:py},DSH[d.lspoc||0])}cx.lineWidth=1;
    if(d.lbl!==0){let tx=right?xL:xR,al=right?"right":"left";if(!right&&xR+120>PW){tx=xR;al="right"}if(right&&xL-120<0){tx=xL;al="left"}let lx=null;if(d.ext||d.extVA){try{const lb=bars[bars.length-1];const x0=lb?X(lb.time):null;if(x0!=null&&isFinite(x0))lx=Math.max(xR+8,x0+14)}catch(_){}}
    const pos=(on)=>{if(!on||lx==null)return[tx,al];return lx+110>PW?[PW-6,"right"]:[lx,"left"]};
@@ -3258,7 +3258,7 @@ function cdown(bw){const el=$("cdown"),b=bars[bars.length-1];if(!b||!main||RP.on
   if(el.textContent!==t)el.textContent=t;{const fz=axFs();if(el._fz!==fz){el._fz=fz;el.style.fontSize=fz+"px";el.style.lineHeight=Math.round(fz*1.35)+"px";el._pk=""}}const st=el.style,ty=Math.round(y+axFs()*0.72+4),pk=PW+"|"+bw;if(el._pk!==pk||st.display!=="block"){el._pk=pk;st.display="block";st.left=(PW+1)+"px";st.width=Math.max(40,bw-PW-1)+"px";st.top="0px"}if(el._ty!==ty){el._ty=ty;st.transform="translate3d(0,"+ty+"px,0)"}
   if(cdLast!==bg){cdLast=bg;const[r,g,bl]=hexRgb(bg);st.background=bg;st.color=(r*299+g*587+bl*114)/1000>150?"#000":"#fff"}}
 const offView=d=>!!(d&&d.v!=="both"&&(d.v||"full")!==(S.view==="clean"?"clean":"full"));
-function hitAt(p,tol){if(S.hide||S.lock)return null;const L=dl();for(let j=L.length-1;j>=0;j--){if(offView(L[j])||L[j].hidden)continue;const r=RECS.get(L[j].id);if(r&&hitPrims(r,p,tol))return L[j]}return null}
+function hitAt(p,tol){if(S.hide||S.lock)return null;const L=dl();for(let j=L.length-1;j>=0;j--){if(offView(L[j])||L[j].hidden)continue;const r=RECS.get(L[j].id);if(r&&hitPrims(r,p,tol)){if(CW_PT==="touch"&&AREA_SEL.has(L[j].k)&&!(L[j]._ly||[]).some(y=>y!=null&&Math.abs(y-p.y)<16))continue;return L[j]}}return null}var CW_PT="mouse";addEventListener("pointerdown",e=>{CW_PT=e.pointerType},true);
 function handleAt(p,tol){if(S.hide||S.lock)return null;const L=dl();const order=L.slice().reverse();const s=L.find(d=>d.id===sel);if(s)order.unshift(s);
   for(const d of order){if(d.hidden||d.locked||offView(d))continue;DPN=d.pn||0;const P=pix(d);if(!P)continue;for(const h of handles(d,P))if(Math.hypot(h.x-p.x,h.y-p.y)<tol){return{d,i:h.i}}}DPN=0;return null}
 
@@ -3433,7 +3433,7 @@ box.addEventListener("pointerdown",e=>{const p=loc(e),touch=e.pointerType!=="mou
   if(d&&d.locked&&!h){sel=d.id;selbar();return}
   /* phone/tablet: a drawing only moves once it's selected — a swipe across it just scrolls the chart; tap it first to select */
   /* big area drawings (volume profiles) also need a click to select before they move with the mouse, so dragging over them pans the chart like TradingView */
-  if(d&&d.id!==sel&&(touch||(!h&&AREA_SEL.has(d.k)))){const lp=touch&&AREA_SEL.has(d.k);PEND={id:d.id,x:e.clientX,y:e.clientY,t:Date.now(),lp,mx:0};if(lp){const q=PEND;setTimeout(()=>{if(PEND===q&&q.mx<10){PEND=null;sel=q.id;selbar();RD++;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},500)}if(sel){sel=null;selbar()}return}
+  if(d&&d.id!==sel&&(touch||(!h&&AREA_SEL.has(d.k)))){const lp=false;PEND={id:d.id,x:e.clientX,y:e.clientY,t:Date.now(),lp,mx:0};if(lp){const q=PEND;setTimeout(()=>{if(PEND===q&&q.mx<10){PEND=null;sel=q.id;selbar();RD++;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},500)}if(sel){sel=null;selbar()}return}
   if(d){block=true;e.stopPropagation();e.preventDefault();sel=d.id;selbar();snap();st.mode=h?"handle":"move";st.d=d;st.hi=h?h.i:-1;st.orig=JSON.parse(JSON.stringify(d.pts));st.l0=xToL(p.x);DPN=d.pn||0;st.p0=c2p(p.y);
     try{chart.applyOptions({handleScroll:false,handleScale:false})}catch(_){}g=st;return}
   if(sel){sel=null;selbar()}},true);
@@ -6537,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 14:20 (volume profile: hold to edit, taps ignored)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 14:30 (volume profile: only POC/VAH/VAL lines open edit)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

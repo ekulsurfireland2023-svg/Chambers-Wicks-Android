@@ -3916,8 +3916,8 @@ function fireAlert(al,m,p){if(al.sound!==0)alSound(al.snd||S.alSnd||"chime");try
 function badge(){const n=alerts.filter(a=>a.on).length;$("alBadge").textContent=n||"";$("alBadge").style.display=n?"":"none"}
 const alines=new Map();
 function syncAlertLines(){if(!main)return;for(const[,l]of alines)try{main.removePriceLine(l)}catch(e){}alines.clear();
-  for(const al of alerts)if(al.on&&al.type==="price"&&al.sym===S.sym)alines.set(al.id,main.createPriceLine({price:al.value,color:"#ff9800",lineWidth:1,lineStyle:LC.LineStyle.Dashed,axisLabelVisible:true,title:"Alert"}))}
-function alertDialog(pre){const ds=dl().filter(d=>ALERTABLE.has(d.k));const al=pre&&pre.id?JSON.parse(JSON.stringify(pre)):Object.assign({id:uid(),sym:S.sym,type:"price",value:lastBar()?lastBar().close:0,cond:"cross",freq:"once",msg:"",sound:1,on:1},pre||{});
+  for(const al of alerts)if(al.on&&!al.hide&&al.type==="price"&&al.sym===S.sym)alines.set(al.id,main.createPriceLine({price:al.value,color:"#ff9800",lineWidth:1,lineStyle:LC.LineStyle.Dashed,axisLabelVisible:true,title:"Alert"}))}
+function alertDialog(pre){try{if(pre&&pre.id){const A=alerts.find(x=>x.id===pre.id);if(A&&A.hide){A.hide=0;saveA();syncAlertLines();toast("Alert line back on the chart")}}}catch(e){}const ds=dl().filter(d=>ALERTABLE.has(d.k));const al=pre&&pre.id?JSON.parse(JSON.stringify(pre)):Object.assign({id:uid(),sym:S.sym,type:"price",value:lastBar()?lastBar().close:0,cond:"cross",freq:"once",msg:"",sound:1,on:1},pre||{});
   const srcOpts=[["price","Price (a fixed level)"],...ds.map((d,i)=>[d.id,`${TOOLS[d.k].name} #${i+1}`])];
   openModal(pre&&pre.id?"Edit alert":`Create alert on ${SL(S.sym)}`,`<label class="fld"><span>Condition</span><select id="aSrc">${srcOpts.map(([v,t])=>`<option value="${v}"${(al.type==="price"?"price":al.did)===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
     <label class="fld"><span></span><select id="aCond">${CONDS.map(([v,t])=>`<option value="${v}"${al.cond===v?" selected":""}>${t}</option>`).join("")}</select></label>
@@ -6500,7 +6500,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 09:25 (auto journal · timeframe alignment · setups drawn from alerts · daily range plan)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 09:35 (hold an alert on the chart → remove menu)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6925,7 +6925,7 @@ document.addEventListener("pointerup",()=>setTimeout(()=>{try{cbdPos()}catch(e){
   document.addEventListener("pointercancel",()=>{st=null},true)})();
 
 /* ===================== Tap any signal → straight into it: right coin, right timeframe, scrolled to the divergence, summary open ===================== */
-async function cbdGo(sym,tfk,bull,o0){try{const c=$("cbdCard");if(c)c.classList.remove("on");
+async function cbdGo(sym,tfk,bull,o0){try{if(o0){const k=cbdKey(sym,tfk,o0);if(CBD_HIDE[k]){delete CBD_HIDE[k];try{localStorage.setItem("cbdHide",JSON.stringify(CBD_HIDE))}catch(e){}}}}catch(e){}try{const c=$("cbdCard");if(c)c.classList.remove("on");
   if(document.body.classList.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}
   if(sym&&sym!==S.sym){setSym(sym);await aiWaitBars(null,9000)}
   if(tfk&&S.tf!==tfk&&TFS.some(t=>t.k===tfk)){setTf(tfk);await aiWaitBars(tfk,9000)}
@@ -7556,6 +7556,25 @@ async function jrAuto(){if(!S.srv||!S.srv.url||S.jrAuto===false)return;try{const
     JR().unshift({id:uid(),sym:x.base+"USDT",tf:S.tf,side:x.side||"long",entry:pl.entry||0,stop:pl.stop||0,targets:pl.tp?[pl.tp]:[],exit:x.r==="target"?pl.tp:pl.stop,status:x.pnl>0?"win":"loss",pnl:x.pnl,note:`Auto-logged by your robot: ${x.r==="target"?"target hit":"stop hit"} · ${x.pnl>0?"+":""}${x.pnl}%`,setup:"Trade plan",at:x.t});add++}
   S.jrSeen=S.jrSeen.slice(-500);if(add){save();toast(`${add} closed trade${add>1?"s":""} added to your Journal`)}}catch(e){}}
 setTimeout(jrAuto,20000);setInterval(jrAuto,5*60000);
+
+/* ===================== hold (or right-click) an alert on the chart → menu: remove it from the chart ===================== */
+(function(){const box=$("chartBox");if(!box)return;
+  const hit=(x,y)=>{try{const r=box.getBoundingClientRect(),yy=y-r.top;if(yy<0||yy>r.height)return null;const P=v=>main.priceToCoordinate(v);let best=null,bd=14;
+      for(const a of alerts)if(a.on&&a.type==="price"&&a.sym===S.sym){const py=P(a.value);if(py!=null&&Math.abs(py-yy)<bd){bd=Math.abs(py-yy);best={kind:"alert",a}}}
+      for(const d of dl())if((d.alSetup||d.auto||d.ewAuto)&&d.k==="hline"){const py=P(d.pts[0].p);if(py!=null&&Math.abs(py-yy)<bd){bd=Math.abs(py-yy);best={kind:"line",d}}}
+      return best}catch(e){return null}};
+  const menu=h=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
+    if(h.kind==="alert"){const a=h.a;cwSheet("Price alert",`<div class="cwL2"><div class="cwR2">${cwIc("alerts","#ff9800")}<span class="tx"><b>Alert at ${fp(a.value)}</b><small>${esc(SL(a.sym))}${a.msg?" · "+esc(a.msg):""}</small></span></div></div>
+       <div class="cwL2" style="margin-top:10px"><button class="cwR2" data-go="hide">${cwIc("alerts","#2cf5bb")}<span class="tx"><b>Remove from chart</b><small>The alert stays ON and still fires — only the line is hidden. Tap the alert in your Alerts list to bring it back.</small></span></button><button class="cwR2" data-go="off">${cwIc("alerts","#9aa3ba")}<span class="tx"><b>Switch alert off</b></span></button><button class="cwR2" data-go="del">${cwIc("menu","#ff5470")}<span class="tx"><b style="color:#ff5470">Delete alert</b></span></button><button class="cwR2" data-go="edit">${cwIc("edit","#9aa3ba")}<span class="tx"><b>Edit</b></span></button></div>`,
+      go=>{if(go==="hide"){a.hide=1;saveA();syncAlertLines();toast("Line hidden — alert still active")}else if(go==="off"){a.on=0;saveA();syncAlertLines();try{pushAlertsRemote(true)}catch(e){}toast("Alert switched off")}else if(go==="del"){alerts=alerts.filter(x=>x!==a);saveA();syncAlertLines();try{pushAlertsRemote(true)}catch(e){}toast("Alert deleted")}else if(go==="edit"){try{alertDialog(a)}catch(e){}}})}
+    else{const d=h.d,grp=d.alSetup?"alSetup":"auto";cwSheet(d.txt||"Line",`<div class="cwL2"><button class="cwR2" data-go="one">${cwIc("menu","#ff5470")}<span class="tx"><b>Remove this line</b><small>${esc(d.txt||"")} ${fp(d.pts[0].p)}</small></span></button>
+       <button class="cwR2" data-go="grp">${cwIc("menu","#ff5470")}<span class="tx"><b>${grp==="alSetup"?"Remove entry, stop & target":"Remove all auto levels on this chart"}</b></span></button>${grp==="auto"?`<button class="cwR2" data-go="set">${cwIc("settings","#9aa3ba")}<span class="tx"><b>Auto levels settings</b></span></button>`:""}</div>`,
+      go=>{if(go==="one")draws[S.sym]=dl().filter(x=>x!==d);else if(go==="grp")draws[S.sym]=dl().filter(x=>grp==="alSetup"?!x.alSetup:!(x.auto||x.ewAuto));else if(go==="set"){setTimeout(autoSheet,80);return}saveD();syncLines&&syncLines();RD++;toast("Removed from the chart")})}};
+  box.addEventListener("contextmenu",e=>{const h=hit(e.clientX,e.clientY);if(!h)return;e.preventDefault();e.stopImmediatePropagation();menu(h)},true);
+  let T=null,sx=0,sy=0;box.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;const h=hit(sx,sy);if(!h)return;clearTimeout(T);T=setTimeout(()=>{T=null;box.__holdMenu=Date.now();menu(h)},550)},{capture:true,passive:true});
+  box.addEventListener("touchmove",e=>{if(T){const t=e.touches[0];if(Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(T);T=null}}},{capture:true,passive:true});
+  box.addEventListener("touchend",()=>{clearTimeout(T);T=null},{capture:true,passive:true});
+  box.addEventListener("contextmenu",e=>{if(box.__holdMenu&&Date.now()-box.__holdMenu<1500){e.preventDefault();e.stopImmediatePropagation()}},true)})();
 
 }
 </script>

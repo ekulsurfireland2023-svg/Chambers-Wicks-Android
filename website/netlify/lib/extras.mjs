@@ -52,3 +52,30 @@ export async function extrasRun(st, u, now, get, minute) {
   return ch;
 }
 export function resetRun() { PREM = null; T24 = null }
+
+// ---- ★ GOLD SCALP finder: 3m / 5m / 10m / 15m, every coin on the watchlist, best one only
+import { divergences, cwConf, cwLevels } from "./cw.mjs";
+const SCT = [["3m", "3m", 3], ["5m", "5m", 5], ["10m", "5m", 10], ["15m", "15m", 15]];
+function agg10(k) { const out = []; for (const b of k) { const s = Math.floor(b.t / 600) * 600, l = out[out.length - 1]; if (l && l.t === s) { l.h = Math.max(l.h, b.h); l.l = Math.min(l.l, b.l); l.c = b.c; l.v += b.v } else out.push({ t: s, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }) } return out }
+export async function scalpRun(st, u, now, get, minute) {
+  const X = u.extras || {}; if (X.scalp === false || !(u.subs || []).length) return false;
+  const coins = (u.scalpWl && u.scalpWl.length ? u.scalpWl : (u.wl || []).map(x => x[1])).slice(0, 30); if (!coins.length) return false;
+  const tfs = SCT.filter(([, , m]) => minute % m === 0); if (!tfs.length) return false;
+  u.x = u.x || {}; u.x.scl = u.x.scl || {}; const lv = {}; let best = null;
+  for (const b of coins) for (const [tf, bin, m] of tfs) {
+    let k = await get(b, bin, 200); if (!k || k.length < 100) continue; if (tf === "10m") k = agg10(k); if (k.length < 90) continue;
+    const ds = divergences(k, 2); if (!ds.length) continue; const cl = k.slice(0, -1), H = cl.map(x => x.h), L = cl.map(x => x.l), C = cl.map(x => x.c);
+    if (!lv[b]) { const [h1, h4, dd, ww] = await Promise.all([get(b, "1h", 200), get(b, "4h", 300), get(b, "1d", 300), get(b, "1w", 300)]); try { lv[b] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lv[b] = [] } }
+    for (const d of ds) { const cf = cwConf(H, L, C, d.q, d.bull, null, lv[b], m * 60); if (cf.n < 3 || !(cf.gp || cf.sr)) continue;
+      const key = b + tf + (d.bull ? "b" : "s"); if (u.x.scl[key] && now - u.x.scl[key] < 1800) continue;
+      const rank = cf.score * 10 + cf.n * 3 + (tf === "5m" || tf === "10m" ? 2 : 0); if (!best || rank > best.rank) best = { b, tf, m, d, cf, k: cl, rank, key } } }
+  if (!best) return false; if (u.x.sclLast && now - u.x.sclLast < 600 && best.cf.score < (u.x.sclLastScore || 0) + 2) return false;
+  const { b, tf, d, cf, k } = best, last = k[k.length - 1].c, rec = k.slice(-6), atr = rec.reduce((a, x) => a + (x.h - x.l), 0) / rec.length;
+  const stop = d.bull ? Math.min(...rec.map(x => x.l)) - atr * .25 : Math.max(...rec.map(x => x.h)) + atr * .25, R = Math.abs(last - stop), sg = d.bull ? 1 : -1;
+  const lvlT = (lv[b] || []).map(x => x.p).filter(p => sg * (p - last) > R * 1.2).sort((a, c) => sg * (a - c))[0];
+  const tp1 = last + sg * R * 1.5, tp2 = lvlT || last + sg * R * 2.5;
+  const why = [`${d.bull ? "bullish" : "bearish"} Cipher B divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}`); for (const x of (cf.lv || []).slice(0, 3)) why.push(`${x.name} ${fmt(x.p)}`);
+  u.x.scl[best.key] = now; u.x.sclLast = now; u.x.sclLastScore = cf.score; for (const kk in u.x.scl) if (now - u.x.scl[kk] > 7200) delete u.x.scl[kk];
+  for (const sb of u.subs) { const s = await push(st, sb, { title: `★ GOLD SCALP · ${b} ${d.bull ? "LONG" : "SHORT"} · ${tf} · ${cf.score}/10`, body: `${why.join(" + ")}. Entry ~${fmt(last)} · stop ${fmt(stop)} · TP1 ${fmt(tp1)} · TP2 ${fmt(tp2)}. Quick in-and-out — best of your whole watchlist right now.`, tag: "scalp-" + b, url: `/?sym=${b}USDT&tf=${tf}&div=1&b=${d.bull ? 1 : 0}`, urgent: cf.score >= 9 ? 1 : 0 }); if (s === 404 || s === 410) sb.dead = 1 }
+  return true;
+}

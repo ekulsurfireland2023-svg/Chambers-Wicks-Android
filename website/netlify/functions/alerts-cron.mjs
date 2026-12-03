@@ -2,7 +2,7 @@
 //  • price and candle-close alerts (every minute)
 //  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
 import { getStore } from "@netlify/blobs";
-import { extrasRun, resetRun, inQuiet, localNow } from "../lib/extras.mjs";
+import { extrasRun, scalpRun, resetRun, inQuiet, localNow } from "../lib/extras.mjs";
 import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs, spikeCheck, headlines, newsFor } from "../lib/cw.mjs";
 
 async function priceAlerts(st, u, now, get) {
@@ -87,7 +87,7 @@ export default async () => {
   const get = (sym, iv, lim) => { const k = sym + iv + lim; if (!cache.has(k)) cache.set(k, klines(sym, iv, lim)); return cache.get(k) };
   const doDivs = true;
   { // warm the price cache for every watchlist coin in parallel so the run stays well inside the time limit
-    const want = new Set(); for (const key of idx) { const u = await st.get("u:" + key, { type: "json" }); if (u && u.divs !== false && (u.subs || []).length) for (const [, b] of u.wl || []) want.add(b) }
+    const want = new Set(); for (const key of idx) { const u = await st.get("u:" + key, { type: "json" }); if (u && u.divs !== false && (u.subs || []).length) for (const [, b] of u.wl || []) want.add(b); for (const b of (u.scalpWl || []).slice(0, 30)) want.add(b) }
     const jobs = []; for (const b of want) for (const [, bin, lim, every] of DIV_TF) if (minute % every === 0) jobs.push([b, bin, lim]);
     let i = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (i < jobs.length && Date.now() - t0 < 20000) { const j = jobs[i++]; await get(...j) } }));
   }
@@ -100,6 +100,7 @@ export default async () => {
       if (doDivs && await divAlerts(st, u, now, get, minute)) changed = true;
       try { if (await spikeAlerts(st, u, now, get, minute)) changed = true } catch (e) { }
       try { if (await extrasRun(st, u, now, get, minute)) changed = true } catch (e) { }
+      try { if (await scalpRun(st, u, now, get, minute)) changed = true } catch (e) { }
       if (Q.held.length !== (u.held || []).length) { u.held = Q.held.slice(-60); changed = true }
       if (Q.log.length) { u.x = u.x || {}; u.x.sigWeek = (u.x.sigWeek || 0) + Q.log.filter(t => /^cbd/.test(t)).length; changed = true }
       globalThis.__cwQ = null;

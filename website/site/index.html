@@ -1677,6 +1677,13 @@ input,select,textarea{font-family:inherit}
 #cbdMore{border-color:rgba(212,175,55,.55)!important;color:#e8c25a!important;gap:6px!important}#cbdMore i{font-style:normal;font-size:11px}#cbdMore i.g{color:#2cf5bb}#cbdMore i.r{color:#ff3f58}
 #penMode{height:30px;padding:0 10px;border-radius:15px;background:rgba(14,14,18,.86);border:1px solid rgba(212,175,55,.5);color:#e8c25a;font:700 11px -apple-system,Roboto,sans-serif;margin-right:4px}#penMode.free{background:#e8c25a;color:#111}
 #cfsBack,#cfsP{opacity:.12!important;transition:opacity .3s}body.cwBtnShow #cfsBack,body.cwBtnShow #cfsP{opacity:1!important}
+#hmNews .hnL{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:699px){#hmNews .hnL{grid-template-columns:1fr}}
+#hmNews .hnR{border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}#hmNews .hnR.u{border-color:rgba(44,245,187,.35)}#hmNews .hnR.d{border-color:rgba(255,84,112,.35)}
+#hmNews .hnH{display:flex;align-items:center;gap:8px;margin-bottom:8px}#hmNews .hnH img{width:22px;height:22px;border-radius:50%}#hmNews .hnH b{font-size:16px;color:#fff}#hmNews .hnH span{font-size:12px;color:#8a8f98}#hmNews .hnH em{margin-left:auto;font-style:normal;font-weight:800}
+#hmNews .hnR.u em{color:#2cf5bb}#hmNews .hnR.d em{color:#ff5470}#hmNews .hnB{font-size:13.5px;line-height:1.5;color:#d6d8de}#hmNews .hnB ul{margin:6px 0 0 16px;padding:0}#hmNews .ld{color:#8a8f98}#hmNews .er{color:#e8c25a}
+#hmNews .hnS{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}#hmNews .hnS a{font-size:11.5px;color:#8fb3ff;background:rgba(41,98,255,.12);padding:3px 8px;border-radius:8px;text-decoration:none}
+#hmNews h3{position:relative}#hmNews .hnRf{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.15);color:#ccc;border-radius:8px;width:28px;height:26px}
+@media(max-width:699px){#hmCard .hmAi{display:none}}
 </style>
 </head>
 <body>
@@ -2900,7 +2907,7 @@ function priceFmt(c,p){if(p.fmt==="vol")return{type:"volume"};if(c.ov)return{typ
 function buildInds(){RD++;CALCV++;for(const x of S.inds||[])fillIn(x);for(const b of built)for(const s of b.series)try{chart.removeSeries(s)}catch(e){}built=[];BX=ctxB();let pane=0;
   S.inds=S.inds.filter(fixInst);
   if(maxP&&maxP!=="main"&&!S.inds.some(x=>x.u==maxP))maxP=null;
-  for(const x of S.inds){const c=CATM[x.k];if(((zen&&!zenRev)||(S.cfsP===false&&document.body.classList.contains("cfs")))&&!c.ov)continue;if(maxP&&!c.ov&&(maxP==="main"||x.u!=maxP))continue;if(maxP&&maxP!=="main"&&c.ov)continue;if(!c.ov&&!x.on){built.push({x,c,series:[],res:[],pane:0,stale:true,ghost:true});continue}const pi=c.ov?0:++pane;const res=x.on?runCalc(x):[];const series=[];
+  for(const x of S.inds){const c=CATM[x.k];if(((zen&&!zenRev)||(S.cfsP===false&&document.body.classList.contains("cfs")&&!(maxP&&maxP!=="main")))&&!c.ov)continue;if(maxP&&!c.ov&&(maxP==="main"||x.u!=maxP))continue;if(maxP&&maxP!=="main"&&c.ov)continue;if(!c.ov&&!x.on){built.push({x,c,series:[],res:[],pane:0,stale:true,ghost:true});continue}const pi=c.ov?0:++pane;const res=x.on?runCalc(x):[];const series=[];
     c.plots.forEach((p,j)=>{const st=x.st[j],vis=!!x.on&&!!st.v,pf=priceFmt(c,p);let se;
       if(p.t==="h"){se=chart.addSeries(LC.HistogramSeries,{color:pc(st.c),priceFormat:pf,priceScaleId:p.scale||"right",lastValueVisible:x.k!=="vol"&&axLbl(),priceLineVisible:false,visible:vis},pi);
         if(p.scale==="vol")se.priceScale().applyOptions({scaleMargins:{top:volTop(),bottom:0}})}
@@ -2916,7 +2923,7 @@ function buildInds(){RD++;CALCV++;for(const x of S.inds||[])fillIn(x);for(const 
   try{paneModes()}catch(e){}
   try{const P=chart.panes(),hh=box.clientHeight,n=P.length-1,mi=maxP&&maxP!=="main";const each=mi?Math.max(120,hh-60):Math.max(64,Math.min(130,hh*(n>3?.13:.17)));for(let i=1;i<P.length;i++)P[i].setHeight&&P[i].setHeight(each);}catch(e){}
   /* indicator full screen: hide the candles, their price scale and price line so nothing peeks out above the panel */
-  try{const mi=maxP&&maxP!=="main";main.applyOptions({visible:!mi,lastValueVisible:!mi,priceLineVisible:!mi});document.body.classList.toggle("maxind",!!mi)}catch(e){}
+  try{if(maxP&&maxP!=="main"&&!built.some(b=>b.pane>0))maxP=null;const mi=maxP&&maxP!=="main";main.applyOptions({visible:!mi,lastValueVisible:!mi,priceLineVisible:!mi});document.body.classList.toggle("maxind",!!mi)}catch(e){}
   plegs();if(!SEC)secAll(secBuild)}
 /* log / percent price scale is for the candles only: oscillator panes (RSI, Stoch RSI, MACD…) always stay on a normal 0–100-style scale */
 function paneModes(){for(const b of built)if(b.pane>0)for(const se of b.series){try{se.priceScale().applyOptions({mode:0})}catch(e){}}}
@@ -6561,7 +6568,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (fix blank full-screen panel)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (full-screen panel fix 2, Pulse: size by move + why-they-moved news)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6790,7 +6797,7 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="aiIn")return;
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="aiIn")setTimeout(()=>{const p=$("aiPop");p&&p.classList.remove("on")},150)});
 
 /* ===================== Market Pulse: market map (heatmap) + sector rankings ===================== */
-var HM={m:null,c:null,at:0,busy:false,mode:"24h"};
+var HM={m:null,c:null,at:0,busy:false,mode:"24h",sz:null};
 const HM_SECT={"artificial-intelligence":"AI","ai-agents":"AI agents","meme-token":"Memes","layer-1":"Layer 1s","layer-2":"Layer 2s","decentralized-finance-defi":"DeFi","real-world-assets-rwa":"Real-world assets","gaming":"Gaming","decentralized-exchange":"DEXs","solana-ecosystem":"Solana ecosystem","liquid-staking-tokens":"Liquid staking","oracle":"Oracles","privacy-coins":"Privacy","depin":"DePIN","exchange-based-tokens":"Exchange tokens","base-ecosystem":"Base ecosystem","storage":"Storage","bitcoin-ecosystem":"Bitcoin ecosystem","stablecoins":null};
 async function hmLoad(){if(HM.busy)return;HM.busy=true;try{const[m,c]=await Promise.all([cgGet("coins/markets?vs_currency=usd&order=market_cap_desc&per_page=80&page=1&sparkline=false&price_change_percentage=24h,7d",15000).catch(()=>null),cgGet("coins/categories?order=market_cap_change_24h_desc",15000).catch(()=>null)]);
     if(Array.isArray(m)&&m.length)HM.m=m.filter(x=>!STABLE.has(String(x.symbol).toUpperCase())&&!/^(wbtc|steth|wsteth|weth|weeth|cbbtc|bsc-usd|wbeth|reth|paxg|xaut|figr_heloc|buidl|usdtb|usds|usde|susde|susds|syrupusdc|ousg|usyc|bfusd|usd1|pyusd|rlusd|fdusd|usdf|jitosol|msol|bnsol|lbtc|solvbtc|clbtc)$/i.test(x.symbol)).slice(0,50);
@@ -6805,19 +6812,19 @@ function hmCol(ch){if(Math.abs(ch)<.1)return"linear-gradient(160deg,#3b4258,#2a2
   return`linear-gradient(160deg,rgb(${hi}),rgb(${c}) 50%,rgb(${lo}))`}
 function hmDrawMap(){const box=$("hmBox");if(!box||!HM.m)return;const W=box.clientWidth||340,narrow=W<600,H=Math.round(narrow?Math.max(460,W*1.3):Math.max(320,Math.min(560,W*.62)));box.style.height=H+"px";
   const key=HM.mode==="7d"?"price_change_percentage_7d_in_currency":"price_change_percentage_24h";
-  let items=HM.m.map(c=>({v:Math.pow(+c.market_cap||1,.42),c}));const sum=items.reduce((a,x)=>a+x.v,0),cap=sum*.17;items=items.map(x=>({...x,v:Math.min(x.v,cap)}));
+  let items=HM.m.map(c=>({v:HM.sz==="mv"?Math.pow(Math.abs(+c[key]||0)+.3,1.25):Math.pow(+c.market_cap||1,.42),c}));if(HM.sz==="mv")items.sort((a,b)=>b.v-a.v);const sum=items.reduce((a,x)=>a+x.v,0),cap=sum*.17;items=items.map(x=>({...x,v:Math.min(x.v,cap)}));
   const T=hmSquarify(items,0,0,W,H);
   box.innerHTML=T.map(t=>{const c=t.c,ch=+c[key]||0,sym=String(c.symbol).toUpperCase(),w=t.w-2,h=t.h-2,big=w>62&&h>58,lab=w>26&&h>18,pct=w>36&&h>32;const fs=Math.max(8.5,Math.min(26,Math.sqrt(w*h)/(big?5.2:4.4)));
     return`<button data-pu="${esc(sym)}" class="${ch>=0?"g":"r"}" style="left:${t.x+1}px;top:${t.y+1}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px;background:${hmCol(ch)}" title="${esc(c.name)} ${ch>=0?"+":""}${ch.toFixed(2)}%">${big&&c.image?`<img src="${esc(String(c.image).replace("/large/","/small/"))}" alt="" loading="lazy" style="width:${Math.min(30,fs*1.2)}px;height:${Math.min(30,fs*1.2)}px">`:""}${lab?`<b style="font-size:${fs}px">${esc(sym)}</b>`:""}${pct?`<span style="font-size:${Math.max(8.5,fs*.62)}px">${ch>=0?"+":""}${ch.toFixed(Math.abs(ch)>=10?1:2)}%</span>`:""}</button>`}).join("")}
 function hmInject(){const B=$("puBody"),wr=B&&B.querySelector(".wrap");if(!wr||!PLS.d)return;if(!HM.m&&!HM.busy||Date.now()-HM.at>240000)hmLoad();
   const old=$("hmCard");if(old)old.remove();const o2=$("secCard");if(o2)o2.remove();
   const mk=document.createElement("div");mk.className="puC full";mk.id="hmCard";
-  mk.innerHTML=`<h3>Market map<i></i><span class="hmAi"><i></i>AI LIVE</span><em>Top 50 coins · size = market cap · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}</div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div><div class="hmScale"><span>${HM.mode==="7d"?"-15%":"-6%"}</span><i></i><span>${HM.mode==="7d"?"+15%":"+6%"}</span></div>`;
+  mk.innerHTML=`<h3>Market map<i></i><span class="hmAi"><i></i>AI LIVE</span><em>Top 50 coins · size = ${HM.sz==="mv"?"how much it moved":"market cap"} · tap a coin to chart it</em></h3><div class="hmTabs">${["24h","7d"].map(m=>`<button data-hm="${m}" class="${HM.mode===m?"on":""}">${m}</button>`).join("")}<button data-hsz="1" class="${HM.sz==="mv"?"on":""}" title="Size boxes by how much each coin moved instead of market cap">Size: ${HM.sz==="mv"?"Move":"Cap"}</button></div><div id="hmBox">${HM.m?"":`<div class="puSk"></div><div class="puSk" style="width:70%"></div>`}</div><div class="hmScale"><span>${HM.mode==="7d"?"-15%":"-6%"}</span><i></i><span>${HM.mode==="7d"?"+15%":"+6%"}</span></div>`;
   const sc=document.createElement("div");sc.className="puC full";sc.id="secCard";
   const C=HM.c||[],mx=Math.max(1,...C.map(c=>Math.abs(+c.market_cap_change_24h||0)));
   sc.innerHTML=`<h3>Sector rankings<i></i><em>Which narratives are leading today · 24h</em></h3>${C.length?`<div class="secL">${C.map((c,i)=>{const ch=+c.market_cap_change_24h||0;return`<div class="secR"><span class="rk">${i+1}</span><span class="nm">${esc(c.name)}</span><span class="ic">${(c.top_3_coins||[]).slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span><span class="bar"><i class="${ch>=0?"u":"d"}" style="width:${Math.max(4,Math.abs(ch)/mx*100)}%"></i></span><b class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(2)}%</b></div>`}).join("")}</div>`:`<div class="puSk"></div><div class="puSk" style="width:60%"></div>`}`;
-  const hero=wr.querySelector(".puC.hero");const after=hero?hero.nextSibling:wr.firstChild;wr.insertBefore(mk,after);wr.insertBefore(sc,mk.nextSibling);
-  mk.querySelector(".hmTabs").onclick=e=>{const b=e.target.closest("[data-hm]");if(!b)return;e.stopPropagation();HM.mode=b.dataset.hm;mk.querySelectorAll("[data-hm]").forEach(x=>x.classList.toggle("on",x===b));const sc=mk.querySelectorAll(".hmScale span");if(sc.length===2){sc[0].textContent=HM.mode==="7d"?"-15%":"-6%";sc[1].textContent=HM.mode==="7d"?"+15%":"+6%"}hmDrawMap()};
+  const hero=wr.querySelector(".puC.hero");const after=hero?hero.nextSibling:wr.firstChild;wr.insertBefore(mk,after);wr.insertBefore(sc,mk.nextSibling);try{hmNewsCard(wr,mk)}catch(e){}
+  mk.querySelector(".hmTabs").addEventListener("click",e=>{const z=e.target.closest("[data-hsz]");if(!z)return;e.stopPropagation();HM.sz=HM.sz==="mv"?"cap":"mv";S.hmSz=HM.sz;save();z.textContent="Size: "+(HM.sz==="mv"?"Move":"Cap");z.classList.toggle("on",HM.sz==="mv");const em=mk.querySelector("h3 em");if(em)em.textContent="Top 50 coins · size = "+(HM.sz==="mv"?"how much it moved":"market cap")+" · tap a coin to chart it";hmDrawMap()},true);mk.querySelector(".hmTabs").onclick=e=>{const b=e.target.closest("[data-hm]");if(!b)return;e.stopPropagation();HM.mode=b.dataset.hm;mk.querySelectorAll("[data-hm]").forEach(x=>x.classList.toggle("on",x===b));const sc=mk.querySelectorAll(".hmScale span");if(sc.length===2){sc[0].textContent=HM.mode==="7d"?"-15%":"-6%";sc[1].textContent=HM.mode==="7d"?"+15%":"+6%"}hmDrawMap()};
   requestAnimationFrame(hmDrawMap)}
 {const od=puDraw;puDraw=function(){const r=od.apply(this,arguments);try{hmInject()}catch(e){}return r}}
 window.addEventListener("resize",()=>{clearTimeout(HM.rt);HM.rt=setTimeout(()=>{try{hmDrawMap()}catch(e){}},200)});
@@ -7801,6 +7808,21 @@ function aiWhyCoin(q){const ws=String(q).replace(/[^A-Za-z0-9 ]/g," ").split(/\s
     bb.innerHTML=(typeof aiMd==="function"?aiMd(txt):esc(txt).replace(/\n/g,"<br>"))+(links.length?`<div class="aiSrc" style="margin-top:8px;font-size:12px;opacity:.8">Sources: ${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t.slice(0,50))}</a>`).join(" · ")}</div>`:"");
     try{AI.msgs&&AI.msgs.push({role:"user",content:q},{role:"assistant",content:txt})}catch(e){}}
   catch(e){bb.innerHTML="Couldn't search right now: "+esc(e.message||String(e))}finally{AI.busy=false;try{$("aiLog").scrollTop=1e9}catch(_){}}}}
+
+/* Market Pulse: "Why they moved" — biggest gainer & loser, reason found on X + news */
+HM.sz=HM.sz||S.hmSz||"cap";var HMN={};
+async function aiXWhy(c,pct){const key=ls.get("cw3_aikey","");if(!key)throw new Error("Add your AI key (AI panel) to get the reasons from X and the news.");const today=new Date().toISOString().slice(0,10);
+  const pr=`Today is ${today}. ${c} is ${pct>=0?"up":"down"} ${Math.abs(pct).toFixed(1)}% in 24h. Search X (x.com posts from the last 48h) and crypto news for WHY. Reply in plain simple English, max 60 words: first a one-line reason, then up to 3 short "- " bullets of evidence (who/which outlet). If nothing specific, say it looks market-wide or technical. Never invent posts, quotes or links. No emoji.`;
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:700,system:"You are a fast, factual crypto news desk. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:4}],messages:[{role:"user",content:pr}]})});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");
+  const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim();const links=[];for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<3&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});return{txt,links}}
+function hmNewsCard(wr,mk){if(!HM.m)return;const o=$("hmNews");if(o)o.remove();const key="price_change_percentage_24h",L=HM.m.slice().sort((a,b)=>(+b[key]||0)-(+a[key]||0)),g=L[0],l=L[L.length-1];if(!g||!l)return;
+  const c=document.createElement("div");c.className="puC full";c.id="hmNews";
+  const row=(x,up)=>{const sym=String(x.symbol).toUpperCase(),ch=+x[key]||0,n=HMN[sym];return`<div class="hnR ${up?"u":"d"}"><div class="hnH">${x.image?`<img src="${esc(String(x.image).replace("/large/","/small/"))}" alt="">`:""}<b>${esc(sym)}</b><span>${up?"Biggest gainer":"Biggest loser"}</span><em>${ch>=0?"+":""}${ch.toFixed(2)}%</em></div><div class="hnB" data-hn="${esc(sym)}">${n&&n.txt?(typeof aiMd==="function"?aiMd(n.txt):esc(n.txt)):n&&n.err?`<span class="er">${esc(n.err)}</span>`:`<span class="ld">Searching 𝕏 and the news…</span>`}</div>${n&&n.links&&n.links.length?`<div class="hnS">${n.links.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.t.slice(0,48))}</a>`).join("")}</div>`:""}</div>`};
+  c.innerHTML=`<h3>Why they moved<i></i><span class="hmAi"><i></i>𝕏 + NEWS</span><em>Biggest gainer and loser of the top 50 · 24h</em><button class="hnRf" title="Search again">↻</button></h3><div class="hnL">${row(g,1)}${row(l,0)}</div>`;
+  mk.parentNode.insertBefore(c,mk.nextSibling);c.querySelector(".hnRf").onclick=e=>{e.stopPropagation();for(const x of[g,l])delete HMN[String(x.symbol).toUpperCase()];hmNewsCard(wr,mk)};
+  for(const x of[g,l]){const sym=String(x.symbol).toUpperCase(),n=HMN[sym];if(n&&(n.busy||Date.now()-n.at<30*60e3))continue;HMN[sym]={busy:1,at:Date.now()};
+    aiXWhy(sym,+x[key]||0).then(r=>{HMN[sym]={at:Date.now(),txt:r.txt||"Nothing specific found.",links:r.links}}).catch(e=>{HMN[sym]={at:Date.now()-25*60e3,err:e.message||String(e)}}).finally(()=>{try{const cc=$("hmNews");if(cc&&cc.parentNode)hmNewsCard(wr,$("hmCard"))}catch(_){}})}}
 
 }
 </script>

@@ -6759,7 +6759,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (separate text size for watchlist, news, price tile)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (instant watchlist prices)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8286,6 +8286,15 @@ function sideStep(k,d){S[k]=Math.max(.8,Math.min(2,Math.round(((S[k]||1)+d)*10)/
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sz]");if(!b)return;e.stopPropagation();const[k,d]=b.dataset.sz.split(":");sideStep(k,+d)},true);
 {const sn=sideNews;sideNews=function(){const r=sn.apply(this,arguments);try{const h=document.querySelector("#sideNews .snH");if(h&&!h.querySelector(".tSz"))h.insertAdjacentHTML("beforeend",`<span class="tSz"><button data-sz="sideZN:-0.1">A−</button><button data-sz="sideZN:0.1">A+</button></span>`)}catch(e){}return r}}
 setInterval(()=>{const d=$("det");if(d&&!d.querySelector(".tSz")&&d.children.length){d.style.position="relative";d.insertAdjacentHTML("beforeend",`<span class="tSz dT"><button data-sz="sideZD:-0.1">A−</button><button data-sz="sideZD:0.1">A+</button></span>`)}},1500);
+
+/* instant watchlist prices: show the last known prices straight away, then fetch every list coin in one go */
+(function tkFast(){try{const c=JSON.parse(localStorage.getItem("cwTK")||"{}");if(c&&c.at&&Date.now()-c.at<12*36e5)for(const k in c.d)if(!TK[k])TK[k]=c.d[k]}catch(e){}
+  const paint=()=>{try{uiWl()}catch(e){}try{window.mhRender&&window.mhRender()}catch(e){}};paint();
+  const pull=async()=>{try{const L=[...new Set([...(S.wl||[]),...((S.wlSets||[]).flatMap(x=>x.l||[]))])].filter(x=>!isStk(x)&&!isPair(x)&&!isPerp(x)).map(x=>ex(x)+"USDT").filter(x=>/^[A-Z0-9]+USDT$/.test(x));if(!L.length)return;
+    const r=await getJSON(`${BIN}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(L))}`,8000).catch(async()=>{const out=[];for(const x of L){try{out.push(await getJSON(`${BIN}/api/v3/ticker/24hr?symbol=${x}`,6000))}catch(_){}}return out});
+    for(const t of r||[]){const sy=t.symbol.replace(/USDT$/,"");const k=(S.wl||[]).find(w=>ex(w)===sy)||sy;TK[k]=Object.assign(TK[k]||{},{last:+t.lastPrice,chg:+t.priceChangePercent/100,high:+t.highPrice,low:+t.lowPrice,qv:+t.quoteVolume})}paint()}catch(e){}};
+  setTimeout(pull,300);
+  setInterval(()=>{try{const d={};for(const k in TK){const t=TK[k];if(t&&isFinite(t.last))d[k]={last:t.last,chg:t.chg,high:t.high,low:t.low,qv:t.qv}}localStorage.setItem("cwTK",JSON.stringify({at:Date.now(),d}))}catch(e){}},15000)})();
 
 }
 </script>

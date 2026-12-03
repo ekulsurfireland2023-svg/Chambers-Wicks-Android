@@ -1796,6 +1796,7 @@ input,select,textarea{font-family:inherit}
 #legend #btcMini,#btcMini{font-size:.85em!important;touch-action:none}
 #btcMini.free{position:absolute!important;z-index:8;font:700 12px/1 -apple-system,Roboto,sans-serif!important;padding:4px!important;margin:0!important}
 #btcMini.drag{opacity:.8;transform:scale(1.3)}
+#legend #btcMini,#btcMini{position:relative}#btcMini::after{content:"";position:absolute;inset:-12px -10px}
 </style>
 </head>
 <body>
@@ -8022,7 +8023,7 @@ function btcFlip(){const s=S.sym;if(isStk(s)||isCap&&isCap(s))return toast("vs B
   if(hide){if(b)b.remove();return r}if(!b){b=document.createElement("button");b.id="btcMini";b.title="Tap: Bitcoin price ↔ USDT · drag to move it";b.__pd=e=>{e.stopPropagation();e.preventDefault();const cb=$("chartBox").getBoundingClientRect(),st={x:e.clientX,y:e.clientY,drag:false};try{b.setPointerCapture(e.pointerId)}catch(_){}
       const mv=ev=>{if(!st.drag&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)>6){st.drag=true;const cbx=$("chartBox");if(b.parentNode!==cbx){cbx.appendChild(b)}b.classList.add("free","drag")}if(st.drag){const x=Math.max(0,Math.min(.96,(ev.clientX-cb.left-6)/cb.width)),y=Math.max(0,Math.min(.95,(ev.clientY-cb.top-8)/cb.height));b.style.left=(x*100)+"%";b.style.top=(y*100)+"%";st.p={x,y}}};
       const up=ev=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);b.classList.remove("drag");
-        if(st.drag){if(st.p&&st.p.x<.12&&st.p.y<.07){S.btcPos=null;toast("₿ back beside the indicator arrow")}else S.btcPos=st.p;save();b._noClick=Date.now();legend._h=null;try{$("legend")._h=null;legend()}catch(_){}}};
+        if(!st.drag){b._noClick=Date.now();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}btcFlip();return}if(st.drag){if(st.p&&st.p.x<.12&&st.p.y<.07){S.btcPos=null;toast("₿ back beside the indicator arrow")}else S.btcPos=st.p;save();b._noClick=Date.now();legend._h=null;try{$("legend")._h=null;legend()}catch(_){}}};
       addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)};b.onclick=e=>{e.stopPropagation();if(Date.now()-(b._noClick||0)<400)return;btcFlip()}}
   if(S.btcPos){const cb=$("chartBox");if(b.parentNode!==cb)cb.appendChild(b);b.classList.add("free");b.style.left=(S.btcPos.x*100)+"%";b.style.top=(S.btcPos.y*100)+"%"}else{b.classList.remove("free");b.style.left=b.style.top="";const f=L.querySelector(".lgt");if(f){if(f.nextSibling!==b)f.after(b)}else if(b.parentNode!==L)L.appendChild(b)}b.classList.toggle("on",on);b.textContent="₿"}catch(e){}return r}}
 window.addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.target.closest("#btcMini");if(b&&b.__pd)b.__pd(e)},true);

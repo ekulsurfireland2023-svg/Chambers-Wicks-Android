@@ -1618,6 +1618,15 @@ body #mhTop #mhBrand::after{content:""!important;display:block!important;positio
 @media (prefers-reduced-motion:reduce){body #mhTop #mhBrand::after{animation-duration:9s!important}}
 
 .rbSel,.rbIn{background:#1f2330;border:0;color:#eef0f5;border-radius:9px;min-height:32px;padding:0 10px;font:600 14px -apple-system,Inter,Roboto,sans-serif;max-width:150px}.rbIn{width:120px;text-align:right}
+
+/* CW logo shimmer v2: a real light band sweeping through + soft gold glow */
+#mhTop #mhBrand{position:relative!important;overflow:visible!important}
+#mhTop #mhBrand .cwSh{display:block;position:absolute;inset:0;border-radius:11px;overflow:hidden;pointer-events:none;z-index:3}
+#mhTop #mhBrand .cwSh::before{content:"";position:absolute;top:-30%;bottom:-30%;left:-80%;width:60%;background:linear-gradient(100deg,rgba(255,236,170,0) 0%,rgba(255,236,170,.15) 35%,rgba(255,250,225,.95) 50%,rgba(255,236,170,.15) 65%,rgba(255,236,170,0) 100%);transform:skewX(-20deg);filter:blur(1px);animation:cwSh2 3.6s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes cwSh2{0%{left:-80%}45%{left:130%}100%{left:130%}}
+#mhTop #mhBrand img{animation:cwGlow 3.6s ease-in-out infinite!important}
+@keyframes cwGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(212,175,55,.35))}45%{filter:drop-shadow(0 0 10px rgba(255,205,90,.85)) brightness(1.12)}}
+body #mhTop #mhBrand::after{display:none!important}
 </style>
 </head>
 <body>
@@ -6482,7 +6491,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 08:20 (gold scalp finder · robot extras · Elliott engine)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 08:25 (CW logo shimmer + glow)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7486,6 +7495,8 @@ function planSheet(){S.plans=S.plans||[];const b=ex(isPerp(S.sym)?pBase(S.sym):S
      else if(go.startsWith("del:")){S.plans=S.plans.filter(x=>x.id!==go.slice(4));save();try{pushAlertsRemote(true)}catch(e){}setTimeout(planSheet,60)}})}
 {const om=cwMenuSheet;cwMenuSheet=function(){om.apply(this,arguments);try{const g=$("cwSheet").querySelectorAll(".cwL2")[1];if(!g)return;const d=document.createElement("div");d.innerHTML=cwTile("x:robot","bolt","Robot alerts","Briefing, quiet hours, BTC yearly break, OI, funding…","#fbbf24")+cwTile("x:plans","journal","Trade plans","Entry, stop, target — tracked 24/7","#2cf5bb");
   [...d.children].forEach((b,i)=>{g.insertBefore(b,g.children[4+i]||null);b.addEventListener("click",e=>{e.stopPropagation();$("cwSheet").classList.remove("on");setTimeout(i?planSheet:robotSheet,80)})})}catch(e){}}}
+
+(function cwShineAdd(){const b=document.getElementById("mhBrand");if(!b){setTimeout(cwShineAdd,800);return}if(!b.querySelector(".cwSh")){const sp=document.createElement("i");sp.className="cwSh";b.appendChild(sp)}setTimeout(cwShineAdd,4000)})();
 
 }
 </script>

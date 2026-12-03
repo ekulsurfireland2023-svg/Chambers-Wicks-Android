@@ -1840,6 +1840,8 @@ body.cbdDocked.cbdPeek #cbdStrip{display:flex!important;visibility:hidden!import
 #cbdMenu .cmR span{flex:1}#cbdMenu .cmR em{font-style:normal;color:#ffd666}#cbdMenu .cmE{padding:10px 8px;color:#8a8f98;font-size:12.5px}
 #cbdMenu{position:fixed!important;z-index:120!important}
 #pcChip{touch-action:none}#pcChip.drag{opacity:1!important;transform:scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max-content!important;max-width:none!important;flex-wrap:nowrap!important;transform:scale(.62)!important;transform-origin:0 0!important;padding:5px 8px 5px 14px!important;cursor:grab;touch-action:none}
+#selbar::before{content:"";position:absolute;left:5px;top:50%;width:3px;height:22px;transform:translateY(-50%);border-radius:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 2px,transparent 2px 5px)}
 </style>
 </head>
 <body>
@@ -2479,7 +2481,7 @@ const G="#089981",R="#f23645",BL="#2962ff",OR="#ff6d00",PU="#7e57c2",GY="#787b86
 const pl=(n,c,t="l",x={})=>Object.assign({n,c,t},x);
 const MA1=(k,name,sh,def,fn,c="#2962ff",cat="Moving averages")=>({k,name,sh,cat,ov:1,in:Object.assign({length:def,source:"close",offset:0}),plots:[pl(sh,c)],calc:(I,B)=>[shift(fn(B.src(I.source),I.length,B),I.offset)]});
 const CAT=[
- {k:"vol",name:"Volume",sh:"Vol",cat:"Volume",ov:1,in:{maLength:20,showMA:0},plots:[pl("Volume",G,"h",{scale:"vol",cf:(i,v,B)=>(B.c[i]>=B.o[i]?ltc(S.up):ltc(S.dn))+"70",fmt:"vol"}),pl("Volume MA",BL,"l",{scale:"vol",fmt:"vol"})],calc:(I,B)=>[B.v,I.showMA?sma(B.v,I.maLength):NA(B.v.length)]},
+ {k:"vol",name:"Volume",sh:"Vol",cat:"Volume",ov:1,in:{maLength:20,showMA:0},plots:[pl("Volume",G,"h",{scale:"vol",cf:(i,v,B)=>(B.c[i]>=B.o[i]?ltc(S.up):ltc(S.dn))+volHex(),fmt:"vol"}),pl("Volume MA",BL,"l",{scale:"vol",fmt:"vol"})],calc:(I,B)=>[B.v,I.showMA?sma(B.v,I.maLength):NA(B.v.length)]},
  MA1("sma","Moving Average","MA",9,(a,n)=>sma(a,n)),
  MA1("ema","Moving Average Exponential","EMA",9,(a,n)=>ema(a,n)),
  MA1("wma","Moving Average Weighted","WMA",9,(a,n)=>wma(a,n)),
@@ -6724,7 +6726,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Remove drawings also clears forming signals)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (small floating edit bar by the drawing; volume brightness slider)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7791,8 +7793,8 @@ async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
    <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}${row("vw","trend","#38bdf8","VWAPs (daily, weekly, monthly, yearly)","Blue dashed lines, say if price is above or below")}${row("hl","signals","#f5c542","6-month & 1-year high, low, midpoint","Gold lines for the big ranges")}</div>
-   <h5>Effects</h5><div class="cwL2"><label class="cwR2">${cwIc("bolt","#ffffff")}<span class="tx"><b>Candle sparks</b><small>Tiny white fragments burst up when the live candle rises, red when it falls</small></span><input type="checkbox" class="cwSw" id="fxOn" ${S.fx!==false?"checked":""}></label></div>`,()=>{});
-  $("fxOn").onchange=e=>{S.fx=e.target.checked;save()};
+   <h5>Effects</h5><div class="cwL2"><label class="cwR2">${cwIc("bolt","#9aa0b4")}<span class="tx"><b>Volume bar brightness</b><small id="vbV">${S.volA==null?70:S.volA}%</small></span><input type="range" id="vbR" min="15" max="100" step="5" value="${S.volA==null?70:S.volA}" style="width:120px"></label><label class="cwR2">${cwIc("bolt","#ffffff")}<span class="tx"><b>Candle sparks</b><small>Tiny white fragments burst up when the live candle rises, red when it falls</small></span><input type="checkbox" class="cwSw" id="fxOn" ${S.fx!==false?"checked":""}></label></div>`,()=>{});
+  $("fxOn").onchange=e=>{S.fx=e.target.checked;save()};{const r=$("vbR");if(r)r.oninput=e=>{S.volA=+e.target.value;$("vbV").textContent=S.volA+"%";save();clearTimeout(window.__vbT);window.__vbT=setTimeout(()=>{try{buildInds()}catch(_){}},120)}}
   $("cwSheet").querySelector(".cwSB").addEventListener("change",e=>{const t=e.target;if(t.id==="apAll"){S.autoLv=t.checked;$("cwSheet").querySelectorAll("[data-ap]").forEach(x=>x.disabled=!t.checked)}else if(t.dataset.ap)P[t.dataset.ap]=t.checked;save();autoClear();AUTOK="";if(S.autoLv!==false)autoDraw();alBtnUI()})}
 setInterval(()=>{try{if(S.autoLv!==false&&!document.hidden)autoDraw()}catch(e){}},2500);
 /* trade check context for the AI: funding + score + higher-timeframe trend */
@@ -8147,6 +8149,18 @@ var CBD_ND={};try{CBD_ND=JSON.parse(localStorage.getItem("cbdNd")||"{}")}catch(e
 {const d0=cbdDraw;cbdDraw=function(){__cbdDr=true;try{return d0.apply(this,arguments)}finally{__cbdDr=false}}}
 {const g0=cbdGo;cbdGo=function(sym,tfk,bull){try{delete CBD_ND[sym+"|"+tfk+"|"+(bull?1:0)];localStorage.setItem("cbdNd",JSON.stringify(CBD_ND))}catch(e){}return g0.apply(this,arguments)}}
 {const c0=cbdCard;cbdCard=function(tfk,bull,form){try{if(tfk!=="score"){delete CBD_ND[S.sym+"|"+tfk+"|"+(bull?1:0)];localStorage.setItem("cbdNd",JSON.stringify(CBD_ND));RD++}}catch(e){}return c0.apply(this,arguments)}}
+
+function volHex(){const a=S.volA==null?70:S.volA;return Math.round(Math.max(.1,Math.min(1,a/100))*255).toString(16).padStart(2,"0")}
+/* compact floating edit bar: half size, appears next to the drawing you picked; drag its empty edge to move it */
+(function sbFloat(){const sb=$("selbar");if(!sb){setTimeout(sbFloat,900);return}
+  const place=()=>{if(!sb.classList.contains("on"))return;const d=dl().find(x=>x.id===sel);if(!d||!d.pts||!d.pts.length)return;if(sb._man&&sb._man===sel)return;const box=$("chartBox"),bw=box.clientWidth,bh=box.clientHeight;
+    let xs=[],ys=[];DPN=d.pn||0;for(const q of d.pts){const x=X(q.t),y=Y(q.p);if(isFinite(x))xs.push(x);if(isFinite(y))ys.push(y)}DPN=0;let top=0;try{const T=paneTops();if(d.pn&&T[d.pn])top=T[d.pn][0]}catch(_){}
+    const w=sb.offsetWidth*0.62,h=sb.offsetHeight*0.62;let x=xs.length?(Math.min(...xs)+Math.max(...xs))/2-w/2:bw/2-w/2,y=ys.length?Math.min(...ys)+top-h-14:60;if(y<4)y=(ys.length?Math.max(...ys)+top:60)+14;
+    x=Math.max(4,Math.min(bw-w-4,x));y=Math.max(4,Math.min(bh-h-4,y));sb.style.setProperty("left",x+"px","important");sb.style.setProperty("top",y+"px","important")};
+  new MutationObserver(()=>{if(sb.classList.contains("on")){if(sb._man!==sel)sb._man=null;requestAnimationFrame(place)}}).observe(sb,{attributes:true,attributeFilter:["class"]});
+  setInterval(place,400);
+  sb.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,select"))return;e.preventDefault();e.stopPropagation();const r=sb.getBoundingClientRect(),br=$("chartBox").getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const mv=ev=>{sb.style.setProperty("left",Math.max(0,ev.clientX-ox-br.left)+"px","important");sb.style.setProperty("top",Math.max(0,ev.clientY-oy-br.top)+"px","important");sb._man=sel};const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true)};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true)})();
 
 }
 </script>

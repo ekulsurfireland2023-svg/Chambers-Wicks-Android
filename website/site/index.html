@@ -1844,6 +1844,7 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 #selbar::before{content:"";position:absolute;left:5px;top:50%;width:3px;height:22px;transform:translateY(-50%);border-radius:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 2px,transparent 2px 5px)}
 @keyframes odoU{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}@keyframes odoD{from{transform:translateY(-70%);opacity:0}to{transform:none;opacity:1}}
 #legend i.odo{font-style:normal;display:inline-block}#legend i.odo.u{animation:odoU .28s cubic-bezier(.2,.9,.2,1)}#legend i.odo.d{animation:odoD .28s cubic-bezier(.2,.9,.2,1)}
+@media(min-width:1300px){#puBody #hmCard{column-span:all;-webkit-column-span:all;margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -6728,7 +6729,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (9 new chart animations)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (desktop market map fixed + instant load)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8203,6 +8204,11 @@ setTimeout(()=>{try{f2Init()}catch(e){}},1500);
 {const lg2=legend;legend=function(){const r=lg2.apply(this,arguments);try{if(!fx2on("odo"))return r;const sp=document.querySelector("#legend .lg.one span:nth-child(2)");if(!sp||sp.dataset.rolled===sp.textContent)return r;const nv=sp.textContent,ov=window.__odoV||"",up=parseFloat(nv)>=parseFloat(ov||nv);window.__odoV=nv;
   if(ov&&ov.length===nv.length&&ov!==nv){sp.innerHTML=[...nv].map((ch,i)=>ch!==ov[i]&&/\d/.test(ch)?`<i class="odo ${up?"u":"d"}">${ch}</i>`:esc(ch)).join("")}sp.dataset.rolled=sp.textContent}catch(e){}return r}}
 window.cwFx2=(q)=>{if(q)return JSON.stringify([F2.R.length,F2.SH.length,F2.CM.length,F2.BO.length,F2.P.length,PW,PH]);f2Init();const l=bars[bars.length-1],xy=f2XY(l,l.close)||[200,200];F2.R.push({x:xy[0],y:xy[1],r:3,life:1,up:true});F2.SH.push({y:xy[1]+40,x:xy[0],life:.8,up:true,txt:"BREAK ↑"});F2.CM.push({x:xy[0]-30,y0:xy[1]+80,y1:xy[1]-40,life:.6,up:true});F2.BO.push({x:xy[0]-60,life:1,seed:.3});f2Fire(xy,true);F2.mood={up:true,until:Date.now()+4000};return xy};
+
+/* market map: redraw whenever its box changes size (wide desktop grids reflow after the other cards load); show the last map instantly */
+(function hmRO(){let ro=null,lw=0;setInterval(()=>{const b=$("hmBox");if(!b||b._ro)return;b._ro=1;ro=new ResizeObserver(()=>{const w=b.clientWidth;if(Math.abs(w-lw)>4){lw=w;clearTimeout(b._t);b._t=setTimeout(()=>{try{hmDrawMap()}catch(e){}},80)}});ro.observe(b)},700)})();
+{const hl=hmLoad;hmLoad=async function(){if(!HM.m){try{const c=JSON.parse(localStorage.getItem("hmCache")||"null");if(c&&c.m&&Date.now()-c.at<6*36e5){HM.m=c.m;HM.at=0;setTimeout(()=>{try{hmDrawMap()}catch(e){}},0)}}catch(e){}}
+  const r=await hl.apply(this,arguments);try{if(HM.m)localStorage.setItem("hmCache",JSON.stringify({at:Date.now(),m:HM.m.map(x=>({id:x.id,symbol:x.symbol,name:x.name,image:x.image,market_cap:x.market_cap,current_price:x.current_price,price_change_percentage_24h:x.price_change_percentage_24h,price_change_percentage_7d_in_currency:x.price_change_percentage_7d_in_currency}))}))}catch(e){}return r}}
 
 }
 </script>

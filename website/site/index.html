@@ -1913,6 +1913,11 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 .qWh,.qR{display:grid;grid-template-columns:1fr auto 70px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
 .qR{flex:none;height:34px;border-bottom:1px solid rgba(124,108,255,.10);cursor:pointer;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee;font-variant-numeric:tabular-nums}.qR:hover,.qR.on{background:linear-gradient(90deg,rgba(79,209,255,.10),rgba(124,108,255,.08))}
 .qR b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qR span,.qR em{text-align:right;font-style:normal}.qR em.up{color:#22e39b}.qR em.dn{color:#f23645}
+#sideNews .snAI{margin:0 0 10px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(124,108,255,.14),rgba(79,209,255,.06));border:1px solid rgba(124,108,255,.35);box-shadow:0 0 16px rgba(124,108,255,.12)}
+#sideNews .snAI.bullish{border-color:rgba(34,227,155,.45)}#sideNews .snAI.bearish{border-color:rgba(242,54,69,.5)}
+#sideNews .snAIh{display:flex;align-items:center;gap:7px;margin-bottom:6px;font:800 11px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c2ff}
+#sideNews .snAIh em{font-style:normal;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08)}#sideNews .snAI.bullish em{color:#22e39b}#sideNews .snAI.bearish em{color:#f23645}
+#sideNews .snAIh small{margin-left:auto;font-weight:600;text-transform:none;color:#8a8f98}#sideNews .snAI p{margin:0;font-size:13px;line-height:1.5;color:#e6e8ee}
 </style>
 </head>
 <body>
@@ -6799,7 +6804,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (4 tiles: Watchlist, Quantum, News, Price — drag to reorder / resize)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (4 tiles + AI news summary paragraph)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7604,11 +7609,11 @@ async function cnFetch(sy,force){const old=CNEWS.d[sy];if(!force&&old&&Date.now(
 1) Search X (Twitter): the latest notable posts about ${nm} / $${c} — the project's official account, its founders/team, and big crypto news or analyst accounts. Use searches like site:x.com "${nm}" and site:x.com "$${c}".
 2) Search the web for the biggest news stories about ${nm} in that time.
 Reply with ONLY this JSON:
-{"summary":"2 short plain-English sentences: what's going on with ${c} right now","mood":"bullish|bearish|mixed|quiet","x":[{"handle":"@name","text":"what the post says, short","url":"https://x.com/...","when":"e.g. 3h ago"}],"news":[{"title":"","source":"","url":"https://…","when":""}]}
+{"summary":"ONE plain-English paragraph (4-6 sentences) that sums up ALL the posts and articles you found: what is going on with ${c} right now, how the price has moved (pumped, dropped or flat, with the % if known), the main reasons WHY, what is bullish and what is bearish or risky, and what to watch next. Simple words, no hype.","mood":"bullish|bearish|mixed|quiet","x":[{"handle":"@name","text":"what the post says, short","url":"https://x.com/...","when":"e.g. 3h ago"}],"news":[{"title":"","source":"","url":"https://…","when":""}]}
 Up to 6 X posts (newest first) and 5 news stories. Real links only — never invent a post or link. If you find no X posts, return an empty x list.`;
       const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,system:"You are a fast, factual crypto news desk. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:6}],messages:[{role:"user",content:q}]})});
       const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join(""),m=txt.match(/\{[\s\S]*\}/);
-      if(m){const o=JSON.parse(m[0]),ok=x=>x&&/^https?:\/\//.test(x.url||"");n.sum=String(o.summary||"").slice(0,400);n.mood=String(o.mood||"");n.x=(o.x||[]).filter(ok).slice(0,6).map(x=>({handle:String(x.handle||"").slice(0,40),text:String(x.text||"").slice(0,280),url:x.url,when:String(x.when||"")}));n.news=(o.news||[]).filter(ok).slice(0,5).map(x=>({title:String(x.title||"").slice(0,200),source:String(x.source||""),url:x.url,when:String(x.when||"")}));n.ai=true}
+      if(m){const o=JSON.parse(m[0]),ok=x=>x&&/^https?:\/\//.test(x.url||"");n.sum=String(o.summary||"").slice(0,1100);n.mood=String(o.mood||"");n.x=(o.x||[]).filter(ok).slice(0,6).map(x=>({handle:String(x.handle||"").slice(0,40),text:String(x.text||"").slice(0,280),url:x.url,when:String(x.when||"")}));n.news=(o.news||[]).filter(ok).slice(0,5).map(x=>({title:String(x.title||"").slice(0,200),source:String(x.source||""),url:x.url,when:String(x.when||"")}));n.ai=true}
     }catch(e){n.err=String(e.message||e).slice(0,160)}}
     CNEWS.d[sy]=n;cnSave();delete CNEWS.busy[sy];const sh=$("cwSheet");if(sh&&sh.classList.contains("on")&&sh.dataset.cn===sy)coinNews(sy,1);return n})()}
 function coinNews(sy,redraw){const b=ex(sy),c=cbdCoin(SL(sy)),n=CNEWS.d[sy],busy=!!CNEWS.busy[sy],t=TK[sy]||TK[b]||{},ago=x=>{const m=Math.round((Date.now()-x)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
@@ -8298,7 +8303,7 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
   const rss=(HUB.news||[]).filter(x=>Date.now()-x.t<36*3600e3&&(rx.test(x.title)||(x.tags||[]).includes(b))).slice(0,6);
   const xs=(n&&n.x||[]).slice(0,4),ai=n&&n.news||[];
   nw.innerHTML=`<div class="snH"><b>${esc(c)} news today</b>${n&&n.mood?`<em class="${esc(n.mood)}">${esc(n.mood)}</em>`:""}<button data-ai="1" title="Search 𝕏 + news with AI">${CNEWS.busy[sy]?"Searching…":"𝕏 + AI"}</button></div>`+
-    (n&&n.sum?`<p class="snS">${esc(n.sum)}</p>`:"")+xs.map(p=>`<div class="snI x" data-u="${esc(p.url)}"><b>𝕏 ${esc(p.handle||"")}</b> ${esc(p.text)}<small>${esc(p.when||"")}</small></div>`).join("")+
+    (n&&n.sum?`<div class="snAI ${esc(n.mood||"")}"><div class="snAIh"><span>✦ AI summary</span>${n.mood?`<em>${esc(n.mood)}</em>`:""}<small>${(()=>{const m=Math.round((Date.now()-n.t)/60000);return m<60?m+"m ago":Math.round(m/60)+"h ago"})()}</small></div><p>${esc(n.sum)}</p></div>`:"")+xs.map(p=>`<div class="snI x" data-u="${esc(p.url)}"><b>𝕏 ${esc(p.handle||"")}</b> ${esc(p.text)}<small>${esc(p.when||"")}</small></div>`).join("")+
     [...ai.map(x=>({title:x.title,src:x.source,link:x.url,when:x.when})),...rss.map(x=>({title:x.title,src:x.src,link:x.link,when:ago(x.t)}))].slice(0,7).map(x=>`<div class="snI" data-u="${esc(x.link||"")}">${esc(x.title)}<small>${esc(x.src||"")}${x.when?" · "+esc(x.when):""}</small></div>`).join("")+
     (!rss.length&&!ai.length&&!xs.length?`<div class="snE">No ${esc(c)} headlines in the last day yet. Tap “𝕏 + AI” to search 𝕏 and the web.</div>`:"")}
 {const ss=setSym;setSym=function(){const r=ss.apply(this,arguments);try{sideNews(1)}catch(e){}return r}}

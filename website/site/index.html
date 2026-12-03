@@ -6480,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 00:45 (charts straight from 25+ exchanges)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 00:35 (ratings for every coin incl. perps · 25+ exchanges)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6590,7 +6590,14 @@ function cwsCalc(h4,d1,divs){const L=a=>{for(let i=a.length-1;i>=0;i--)if(isN(a[
   for(const d of dv){const v=(d.bull?1:-1)*big(d.tf);s+=v;adj.push([(d.bull?"Bullish":"Bearish")+" Cipher B divergence on "+d.tf+((d.cn||1)>=2?" (confluence)":""),v]);why.push((d.bull?"bullish":"bearish")+" divergence "+d.tf)}
   return{s:Math.max(1,Math.min(99,Math.round(s))),why:why.slice(0,5).join(" · "),parts,base:Math.round(base),pts,max,adj}}
 function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)&&!isPerp(x)}catch(e){return false}})}
-async function cwsK(sym,bin,lim){const k=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${bin}&limit=${lim}`,9000);return k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
+async function cwsK(sym,bin,lim){const perp=isPerp(sym),b=perp?ex(pBase(sym)):ex(sym),m=k=>(k||[]).map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));
+  /* score from the market itself: perps from their own exchange, spot from Binance — with fallbacks so every coin gets a rating */
+  if(perp){const e=pEx(sym);if(e==="BN"){try{const k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${pBin(sym)}&interval=${bin}&limit=${lim}`,9000);if(k&&k.length)return m(k)}catch(_){}}
+    const tfk={"1d":"1D","1w":"1W"}[bin]||bin,xe=(typeof XPERP!=="undefined"&&XPERP[e])||null;
+    for(const x of [xe,"bitget","gate","mexc","bingx"].filter(Boolean)){try{const j=await getJSON(`/api/ohlc?ex=${x}&type=perp&base=${encodeURIComponent(b)}&tf=${tfk}&limit=${lim}`,12000);if(j&&j.ok&&j.bars&&j.bars.length>20)return j.bars}catch(_){}}}
+  try{const k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=${bin}&limit=${lim}`,9000);if(k&&k.length)return m(k)}catch(_){}
+  const k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=${bin}&limit=${lim}`,9000);return m(k)}
+function cwsScanSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)}catch(e){return false}})}
 const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
   let lv=[];try{const cv=a=>a&&a.map(b=>({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}));lv=cwLevels({H1:cv(o["1h"]),H4:cv(o["4h"]),D:cv(o["1D"]),W:cv(o["1W"])});CWS.lv=CWS.lv||{};CWS.lv[sy]=lv}catch(e){}
@@ -6600,9 +6607,9 @@ async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=awai
   const dots=[];for(const k of CBD_TFS){try{const b=o[k];if(!b||b.length<90)continue;dots.push(...cbdDots(b).map(x=>({tf:k,...x})))}catch(e){}}
   const sc=cwsCalc(o["4h"],o["1D"],divs);CWS.d[sy]={s:sc.s,why:sc.why,divs,dots,forms,at:Date.now(),parts:sc.parts,base:sc.base,adj:sc.adj,px:o["4h"][o["4h"].length-1].close};cwsPaint()}
 async function cwsRun(force){if(CWS.busy||(document.hidden&&!force)||S.cwsOff)return;CWS.busy=true;CWS.init=localStorage.getItem("cwsInit")==="1";
-  try{const L=cwsSyms();let i=0;const work=async()=>{while(i<L.length){const sy=L[i++];try{await cwsOne(sy)}catch(e){}}};await Promise.all([work(),work()]);CWS.at=Date.now()}
+  try{const L=cwsScanSyms();let i=0;const work=async()=>{while(i<L.length){const sy=L[i++];try{await cwsOne(sy)}catch(e){}}};await Promise.all([work(),work()]);CWS.at=Date.now()}
   finally{CWS.busy=false;if(!CWS.init)try{localStorage.setItem("cwsInit","1")}catch(e){}
-    try{const keep={};for(const k of cwsSyms())if(CWS.d[k])keep[k]=CWS.d[k];CWS.d=Object.assign({},CWS.d);localStorage.setItem("cwsD",JSON.stringify(keep));localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}
+    try{const keep={};for(const k of cwsScanSyms())if(CWS.d[k])keep[k]=CWS.d[k];CWS.d=Object.assign({},CWS.d);localStorage.setItem("cwsD",JSON.stringify(keep));localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}
     cwsPaint();try{cbdUI()}catch(e){}}}
 function cwsCol(s){return s>=70?"g":s>=50?"y":s>=30?"o":"r"}
 function cwsBadge(sy){const el_sym=sy;const d=CWS.d[sy];if(!d)return cwMuted(sy)?`<i class="cwd m" title="Signals muted"></i>`:"";const dv=(d.divs||[]).filter(x=>cbdTfOn(x.tf)&&!cbdHidden(el_sym,x.tf,x)),B=dv.filter(x=>x.bull).map(x=>x.tf),R=dv.filter(x=>!x.bull).map(x=>x.tf),CF=dv.filter(x=>(x.cn||1)>=2);
@@ -7401,6 +7408,10 @@ async function xHist(ex_,type,base,end,limit){const T=tf(),k=T.base||T.k;const j
 for(const[id,n]of Object.entries(XSPOT))AUTO_CHAIN.splice(AUTO_CHAIN.length-1,0,["x_"+id,n,s=>xHist(id,"spot",ex(s),null)]);
 {const oh=SRC.auto.hist.bind(SRC.auto);SRC.auto.hist=async function(sym,end){const a=AUTO[sym];if(end&&a&&/^x_/.test(a.k))return xHist(a.k.slice(2),"spot",ex(sym),end);return oh(sym,end)}}
 {const ol=SRC.auto.live.bind(SRC.auto);SRC.auto.live=function(sym,my){const a=AUTO[sym];if(a&&/^x_/.test(a.k)){timers.push(setInterval(async()=>{if(my!==seq||RP.on)return;try{const d=await xHist(a.k.slice(2),"spot",ex(sym),null,3);for(const b of d.slice(-2))if(b.time>=lastBar().time)onBar(b)}catch(e){}},6000));return}return ol(sym,my)}}
+
+/* a coin you just added gets its rating within seconds, not at the next full scan */
+setInterval(async()=>{try{if(document.hidden||CWS.busy)return;const L=cwsScanSyms().filter(sy=>!CWS.d[sy]&&!(CWS.try1||{})[sy]).slice(0,2);if(!L.length)return;CWS.try1=CWS.try1||{};for(const sy of L){CWS.try1[sy]=Date.now();try{await cwsOne(sy)}catch(e){}}}catch(e){}},8000);
+setInterval(()=>{try{const t=CWS.try1||{};for(const k in t)if(Date.now()-t[k]>10*60e3)delete t[k]}catch(e){}},60000);
 
 }
 </script>

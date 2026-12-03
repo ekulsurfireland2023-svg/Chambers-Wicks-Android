@@ -6480,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 00:30 (every crypto exchange in search)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 00:45 (charts straight from 25+ exchanges)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7345,7 +7345,7 @@ spkListSheet=coinAlertsSheet;
 
 /* ===== one search box finds everything, like TradingView: every exchange's spot + perpetual listings, shares, ETFs, indices, futures, FX ===== */
 const CWSTK={};
-const TVEX={BINANCE:"Binance",BYBIT:"Bybit",OKX:"OKX",COINBASE:"Coinbase",MEXC:"MEXC",KUCOIN:"KuCoin",BITGET:"Bitget",WEEX:"WEEX",GATEIO:"Gate",GATE:"Gate",HTX:"HTX",HUOBI:"HTX",BINGX:"BingX",KRAKEN:"Kraken",BITFINEX:"Bitfinex",UPBIT:"Upbit",CRYPTOCOM:"Crypto.com",BITSTAMP:"Bitstamp",PHEMEX:"Phemex",DERIBIT:"Deribit",HYPERLIQUID:"Hyperliquid",BLOFIN:"BloFin",WHITEBIT:"WhiteBIT",POLONIEX:"Poloniex",BITMEX:"BitMEX"};
+const TVEX={BINANCEUS:"Binance US",XT:"XT.COM",XTCOM:"XT.COM",GEMINI:"Gemini",BITVAVO:"Bitvavo",POLONIEX:"Poloniex",BITMART:"BitMart",LBANK:"LBank",COINEX:"CoinEx",TOOBIT:"Toobit",BITUNIX:"Bitunix",KCEX:"KCEX",BITHUMB:"Bithumb",BINANCE:"Binance",BYBIT:"Bybit",OKX:"OKX",COINBASE:"Coinbase",MEXC:"MEXC",KUCOIN:"KuCoin",BITGET:"Bitget",WEEX:"WEEX",GATEIO:"Gate",GATE:"Gate",HTX:"HTX",HUOBI:"HTX",BINGX:"BingX",KRAKEN:"Kraken",BITFINEX:"Bitfinex",UPBIT:"Upbit",CRYPTOCOM:"Crypto.com",BITSTAMP:"Bitstamp",PHEMEX:"Phemex",DERIBIT:"Deribit",HYPERLIQUID:"Hyperliquid",BLOFIN:"BloFin",WHITEBIT:"WhiteBIT",POLONIEX:"Poloniex",BITMEX:"BitMEX"};
 const tvExN=e=>TVEX[String(e||"").toUpperCase().replace(/[^A-Z]/g,"")]||String(e||"").replace(/^./,c=>c.toUpperCase());
 const TVCODE={"Gate":"GATE","Crypto.com":"CRYPTOCOM","XT.COM":"XTCOM","Binance US":"BINANCEUS","Coinbase Intl":"COINBASEINTX","Kraken Futures":"KRAKENFUTURES","Woo X":"WOONETWORK"};
 const exNow=()=>{const b=document.querySelector("#sxc button.on");return b?b.dataset.x:"All"};
@@ -7359,7 +7359,7 @@ function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");const XF=exNow
       if(x.y){if(seen.has(x.y))continue;seen.add(x.y);const sy="$"+x.y;mkt.push(`<button class="li" data-s="${esc(sy)}"><span class="rk">${esc((tyN(x)||"·")[0])}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x.s)}</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.d)}</span></span><span class="tag">${esc(tyN(x))}</span><span class="sub" style="font-weight:600;letter-spacing:.02em">${esc(String(x.ex||x.e||"").toUpperCase())}</span>${star(sy)}</button>`);continue}
       if(x.t!=="crypto"&&x.t!=="spot"&&x.t!=="swap"&&x.t!=="futures")continue;
       const perp=/\.P$/.test(x.s)||(x.ts||[]).includes("perpetual")||x.t==="swap",raw=x.s.replace(/\.P$/,""),m=raw.match(/^(.+?)(USDT|USDC|USD|PERP)$/);if(!m)continue;const b=m[1],qt=m[2]==="PERP"?"USDT":m[2],en=tvExN(x.e||x.ex);
-      let sy,via="";if(perp){const E=String(x.e||x.ex).toUpperCase();sy=/BYBIT/.test(E)?b+".P:BYBIT":/OKX/.test(E)?b+".P:OKX":/HYPERLIQUID/.test(E)?b+".P:HL":b+".P";if(!/BINANCE|BYBIT|OKX|HYPERLIQUID/.test(E))via="chart via Binance"}else{sy=b;if(!TV_CHARTABLE.test(en))via="chart via best exchange"}
+      let sy,via="";if(perp){const E=String(x.e||x.ex).toUpperCase().replace(/[^A-Z]/g,"");const XC=XPERP[E]?Object.keys(XPERP).find(k=>XPERP[k]===XPERP[E]&&!/IO$|^HUOBI$|^XTCOM$/.test(k)):null;sy=/BYBIT/.test(E)?b+".P:BYBIT":/OKX/.test(E)?b+".P:OKX":/HYPERLIQUID/.test(E)?b+".P:HL":XC?b+".P:"+XC:b+".P";if(!/BINANCE|BYBIT|OKX|HYPERLIQUID/.test(E)&&!XC)via="chart via Binance"}else{sy=b;if(!TV_CHARTABLE.test(en))via="chart via best exchange"}
       const k=sy+"|"+en+"|"+perp;if(seen.has(k))continue;seen.add(k);
       cry.push(`<button class="li" data-s="${esc(sy)}" ${perp?"":`data-tve="${esc(en+"|"+(qt==="USD"?"USD":"USDT"))}"`}><span class="rk">${perp?"P":"S"}</span><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0"><b>${esc(x.s)}</b><span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.d)}${via?" · "+via:""}</span></span><span class="tag">${perp?"perp":"spot"}</span><span class="sub" style="font-weight:600;letter-spacing:.02em">${esc(en.toUpperCase())}</span>${star(sy)}</button>`)}
     const a=box.querySelector(".anyRow");if(a&&(mkt.length||cry.length)&&!crypt)a.remove();
@@ -7374,7 +7374,7 @@ function cwStkMix(q,res){q=String(q||"").trim().replace(/^\$/,"");const XF=exNow
       for(const x of (j.quotes||[]))if(x.symbol&&!/OPTION|CRYPTOCURRENCY/.test(x.quoteType||"")&&!/\d{6}[CP]\d/.test(x.symbol))D.push({s:x.symbol,d:x.longname||x.shortname||"",t:({ETF:"fund",EQUITY:"stock",INDEX:"index",FUTURE:"futures",CURRENCY:"forex"})[x.quoteType]||"stock",ex:x.exchDisp||x.exchange,y:x.symbol})}catch(e){}}
     CWSTK[CK]=D;draw(D)},280)}
 /* picking a coin on a particular exchange remembers that exchange */
-const TV_CHARTABLE=/^(Binance|Bybit|OKX|Coinbase|MEXC|KuCoin|Bitget|WEEX)$/;
+const TV_CHARTABLE=/^(Binance|Bybit|OKX|Coinbase|MEXC|KuCoin|Bitget|WEEX|Gate|HTX|Bitfinex|Kraken|BingX|Upbit|Binance US|Crypto\.com|Bitstamp|Gemini|Bitvavo|WhiteBIT|Poloniex|BitMart|LBank|CoinEx|XT\.COM|Toobit)$/;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sres [data-tve]");if(!b||e.target.closest("[data-star]"))return;const[e_,t]=b.dataset.tve.split("|");if(!TV_CHARTABLE.test(e_))return;S.exPick=S.exPick||{};S.exPick[b.dataset.s]={e:e_,t};save()},true);
 
 /* fix old watchlist entries that were added as a "coin" by mistake (e.g. DXY, IGV, SPX typed into the coin search) → the real index / ETF / share */
@@ -7386,6 +7386,21 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     if(y){const ny="$"+y,i=S.wl.indexOf(sy);if(i>=0&&!S.wl.includes(ny)){S.wl[i]=ny;changed++}else if(i>=0){S.wl.splice(i,1);changed++}}}
   if(changed){save();try{uiWl()}catch(e){}try{window.mhRender&&window.mhRender()}catch(e){}try{pollTickers()}catch(e){}toast(`Fixed ${changed} watchlist item${changed>1?"s":""} — now showing the real market prices`)}};
   setTimeout(run,25000)})();
+
+/* ===================== more exchanges: charts straight from Crypto.com, Bitstamp, Gemini, Bitvavo, WhiteBIT, Poloniex, BitMart, LBank, CoinEx, XT, Toobit, Binance US (spot)
+   and Bitget, KuCoin, Gate, MEXC, BingX, HTX, WEEX, CoinEx, XT, Crypto.com, Bitunix (perpetuals) — through /api/ohlc on your site ===================== */
+const XSPOT={binanceus:"Binance US",cryptocom:"Crypto.com",bitstamp:"Bitstamp",gemini:"Gemini",bitvavo:"Bitvavo",whitebit:"WhiteBIT",poloniex:"Poloniex",bitmart:"BitMart",lbank:"LBank",coinex:"CoinEx",xt:"XT.COM",toobit:"Toobit"};
+const XPERP={BITGET:"bitget",KUCOIN:"kucoin",GATE:"gate",GATEIO:"gate",MEXC:"mexc",BINGX:"bingx",HTX:"htx",HUOBI:"htx",WEEX:"weex",COINEX:"coinex",XT:"xt",XTCOM:"xt",CRYPTOCOM:"cryptocom",BITUNIX:"bitunix"};
+Object.assign(PEXN,{BITGET:"Bitget",KUCOIN:"KuCoin",GATE:"Gate",MEXC:"MEXC",BINGX:"BingX",HTX:"HTX",WEEX:"WEEX",COINEX:"CoinEx",XT:"XT.COM",CRYPTOCOM:"Crypto.com",BITUNIX:"Bitunix"});
+async function xHist(ex_,type,base,end,limit){const T=tf(),k=T.base||T.k;const j=await getJSON(`/api/ohlc?ex=${encodeURIComponent(ex_)}&type=${type}&base=${encodeURIComponent(base)}&tf=${encodeURIComponent(k)}&limit=${limit||1000}${end?"&end="+end:""}`,15000);if(!j||!j.ok)throw new Error((j&&j.error)||"no data");return j.bars||[]}
+/* perpetuals on those exchanges */
+{const op=perpHist;perpHist=async function(sym,end){const e=pEx(sym),x=XPERP[e];if(x)return xHist(x,"perp",ex(pBase(sym)),end);return op.apply(this,arguments)}}
+{const ot=SRC.perp.tickers.bind(SRC.perp);let at=0;SRC.perp.tickers=async function(list){await ot(list);const L=(list||[]).filter(s=>isPerp(s)&&XPERP[pEx(s)]);if(!L.length||Date.now()-at<15000)return;at=Date.now();
+  await Promise.all(L.slice(0,20).map(async s=>{try{const j=await getJSON(`/api/ohlc?ex=${XPERP[pEx(s)]}&type=perp&base=${encodeURIComponent(ex(pBase(s)))}&tf=1D&limit=2`,9000);const b=j&&j.bars||[];if(!b.length)return;const l=b[b.length-1],pv=b.length>1?b[b.length-2].close:l.open;TK[s]={last:l.close,chg:pv?(l.close-pv)/pv:0,high:l.high,low:l.low,qv:l.volume*l.close}}catch(e){}}))}}
+/* spot on those exchanges: add them to the automatic exchange chain (used first when you picked that exchange) */
+for(const[id,n]of Object.entries(XSPOT))AUTO_CHAIN.splice(AUTO_CHAIN.length-1,0,["x_"+id,n,s=>xHist(id,"spot",ex(s),null)]);
+{const oh=SRC.auto.hist.bind(SRC.auto);SRC.auto.hist=async function(sym,end){const a=AUTO[sym];if(end&&a&&/^x_/.test(a.k))return xHist(a.k.slice(2),"spot",ex(sym),end);return oh(sym,end)}}
+{const ol=SRC.auto.live.bind(SRC.auto);SRC.auto.live=function(sym,my){const a=AUTO[sym];if(a&&/^x_/.test(a.k)){timers.push(setInterval(async()=>{if(my!==seq||RP.on)return;try{const d=await xHist(a.k.slice(2),"spot",ex(sym),null,3);for(const b of d.slice(-2))if(b.time>=lastBar().time)onBar(b)}catch(e){}},6000));return}return ol(sym,my)}}
 
 }
 </script>

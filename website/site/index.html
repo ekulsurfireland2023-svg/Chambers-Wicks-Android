@@ -3062,7 +3062,7 @@ function priceFmt(c,p){if(p.fmt==="vol")return{type:"volume"};if(c.ov)return{typ
 function buildInds(){RD++;CALCV++;for(const x of S.inds||[])fillIn(x);for(const b of built)for(const s of b.series)try{chart.removeSeries(s)}catch(e){}built=[];BX=ctxB();let pane=0;
   S.inds=S.inds.filter(fixInst);
   if(maxP&&maxP!=="main"&&!S.inds.some(x=>x.u==maxP))maxP=null;
-  for(const x of S.inds){const c=CATM[x.k];if(((zen&&!zenRev)||(S.cfsP===false&&document.body.classList.contains("cfs")&&!(maxP&&maxP!=="main")))&&!c.ov)continue;if(maxP&&!c.ov&&(maxP==="main"||x.u!=maxP))continue;if(maxP&&maxP!=="main"&&c.ov)continue;if(!c.ov&&!x.on){built.push({x,c,series:[],res:[],pane:0,stale:true,ghost:true});continue}const pi=c.ov?0:++pane;const res=x.on?runCalc(x):[];const series=[];
+  for(const x of S.inds){const c=CATM[x.k];if(((zen&&!zenRev)||(S.cfsP===false&&document.body.classList.contains("cfs")&&!(maxP&&maxP!=="main")))&&!c.ov)continue;if(maxP&&!c.ov&&(maxP==="main"||x.u!=maxP))continue;if(maxP&&maxP!=="main"&&c.ov)continue;if(!c.ov&&!x.on){built.push({x,c,series:[],res:[],pane:0,stale:true,ghost:true});continue}if(S.pcar&&!c.ov&&!(maxP&&maxP!=="main")){const au=pcActiveU();if(au!=null&&x.u!==au){built.push({x,c,series:[],res:[],pane:0,stale:true,ghost:true,pcHide:1});continue}}const pi=c.ov?0:++pane;const res=x.on?runCalc(x):[];const series=[];
     c.plots.forEach((p,j)=>{const st=x.st[j],vis=!!x.on&&!!st.v,pf=priceFmt(c,p);let se;
       if(p.t==="h"){se=chart.addSeries(LC.HistogramSeries,{color:pc(st.c),priceFormat:pf,priceScaleId:p.scale||"right",lastValueVisible:x.k!=="vol"&&axLbl(),priceLineVisible:false,visible:vis},pi);
         if(p.scale==="vol")se.priceScale().applyOptions({scaleMargins:{top:volTop(),bottom:0}})}
@@ -3138,7 +3138,7 @@ function legend(){const i=idxL(),b=(S.type==="ha"?haData():bars)[i];let h="";
     h+=`<div class="lg one"><span class="t">${esc(SL(S.sym))} · ${esc(S.tf)}</span><span class="${cl}">${esc(fp(b.close))}</span><span class="${cl}">${ch>=0?"+":""}${(ch/b.open*100).toFixed(2)}%</span></div>`}
   else if(b){const ch=b.close-b.open,cl=ch>=0?"up":"dn";
     h+=`<div class="lg"><span class="t">${esc(SL(S.sym))} · ${esc(S.tf)} · ${esc(exName())}</span>`+[["O",b.open],["H",b.high],["L",b.low],["C",b.close]].map(([k,v])=>`<span><span class="k">${k}</span> <span class="${cl}">${esc(fp(v))}</span></span>`).join("")+`<span class="${cl}">${ch>=0?"+":""}${esc(fp(ch))} (${ch>=0?"+":""}${(ch/b.open*100).toFixed(2)}%)</span></div>`}
-  const ov=built.filter(b=>!b.pane);
+  const ov=built.filter(b=>!b.pane&&!b.pcHide);
   if(ov.length)h+=`<button class="lgt" data-a="fold" title="${S.fold?"Show":"Hide"} indicator legend">${ico(S.fold?"M6 9l6 6 6-6":"M6 15l6-6 6 6")}<span>${ov.length}</span></button>`;
   if(!S.fold)h+=ov.map(b=>indRow(b,i)).join("");const L=$("legend");if(L._h!==h){L._h=h;L.innerHTML=h}
   for(const b of built)if(b.pane){const el=document.querySelector(`.plg[data-p="${b.pane}"]`);if(el){const r=indRow(b,i);if(el._h!==r){el._h=r;el.innerHTML=r}}}}
@@ -6723,7 +6723,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (signals: one tiny pill, tap for menu)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (swipe panels v2: only one panel built)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7912,7 +7912,7 @@ function pcChip(){let c=$("pcChip");if(c)return c;c=document.createElement("div"
     else S.pcarI=(S.pcarI||0)+(+v);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);return c}
 function pcPos(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const a=S.pcar?((S.pcarI||0)%(T.length-1)+(T.length-1))%(T.length-1)+1:1;const t=T[a];if(t){c.style.top=Math.round(t[0]+24)+"px"}}catch(e){}}
 {const bi=buildInds;buildInds=function(){const r=bi.apply(this,arguments);try{paneCar()}catch(e){}return r}}
-window.cwPC=o=>{if(o.dock){S.cbdDock=true;S.cbdDockY=o.y!=null?o.y:.45;S.cbdDockX=o.x||0;cbdDockUI();return 1}if(o.dom)return chart.panes().map(p=>{const h=p.getHTMLElement();return h?[h.tagName,h.className,h.style.visibility,h.parentElement&&h.parentElement.tagName,h.parentElement&&h.parentElement.children.length,h.getBoundingClientRect().height]:null});if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
+window.cwPC=o=>{if(o.dock){S.cbdDock=true;S.cbdDockY=o.y!=null?o.y:.45;S.cbdDockX=o.x||0;cbdDockUI();return 1}if(o.dom)return chart.panes().map(p=>{const h=p.getHTMLElement();return h?[h.tagName,h.className,h.style.visibility,h.parentElement&&h.parentElement.tagName,h.parentElement&&h.parentElement.children.length,h.getBoundingClientRect().height]:null});if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;buildInds();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
 
 /* panel chip: hidden until you touch / hover the panel; swipe left/right ON the chip to flip */
 function pcShow(){const c=$("pcChip");if(!c||c.style.display==="none")return;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),3500)}
@@ -8046,7 +8046,7 @@ setInterval(()=>{try{const m=$("mhome"),L=$("mhList");if(m&&L&&m.classList.conta
   requestAnimationFrame(tick)})();
 
 /* swipe panels: if dragging a divider lets a hidden panel peek out, fold that space into the panel you're looking at */
-setInterval(()=>{try{if(!S.pcar||(maxP&&maxP!=="main")||PEN.drawing)return;const P=chart.panes(),n=P.length-1;if(n<2)return;const a=((S.pcarI||0)%n+n)%n+1;let leak=0,ah=0;
+setInterval(()=>{try{if(true)return;const P=chart.panes(),n=P.length-1;if(n<2)return;const a=((S.pcarI||0)%n+n)%n+1;let leak=0,ah=0;
   for(let i=1;i<P.length;i++){const h=P[i].getHeight?P[i].getHeight():0;if(i===a)ah=h;else if(h>4)leak+=h}
   if(leak>0){if(window.__pcDown)return;S.pcarH=Math.round(ah+leak);save();paneCar()}}catch(e){}},700);
 addEventListener("pointerdown",()=>{window.__pcDown=1},true);addEventListener("pointerup",()=>{setTimeout(()=>{window.__pcDown=0},250)},true);addEventListener("pointercancel",()=>{window.__pcDown=0},true);
@@ -8106,6 +8106,23 @@ function cbdMenu(){const t=$("cbdTab"),st=$("cbdStrip"),box=$("chartBox");if(!t|
   m.innerHTML=`<div class="cmH">Signals · ${esc(cbdCoin?cbdCoin(S.sym):SL(S.sym))}</div>`+(B.length?B.map((b,i)=>{const sc=b.classList.contains("sc"),bull=b.classList.contains("bull"),bear=b.classList.contains("bear"),star=/★/.test(b.textContent);const txt=b.textContent.replace(/\s+/g," ").trim();
     return`<button data-ix="${i}" class="cmR ${sc?"sc":bull?"u":bear?"d":""}"><i>${sc?"◎":bull?"▲":bear?"▼":"•"}</i><span>${esc(txt)}</span>${star?'<em>★</em>':""}</button>`}).join(""):`<div class="cmE">No signals right now</div>`);
   const tr=t.getBoundingClientRect();m.classList.add("on");const mw=m.offsetWidth,mh=m.offsetHeight;let x=tr.left,y=tr.bottom+6;if(x+mw>innerWidth-8)x=innerWidth-mw-8;if(y+mh>innerHeight-8)y=Math.max(8,tr.top-mh-6);m.style.left=Math.max(4,x)+"px";m.style.top=y+"px"}
+
+/* ===== swipe panels v2: only the panel you're looking at is actually built — nothing hidden behind it ===== */
+function pcList(){return(S.inds||[]).filter(x=>{const c=CATM[x.k];return c&&!c.ov&&x.on})}
+function pcActiveU(){const L=pcList();if(L.length<2)return null;const n=L.length,i=((S.pcarI||0)%n+n)%n;return L[i].u}
+paneCar=function(){const chip=pcChip(),L=pcList(),n=L.length;
+  if(n<2||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";return}
+  chip.style.display="flex";if(!S.pcar){chip.innerHTML=`<button data-pc="on" title="Swipe panels">${ico("M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4")}<span>Swipe panels</span></button>`;pcPos();return}
+  const i=((S.pcarI||0)%n+n)%n,x=L[i],c=CATM[x.k],nm=(c&&(c.sh||c.name))||String(x.k).toUpperCase();
+  chip.innerHTML=`<button data-pc="-1">‹</button><span class="nm">${esc(nm)} <small>${i+1}/${n}</small></span><button data-pc="1">›</button><button data-pc="off" title="Show all panels stacked">${ico("M4 5h16M4 12h16M4 19h16")}</button>`;
+  try{const P=chart.panes();if(P.length===2&&S.pcarH>=110&&!window.__pcDown){const want=Math.min(box.clientHeight*.75,S.pcarH);if(Math.abs(P[1].getHeight()-want)>8)P[1].setHeight(want)}}catch(e){}
+  setTimeout(pcPos,60)};
+pcPos=function(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const t=T[1];if(t)c.style.top=Math.round(t[0]+24)+"px"}catch(e){}};
+/* switching panel = rebuild with the new one; remember the size you drag it to */
+{const ch=pcChip();ch.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;setTimeout(()=>{try{buildInds()}catch(_){}},0)},true)}
+setInterval(()=>{try{if(!S.pcar||window.__pcDown||(maxP&&maxP!=="main"))return;const P=chart.panes();if(P.length===2){const h=P[1].getHeight();if(h>=110&&Math.abs((S.pcarH||0)-h)>8){S.pcarH=Math.round(h);save()}}}catch(e){}},1500);
+
+{const pi1=paintInds;paintInds=function(){const keep=built;try{built=built.filter(b=>!b.pcHide&&!(b.res&&b.res.length&&!(b.series&&b.series.length)));return pi1.apply(this,arguments)}finally{built=keep}}}
 
 }
 </script>

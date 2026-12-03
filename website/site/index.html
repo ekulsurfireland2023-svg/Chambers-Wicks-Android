@@ -4060,7 +4060,7 @@ async function detect(){
   try{mcp=window.claude&&await window.claude.use("mcp")}catch(e){mcp=null}
   if(mcp){try{await SRC.cdc.tickers();return"cdc"}catch(e){}}
   return"demo"}
-if(S.theme==="light"){S.theme="dark";S.lc=1}if(!S.smartFav){S.smartFav=1;S.favTools=S.favTools||[];if(!S.favTools.includes("smart"))S.favTools.unshift("smart")}if(!S.mag2){S.magnet=false;S.mag2=1}if(S.syncDraw==null){S.syncDraw=true}if(!S.vib){S.up="#00ff88";S.dn="#ff1f4f";delete S.bu;delete S.bd;delete S.wu;delete S.wd;S.vib=1;save()}S.layout=S.layout||"1";applyLayout();theme();uiTop();rail();hint();badge();chart.priceScale("right").applyOptions({mode:S.scale});
+if(S.theme==="light"){S.theme="dark"}if(!S.smartFav){S.smartFav=1;S.favTools=S.favTools||[];if(!S.favTools.includes("smart"))S.favTools.unshift("smart")}if(!S.mag2){S.magnet=false;S.mag2=1}if(S.syncDraw==null){S.syncDraw=true}if(!S.vib){S.up="#00ff88";S.dn="#ff1f4f";delete S.bu;delete S.bd;delete S.wu;delete S.wd;S.vib=1;save()}S.layout=S.layout||"1";applyLayout();theme();uiTop();rail();hint();badge();chart.priceScale("right").applyOptions({mode:S.scale});
 src="demo";msg("Connecting to live prices…");
 detect().then(async s=>{if(s==="demo"){srcNote="Demo data · no live source reachable";load();pollTickers();return}src=s;TK={};
   try{const u=await withTimeout(SRC[s].universe(),10000);if(u&&u.length){UNI=u;if(s==="binance")BINSET=new Set(u);else CDCSET=new Set(u)}}catch(e){}
@@ -5061,7 +5061,7 @@ async function prefetch(my){if(my!==seq||usingDemo||document.hidden)return;const
 const SY={code:null,rev:0,dirty:false,busy:false,t:null,applying:false,last:0,err:"",ok:null,dev:""};
 try{SY.code=localStorage.getItem("cw3_sync")||null;SY.rev=+(localStorage.getItem("cw3_syncrev")||0);SY.dev=localStorage.getItem("cw3_dev")||("dev-"+Math.random().toString(36).slice(2,8));localStorage.setItem("cw3_dev",SY.dev)}catch(e){}
 /* things that belong to one screen only (which coin/timeframe you're looking at, layout, toolbar spots, text sizes) */
-const SY_LOCAL=["lc","push247","oled","fps","mfold","axLbl","favMini","tbAuto","tg","sym","tf","layout","secSym","secTf","secLink","secInds","tbHoriz","tbPos","tbFloat","favHoriz","favPos","favHide","axFs","tfCenter","hd","aiFs","stay","fold","spkRate","vib"];
+const SY_LOCAL=["lc","theme","push247","oled","fps","mfold","axLbl","favMini","tbAuto","tg","sym","tf","layout","secSym","secTf","secLink","secInds","tbHoriz","tbPos","tbFloat","favHoriz","favPos","favHide","axFs","tfCenter","hd","aiFs","stay","fold","spkRate","vib"];
 const syncOK=()=>!WS&&location.protocol==="https:"&&!/claudeusercontent|claude\.ai|anthropic/i.test(location.hostname);
 function syncPayload(){const s={};for(const k in S)if(!SY_LOCAL.includes(k))s[k]=S[k];return{S:s,draws,alerts}}
 function syncHash(o){const t=JSON.stringify(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+":"+t.length}
@@ -6480,7 +6480,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 01:20 (dark chart on every device after sync)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 01:25 (dark chart fix v2)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7414,7 +7414,7 @@ setInterval(async()=>{try{if(document.hidden||CWS.busy)return;const L=cwsScanSym
 setInterval(()=>{try{const t=CWS.try1||{};for(const k in t)if(Date.now()-t[k]>10*60e3)delete t[k]}catch(e){}},60000);
 
 /* the light-chart switch came across from the phone and turned the computer's chart white — keep the chart dark everywhere (once), and never sync that switch again */
-(function(){try{if(!S.lcFix1){S.lcFix1=1;if(S.lc){S.lc=0;save();try{theme();RD++}catch(e){}}}}catch(e){}})();
+(function(){const fix=()=>{try{let ch=false;if(S.theme!=="dark"){S.theme="dark";ch=true}if(localStorage.getItem("cw_lcFix2")!=="1"){localStorage.setItem("cw_lcFix2","1");if(S.lc){S.lc=0;ch=true}}if(ch){save();try{theme();RD++}catch(e){}}}catch(e){}};fix();setTimeout(fix,3000)})();
 
 }
 </script>

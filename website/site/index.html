@@ -6568,7 +6568,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Pulse map: live Binance %, size by move, why-they-moved news)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (no colour strip from swiped-away panels)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7757,7 +7757,7 @@ function pcChip(){let c=$("pcChip");if(c)return c;c=document.createElement("div"
     else S.pcarI=(S.pcarI||0)+(+v);save();paneCar();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);return c}
 function pcPos(){const c=$("pcChip");if(!c)return;try{const T=paneTops();const a=S.pcar?((S.pcarI||0)%(T.length-1)+(T.length-1))%(T.length-1)+1:1;const t=T[a];if(t){c.style.top=Math.round(t[0]+24)+"px"}}catch(e){}}
 {const bi=buildInds;buildInds=function(){const r=bi.apply(this,arguments);try{paneCar()}catch(e){}return r}}
-window.cwPC=o=>{if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
+window.cwPC=o=>{if(o.dom)return chart.panes().map(p=>{const h=p.getHTMLElement();return h?[h.tagName,h.className,h.style.visibility,h.parentElement&&h.parentElement.tagName,h.parentElement&&h.parentElement.children.length,h.getBoundingClientRect().height]:null});if(o.max){toggleMax({x:10,y:paneTops()[o.max][0]+5});return chart.panes().map(p=>p.getHeight&&p.getHeight())}if(o.add)for(const k of o.add)S.inds.push(newInst(k));if(o.add)buildInds();if("on" in o)S.pcar=o.on;if("i" in o)S.pcarI=o.i;paneCar();return chart.panes().map(p=>p.getHeight&&p.getHeight())};addEventListener("resize",()=>setTimeout(()=>{try{paneCar()}catch(e){}},120));
 
 /* panel chip: hidden until you touch / hover the panel; swipe left/right ON the chip to flip */
 function pcShow(){const c=$("pcChip");if(!c||c.style.display==="none")return;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),3500)}
@@ -7829,6 +7829,9 @@ async function hmLive(){if(!HM.m||HM.lvBusy||Date.now()-(HM.lvAt||0)<25000)retur
   const r=await getJSON(`${BIN}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`,8000).catch(async()=>{const all=await getJSON(`${BIN}/api/v3/ticker/24hr`,12000);return (all||[]).filter(x=>syms.includes(x.symbol))});
   const lv={};for(const x of r||[])if(+x.quoteVolume>50000)lv[x.symbol.replace(/USDT$/,"")]=+x.priceChangePercent;HM.lv=lv;HM.lvAt=Date.now();try{if($("hmBox"))hmDrawMap()}catch(e){}}catch(e){HM.lvAt=Date.now()}finally{HM.lvBusy=0}}
 setInterval(()=>{try{if($("hmBox")&&!document.hidden)hmLive()}catch(e){}},30000);
+
+/* collapsed (swiped-away) panels: don't paint their dots / colour strips */
+{const pi0=paintInds;paintInds=function(tops){try{if(S.pcar&&Array.isArray(tops))tops=tops.map((t,i)=>i>0&&t&&t[1]<8?[-99999,0]:t)}catch(e){}return pi0.call(this,tops)}}
 
 }
 </script>

@@ -6724,7 +6724,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Remove from chart sticks; panel taps fixed; move panel switcher)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (signals scan 4 timeframes at once, current one first)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6772,9 +6772,9 @@ async function cbdBars(sym,tfk){const T=TFS.find(t=>t.k===tfk);if(!T)return null
   let p;TFO=tfk;try{p=SRC[so].hist(sym,null)}catch(e){p=null}finally{TFO=null}if(!p)return null;try{return await withTimeout(p,15000)}catch(e){return null}}
 async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym=S.sym;if(!sym)return;CBD.busy=true;
   if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};CBD.form={};cbdUI()}
-  try{for(const tfk of CBD_TFS){if(S.sym!==sym)break;const b=await cbdBars(sym,tfk);if(S.sym!==sym)break;if(!b||b.length<90)continue;
+  try{const ord=[S.tf,...CBD_TFS.filter(t=>t!==S.tf)].filter(t=>CBD_TFS.includes(t));const one=async tfk=>{if(S.sym!==sym)return;const b=await cbdBars(sym,tfk);if(S.sym!==sym)return;if(!b||b.length<90)return;
       const r=cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]);for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
-      cbdUI()}}finally{CBD.busy=false}
+      cbdUI()};for(let k=0;k<ord.length;k+=4){await Promise.all(ord.slice(k,k+4).map(t=>one(t).catch(()=>{})))}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
 function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}
 function cbdCoin(sym){return String(sym||"").replace(/^[A-Z]+:/,"").replace(/(USDT|USDC|USD)(\.P)?$/,"")}
@@ -6813,7 +6813,7 @@ function cbdDraw(){if(CBD.sym!==S.sym)return;const r=(CBD.res[S.tf]||[]).filter(
     const t=o.bull?"Bull div":"Bear div";c.font="700 11px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+14,ly=y2+off+(o.bull?14:-14);
     c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x2-w/2,ly-9,w,18,9):c.rect(x2-w/2,ly-9,w,18);c.fill();c.fillStyle="#06140f";if(!o.bull)c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,ly);c.restore()}}
 (function(){const o=aiTagsDraw;aiTagsDraw=function(){try{o.apply(this,arguments)}catch(e){}try{cbdDraw()}catch(e){}}})();
-setTimeout(cbdScan,4000);setInterval(cbdScan,60000);
+setTimeout(cbdScan,1500);setInterval(cbdScan,45000);
 setInterval(()=>{if(CBD.sym&&CBD.sym!==S.sym){CBD.res={};cbdUI();cbdScan()}else{try{cbdPos()}catch(e){}const s=$("cbdStrip");if(s)s.querySelectorAll("button").forEach(b=>b.classList.toggle("cur",b.dataset.tf===S.tf));cbdPos()}},1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(cbdScan,800)});
 
@@ -8137,6 +8137,9 @@ var CBD_REM={};try{CBD_REM=JSON.parse(localStorage.getItem("cbdRem")||"{}")}catc
 {const fd=cbdForming;cbdForming=function(){const r=fd.apply(this,arguments);try{const sym=S.sym;return(r||[]).filter(f=>{const k=CBD_REM[sym+"|"+(TFO_CUR||"")+"|"+(f.bull?1:0)];return true})}catch(e){return r}}}
 var TFO_CUR="";
 {const ui=cbdUI;cbdUI=function(){try{for(const tfk in CBD.form){CBD.form[tfk]=(CBD.form[tfk]||[]).filter(f=>{const r=CBD_REM[S.sym+"|"+tfk+"|"+(f.bull?1:0)];return!(r&&Date.now()-r.at<6*36e5)})}}catch(e){}return ui.apply(this,arguments)}}
+
+/* one-time: un-hide every signal hidden by earlier versions so nothing is missing */
+try{if(!localStorage.getItem("cbdReset1")){localStorage.setItem("cbdReset1","1");for(const k in CBD_HIDE)delete CBD_HIDE[k];localStorage.setItem("cbdHide","{}");CBD_REM={};localStorage.setItem("cbdRem","{}");setTimeout(()=>{try{cbdScan()}catch(e){}},2500)}}catch(e){}
 
 }
 </script>

@@ -1813,6 +1813,11 @@ body.cbdDocked #cbdStrip{display:none!important}
 #cbdTab .ctN{font:800 14px/1 inherit;color:#ffd666}#cbdTab .ctA{font:800 10px/1.2 inherit}#cbdTab .ctA.g{color:#2cf5bb}#cbdTab .ctA.r{color:#ff5470}
 #cbdTab .ctC{margin-top:3px;font:700 13px/1 inherit;color:#d4af37;opacity:.8}
 #cbdTab{width:50px!important}#cbdTab .ctL{letter-spacing:.04em!important;font-size:7px!important}
+#cbdTab{width:28px!important;padding:6px 0 5px!important;border-radius:0 9px 9px 0!important;gap:0!important}
+#cbdTab::before{top:6px!important;bottom:6px!important;width:2px!important}
+#cbdTab .ctL,#cbdTab .ctC{display:none!important}
+#cbdTab .ctS{font-size:12.5px!important}#cbdTab .ctD{width:14px!important;margin:3px 0!important}
+#cbdTab .ctN{font-size:10.5px!important}#cbdTab .ctA{font-size:8.5px!important;line-height:1.25!important}
 </style>
 </head>
 <body>
@@ -6697,7 +6702,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (tuck signals into the left edge)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (slimmer tucked-signals tab)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

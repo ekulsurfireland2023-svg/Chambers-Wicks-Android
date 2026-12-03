@@ -6724,7 +6724,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Remove drawings keeps the signal in the list; faster signals)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Remove drawings also clears forming signals)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7385,7 +7385,7 @@ function cbdFormAlert(sym,tfk,f){if(cwMuted(sym)||!cbdTfOn(tfk))return;const key
   const coin=cbdCoin(sym),w=f.bull?"Bullish":"Bearish";try{phoneNote(`◷ ${coin} ${w.toLowerCase()} divergence forming · ${cbdName(tfk)} · ${f.conf.score}/10`,`Not confirmed yet — building at ${cbdWhyShort(f)}. Worth a look.`,"cbdf-"+sym+"-"+tfk,sym,false)}catch(e){}
   CBDQ.push([sym,tfk,f]);if(!CBDQT)cbdPump()}
 {const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym)return;const F=CBD.form[S.tf];if(!F||!F.length||!cbdTfOn(S.tf))return;const c=octx;
-  for(const o of F){const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;const off=o.bull?10:-10;c.save();c.strokeStyle="#ffb020";c.lineWidth=2;c.setLineDash([6,5]);c.shadowColor="#ffb020";c.shadowBlur=6;
+  for(const o of F){if(typeof CBD_ND!=="undefined"&&CBD_ND[S.sym+"|"+S.tf+"|"+(o.bull?1:0)])continue;const x1=X(o.tp),x2=X(o.tq),y1=Y(o.pp),y2=Y(o.pq);if(x1==null||x2==null||y1==null||y2==null)continue;const off=o.bull?10:-10;c.save();c.strokeStyle="#ffb020";c.lineWidth=2;c.setLineDash([6,5]);c.shadowColor="#ffb020";c.shadowBlur=6;
     c.beginPath();c.moveTo(x1,y1+off);c.lineTo(x2,y2+off);c.stroke();c.setLineDash([]);c.shadowBlur=0;const t="◷ Forming "+o.conf.score+"/10";c.font="800 11px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+14,ly=y2+off+(o.bull?16:-16);
     c.fillStyle="#ffb020";c.beginPath();c.roundRect?c.roundRect(x2-w/2,ly-9,w,18,9):c.rect(x2-w/2,ly-9,w,18);c.fill();c.fillStyle="#1d1200";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x2,ly);c.restore()}}catch(e){}}}
 

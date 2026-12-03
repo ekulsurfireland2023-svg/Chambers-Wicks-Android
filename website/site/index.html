@@ -6503,7 +6503,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 11:15 (auto levels: big daily supports on every timeframe)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 11:25 (auto levels: D/W/M supports + naked POCs)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7544,17 +7544,28 @@ function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return
   try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++;if((S.autoP||{}).sr!==false)autoDaily()}
 const tfLbl=()=>{try{return tf().k||S.tf}catch(e){return S.tf}};
 /* big DAILY support/resistance (years of daily candles) — shown on every timeframe, even if far below/above: scroll to see */
-const ADC={};async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);if(isStk(sym))return;let D=ADC[b];
-  if(!D||Date.now()-D.at>30*60e3){let k=null;try{k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=1d&limit=1000`,10000)}catch(e){}if(!k||!k.length){try{k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=1d&limit=1000`,10000)}catch(e){}}
-    if(!k||k.length<60)return;D=ADC[b]={at:Date.now(),B:k.map(x=>({t:x[0]/1000,h:+x[2],l:+x[3],c:+x[4]}))}}
-  if(S.sym!==sym||S.autoLv===false||(S.autoP||{}).sr===false)return;const B=D.B,n=B.length,last=(bars.length?bars[bars.length-1].close:B[n-1].c),piv=[];
-  for(let i=5;i<n-2;i++){const w=B.slice(i-5,i+6);if(B[i].h>=Math.max(...w.map(x=>x.h)))piv.push(B[i].h);if(B[i].l<=Math.min(...w.map(x=>x.l)))piv.push(B[i].l)}
-  piv.sort((a,c)=>a-c);const cl=[],tol=.012;for(const p of piv){const c=cl[cl.length-1];if(c&&p<=c.lo*(1+tol*2)&&p-c.hi<=c.hi*tol){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}
-  const lv=cl.filter(c=>c.n>=2).map(c=>({p:c.sum/c.n,n:c.n})),dn=lv.filter(x=>x.p<last*.998).sort((a,c)=>c.p-a.p).slice(0,3),up=lv.filter(x=>x.p>last*1.002).sort((a,c)=>a.p-c.p).slice(0,2);
-  const yl=Math.min(...B.slice(-365).map(x=>x.l)),t1=bars.length?bars[bars.length-1].time:B[n-1].t;
-  draws[sym]=(draws[sym]||[]).filter(x=>!x.autoD);const add=(p,c,txt,w)=>draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p}],c,w,auto:1,autoD:1,v:"both",txt});
-  for(const x of dn)add(x.p,"#22c38e",`Daily support (${x.n} touches)`,2);for(const x of up)add(x.p,"#ff5470",`Daily resistance (${x.n} touches)`,2);
-  if(!dn.length||yl<dn[dn.length-1].p)add(yl,"#f5c542","1-year low",1);
+const ADC={};
+async function adK(b,iv,lim){const k0=b+iv,c=ADC[k0];if(c&&Date.now()-c.at<30*60e3)return c.B;let k=null;try{k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=${iv}&limit=${lim}`,10000)}catch(e){}
+  if(!k||!k.length){try{k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=${iv}&limit=${lim}`,10000)}catch(e){}}if(!k||!k.length)return null;
+  const B=k.map(x=>({t:x[0]/1000,o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));ADC[k0]={at:Date.now(),B};return B}
+function adLv(B,win,tol,minN){const n=B.length,piv=[];for(let i=win;i<n-1;i++){const w=B.slice(i-win,Math.min(n,i+win+1));if(B[i].h>=Math.max(...w.map(x=>x.h)))piv.push(B[i].h);if(B[i].l<=Math.min(...w.map(x=>x.l)))piv.push(B[i].l)}
+  piv.sort((a,c)=>a-c);const cl=[];for(const p of piv){const c=cl[cl.length-1];if(c&&p<=c.lo*(1+tol*2)&&p-c.hi<=c.hi*tol){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}return cl.filter(c=>c.n>=minN).map(c=>({p:c.sum/c.n,n:c.n}))}
+/* big D / W / M support & resistance + naked POCs — on every timeframe, even far away (scroll to see) */
+async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);if(isStk(sym))return;
+  const [D,W,M]=await Promise.all([adK(b,"1d",1000),adK(b,"1w",500),adK(b,"1M",200)]);if(S.sym!==sym||S.autoLv===false||(S.autoP||{}).sr===false||!D||D.length<30)return;
+  const last=bars.length?bars[bars.length-1].close:D[D.length-1].c,t1=bars.length?bars[bars.length-1].time:D[D.length-1].t,out=[];
+  const pick=(L,tag,nDn,nUp)=>{for(const x of L.filter(x=>x.p<last*.998).sort((a,c)=>c.p-a.p).slice(0,nDn))out.push({p:x.p,tag,n:x.n,s:1});for(const x of L.filter(x=>x.p>last*1.002).sort((a,c)=>a.p-c.p).slice(0,nUp))out.push({p:x.p,tag,n:x.n,s:-1})};
+  pick(adLv(D,5,.012,2),"D",3,2);if(W&&W.length>20)pick(adLv(W,3,.02,2),"W",2,1);if(M&&M.length>10)pick(adLv(M,2,.03,2),"M",2,1);
+  /* merge levels that sit together → "D+W support" (stronger) */
+  out.sort((a,c)=>a.p-c.p);const mg=[];for(const x of out){const m=mg.find(y=>y.s===x.s&&Math.abs(y.p-x.p)/x.p<.006);if(m){if(!m.tags.includes(x.tag))m.tags.push(x.tag);m.n+=x.n;m.p=(m.p+x.p)/2}else mg.push({p:x.p,s:x.s,n:x.n,tags:[x.tag]})}
+  draws[sym]=(draws[sym]||[]).filter(x=>!x.autoD);const add=(p,c,txt,w,dash)=>draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p}],c,w,auto:1,autoD:1,v:"both",txt,...(dash?{ls:2}:{})});
+  const ord=["M","W","D"];for(const x of mg){x.tags.sort((a,c)=>ord.indexOf(a)-ord.indexOf(c));const big=x.tags.includes("M")||x.tags.includes("W")||x.tags.length>1;add(x.p,x.s>0?"#22c38e":"#ff5470",`${x.tags.join("+")} ${x.s>0?"support":"resistance"} (${x.n} touches)`,big?3:2)}
+  const yl=Math.min(...D.slice(-365).map(x=>x.l));if(!mg.some(x=>x.s>0&&x.p<=yl*1.01))add(yl,"#f5c542","1-year low",1);
+  /* naked POCs (volume magnets price tends to come back to) */
+  try{let lv=(CWS.lv||{})[sym]||(CWS.lv||{})[cwScanSyms().find(x=>(isPerp(x)?ex(pBase(x)):ex(x))===b)];
+    if(!lv){const [h1,h4]=await Promise.all([adK(b,"1h",500),adK(b,"4h",500)]);if(h1&&h4)lv=cwLevels({H1:h1,H4:h4,D:D.slice(-300),W:(W||[]).slice(-300)})}
+    if(S.sym===sym&&lv){const P=lv.filter(x=>x.kind==="poc"||/POC/.test(x.name||"")).filter(x=>/naked/i.test(x.name||"")),dn=P.filter(x=>x.p<last).sort((a,c)=>c.p-a.p).slice(0,2),up=P.filter(x=>x.p>last).sort((a,c)=>a.p-c.p).slice(0,2);
+      for(const x of[...dn,...up])add(x.p,"#c084fc",(x.name||"Naked POC").replace(/^Naked /,"nPOC "),1)}}catch(e){}
   saveD();syncLines&&syncLines();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>

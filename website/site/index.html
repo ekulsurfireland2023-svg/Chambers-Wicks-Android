@@ -3433,7 +3433,7 @@ box.addEventListener("pointerdown",e=>{const p=loc(e),touch=e.pointerType!=="mou
   if(d&&d.locked&&!h){sel=d.id;selbar();return}
   /* phone/tablet: a drawing only moves once it's selected — a swipe across it just scrolls the chart; tap it first to select */
   /* big area drawings (volume profiles) also need a click to select before they move with the mouse, so dragging over them pans the chart like TradingView */
-  if(d&&d.id!==sel&&(touch||(!h&&AREA_SEL.has(d.k)))){PEND={id:d.id,x:e.clientX,y:e.clientY,t:Date.now()};if(sel){sel=null;selbar()}return}
+  if(d&&d.id!==sel&&(touch||(!h&&AREA_SEL.has(d.k)))){const lp=touch&&AREA_SEL.has(d.k);PEND={id:d.id,x:e.clientX,y:e.clientY,t:Date.now(),lp,mx:0};if(lp){const q=PEND;setTimeout(()=>{if(PEND===q&&q.mx<10){PEND=null;sel=q.id;selbar();RD++;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},500)}if(sel){sel=null;selbar()}return}
   if(d){block=true;e.stopPropagation();e.preventDefault();sel=d.id;selbar();snap();st.mode=h?"handle":"move";st.d=d;st.hi=h?h.i:-1;st.orig=JSON.parse(JSON.stringify(d.pts));st.l0=xToL(p.x);DPN=d.pn||0;st.p0=c2p(p.y);
     try{chart.applyOptions({handleScroll:false,handleScale:false})}catch(_){}g=st;return}
   if(sel){sel=null;selbar()}},true);
@@ -3459,7 +3459,7 @@ function up(e){if(!g||e.pointerId!==g.id)return;const G=g;g=null;e.stopPropagati
   else if(G.mode==="handle"||G.mode==="move"){if(!G.moved){undo.pop();const now=Date.now();if(dTap.id===G.d.id&&now-dTap.t<400){dTap={id:null,t:0};setTimeout(()=>drawSettings(G.d),0)}else dTap={id:G.d.id,t:now}}else saveD();try{if(!isDraw(tool)||tool==="smart")chart.applyOptions({handleScroll:true,handleScale:true})}catch(_){}}
   setTimeout(()=>{block=false},0)}
 let tapT={t:0,x:0,y:0},tapS=null;var PEND=null;
-box.addEventListener("pointerup",e=>{const q=PEND;PEND=null;if(!q)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)<10&&Date.now()-q.t<450){sel=q.id;selbar();RD++}},true);
+box.addEventListener("pointermove",e=>{if(PEND)PEND.mx=Math.max(PEND.mx,Math.hypot(e.clientX-PEND.x,e.clientY-PEND.y))},true);box.addEventListener("pointerup",e=>{const q=PEND;PEND=null;if(!q||q.lp)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)<10&&Date.now()-q.t<450){sel=q.id;selbar();RD++}},true);
 box.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")tapS={x:e.clientX,y:e.clientY,t:Date.now()}},true);
 box.addEventListener("pointerup",e=>{if(e.pointerType==="mouse"||!tapS||tool!=="cursor"||Date.now()-(window.RPAT||0)<700)return;if(document.body.classList.contains("mapp")){tapS=null;return}const moved=Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y)>10||Date.now()-tapS.t>350;tapS=null;if(moved)return;
   {const p=loc(e);if(p.x<PW&&!hitAt(p,14)){const xi=indAt(p,10);if(xi&&xi.k!=="vol"){tapT={t:0,x:0,y:0};setTimeout(()=>{if(!modal.classList.contains("on"))indSettings(xi)},0);return}}}
@@ -6537,7 +6537,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 14:10 (auto levels: D/W/M/Y VWAP, 6-month & 1-year high/low/mid)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 14:20 (volume profile: hold to edit, taps ignored)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

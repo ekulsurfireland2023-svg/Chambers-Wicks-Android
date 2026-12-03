@@ -1627,6 +1627,11 @@ body #mhTop #mhBrand::after{content:""!important;display:block!important;positio
 #mhTop #mhBrand img{animation:cwGlow 3.6s ease-in-out infinite!important}
 @keyframes cwGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(212,175,55,.35))}45%{filter:drop-shadow(0 0 10px rgba(255,205,90,.85)) brightness(1.12)}}
 body #mhTop #mhBrand::after{display:none!important}
+
+/* bottom bar: always full height above the phone's gesture bar */
+html,body{height:100%;height:100dvh!important}
+body.mh #mnav,#mnav{height:calc(58px + env(safe-area-inset-bottom,0px))!important;min-height:calc(58px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;align-items:stretch}
+#mnav>button{height:58px!important;min-height:58px!important}
 </style>
 </head>
 <body>
@@ -6491,7 +6496,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 08:25 (CW logo shimmer + glow)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 08:30 (bottom bar sizing fix)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

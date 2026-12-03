@@ -1,6 +1,6 @@
 // Chambers Wicks robot extras: morning briefing, quiet hours, open-interest spikes, funding extremes,
 // score changes, trade-plan tracking, weekly report, Bitcoin yearly high / low breaks.
-import { push, fmt } from "./cw.mjs";
+import { push, fmt, headlines, newsFor } from "./cw.mjs";
 const FAPI = "https://fapi.binance.com";
 const J = async (u, ms = 7000) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms); try { const r = await fetch(u, { signal: ac.signal }); if (!r.ok) return null; return await r.json() } catch (e) { return null } finally { clearTimeout(t) } };
 export function localNow(tz = "Europe/Dublin") { const d = new Date(); const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }).formatToParts(d).map(x => [x.type, x.value])); return { day: `${p.year}-${p.month}-${p.day}`, h: +p.hour % 24, m: +p.minute, wd: p.weekday } }
@@ -16,6 +16,13 @@ export async function extrasRun(st, u, now, get, minute) {
       const k = u.x.btcY || {}; if (last.h > hi && k.hi !== L.day) { k.hi = L.day; ch = true; await all(st, u, { title: `▲ Bitcoin broke its 1-year HIGH`, body: `BTC hit ${fmt(last.h)} — above the 12-month high of ${fmt(hi)}. Now ${fmt(c)}. Breakouts like this often bring momentum; watch for a retest of ${fmt(hi)} as support.`, tag: "btcy-hi-" + L.day, url: "/?sym=BTCUSDT&tf=1D", urgent: 1 }) }
       if (last.l < lo && k.lo !== L.day) { k.lo = L.day; ch = true; await all(st, u, { title: `▼ Bitcoin broke its 1-year LOW`, body: `BTC fell to ${fmt(last.l)} — below the 12-month low of ${fmt(lo)}. Now ${fmt(c)}. Expect volatility; a quick reclaim of ${fmt(lo)} would be a bullish fakeout, holding below is weak.`, tag: "btcy-lo-" + L.day, url: "/?sym=BTCUSDT&tf=1D", urgent: 1 }) }
       u.x.btcY = k } } catch (e) { } }
+  // ---- Bitcoin big move (every 5 min): ±2% in 15 min or ±3% in an hour → why (news) — tap for the full story from the web and X
+  if (on("btcMove") && minute % 5 === 0) { try { const k = await get("BTC", "5m", 200); if (k && k.length > 14) { const last = k[k.length - 1].c, p15 = (last / k[k.length - 3].o - 1) * 100, p60 = (last / k[k.length - 13].o - 1) * 100;
+      const sp = Math.abs(p15) >= 2 ? { p: p15, w: "15 min" } : Math.abs(p60) >= 3 ? { p: p60, w: "1 hour" } : null;
+      const pv = u.x.btcM; if (sp && !(pv && now - pv.t < 7200 && !(Math.sign(pv.p) === Math.sign(sp.p) && Math.abs(sp.p) >= Math.abs(pv.p) + 2))) { u.x.btcM = { t: now, p: sp.p }; ch = true; const up = sp.p > 0;
+        let H = []; try { const all_ = await headlines(); H = newsFor(all_, "BTC", "Bitcoin"); if (!H.length) H = all_.filter(x => Date.now() - x.t < 6 * 3600e3).slice(0, 2) } catch (e) { }
+        const why = H.length ? `Likely reason — ${H[0].src}: “${H[0].title}”${H[1] ? ` · Also: “${H[1].title}”` : ""}.` : "No headline yet on the big news sites.";
+        await all(st, u, { title: `${up ? "▲" : "▼"} Bitcoin ${up ? "spiked" : "dropped"} ${up ? "+" : ""}${sp.p.toFixed(1)}% in ${sp.w} · now ${fmt(last)}`, body: `${why} Tap for the full story — the app checks the news and posts on X for why.`, tag: "btcm-" + Math.floor(now / 3600), url: "/?sym=BTCUSDT&why=1", urgent: 1 }) } } } catch (e) { } }
   // ---- volume + price spikes (every 5 min): last 5m candle volume ≥ 4× normal AND price moved ≥ 1.5%, or volume ≥ 8× on its own
   if (on("vol") && minute % 5 === 0) { u.x.vs = u.x.vs || {}; const coins = (u.scalpWl && u.scalpWl.length ? u.scalpWl : wl).slice(0, 30);
     await Promise.all(coins.map(async b => { const k = await get(b, "5m", 200); if (!k || k.length < 30) return; const c = k[k.length - 2], prev = k.slice(-23, -2), av = prev.reduce((a, x) => a + x.v, 0) / prev.length; if (!av) return;

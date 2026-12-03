@@ -1885,6 +1885,7 @@ html body #chartBox #selbar{bottom:auto!important;right:auto!important;width:max
 /* revert desktop watchlist look to the earlier version */
 #side.qTheme::after{display:none!important}
 #side.qTheme{background:radial-gradient(closest-side,rgba(37,99,235,.20),transparent),radial-gradient(closest-side,rgba(56,189,248,.12),transparent),radial-gradient(closest-side,rgba(79,70,229,.18),transparent),linear-gradient(180deg,#0b1130,#070a1c)!important;background-size:130% 45%,120% 40%,130% 45%,100% 100%!important;background-repeat:no-repeat!important}
+#det .big.bUp{color:#22e39b}#det .big.bDn{color:#f23645}#det .big .up,#side .up{color:#22e39b!important}#det .big .dn,#side .dn{color:#f23645!important}
 </style>
 </head>
 <body>
@@ -3963,7 +3964,7 @@ $("wlClose").onclick=()=>{if(innerWidth<=900)$("side").classList.remove("open");
 $("wlAdd").onclick=()=>symSearch(true);$("wlEdit").onclick=()=>$("side").classList.toggle("edit");
 function uiWl(){$("wl").innerHTML=S.wl.map(s=>{const t=TK[s],ch=t?t.chg*100:null;return`<button class="row${s===S.sym?" sel":""}" data-s="${esc(s)}"><span class="n">${esc(SL(s))}</span><span class="p">${t?esc(fp(t.last,decFor(t.last))):"—"}</span><span class="c ${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span><span class="x" data-x="${esc(s)}" role="button" aria-label="Remove">${ico("M6 6l12 12M18 6L6 18")}</span></button>`}).join("");
   const t=TK[S.sym],l=lastBar();const last=l?l.close:t&&t.last;const ch=t?t.chg*100:null;
-  $("det").innerHTML=`<div style="font-weight:600">${esc(SL(S.sym))}</div><div class="big">${esc(fp(last))} <span style="font-size:14px" class="${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span></div>`+
+  $("det").innerHTML=`<div style="font-weight:600">${esc(SL(S.sym))}</div><div class="big ${ch==null?"":ch>=0?"bUp":"bDn"}">${esc(fp(last))} <span style="font-size:14px" class="${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span></div>`+
     (t?[["24h high",fp(t.high,decFor(t.high))],["24h low",fp(t.low,decFor(t.low))],["24h volume",fv(t.qv)+(isStk(S.sym)?" USD":isPair(S.sym)?" "+pairP(S.sym)[1]:" USDT")]].map(([a,b])=>`<div class="kv">${a}<b>${esc(b)}</b></div>`).join(""):"")+
     (isPerp(S.sym)&&PST[S.sym]?(()=>{const f=PST[S.sym];perpFundOKX(S.sym);const rows=[];if(isN(f.mark))rows.push(["Mark price",fp(f.mark,decFor(f.mark))]);if(isN(f.index)&&f.index)rows.push([pEx(S.sym).startsWith("HL")?"Oracle price":"Index price",fp(f.index,decFor(f.index))]);
       if(/\.F/.test(S.sym)){if(f.index)rows.push(["Basis vs spot",((f.mark/f.index-1)*100).toFixed(2)+"%"])}else{if(isN(f.fund))rows.push(["Funding rate",`<span class="${f.fund>=0?"up":"dn"}">${(f.fund*100).toFixed(4)}%${f.fi===1?" / hour":""}</span>`]);if(f.next)rows.push(["Next funding",`<span id="fundCd">${fundCd()}</span>`])}
@@ -6771,7 +6772,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (mouse arrows: draw a line, pause at the end)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (price tile green when up / red when down)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

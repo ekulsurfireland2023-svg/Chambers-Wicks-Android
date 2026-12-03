@@ -6503,7 +6503,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 09:50 (auto levels show on Clean too)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 11:15 (auto levels: big daily supports on every timeframe)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7532,16 +7532,30 @@ function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return
   try{draws[S.sym]=dl().filter(x=>!x.auto&&!x.ewAuto);const B=bars,n=B.length,last=B[n-1].close,t1=B[n-1].time;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;
     /* swing pivots → clusters = levels price respects */
     const piv=[];for(let i=3;i<n-3;i++){const h=B[i].high,l=B[i].low;if(h>=Math.max(...B.slice(i-3,i+4).map(x=>x.high)))piv.push(h);if(l<=Math.min(...B.slice(i-3,i+4).map(x=>x.low)))piv.push(l)}
-    piv.sort((a,b)=>a-b);const cl=[];for(const p of piv){const c=cl[cl.length-1];if(c&&p-c.hi<=atr*.6){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}
-    const lv=cl.filter(c=>c.n>=3).map(c=>({p:c.sum/c.n,n:c.n}));const above=lv.filter(x=>x.p>last).sort((a,b)=>a.p-b.p).slice(0,2),below=lv.filter(x=>x.p<last).sort((a,b)=>b.p-a.p).slice(0,2);
-    const AP_=S.autoP||{};if(AP_.sr!==false){for(const x of above)dl().push({id:uid(),k:"hline",pts:[{t:t1,p:x.p}],c:"#ff5470",w:1,auto:1,txt:`Auto resistance (${x.n} touches)`});
-    for(const x of below)dl().push({id:uid(),k:"hline",pts:[{t:t1,p:x.p}],c:"#2cf5bb",w:1,auto:1,txt:`Auto support (${x.n} touches)`})}
+    piv.sort((a,b)=>a-b);const cl=[];for(const p of piv){const c=cl[cl.length-1];if(c&&p-c.hi<=atr*.6&&p-c.lo<=atr*1.2){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}
+    const lv=cl.filter(c=>c.n>=3).map(c=>({p:c.sum/c.n,n:c.n}));const above=lv.filter(x=>x.p>last).sort((a,b)=>a.p-b.p).slice(0,1),below=lv.filter(x=>x.p<last).sort((a,b)=>b.p-a.p).slice(0,1);
+    const AP_=S.autoP||{};if(AP_.sr!==false){for(const x of above)dl().push({id:uid(),k:"hline",pts:[{t:t1,p:x.p}],c:"#ff5470",w:1,auto:1,txt:`${tfLbl()} resistance (${x.n} touches)`});
+    for(const x of below)dl().push({id:uid(),k:"hline",pts:[{t:t1,p:x.p}],c:"#2cf5bb",w:1,auto:1,txt:`${tfLbl()} support (${x.n} touches)`})}
     /* golden pocket of the last big swing */
     let hiI=0,loI=0;const W=Math.min(n,150);for(let i=n-W;i<n;i++){if(B[i].high>B[hiI].high||hiI<n-W)hiI=i;if(B[i].low<B[loI].low||loI<n-W)loI=i}
     const H=B[hiI].high,Lo=B[loI].low,up=loI<hiI,g1=up?H-(H-Lo)*.618:Lo+(H-Lo)*.618,g2=up?H-(H-Lo)*.65:Lo+(H-Lo)*.65;
     if(AP_.gp!==false&&H-Lo>atr*4)dl().push({id:uid(),k:"rect",pts:[{t:B[Math.min(hiI,loI)].time,p:Math.max(g1,g2)},{t:t1,p:Math.min(g1,g2)}],c:"#f5c542",w:1,auto:1,txt:"Auto golden pocket"});
     __vb();saveD();syncLines&&syncLines();RD++}catch(e){}
-  try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++}
+  try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++;if((S.autoP||{}).sr!==false)autoDaily()}
+const tfLbl=()=>{try{return tf().k||S.tf}catch(e){return S.tf}};
+/* big DAILY support/resistance (years of daily candles) — shown on every timeframe, even if far below/above: scroll to see */
+const ADC={};async function autoDaily(){const sym=S.sym,b=isPerp(sym)?ex(pBase(sym)):ex(sym);if(isStk(sym))return;let D=ADC[b];
+  if(!D||Date.now()-D.at>30*60e3){let k=null;try{k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=1d&limit=1000`,10000)}catch(e){}if(!k||!k.length){try{k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=1d&limit=1000`,10000)}catch(e){}}
+    if(!k||k.length<60)return;D=ADC[b]={at:Date.now(),B:k.map(x=>({t:x[0]/1000,h:+x[2],l:+x[3],c:+x[4]}))}}
+  if(S.sym!==sym||S.autoLv===false||(S.autoP||{}).sr===false)return;const B=D.B,n=B.length,last=(bars.length?bars[bars.length-1].close:B[n-1].c),piv=[];
+  for(let i=5;i<n-2;i++){const w=B.slice(i-5,i+6);if(B[i].h>=Math.max(...w.map(x=>x.h)))piv.push(B[i].h);if(B[i].l<=Math.min(...w.map(x=>x.l)))piv.push(B[i].l)}
+  piv.sort((a,c)=>a-c);const cl=[],tol=.012;for(const p of piv){const c=cl[cl.length-1];if(c&&p<=c.lo*(1+tol*2)&&p-c.hi<=c.hi*tol){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}
+  const lv=cl.filter(c=>c.n>=2).map(c=>({p:c.sum/c.n,n:c.n})),dn=lv.filter(x=>x.p<last*.998).sort((a,c)=>c.p-a.p).slice(0,3),up=lv.filter(x=>x.p>last*1.002).sort((a,c)=>a.p-c.p).slice(0,2);
+  const yl=Math.min(...B.slice(-365).map(x=>x.l)),t1=bars.length?bars[bars.length-1].time:B[n-1].t;
+  draws[sym]=(draws[sym]||[]).filter(x=>!x.autoD);const add=(p,c,txt,w)=>draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p}],c,w,auto:1,autoD:1,v:"both",txt});
+  for(const x of dn)add(x.p,"#22c38e",`Daily support (${x.n} touches)`,2);for(const x of up)add(x.p,"#ff5470",`Daily resistance (${x.n} touches)`,2);
+  if(!dn.length||yl<dn[dn.length-1].p)add(yl,"#f5c542","1-year low",1);
+  saveD();syncLines&&syncLines();RD++}
 function autoSheet(){const P=S.autoP=S.autoP||{},on=S.autoLv!==false,row=(k,ic,c,n,d)=>`<label class="cwR2">${cwIc(ic,c)}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-ap="${k}" ${P[k]!==false?"checked":""} ${on?"":"disabled"}></label>`;
   cwSheet("Auto levels",`<div class="cwL2"><label class="cwR2">${cwIc("bolt","#f5c542")}<span class="tx"><b>Auto levels</b><small>Drawn for you on every chart</small></span><input type="checkbox" class="cwSw" id="apAll" ${on?"checked":""}></label></div>
    <h5>Show</h5><div class="cwL2">${row("sr","coinalyze","#2cf5bb","Support & resistance","2 nearest levels above and below")}${row("gp","signals","#f5c542","Golden pocket (fib 0.618–0.65)","Of the last big swing")}${row("ew","trend","#a78bfa","Elliott wave count","Wave labels + red invalidation line")}</div>`,()=>{});

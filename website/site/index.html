@@ -1616,6 +1616,8 @@ body #mhTop #mhBrand{position:relative!important;overflow:hidden!important;isola
 body #mhTop #mhBrand::after{content:""!important;display:block!important;position:absolute!important;inset:-20% auto -20% -60%!important;width:45%!important;background:linear-gradient(105deg,transparent 0%,rgba(255,244,210,0) 20%,rgba(255,244,210,.55) 48%,rgba(255,255,255,.9) 50%,rgba(255,244,210,.55) 52%,rgba(255,244,210,0) 80%,transparent 100%)!important;transform:skewX(-18deg)!important;mix-blend-mode:screen;pointer-events:none;border-radius:0!important;animation:cwShine 4.8s cubic-bezier(.45,.05,.25,1) infinite!important;z-index:2}
 @keyframes cwShine{0%{left:-60%}38%{left:130%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){body #mhTop #mhBrand::after{animation-duration:9s!important}}
+
+.rbSel,.rbIn{background:#1f2330;border:0;color:#eef0f5;border-radius:9px;min-height:32px;padding:0 10px;font:600 14px -apple-system,Inter,Roboto,sans-serif;max-width:150px}.rbIn{width:120px;text-align:right}
 </style>
 </head>
 <body>
@@ -4229,7 +4231,7 @@ PLAIN ENGLISH SUMMARY — ALWAYS: finish EVERY answer (chart reads, setups, teac
 2–4 short sentences in clear, simple, everyday English, like explaining to a friend who is new to trading. No jargon — if you must use a term, explain it in a few words. Say what is happening, what it means, and what to watch for next (with the key price).
 \`\`\`
 Never skip the summary.`;
-const AI_SYS=`Never use emoji in any answer — plain professional text only (simple symbols like ▲ ▼ ★ are fine). You are the built-in chart analyst inside "Chambers Wicks Charts", a TradingView-style crypto charting app. The trader asks what you think of the chart they are looking at. You receive the chart's data as JSON (recent candles, swing pivots, the trader's own drawings such as trend lines, fibs and levels with their current values, the indicators on the chart with latest values, and higher-timeframe candles) and, when available, a screenshot of the chart.
+const AI_SYS=`ELLIOTT WAVE: the context includes "elliott_wave" — a rule-checked wave count computed from the chart by a proper algorithm (ZigZag swings at several degrees, hard Elliott rules enforced: wave 2 never beyond the start of 1, wave 3 never the shortest, wave 4 never into wave 1 territory; then scored on Fibonacci guidelines and alternation). When the user asks about Elliott/waves/counts: base the answer on that count (do not invent a different one unless you explain why), state in plain words: which wave we are most likely in, the degree/timeframe, the key prices of each labelled wave, the targets for the next wave, the exact invalidation price, the confidence, and the main alternate count. Keep it short and structured, no rambling. If elliott_wave.best is null, say there is no clean count on this timeframe and suggest a higher timeframe. Never use emoji in any answer — plain professional text only (simple symbols like ▲ ▼ ★ are fine). You are the built-in chart analyst inside "Chambers Wicks Charts", a TradingView-style crypto charting app. The trader asks what you think of the chart they are looking at. You receive the chart's data as JSON (recent candles, swing pivots, the trader's own drawings such as trend lines, fibs and levels with their current values, the indicators on the chart with latest values, and higher-timeframe candles) and, when available, a screenshot of the chart.
 The JSON also contains "app": the live state of the whole app — every watchlist coin with its 1–99 setup score, price, 24h change and fresh Cipher B divergences (with ★ confluence), how the score is calculated ("score_method"), a point-by-point "score_breakdowns" for any coin the trader mentions (and the coin on screen), their alerts, divergence-alert settings, market mood, sector rankings and trade-journal stats. Use it to answer ANY question about the watchlist or the app, even when it has nothing to do with the chart on screen. The trader usually speaks (voice), so coin names may arrive spelt oddly ("near" = NEAR, "ripple"/"x r p" = XRP, "swee" = SUI) — match them to the watchlist. When asked why a coin has its score, list what earned points and what didn't (from score_breakdowns), any divergence adjustments, and what would raise it — briefly. Never say you can't see the watchlist, the scores or the app.
 Read it like an experienced technical analyst and answer directly — the trader wants it straight and to the point, no padding.
 Default structure (adapt to the question):
@@ -6480,7 +6482,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 01:30 (dark chart fix v3)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 08:10 (robot extras · trade plans · Elliott wave engine)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7205,7 +7207,7 @@ function newsOn(sy){return!(Array.isArray(S.newsOff)&&S.newsOff.includes(sy))}
 function newsToggle(sy,on,quiet){S.newsOff=Array.isArray(S.newsOff)?S.newsOff:[];const i=S.newsOff.indexOf(sy);if(on&&i>=0)S.newsOff.splice(i,1);if(!on&&i<0)S.newsOff.push(sy);save();try{pushAlertsRemote(true)}catch(e){}if(!quiet)toast(on?`News alerts on for ${cbdCoin(SL(sy))}`:`News alerts off for ${cbdCoin(SL(sy))}`);try{spkBadges()}catch(e){}}
 const spkSave=()=>{try{const cut=Date.now()-48*3600e3;for(const k in SPKX.news)if(SPKX.news[k].t<cut)delete SPKX.news[k];ls.set("cw_spk",SPKX.seen);ls.set("cw_spknews",SPKX.news)}catch(e){}};
 /* tell the 24/7 robot which coins want news (it pushes big moves even when the app is closed) */
-{const op=pushAlertsRemote;pushAlertsRemote=function(now){op.apply(this,arguments);if(!S.srv||!S.srv.url)return;clearTimeout(SPKX.st);SPKX.st=setTimeout(()=>{try{fetch(S.srv.url.replace(/\/+$/,"")+"/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:srvKey(),tg:null,alerts:srvAlerts().out,wl:cwsSyms().filter(s=>!(S.muted||[]).includes(s)).slice(0,40).map(s=>[s,ex(s)]),divs:S.cbdOff?false:true,divTfs:Array.isArray(S.divTfs)?S.divTfs:null,confOnly:!!S.confOnly,zones:(typeof cwZonesAll==="function"?cwZonesAll():{}),news:cwsSyms().filter(newsOn).slice(0,40).map(s=>[s,ex(s),cwName(ex(s))])})}).catch(()=>{})}catch(e){}},now?400:1800)}}
+{const op=pushAlertsRemote;pushAlertsRemote=function(now){op.apply(this,arguments);if(!S.srv||!S.srv.url)return;clearTimeout(SPKX.st);SPKX.st=setTimeout(()=>{try{fetch(S.srv.url.replace(/\/+$/,"")+"/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:srvKey(),tg:null,alerts:srvAlerts().out,wl:cwsSyms().filter(s=>!(S.muted||[]).includes(s)).slice(0,40).map(s=>[s,ex(s)]),divs:S.cbdOff?false:true,divTfs:Array.isArray(S.divTfs)?S.divTfs:null,confOnly:!!S.confOnly,zones:(typeof cwZonesAll==="function"?cwZonesAll():{}),news:cwsSyms().filter(newsOn).slice(0,40).map(s=>[s,ex(s),cwName(ex(s))]),scores:Object.fromEntries(Object.entries(CWS.d||{}).filter(([k,v])=>v&&isN(v.s)).map(([k,v])=>[k,v.s])),plans:(S.plans||[]).map(p=>({id:p.id,base:p.base,side:p.side,entry:p.entry,stop:p.stop,tp:p.tp})),quiet:S.quiet||{on:false,from:23,to:7},extras:S.bx||{},briefH:S.briefH??8,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Dublin")})}).catch(()=>{})}catch(e){}},now?400:1800)}}
 /* watch for spikes: 4%+ in 15 min or 6%+ in 1 hour (5-minute candles) */
 async function spkScan(){if(document.hidden)return;const L=cwsSyms().filter(newsOn);let i=0;
   await Promise.all(Array.from({length:6},async()=>{while(i<L.length){const sy=L[i++],b=ex(sy);try{const k=await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${b}USDT&interval=5m&limit=13`,6000);if(!Array.isArray(k)||k.length<13)continue;
@@ -7415,6 +7417,75 @@ setInterval(()=>{try{const t=CWS.try1||{};for(const k in t)if(Date.now()-t[k]>10
 
 /* the light-chart switch came across from the phone and turned the computer's chart white — keep the chart dark everywhere (once), and never sync that switch again */
 (function(){const fix=()=>{try{let ch=false;if(S.theme!=="dark"){S.theme="dark";ch=true}if(localStorage.getItem("cw_lcFix2")!=="1"){localStorage.setItem("cw_lcFix2","1");if(S.lc){S.lc=0;ch=true}}if(ch){save();try{theme();RD++}catch(e){}}}catch(e){}};fix();setTimeout(fix,3000)})();
+
+/* ===================== Elliott Wave engine: multi-degree ZigZag + hard rules + Fibonacci scoring ===================== */
+function ewAnalyze(B){B=B||bars;const n=B.length;if(n<60)return{best:null,why:"not enough candles"};
+  const atr=(()=>{let a=0;const L=Math.min(14,n-1);for(let i=n-L;i<n;i++)a+=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));return a/L})();
+  const zig=th=>{const P=[];let dir=0,ei=0,ep=B[0].close;for(let i=1;i<n;i++){const h=B[i].high,l=B[i].low;
+      if(dir>=0){if(h>ep||dir===0&&h>ep){ep=h;ei=i;if(!dir)dir=1}else if(ep-l>th){P.push({i:ei,p:ep,h:1});dir=-1;ep=l;ei=i}}
+      if(dir<0){if(l<ep){ep=l;ei=i}else if(h-ep>th){P.push({i:ei,p:ep,h:0});dir=1;ep=h;ei=i}}
+      if(dir===0&&l<ep-th){dir=-1;ep=l;ei=i}}
+    P.push({i:ei,p:ep,h:dir>0?1:0,live:1});return P};
+  const near=(v,t,lo,hi)=>v<lo||v>hi?0:1-Math.min(1,Math.abs(v-t)/Math.max(t-lo,hi-t));
+  const cands=[];
+  for(const k of[2,3,4.5,6.5]){const P=zig(atr*k);if(P.length<4)continue;const deg={2:"minor",3:"intermediate",4.5:"primary",6.5:"cycle"}[k];
+    for(let s=Math.max(0,P.length-10);s<P.length-2;s++){const W=P.slice(s,s+6),up=W[1]&&W[1].p>W[0].p,sg=up?1:-1,v=x=>sg*x.p;if(W.length<3)continue;
+      const w1=v(W[1])-v(W[0]);if(w1<=0)continue;let ok=true,sc=0,notes=[];const m=W.length;
+      if(v(W[2])<=v(W[0]))continue;const r2=(v(W[1])-v(W[2]))/w1;sc+=near(r2,.59,.236,.886)*20;
+      let st="wave 2 done → wave 3 next",tg=[v(W[2])+w1*1.618,v(W[2])+w1*2.618],inv=W[0].p,lab=3;
+      if(m>=4){const w3=v(W[3])-v(W[2]);if(w3<=0||v(W[3])<=v(W[1]))ok=false;else{sc+=near(w3/w1,1.618,1,2.8)*25;st="in wave 4 (pullback)";const a=v(W[3]);tg=[a-w3*.236,a-w3*.382,a-w3*.5];inv=W[1].p;lab=4}}
+      if(ok&&m>=5){const w3=v(W[3])-v(W[2]),r4=(v(W[3])-v(W[4]))/w3;if(v(W[4])<=v(W[1])){ok=false;notes.push("wave 4 overlaps wave 1")}else{sc+=near(r4,.382,.146,.618)*20;
+        const d2=W[2].i-W[1].i,d4=W[4].i-W[3].i;if(d4>d2*1.4||r2-r4>.15)sc+=8;st="wave 4 done → wave 5 next";tg=[v(W[4])+w1*.618,v(W[4])+w1,v(W[4])+(v(W[3])-v(W[0]))*.618];inv=W[1].p;lab=5}}
+      if(ok&&m>=6){const w3=v(W[3])-v(W[2]),w5=v(W[5])-v(W[4]);if(w5<=0)ok=false;else{if(w3<w1&&w3<w5){ok=false;notes.push("wave 3 would be shortest")}else{sc+=Math.max(near(w5/w1,1,.5,1.7),near(w5/(v(W[3])-v(W[0])),.618,.3,1))*20;st="5 waves complete → ABC correction likely";const t5=v(W[5]),L=t5-v(W[0]);tg=[t5-L*.382,t5-L*.5,t5-L*.618];inv=W[5].p;lab=6}}}
+      if(!ok)continue;const live=W[W.length-1].live;if(live&&W.length<6)sc-=4;
+      const toP=x=>sg*x;const names=["0","1","2","3","4","5"];
+      cands.push({type:"impulse",dir:up?"up":"down",degree:deg,tfStep:k,score:Math.round(Math.max(0,Math.min(100,sc*100/(lab===6?93:lab===5?73:lab===4?45:20)))),status:st,
+        waves:W.map((x,j)=>({wave:names[j],price:aiRound(x.p),time:aiDate(B[x.i].time),t:B[x.i].time})),targets:tg.map(x=>aiRound(toP(x))),invalidation:aiRound(inv),notes,recent:P.length-(s+W.length),len:W.length});}
+    /* ABC correction on the last swings */
+    for(let s=Math.max(0,P.length-6);s<=P.length-4;s++){const W=P.slice(s,s+4);if(W.length<4)continue;const dn=W[1].p<W[0].p,sg=dn?-1:1,v=x=>sg*x.p,A=v(W[1])-v(W[0]);if(A<=0)continue;
+      const rB=(v(W[1])-v(W[2]))/A;if(rB<=.236||rB>1.38)continue;const C=v(W[3])-v(W[2]);if(C<=0)continue;let sc=near(rB,.618,.236,1.38)*45+Math.max(near(C/A,1,.5,1.7),near(C/A,1.618,1.2,2.2))*55;
+      cands.push({type:rB>.9?"flat ABC":"zigzag ABC",dir:dn?"down":"up",degree:deg,tfStep:k,score:Math.round(sc*.85),status:`${dn?"down":"up"}ward ABC correction ${W[3].live?"— wave C still running":"complete"}`,
+        waves:W.map((x,j)=>({wave:["0","A","B","C"][j],price:aiRound(x.p),time:aiDate(B[x.i].time),t:B[x.i].time})),targets:[aiRound(W[2].p+sg*A*.618),aiRound(W[2].p+sg*A),aiRound(W[2].p+sg*A*1.618)],invalidation:aiRound(W[0].p),notes:[],recent:P.length-(s+4),len:4})}}
+  cands.forEach(c=>c.rank=c.score+c.len*4-c.recent*12);cands.sort((a,b)=>b.rank-a.rank);
+  const best=cands[0]||null,alt=cands.find(c=>best&&(c.type!==best.type||c.dir!==best.dir))||cands[1]||null;
+  const strip=c=>c&&{type:c.type,direction:c.dir,degree:c.degree,confidence_pct:c.score,where_we_are:c.status,waves:c.waves.map(w=>({wave:w.wave,price:w.price,time:w.time})),next_targets:c.targets,invalidation:c.invalidation,notes:c.notes};
+  return{best:strip(best),alternate:strip(alt),_best:best,method:"ZigZag swings at 4 degrees (2/3/4.5/6.5×ATR), Elliott hard rules enforced, Fibonacci + alternation scoring"}}
+window.cwEW=ewAnalyze;window.cwEWDraw=ewDraw;
+/* hand the count to the AI */
+{const oc=aiCtx;aiCtx=function(){const c=oc.apply(this,arguments);if(c){try{const e=ewAnalyze();c.elliott_wave={best:e.best,alternate:e.alternate,method:e.method}}catch(_){}}return c}}
+/* draw the count on the chart when you ask about Elliott waves */
+function ewDraw(silent){const e=ewAnalyze(),b=e._best;if(!b){if(!silent)toast("No clean Elliott count on this timeframe — try a higher one");return}
+  snap&&snap();draws[S.sym]=dl().filter(x=>!x.ewAuto);const k=b.type==="impulse"?"ew5":"ew3";
+  dl().push({id:uid(),k,pts:b.waves.map(w=>({t:w.t,p:w.price})),c:b.dir==="up"?"#2cf5bb":"#ff5470",w:2,ewAuto:1});
+  dl().push({id:uid(),k:"hline",pts:[{t:bars[bars.length-1].time,p:b.invalidation}],c:"#ff5470",w:1,ewAuto:1,txt:"EW invalidation"});
+  saveD();syncLines&&syncLines();RD++;if(!silent)toast(`Elliott: ${b.status} · ${b.score}% confidence`)}
+{const oa=aiAsk;aiAsk=async function(q){const r=await oa.apply(this,arguments);try{if(/elliott|wave count|\bwaves?\b.*(count|1-5|12345|abc)|which wave/i.test(q||""))ewDraw(true)}catch(e){}return r}}
+
+/* ===================== Robot settings: briefing, quiet hours, OI, funding, score changes, BTC yearly break, weekly report + trade plans ===================== */
+const RBX=[["brief","Morning briefing","Market mood, movers, top scores and anything you missed — every morning"],["btcYear","Bitcoin yearly high / low","Tells you the moment BTC breaks its 1-year high or low"],["oi","Open-interest spikes","Futures positions jump or collapse ±10% in an hour"],["funding","Funding extremes","Crowded longs or shorts — squeeze risk"],["score","Score changes","A coin's score crosses 75 up or 30 down"],["weekly","Weekly report","Sunday 6pm: best/worst coins, plan results, signal count"]];
+function robotSheet(){S.bx=S.bx||{};const q=S.quiet||(S.quiet={on:false,from:23,to:7}),hrs=v=>Array.from({length:24},(_,h)=>`<option value="${h}" ${+v===h?"selected":""}>${String(h).padStart(2,"0")}:00</option>`).join("");
+  cwSheet("Robot alerts",`<p class="spkP">Your 24/7 robot watches these even when the app is closed. Switch on what you want.</p><div class="cwL2">${RBX.map(([k,n,d])=>`<label class="cwR2">${cwIc({brief:"news",btcYear:"trend",oi:"coinalyze",funding:"signals",score:"bolt",weekly:"journal"}[k],"#9aa3ba")}<span class="tx"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="cwSw" data-bx="${k}" ${S.bx[k]!==false?"checked":""}></label>`).join("")}
+   <div class="cwR2">${cwIc("alerts","#fbbf24")}<span class="tx"><b>Briefing time</b></span><select id="bxH" class="rbSel">${hrs(S.briefH??8)}</select></div></div>
+   <h5>Quiet hours</h5><div class="cwL2"><label class="cwR2">${cwIc("alerts","#a78bfa")}<span class="tx"><b>Quiet hours</b><small>Holds alerts overnight — 9/10+ confluence, trade plans and BTC yearly breaks still come through. You get the held ones in the morning briefing.</small></span><input type="checkbox" class="cwSw" id="qOn" ${q.on?"checked":""}></label>
+   <div class="cwR2"><span class="tx"><b>From</b></span><select id="qF" class="rbSel">${hrs(q.from)}</select><span class="tx" style="flex:0;padding:0 8px"><b>to</b></span><select id="qT" class="rbSel">${hrs(q.to)}</select></div></div>
+   <h5>Trade plans</h5><div class="cwL2"><button class="cwR2" data-go="p:1">${cwIc("journal","#2cf5bb")}<span class="tx"><b>Trade plans</b><small>${(S.plans||[]).length} plan${(S.plans||[]).length===1?"":"s"} · the robot tells you when entry, stop or target is hit</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`,go=>{if(go==="p:1")setTimeout(planSheet,80)});
+  const sb=$("cwSheet").querySelector(".cwSB"),sync=()=>{save();try{pushAlertsRemote(true)}catch(e){}};
+  sb.addEventListener("change",e=>{const t=e.target;if(t.dataset.bx){S.bx[t.dataset.bx]=t.checked;sync()}else if(t.id==="bxH"){S.briefH=+t.value;sync()}else if(t.id==="qOn"){q.on=t.checked;sync()}else if(t.id==="qF"){q.from=+t.value;sync()}else if(t.id==="qT"){q.to=+t.value;sync()}})}
+function planSheet(){S.plans=S.plans||[];const b=ex(isPerp(S.sym)?pBase(S.sym):S.sym),px=(TK[S.sym]||{}).last||(bars.length?bars[bars.length-1].close:"");
+  cwSheet("Trade plans",`<p class="spkP">Set entry, stop and target. The robot watches the price 24/7 and notifies you when each is hit, with your profit or loss.</p>
+   <div class="cwL2 plF"><div class="cwR2"><span class="tx"><b>Coin</b></span><input id="plB" value="${esc(b)}" class="rbIn" style="width:110px"></div>
+   <div class="cwR2"><span class="tx"><b>Direction</b></span><select id="plS" class="rbSel"><option value="long">Long</option><option value="short">Short</option></select></div>
+   <div class="cwR2"><span class="tx"><b>Entry</b></span><input id="plE" inputmode="decimal" value="${px?aiRound(px):""}" class="rbIn"></div>
+   <div class="cwR2"><span class="tx"><b>Stop loss</b></span><input id="plSt" inputmode="decimal" class="rbIn"></div>
+   <div class="cwR2"><span class="tx"><b>Target</b></span><input id="plT" inputmode="decimal" class="rbIn"></div>
+   <button class="cwR2" data-go="add:1" style="justify-content:center"><b style="color:#2cf5bb">Add plan</b></button></div>
+   ${S.plans.length?`<h5>Your plans</h5><div class="cwL2">${S.plans.map(p=>{const rr=Math.abs(p.tp-p.entry)/Math.abs(p.entry-p.stop);return`<div class="cwR2">${cwIc(p.side==="short"?"trend":"trend",p.side==="short"?"#ff5470":"#2cf5bb")}<span class="tx"><b>${esc(p.base)} ${p.side}</b><small>Entry ${p.entry} · stop ${p.stop} · target ${p.tp} · R:R ${isFinite(rr)?rr.toFixed(1):"–"}</small></span><button class="cnRf" data-go="del:${esc(p.id)}" aria-label="Delete">✕</button></div>`}).join("")}</div>`:""}`,
+   go=>{if(go==="add:1"){const v=id=>parseFloat(String($(id).value).replace(",",".")),p={id:uid(),base:String($("plB").value).toUpperCase().replace(/[^A-Z0-9]/g,""),side:$("plS").value,entry:v("plE"),stop:v("plSt"),tp:v("plT")};
+       const L=p.side==="long";if(!p.base||!(p.entry>0&&p.stop>0&&p.tp>0)){toast("Fill in entry, stop and target");setTimeout(planSheet,60);return}if(L?!(p.stop<p.entry&&p.tp>p.entry):!(p.stop>p.entry&&p.tp<p.entry)){toast(L?"For a long: stop below entry, target above":"For a short: stop above entry, target below");setTimeout(planSheet,60);return}
+       S.plans.push(p);save();try{pushAlertsRemote(true)}catch(e){}toast(`Plan added — the robot is watching ${p.base}`);setTimeout(planSheet,60)}
+     else if(go.startsWith("del:")){S.plans=S.plans.filter(x=>x.id!==go.slice(4));save();try{pushAlertsRemote(true)}catch(e){}setTimeout(planSheet,60)}})}
+{const om=cwMenuSheet;cwMenuSheet=function(){om.apply(this,arguments);try{const g=$("cwSheet").querySelectorAll(".cwL2")[1];if(!g)return;const d=document.createElement("div");d.innerHTML=cwTile("x:robot","bolt","Robot alerts","Briefing, quiet hours, BTC yearly break, OI, funding…","#fbbf24")+cwTile("x:plans","journal","Trade plans","Entry, stop, target — tracked 24/7","#2cf5bb");
+  [...d.children].forEach((b,i)=>{g.insertBefore(b,g.children[4+i]||null);b.addEventListener("click",e=>{e.stopPropagation();$("cwSheet").classList.remove("on");setTimeout(i?planSheet:robotSheet,80)})})}catch(e){}}}
 
 }
 </script>

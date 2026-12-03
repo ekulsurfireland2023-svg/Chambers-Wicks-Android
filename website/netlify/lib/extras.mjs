@@ -1,0 +1,54 @@
+// Chambers Wicks robot extras: morning briefing, quiet hours, open-interest spikes, funding extremes,
+// score changes, trade-plan tracking, weekly report, Bitcoin yearly high / low breaks.
+import { push, fmt } from "./cw.mjs";
+const FAPI = "https://fapi.binance.com";
+const J = async (u, ms = 7000) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms); try { const r = await fetch(u, { signal: ac.signal }); if (!r.ok) return null; return await r.json() } catch (e) { return null } finally { clearTimeout(t) } };
+export function localNow(tz = "Europe/Dublin") { const d = new Date(); const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }).formatToParts(d).map(x => [x.type, x.value])); return { day: `${p.year}-${p.month}-${p.day}`, h: +p.hour % 24, m: +p.minute, wd: p.weekday } }
+export function inQuiet(u, L) { const q = u.quiet; if (!q || !q.on) return false; const a = +q.from, b = +q.to, h = L.h; return a > b ? (h >= a || h < b) : (h >= a && h < b) }
+const all = async (st, u, msg) => { for (const sb of u.subs || []) { const s = await push(st, sb, msg); if (s === 404 || s === 410) sb.dead = 1 } };
+const coin = s => String(s).replace(/^[A-Z]+:/, "").replace(/\.P(:.*)?$/, "").replace(/(USDT|USDC|USD)$/, "");
+let PREM = null, T24 = null;
+export async function extrasRun(st, u, now, get, minute) {
+  if (!(u.subs || []).length) return false; const X = u.extras || {}, on = k => X[k] !== false, L = localNow(u.tz); let ch = false; u.x = u.x || {};
+  const wl = (u.wl || []).map(x => x[1]).filter(Boolean).slice(0, 30);
+  // ---- Bitcoin yearly high / low break (every 5 min)
+  if (on("btcYear") && minute % 5 === 0) { try { const d = await get("BTC", "1d", 366); if (d && d.length > 200) { const prev = d.slice(0, -1), hi = Math.max(...prev.map(b => b.h)), lo = Math.min(...prev.map(b => b.l)), last = d[d.length - 1], c = last.c;
+      const k = u.x.btcY || {}; if (last.h > hi && k.hi !== L.day) { k.hi = L.day; ch = true; await all(st, u, { title: `▲ Bitcoin broke its 1-year HIGH`, body: `BTC hit ${fmt(last.h)} — above the 12-month high of ${fmt(hi)}. Now ${fmt(c)}. Breakouts like this often bring momentum; watch for a retest of ${fmt(hi)} as support.`, tag: "btcy-hi-" + L.day, url: "/?sym=BTCUSDT&tf=1D", urgent: 1 }) }
+      if (last.l < lo && k.lo !== L.day) { k.lo = L.day; ch = true; await all(st, u, { title: `▼ Bitcoin broke its 1-year LOW`, body: `BTC fell to ${fmt(last.l)} — below the 12-month low of ${fmt(lo)}. Now ${fmt(c)}. Expect volatility; a quick reclaim of ${fmt(lo)} would be a bullish fakeout, holding below is weak.`, tag: "btcy-lo-" + L.day, url: "/?sym=BTCUSDT&tf=1D", urgent: 1 }) }
+      u.x.btcY = k } } catch (e) { } }
+  // ---- open-interest spikes (every 5 min): OI ±10% in an hour
+  if (on("oi") && minute % 5 === 0) { u.x.oi = u.x.oi || {}; await Promise.all(wl.slice(0, 20).map(async b => { const h = await J(`${FAPI}/futures/data/openInterestHist?symbol=${b}USDT&period=5m&limit=13`); if (!h || h.length < 13) return;
+      const o0 = +h[0].sumOpenInterestValue, o1 = +h[12].sumOpenInterestValue, ch1 = (o1 / o0 - 1) * 100; if (Math.abs(ch1) < 10 || (u.x.oi[b] && now - u.x.oi[b] < 4 * 3600)) return; u.x.oi[b] = now; ch = true;
+      const k = await get(b, "5m", 13); const pc = k && k.length > 12 ? (k[12].c / k[0].o - 1) * 100 : 0; const read = ch1 > 0 ? (pc >= 0 ? "new longs piling in with price — trend fuel, but squeeze risk if it stalls" : "shorts piling in as price drops — a squeeze up is possible if price turns") : (pc >= 0 ? "shorts closing (short squeeze)" : "longs closing / liquidated (flush)");
+      await all(st, u, { title: `◆ ${b} open interest ${ch1 > 0 ? "+" : ""}${ch1.toFixed(1)}% in 1h`, body: `Price ${pc >= 0 ? "+" : ""}${pc.toFixed(1)}% · OI now $${(o1 / 1e6).toFixed(1)}M. Read: ${read}.`, tag: "oi-" + b, url: `/?sym=${b}USDT&tf=15m` }) })) }
+  // ---- funding extremes (every 30 min): |rate| ≥ 0.05% per 8h
+  if (on("funding") && minute % 30 === 0) { u.x.fd = u.x.fd || {}; if (!PREM) PREM = J(`${FAPI}/fapi/v1/premiumIndex`); const P = await PREM; if (Array.isArray(P)) { const m = new Map(P.map(x => [x.symbol, +x.lastFundingRate]));
+      for (const b of wl) { const r = m.get(b + "USDT"); if (r == null || Math.abs(r) < 0.0005 || (u.x.fd[b] && now - u.x.fd[b] < 8 * 3600)) continue; u.x.fd[b] = now; ch = true;
+        await all(st, u, { title: `◆ ${b} funding ${r > 0 ? "very high" : "very negative"} (${(r * 100).toFixed(3)}%)`, body: r > 0 ? "Longs are paying a lot — the trade is crowded long. Risk of a long squeeze / flush down." : "Shorts are paying a lot — crowded short. Risk of a short squeeze up.", tag: "fd-" + b, url: `/?sym=${b}USDT&tf=1h` }) } } }
+  // ---- score changes (app sends scores): crossing 75 up / 30 down
+  if (on("score") && u.scores) { u.x.sc = u.x.sc || {}; for (const [sym, v] of Object.entries(u.scores)) { const p = u.x.sc[sym]; u.x.sc[sym] = v; if (p == null) continue;
+      if (p < 75 && v >= 75) { ch = true; await all(st, u, { title: `▲ ${coin(sym)} score jumped to ${v}`, body: `Up from ${p} — strong across timeframes now. Worth a look for a long setup.`, tag: "sc-" + sym, url: `/?sym=${encodeURIComponent(sym)}` }) }
+      else if (p > 30 && v <= 30) { ch = true; await all(st, u, { title: `▼ ${coin(sym)} score dropped to ${v}`, body: `Down from ${p} — trend has weakened a lot. Careful with longs.`, tag: "sc-" + sym, url: `/?sym=${encodeURIComponent(sym)}` }) } } ch = true }
+  // ---- trade plans (every minute): entry, stop, target
+  if (Array.isArray(u.plans) && u.plans.length) { u.planLog = u.planLog || [];
+    for (const pl of u.plans) { if (pl.state === "closed") continue; const k = await get(pl.base, "1m", 3); if (!k || !k.length) continue; const hi = Math.max(...k.map(b => b.h)), lo = Math.min(...k.map(b => b.l)), c = k[k.length - 1].c, L_ = pl.side !== "short";
+      if (pl.state !== "open") { if ((L_ ? lo <= pl.entry : hi >= pl.entry)) { pl.state = "open"; pl.openAt = now; ch = true; await all(st, u, { title: `◉ ${pl.base} ${L_ ? "long" : "short"} entry hit at ${fmt(pl.entry)}`, body: `Your plan is live. Stop ${fmt(pl.stop)} · target ${fmt(pl.tp)}.`, tag: "pl-" + pl.id, url: `/?sym=${pl.base}USDT`, urgent: 1 }) } continue }
+      const hitS = L_ ? lo <= pl.stop : hi >= pl.stop, hitT = L_ ? hi >= pl.tp : lo <= pl.tp; if (!hitS && !hitT) continue; const ex = hitS ? pl.stop : pl.tp, pnl = (L_ ? ex / pl.entry - 1 : pl.entry / ex - 1) * 100;
+      pl.state = "closed"; pl.result = hitS ? "stop" : "target"; pl.pnl = +pnl.toFixed(2); ch = true; u.planLog.push({ base: pl.base, side: pl.side, pnl: pl.pnl, r: pl.result, t: now }); u.planLog = u.planLog.slice(-200);
+      await all(st, u, { title: `${hitT ? "✓ TARGET" : "✕ STOP"} hit · ${pl.base} ${L_ ? "long" : "short"} ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}%`, body: `Exit ${fmt(ex)} (entry ${fmt(pl.entry)}).`, tag: "pl-" + pl.id, url: `/?sym=${pl.base}USDT`, urgent: 1 }) } }
+  // ---- morning briefing (08:00 local) + alerts held overnight
+  if (on("brief") && L.h === (+(u.briefH ?? 8)) && u.x.brief !== L.day) { u.x.brief = L.day; ch = true; try {
+      if (!T24) T24 = J(`https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify([...new Set(["BTCUSDT", ...wl.map(b => b + "USDT")])].slice(0, 60)))}`); const T = (await T24) || [], g = s => T.find(x => x.symbol === s);
+      const btc = g("BTCUSDT"), mv = wl.map(b => ({ b, p: g(b + "USDT") ? +g(b + "USDT").priceChangePercent : null })).filter(x => x.p != null).sort((a, b) => Math.abs(b.p) - Math.abs(a.p)).slice(0, 3);
+      const top = Object.entries(u.scores || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, v]) => `${coin(s)} ${v}`); const held = (u.held || []).length;
+      const body = `BTC ${btc ? fmt(+btc.lastPrice) + " (" + (+btc.priceChangePercent).toFixed(1) + "%)" : ""} · Movers: ${mv.map(x => `${x.b} ${x.p > 0 ? "+" : ""}${x.p.toFixed(1)}%`).join(", ")}${top.length ? " · Top scores: " + top.join(", ") : ""}${held ? ` · ${held} alert${held > 1 ? "s" : ""} while you slept (tap)` : ""}`;
+      globalThis.__cwQ && (globalThis.__cwQ.on = false); await all(st, u, { title: `☀ Morning briefing · ${L.wd} ${L.day.slice(8)}/${L.day.slice(5, 7)}`, body, tag: "brief-" + L.day, url: "/?sg=1", urgent: 1 }); u.held = [] } catch (e) { } }
+  // ---- weekly report (Sunday 18:00 local)
+  if (on("weekly") && L.wd === "Sun" && L.h === 18 && u.x.week !== L.day) { u.x.week = L.day; ch = true; try {
+      const wk = (u.planLog || []).filter(x => now - x.t < 7 * 86400), wins = wk.filter(x => x.pnl > 0).length, tot = wk.reduce((a, x) => a + x.pnl, 0);
+      const perf = (await Promise.all(wl.slice(0, 25).map(async b => { const d = await get(b, "1d", 8); return d && d.length > 7 ? { b, p: (d[7].c / d[0].c - 1) * 100 } : null }))).filter(Boolean).sort((a, b) => b.p - a.p);
+      const sig = u.x.sigWeek || 0; u.x.sigWeek = 0;
+      await all(st, u, { title: `▤ Weekly report`, body: `Best: ${perf.slice(0, 2).map(x => `${x.b} ${x.p > 0 ? "+" : ""}${x.p.toFixed(1)}%`).join(", ")} · Worst: ${perf.slice(-2).map(x => `${x.b} ${x.p.toFixed(1)}%`).join(", ")} · Trade plans: ${wk.length ? `${wins}/${wk.length} wins, ${tot >= 0 ? "+" : ""}${tot.toFixed(1)}% total` : "none closed"} · ${sig} signal alerts this week`, tag: "week-" + L.day, url: "/", urgent: 1 }) } catch (e) { } }
+  return ch;
+}
+export function resetRun() { PREM = null; T24 = null }

@@ -20,7 +20,13 @@ export default async (req) => {
     if (b.zones && typeof b.zones === "object") for (const [sym, z] of Object.entries(b.zones).slice(0, 40)) {
       const lv = (z.lv || []).map(num).filter(okn).slice(0, 30), gp = (z.gp || []).filter(g => Array.isArray(g) && okn(+g[0]) && okn(+g[1])).map(g => [+g[0], +g[1]]).slice(0, 30);
       if (lv.length || gp.length) zones[String(sym).slice(0, 30)] = { lv, gp } }
-    await st.setJSON("u:" + b.key, Object.assign(old, { subs: old.subs || [], alerts, wl, divs: b.divs !== false, divTfs, confOnly: !!b.confOnly, news, zones: b.zones ? zones : (old.zones || {}), at: Date.now() }));
+    await st.setJSON("u:" + b.key, Object.assign(old, { subs: old.subs || [], alerts, wl, divs: b.divs !== false, divTfs, confOnly: !!b.confOnly, news,
+      scores: b.scores && typeof b.scores === "object" ? Object.fromEntries(Object.entries(b.scores).slice(0, 60).map(([k, v]) => [String(k).slice(0, 30), Math.max(0, Math.min(99, +v || 0))])) : (old.scores || null),
+      plans: Array.isArray(b.plans) ? b.plans.slice(0, 30).map(p => { const o = (old.plans || []).find(x => x.id === p.id) || {}; return { id: String(p.id).slice(0, 20), base: String(p.base || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), side: p.side === "short" ? "short" : "long", entry: +p.entry, stop: +p.stop, tp: +p.tp, state: o.state || p.state || "wait", openAt: o.openAt, result: o.result, pnl: o.pnl } }).filter(p => p.base && p.entry > 0 && p.stop > 0 && p.tp > 0) : (old.plans || []),
+      quiet: b.quiet ? { on: !!b.quiet.on, from: +b.quiet.from || 23, to: +b.quiet.to || 7 } : (old.quiet || null),
+      extras: b.extras && typeof b.extras === "object" ? b.extras : (old.extras || null), briefH: b.briefH != null ? +b.briefH : (old.briefH ?? 8), tz: b.tz || old.tz || "Europe/Dublin",
+      held: old.held, planLog: old.planLog, x: old.x, spk: old.spk,
+      zones: b.zones ? zones : (old.zones || {}), at: Date.now() }));
     await addUser(b.key); return json({ ok: true, count: alerts.filter(a => a.on).length, watching: wl.length });
   }
   if (p === "/sub" && req.method === "POST") {

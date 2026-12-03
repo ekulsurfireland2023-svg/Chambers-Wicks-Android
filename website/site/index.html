@@ -1793,6 +1793,9 @@ input,select,textarea{font-family:inherit}
 #btcMini.on{background:#f7931a;color:#111}
 #legend #btcMini,#btcMini{all:unset;display:inline-flex!important;align-items:center;margin-left:6px!important;padding:0 2px!important;height:auto!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#e6e8ee!important;font:inherit!important;font-weight:700!important;line-height:1!important;cursor:pointer;pointer-events:auto;vertical-align:middle}
 #legend #btcMini.on,#btcMini.on{color:#f7c21a!important;text-shadow:0 0 6px rgba(247,194,26,.85),0 0 14px rgba(247,147,26,.45)}
+#legend #btcMini,#btcMini{font-size:.85em!important;touch-action:none}
+#btcMini.free{position:absolute!important;z-index:8;font:700 12px/1 -apple-system,Roboto,sans-serif!important;padding:4px!important;margin:0!important}
+#btcMini.drag{opacity:.8;transform:scale(1.3)}
 </style>
 </head>
 <body>
@@ -6677,7 +6680,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (₿ is plain text: white off, glowing yellow on)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (₿ drag anywhere + instant switch)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8010,14 +8013,24 @@ function btcRows(qv){const s=String(qv||"").trim().toUpperCase().replace(/[\/_ -
   const all=[...ranked,...extra],nm=x=>(COIN[x]&&COIN[x].name)||NAMES[x]||"";const res=(s?[...all.filter(x=>x===s),...all.filter(x=>x!==s&&x.startsWith(s)),...all.filter(x=>!x.startsWith(s)&&(x.includes(s)||nm(x).toLowerCase().includes(s.toLowerCase())))]:all).slice(0,200);
   return `<div style="padding:4px 16px 8px;color:var(--mute);font-size:12px">Each coin priced in Bitcoin — shows if it's beating or losing to BTC</div>`+res.map((x,i)=>`<button class="li" data-s="${esc(x)}/BTC"><span class="rk">${i+1}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><b>${esc(x)}/BTC</b><span style="color:var(--mute);font-size:12px">${esc(nm(x)||x)} / Bitcoin</span></span></button>`).join("")}
 function btcFlip(){const s=S.sym;if(isStk(s)||isCap&&isCap(s))return toast("vs BTC works for crypto coins");if(isPair(s)){const[a,b]=pairP(s);if(b==="BTC"){setSym(a);toast(a+" in USDT")}else setSym(a+"/BTC");return}const b=isPerp(s)?pBase(s):ex(s);if(b==="BTC")return toast("That's Bitcoin itself — pick another coin");setSym(b+"/BTC");toast(b+"/BTC — "+b+" priced in Bitcoin")}
-(function btcPill(){const box=$("chartBox");if(!box){setTimeout(btcPill,900);return}let b=$("btcPill");if(!b){b=document.createElement("button");b.id="btcPill";box.appendChild(b);b.addEventListener("pointerdown",e=>e.stopPropagation(),true);b.onclick=e=>{e.stopPropagation();btcFlip()}}
+(function btcPill(){const box=$("chartBox");if(!box){setTimeout(btcPill,900);return}let b=$("btcPill");if(!b){b=document.createElement("button");b.id="btcPill";box.appendChild(b);b.addEventListener("pointerdown",e=>e.stopPropagation(),true);b.onclick=e=>{e.stopPropagation();if(Date.now()-(b._noClick||0)<400)return;btcFlip()}}
   const up=()=>{const s=S.sym,on=isPair(s)&&pairP(s)[1]==="BTC",hide=isStk(s)||(!on&&ex(isPerp(s)?pBase(s):s)==="BTC");b.style.display=hide?"none":"";b.classList.toggle("on",on);b.innerHTML=on?"₿ vs BTC · back to $":"₿ vs BTC"};up();setInterval(up,800)})();
 {const ow=wlRowMenu;wlRowMenu=function(sy){ow.apply(this,arguments);try{if(isStk(sy)||isPair(sy))return;const b=isPerp(sy)?pBase(sy):ex(sy);if(b==="BTC")return;const d=document.createElement("div");d.className="fld";d.innerHTML=`<span>₿ ${esc(b)}/BTC chart<span class="hint">${esc(b)} priced in Bitcoin</span></span><button id="wmBtc">Open</button>`;$("mBody").prepend(d);$("wmBtc").onclick=()=>{closeModal();setSym(b+"/BTC");const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}}catch(e){}}}
 
 /* "₿" mini toggle sits beside the indicator-fold arrow in the legend */
 {const lg0=legend;legend=function(){const r=lg0.apply(this,arguments);try{const L=$("legend");if(!L)return r;const s=S.sym,on=isPair(s)&&pairP(s)[1]==="BTC",hide=isStk(s)||(!on&&ex(isPerp(s)?pBase(s):s)==="BTC");let b=$("btcMini");
-  if(hide){if(b)b.remove();return r}if(!b||!L.contains(b)){b=document.createElement("button");b.id="btcMini";b.title="Show this coin priced in Bitcoin (tap again for USDT)";b.addEventListener("pointerdown",e=>e.stopPropagation(),true);b.onclick=e=>{e.stopPropagation();btcFlip()}}
-  const f=L.querySelector(".lgt");if(f){if(f.nextSibling!==b)f.after(b)}else if(b.parentNode!==L)L.appendChild(b);b.classList.toggle("on",on);b.textContent="₿"}catch(e){}return r}}
+  if(hide){if(b)b.remove();return r}if(!b){b=document.createElement("button");b.id="btcMini";b.title="Tap: Bitcoin price ↔ USDT · drag to move it";b.__pd=e=>{e.stopPropagation();e.preventDefault();const cb=$("chartBox").getBoundingClientRect(),st={x:e.clientX,y:e.clientY,drag:false};try{b.setPointerCapture(e.pointerId)}catch(_){}
+      const mv=ev=>{if(!st.drag&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)>6){st.drag=true;const cbx=$("chartBox");if(b.parentNode!==cbx){cbx.appendChild(b)}b.classList.add("free","drag")}if(st.drag){const x=Math.max(0,Math.min(.96,(ev.clientX-cb.left-6)/cb.width)),y=Math.max(0,Math.min(.95,(ev.clientY-cb.top-8)/cb.height));b.style.left=(x*100)+"%";b.style.top=(y*100)+"%";st.p={x,y}}};
+      const up=ev=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);b.classList.remove("drag");
+        if(st.drag){if(st.p&&st.p.x<.12&&st.p.y<.07){S.btcPos=null;toast("₿ back beside the indicator arrow")}else S.btcPos=st.p;save();b._noClick=Date.now();legend._h=null;try{$("legend")._h=null;legend()}catch(_){}}};
+      addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)};b.onclick=e=>{e.stopPropagation();if(Date.now()-(b._noClick||0)<400)return;btcFlip()}}
+  if(S.btcPos){const cb=$("chartBox");if(b.parentNode!==cb)cb.appendChild(b);b.classList.add("free");b.style.left=(S.btcPos.x*100)+"%";b.style.top=(S.btcPos.y*100)+"%"}else{b.classList.remove("free");b.style.left=b.style.top="";const f=L.querySelector(".lgt");if(f){if(f.nextSibling!==b)f.after(b)}else if(b.parentNode!==L)L.appendChild(b)}b.classList.toggle("on",on);b.textContent="₿"}catch(e){}return r}}
+window.addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.target.closest("#btcMini");if(b&&b.__pd)b.__pd(e)},true);
+
+/* instant ₿ switch: quietly pre-load the other side (coin/BTC ↔ coin/USDT) so the flip is instant */
+async function btcPre(){try{const s=S.sym;if(isStk(s)||loading)return;let other;if(isPair(s)){const[a,b]=pairP(s);if(b!=="BTC")return;other=a}else{const b=ex(isPerp(s)?pBase(s):s);if(b==="BTC")return;other=b+"/BTC"}
+  const k=bcKey(other),h=BC.get(k);if(h&&Date.now()-h.at<10*60e3)return;const sr=srcOf(other),d=await withTimeout(SRC[sr].hist(other,null),12000);if(d&&d.length)bcPut(k,cleanBars(aggBars(d,tf())),sr)}catch(e){}}
+setInterval(()=>{if(!document.hidden)btcPre()},4000);
 
 }
 </script>

@@ -3154,7 +3154,7 @@ function drawTool(d,P,c){const[a,b]=P;const tf_=tf().s;
  case"arrowmk":{const ang=Math.atan2(b.y-a.y,b.x-a.x),len=Math.hypot(b.x-a.x,b.y-a.y),w=6+(d.w||1)*2,hl=Math.min(len*.4,24),hw=w*2;const u={x:Math.cos(ang),y:Math.sin(ang)},n={x:-u.y,y:u.x},m={x:b.x-u.x*hl,y:b.y-u.y*hl};
    FILL_([{x:a.x+n.x*w/2,y:a.y+n.y*w/2},{x:m.x+n.x*w/2,y:m.y+n.y*w/2},{x:m.x+n.x*hw/2,y:m.y+n.y*hw/2},b,{x:m.x-n.x*hw/2,y:m.y-n.y*hw/2},{x:m.x-n.x*w/2,y:m.y-n.y*w/2},{x:a.x-n.x*w/2,y:a.y-n.y*w/2}],c);break}
  case"arrowup":case"arrowdown":{const s=d.k==="arrowup"?1:-1,y=a.y+s*4;FILL_([{x:a.x,y},{x:a.x+9,y:y+s*11},{x:a.x+4,y:y+s*11},{x:a.x+4,y:y+s*24},{x:a.x-4,y:y+s*24},{x:a.x-4,y:y+s*11},{x:a.x-9,y:y+s*11}],d.k==="arrowup"?"#089981":"#f23645");if(d.txt)TXT_(d.txt,a.x,y+s*34,c,12,"center");break}
- case"rect":{let x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x);if(d.xl)x1=0;if(d.xr)x2=PW;RECT_(x1,a.y,x2,b.y,shFill(d,c,15),c);break}
+ case"rect":{let x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x);if(d.xl)x1=0;if(d.xr)x2=PW;RECT_(x1,a.y,x2,b.y,shFill(d,c,15),c);if(d.txt&&d.autoGP){try{lvLabel(C2(),d.txt,Math.max(6,Math.min(x2,PW)-(d.txt.length*6.2+14)),Math.min(a.y,b.y)-9,c)}catch(_){}}break}
  case"circle":{const r=Math.hypot(b.x-a.x,b.y-a.y);ELL_(a.x,a.y,r,r,shFill(d,c,12));break}
  case"ellipse":ELL_((a.x+b.x)/2,(a.y+b.y)/2,(b.x-a.x)/2,(b.y-a.y)/2,shFill(d,c,12));break;
  case"triangle":if(P[2]){const f=shFill(d,c,15);if(f)FILL_(P,f);PL_(P,true)}else L_(a,b);break;
@@ -6519,7 +6519,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 12:10 (speed pass: snappier menus & charts)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 12:25 (GP AL golden pocket follows price)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -7555,9 +7555,9 @@ function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return
     /* golden pocket of the last big swing */
     let hiI=0,loI=0;const W=Math.min(n,150);for(let i=n-W;i<n;i++){if(B[i].high>B[hiI].high||hiI<n-W)hiI=i;if(B[i].low<B[loI].low||loI<n-W)loI=i}
     const H=B[hiI].high,Lo=B[loI].low,up=loI<hiI,g1=up?H-(H-Lo)*.618:Lo+(H-Lo)*.618,g2=up?H-(H-Lo)*.65:Lo+(H-Lo)*.65;
-    if(AP_.gp!==false&&H-Lo>atr*4)dl().push({id:uid(),k:"rect",pts:[{t:B[Math.min(hiI,loI)].time,p:Math.max(g1,g2)},{t:t1,p:Math.min(g1,g2)}],c:"#f5c542",w:1,auto:1,txt:"Auto golden pocket"});
+    if(false)dl().push({id:uid(),k:"rect",pts:[{t:B[Math.min(hiI,loI)].time,p:Math.max(g1,g2)},{t:t1,p:Math.min(g1,g2)}],c:"#f5c542",w:1,auto:1,txt:"Auto golden pocket"});
     __vb();saveD();syncLines&&syncLines();RD++}catch(e){}
-  try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++;if((S.autoP||{}).sr!==false)autoDaily()}
+  try{autoGP(true)}catch(e){}try{if((S.autoP||{}).ew!==false)ewDraw(true)}catch(e){}__vb();RD++;if((S.autoP||{}).sr!==false)autoDaily()}
 const tfLbl=()=>{try{return tf().k||S.tf}catch(e){return S.tf}};
 /* big DAILY support/resistance (years of daily candles) — shown on every timeframe, even if far below/above: scroll to see */
 const ADC={};
@@ -7640,6 +7640,19 @@ async function autoFlip(){if(S.autoLv===false||document.hidden||!S.sym||isStk(S.
     if(txt!==d.txt||c!==d.c){if(d.flip&&((role==="s")!==isSup))toast(`${b}: ${d.tg} ${fp(p)} flipped to ${role==="s"?"support":"resistance"} (1h close ${role==="s"?"above":"below"})`);d.txt=txt;d.c=c;ch=true}}
   if(ch){saveD();RD++}}
 setInterval(autoFlip,60000);window.cwDbg={px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
+
+/* GP AL — golden pocket that follows price: last big swing (ZigZag), zone 0.618–0.65, green when price is above it (support), red/gold when below (resistance) */
+function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bars.length<80||usingDemo){if(dl().some(x=>x.autoGP)){draws[S.sym]=dl().filter(x=>!x.autoGP);RD++}return}
+  const B=bars,n=B.length;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;const th=atr*4;
+  /* swings */const P=[];let dir=0,ei=0,ep=B[0].close;for(let i=1;i<n;i++){const h=B[i].high,l=B[i].low;if(dir>=0){if(h>ep){ep=h;ei=i;if(!dir)dir=1}else if(ep-l>th){P.push({i:ei,p:ep,h:1});dir=-1;ep=l;ei=i}}else{if(l<ep){ep=l;ei=i}else if(h-ep>th){P.push({i:ei,p:ep,h:0});dir=1;ep=h;ei=i}}}
+  P.push({i:ei,p:ep,h:dir>0?1:0});if(P.length<2)return;
+  /* use the last COMPLETED leg (or the live one if it's bigger) */let a=P[P.length-2],b=P[P.length-1];const pa=P[P.length-3];if(pa&&Math.abs(b.p-a.p)<Math.abs(a.p-pa.p)*.5){b=a;a=pa}
+  const up=b.p>a.p,L=Math.abs(b.p-a.p);if(L<atr*3)return;const g1=up?b.p-L*.618:b.p+L*.618,g2=up?b.p-L*.65:b.p+L*.65,lo=Math.min(g1,g2),hi=Math.max(g1,g2),last=B[n-1].close;
+  const role=last>hi?"support":last<lo?"resistance":"testing",col=role==="support"?"#22c38e":role==="resistance"?"#ff5470":"#f5c542";
+  const txt=`GP AL ${role==="testing"?"· price testing it":role} ${fp(lo)}–${fp(hi)}`,ex_=dl().find(x=>x.autoGP),t0=B[Math.min(a.i,b.i)].time,t1=B[n-1].time;
+  if(ex_&&!force&&ex_.txt===txt&&ex_.pts[0].t===t0&&ex_.pts[1].t===t1)return;
+  draws[S.sym]=dl().filter(x=>!x.autoGP);dl().push({id:uid(),k:"rect",pts:[{t:t0,p:hi},{t:t1,p:lo}],c:col,w:1,auto:1,autoGP:1,v:"both",xr:1,txt});RD++}
+setInterval(()=>{try{if(!document.hidden)autoGP()}catch(e){}},5000);
 
 }
 </script>

@@ -1930,6 +1930,8 @@ body.sTilesOn .sTile .tSz{display:none!important}
 .sFR{display:none}.sTile.sFloat .sFR{display:block;position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;z-index:3;background:linear-gradient(135deg,transparent 50%,rgba(212,175,55,.6) 50%,rgba(212,175,55,.6) 58%,transparent 58%,transparent 70%,rgba(212,175,55,.6) 70%,rgba(212,175,55,.6) 78%,transparent 78%)}
 .sStub{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:12px;border:1px dashed rgba(212,175,55,.4);color:#9aa0ad;font:600 11.5px -apple-system,Segoe UI,Roboto,sans-serif}
 .sStub span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sStub button{height:24px;padding:0 9px;border-radius:7px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.1);color:#e8d59a;font:700 11px inherit;cursor:pointer}
+#cbdCard{overflow:auto}#cbdCard .hd{cursor:move;user-select:none}#cbdCard.ccMv{opacity:.92;box-shadow:0 20px 50px rgba(0,0,0,.6)!important}
+#cbdCard .ccRz{position:sticky;float:right;bottom:0;margin:-14px -6px -4px 0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(212,175,55,.7) 50%,rgba(212,175,55,.7) 58%,transparent 58%,transparent 70%,rgba(212,175,55,.7) 70%,rgba(212,175,55,.7) 78%,transparent 78%)}
 </style>
 </head>
 <body>
@@ -6816,7 +6818,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (pop-out tiles grow text with size)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (old signals drop off; signal box floats by the move)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6860,12 +6862,20 @@ function cbdDetect(bars,zones,maxAge,levels){/* closed candles only — same rul
     if(top?h[q]>h[p]&&wt2[q]<wt2[p]:l[q]<l[p]&&wt2[q]>wt2[p])add(p,q,!top)}};
   scan(frT,true,45);scan(frB,false,-65);scan(frT,true,15);scan(frB,false,-40);
   return out.filter(o=>o.age<=(maxAge||5)).sort((a,b)=>a.age-b.age).map(o=>{try{o.conf=cwConf(h,l,d.map(b=>b.close),o.q,o.bull,zones,levels,d[n-1].time-d[n-2].time)}catch(e){o.conf={n:1}}return o})}
+/* a signal that has already played out (price made the move) or been invalidated is no longer a signal — drop it from the list */
+function cbdLive(r,b){try{if(!b||!b.length)return r;const H=x=>x.high??x.h,L=x=>x.low??x.l,C=x=>x.close??x.c,n=b.length;
+  const rng=b.slice(-30).reduce((a,x)=>a+(H(x)-L(x))/C(x),0)/Math.min(30,n);
+  return r.filter(o=>{const age=o.age|0;if(age>8)return false;const since=b.slice(n-age-1);if(!since.length||!isN(o.pq))return true;const last=C(b[n-1]);
+    const need=Math.max(.012,2*rng);
+    if(o.bull){const hi=Math.max(...since.map(H));if((hi-o.pq)/o.pq>=need&&age>=2)return false;if(last<Math.min(...b.slice(n-age-3,n-age).map(L).concat(o.pq))*.997)return false}
+    else{const lo=Math.min(...since.map(L));if((o.pq-lo)/o.pq>=need&&age>=2)return false;if(last>Math.max(...b.slice(n-age-3,n-age).map(H).concat(o.pq))*1.003)return false}
+    return true})}catch(e){return r}}
 async function cbdBars(sym,tfk){const T=TFS.find(t=>t.k===tfk);if(!T)return null;const so=srcOf(sym);if(src==="demo"||usingDemo||!SRC[so]||!SRC[so].supports(T))return null;
   let p;TFO=tfk;try{p=SRC[so].hist(sym,null)}catch(e){p=null}finally{TFO=null}if(!p)return null;try{return await withTimeout(p,15000)}catch(e){return null}}
 async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym=S.sym;if(!sym)return;CBD.busy=true;
   if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};CBD.form={};cbdUI()}
   try{const ord=[S.tf,...CBD_TFS.filter(t=>t!==S.tf)].filter(t=>CBD_TFS.includes(t));const one=async tfk=>{if(S.sym!==sym)return;const b=await cbdBars(sym,tfk);if(S.sym!==sym)return;if(!b||b.length<90)return;
-      const r=cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]);for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
+      const r=cbdLive(cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]),b);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]);for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
       cbdUI()};for(let k=0;k<ord.length;k+=4){await Promise.all(ord.slice(k,k+4).map(t=>one(t).catch(()=>{})))}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
 function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}
@@ -6892,7 +6902,7 @@ function cbdPos(){const s=$("cbdStrip"),box=$("chartBox");if(!s||!box)return;if(
   if(tg&&tg.offsetParent){const r=tg.getBoundingClientRect();top=r.top-br.top+(r.height-s.offsetHeight)/2;left=r.right-br.left+10}
   else if(l1&&l1.offsetParent){const r=l1.getBoundingClientRect();top=r.bottom-br.top+4}
   if(Array.isArray(S.cbdXY)){left=Math.max(0,Math.min(br.width-s.offsetWidth-4,S.cbdXY[0]*br.width));top=Math.max(0,Math.min(br.height-s.offsetHeight-4,S.cbdXY[1]*br.height))}
-  s.style.top=Math.round(Math.max(2,top))+"px";s.style.left=Math.round(left)+"px";s.style.bottom="auto";top=Math.max(top+s.offsetHeight,tg?tg.getBoundingClientRect().bottom-br.top:0)-s.offsetHeight;const c=$("cbdCard");if(c){const sr=s.getBoundingClientRect(),below=sr.bottom-br.top+6,ch=c.offsetHeight||260;let ct=below;if(below+ch>br.height-8&&sr.top-br.top-ch-6>0)ct=sr.top-br.top-ch-6;c.style.top=Math.round(ct)+"px";c.style.left=Math.round(Math.max(6,Math.min(br.width-c.offsetWidth-70,sr.left-br.left)))+"px";c.style.bottom="auto"}
+  s.style.top=Math.round(Math.max(2,top))+"px";s.style.left=Math.round(left)+"px";s.style.bottom="auto";top=Math.max(top+s.offsetHeight,tg?tg.getBoundingClientRect().bottom-br.top:0)-s.offsetHeight;const c=$("cbdCard");if(c&&!c._own){const sr=s.getBoundingClientRect(),below=sr.bottom-br.top+6,ch=c.offsetHeight||260;let ct=below;if(below+ch>br.height-8&&sr.top-br.top-ch-6>0)ct=sr.top-br.top-ch-6;c.style.top=Math.round(ct)+"px";c.style.left=Math.round(Math.max(6,Math.min(br.width-c.offsetWidth-70,sr.left-br.left)))+"px";c.style.bottom="auto"}
   cbdSee(true)}
 /* if the floating toolbar sits on top of the signal tabs (or their summary box), fade it so you can see through */
 function cbdSee(on){const fb=$("favbar");if(!fb)return;let hit=false;if(on){const a=fb.getBoundingClientRect(),hitR=el=>{if(!el||el.style.display==="none"||!el.offsetParent)return false;const b=el.getBoundingClientRect();return b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};
@@ -7210,7 +7220,7 @@ SCANS.splice(3,0,["conf","★ Confluence (divergence + golden pocket / S&R)","A 
 function cbdCard(tfk,bull,form){const box=$("chartBox");if(!box)return;let c=$("cbdCard");if(c&&c.dataset.k===tfk+":"+bull&&c.classList.contains("on")){c.classList.remove("on");return}
   if(!c){c=document.createElement("div");c.id="cbdCard";box.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b)return;e.stopPropagation();const a=b.dataset.cc;
       if(a==="x")c.classList.remove("on");else if(a==="off"){const tf_=b.dataset.tf,bl=b.dataset.b==="1";CBD_ND[S.sym+"|"+tf_+"|"+(bl?1:0)]=Date.now();try{localStorage.setItem("cbdNd",JSON.stringify(CBD_ND))}catch(_){}c.classList.remove("on");RD++;toast("Drawings removed — the signal stays in your list, tap it to see it again")}else if(a==="tf"){c.classList.remove("on");setTf(b.dataset.tf)}else if(a==="ai"){c.classList.remove("on");try{const pn=$("aiPanel");if(!pn||!pn.classList.contains("on"))aiPanel()}catch(_){}setTimeout(()=>aiAsk(b.dataset.q,b.dataset.s),250)}});
-    document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
+    document.addEventListener("pointerdown",e=>{const cc=$("cbdCard");if(cc&&!cc._own&&cc.classList.contains("on")&&!cc.contains(e.target)&&!e.target.closest("#cbdStrip"))cc.classList.remove("on")},true)}
   c.dataset.k=tfk+":"+bull;const f=v=>fp(v,decFor(v)),coin=cbdCoin(S.sym);let h="";
   if(tfk==="score"){const d=CWS.d[S.sym];if(!d){toast("Scoring this coin…");return}const P=d.parts||[],ok=P.filter(x=>x[1]),no=P.filter(x=>!x[1]);
     h=`<div class="hd"><b class="${cwsCol(d.s)}">${d.s}</b><div><span>Setup score · ${esc(coin)}</span><small>${d.s>=70?"Strong":d.s>=50?"Okay":d.s>=30?"Weak":"Poor"} — out of 99</small></div><button data-cc="x" aria-label="Close">×</button></div>
@@ -8426,6 +8436,22 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
     const mv=ev=>{S.sideW=Math.round(Math.max(240,Math.min(innerWidth-360,w0+(x0-ev.clientX))));sd.style.setProperty("width",S.sideW+"px","important");dispatchEvent(new Event("resize"))};
     const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);document.body.classList.remove("sgDrag");save()};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
   g.addEventListener("dblclick",()=>{S.sideW=0;save();apply()})})();
+
+/* signal box: opens right beside the move on the chart, drag it by its top, resize from the corner — text grows with it */
+{const oc=cbdCard;cbdCard=function(tfk,bull,form){const r=oc.apply(this,arguments);const c=$("cbdCard"),box=$("chartBox");if(!c||!box||!c.classList.contains("on"))return r;
+  c._own=true;if(!c.querySelector(".ccRz")){const g=document.createElement("div");g.className="ccRz";g.title="Drag to resize";c.appendChild(g)}
+  const W=S.ccW||330,H=S.ccH||0;c.style.setProperty("width",W+"px","important");if(H){c.style.setProperty("height",H+"px","important");c.style.setProperty("max-height","none","important")}else{c.style.removeProperty("height");c.style.removeProperty("max-height")}ccZoom();
+  let x=null,y=null;try{const o=tfk==="score"?null:((form?CBD.form[tfk]:CBD.res[tfk])||[]).find(z=>z.bull===bull);if(o&&tfk===S.tf){const xx=L2X(tToL(o.tq)),yy=main.priceToCoordinate(o.pq);if(isN(xx)&&isN(yy)){x=xx;y=yy}}}catch(e){}
+  const bw=box.clientWidth,bh=box.clientHeight,cw=c.offsetWidth,chh=c.offsetHeight;
+  if(x!=null){let l=x+24;if(l+cw>bw-70)l=x-24-cw;c.style.left=Math.round(Math.max(6,Math.min(bw-cw-70,l)))+"px";c.style.top=Math.round(Math.max(6,Math.min(bh-chh-30,y-chh/2)))+"px"}
+  else{c.style.left=Math.round(Math.max(6,(bw-cw)/2))+"px";c.style.top=Math.round(Math.max(6,bh*.12))+"px"}c.style.bottom="auto";return r}}
+function ccZoom(){const c=$("cbdCard");if(!c)return;const z=Math.max(.85,Math.min(3,c.offsetWidth/330));for(const k of c.children)if(!k.classList.contains("ccRz"))k.style.zoom=z}
+addEventListener("pointerdown",e=>{const c=$("cbdCard");if(!c||!c.contains(e.target))return;const rz=e.target.closest(".ccRz"),hd=e.target.closest(".hd");if(!rz&&(!hd||e.target.closest("button")))return;e.preventDefault();e.stopPropagation();
+  const x0=e.clientX,y0=e.clientY,l0=c.offsetLeft,t0=c.offsetTop,w0=c.offsetWidth,h0=c.offsetHeight;c.classList.add("ccMv");
+  const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(rz){c.style.setProperty("width",Math.max(240,w0+dx)+"px","important");c.style.setProperty("height",Math.max(140,h0+dy)+"px","important");c.style.setProperty("max-height","none","important");ccZoom()}else{c.style.left=(l0+dx)+"px";c.style.top=Math.max(0,t0+dy)+"px"}};
+  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);c.classList.remove("ccMv");if(rz){S.ccW=c.offsetWidth;S.ccH=c.offsetHeight;save()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+
+window.cwCbd={card:(...a)=>cbdCard(...a),CBD,bars:()=>bars,S,L2X,tToL};
 
 }
 </script>

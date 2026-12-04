@@ -2014,6 +2014,9 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #fmCard ul{margin:10px 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px;line-height:1.45}#fmCard .idea{padding:8px 10px;border-radius:10px;background:rgba(124,108,255,.12);font-size:12.5px}
 #fmCard .ft{display:flex;gap:8px;margin-top:10px}#fmCard .ft button{flex:1;height:34px;border-radius:10px;border:1px solid rgba(124,108,255,.5);background:rgba(124,108,255,.18);color:#fff;font-weight:800}#fmCard .ft button.rm{border-color:rgba(242,54,69,.5);background:rgba(242,54,69,.12);color:#ffb3bb}
 .cwPreset{display:block;width:calc(100% - 20px);margin:10px;padding:11px;border-radius:12px;border:1px solid rgba(243,215,122,.55);background:rgba(243,215,122,.1);color:#f3d77a;font:800 13px -apple-system,Segoe UI,Roboto,sans-serif}
+#cbdCard .hd,#cbdCard .ccRz{touch-action:none}#cbdCard{touch-action:pan-y}
+#cbdCard .ccMin{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#e8e9ee;font:800 16px/1 -apple-system,Segoe UI,Roboto,sans-serif;margin-right:6px}
+#cbdCard.min{height:auto!important;max-height:none!important;width:auto!important;max-width:300px;background:rgba(14,17,28,.96)!important;padding:6px 8px!important;border-radius:14px}#cbdCard.min>*:not(.hd){display:none!important}#cbdCard.min .hd{margin:0;zoom:1!important}#cbdCard.min .hd small{display:none}
 </style>
 </head>
 <body>
@@ -8537,16 +8540,19 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
 /* signal box: opens right beside the move on the chart, drag it by its top, resize from the corner — text grows with it */
 {const oc=cbdCard;cbdCard=function(tfk,bull,form){const r=oc.apply(this,arguments);const c=$("cbdCard"),box=$("chartBox");if(!c||!box||!c.classList.contains("on"))return r;
   c._own=true;if(!c.querySelector(".ccRz")){const g=document.createElement("div");g.className="ccRz";g.title="Drag to resize";c.appendChild(g)}
+  {const hd=c.querySelector(".hd");if(hd&&!hd.querySelector(".ccMin")){const mb=document.createElement("button");mb.className="ccMin";mb.title="Minimise";mb.textContent="–";const x=hd.querySelector('[data-cc="x"]');hd.insertBefore(mb,x||null);
+    mb.addEventListener("click",e=>{e.stopPropagation();c.classList.toggle("min");mb.textContent=c.classList.contains("min")?"+":"–";if(!c.classList.contains("min"))ccZoom()})}c.classList.remove("min")}
   const W=S.ccW||330,H=S.ccH||0;c.style.setProperty("width",W+"px","important");if(H){c.style.setProperty("height",H+"px","important");c.style.setProperty("max-height","none","important")}else{c.style.removeProperty("height");c.style.removeProperty("max-height")}ccZoom();
   let x=null,y=null;try{const o=tfk==="score"?null:((form?CBD.form[tfk]:CBD.res[tfk])||[]).find(z=>z.bull===bull);if(o&&tfk===S.tf){const xx=L2X(tToL(o.tq)),yy=main.priceToCoordinate(o.pq);if(isN(xx)&&isN(yy)){x=xx;y=yy}}}catch(e){}
   const bw=box.clientWidth,bh=box.clientHeight,cw=c.offsetWidth,chh=c.offsetHeight;
   if(x!=null){let l=x+24;if(l+cw>bw-70)l=x-24-cw;c.style.left=Math.round(Math.max(6,Math.min(bw-cw-70,l)))+"px";c.style.top=Math.round(Math.max(6,Math.min(bh-chh-30,y-chh/2)))+"px"}
   else{c.style.left=Math.round(Math.max(6,(bw-cw)/2))+"px";c.style.top=Math.round(Math.max(6,bh*.12))+"px"}c.style.bottom="auto";return r}}
 function ccZoom(){const c=$("cbdCard");if(!c)return;const z=Math.max(.85,Math.min(3,c.offsetWidth/330));for(const k of c.children)if(!k.classList.contains("ccRz"))k.style.zoom=z}
-addEventListener("pointerdown",e=>{const c=$("cbdCard");if(!c||!c.contains(e.target))return;const rz=e.target.closest(".ccRz"),hd=e.target.closest(".hd");if(!rz&&(!hd||e.target.closest("button")))return;e.preventDefault();e.stopPropagation();
+addEventListener("pointerdown",e=>{const c=$("cbdCard");if(!c||!c.contains(e.target))return;const rz=e.target.closest(".ccRz"),hd=e.target.closest(".hd");if(!rz&&(!hd||e.target.closest("button")))return;e.preventDefault();e.stopPropagation();try{e.target.setPointerCapture(e.pointerId)}catch(_){}
   const x0=e.clientX,y0=e.clientY,l0=c.offsetLeft,t0=c.offsetTop,w0=c.offsetWidth,h0=c.offsetHeight;c.classList.add("ccMv");
-  const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(rz){c.style.setProperty("width",Math.max(240,w0+dx)+"px","important");c.style.setProperty("height",Math.max(140,h0+dy)+"px","important");c.style.setProperty("max-height","none","important");ccZoom()}else{c.style.left=(l0+dx)+"px";c.style.top=Math.max(0,t0+dy)+"px"}};
-  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);c.classList.remove("ccMv");if(rz){S.ccW=c.offsetWidth;S.ccH=c.offsetHeight;save()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+  const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(rz){c.style.setProperty("width",Math.max(240,w0+dx)+"px","important");c.style.setProperty("height",Math.max(140,h0+dy)+"px","important");c.style.setProperty("max-height","none","important");ccZoom()}else{const bx=$("chartBox");c.style.left=Math.max(-c.offsetWidth+60,Math.min((bx?bx.clientWidth:innerWidth)-60,l0+dx))+"px";c.style.top=Math.max(0,Math.min((bx?bx.clientHeight:innerHeight)-40,t0+dy))+"px"}};
+  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);c.classList.remove("ccMv");if(rz){S.ccW=c.offsetWidth;S.ccH=c.offsetHeight;save()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},true);
+["touchstart","touchmove"].forEach(ev=>addEventListener(ev,e=>{const c=$("cbdCard");if(c&&c.classList.contains("on")&&c.contains(e.target)&&(e.target.closest(".hd")||e.target.closest(".ccRz"))){e.stopPropagation();if(ev==="touchmove")e.preventDefault()}},{capture:true,passive:false}));
 
 window.cwCbd={card:(...a)=>cbdCard(...a),CBD,bars:()=>bars,S,L2X,tToL};
 

@@ -1,4 +1,5 @@
 /.well-known/assetlinks.json  /well-known/assetlinks.json  200!
+/px/yt/*      https://www.youtube.com/:splat  200
 /px/mexc/*    https://api.mexc.com/:splat       200
 /px/kucoin/*  https://api.kucoin.com/:splat     200
 /px/bitget/*  https://api.bitget.com/:splat     200

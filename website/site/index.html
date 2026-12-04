@@ -1934,6 +1934,7 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #cbdCard .ccRz{position:sticky;float:right;bottom:0;margin:-14px -6px -4px 0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(212,175,55,.7) 50%,rgba(212,175,55,.7) 58%,transparent 58%,transparent 70%,rgba(212,175,55,.7) 70%,rgba(212,175,55,.7) 78%,transparent 78%)}
 #sideNews .snSay{flex:none;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:26px;padding:0 6px;border-radius:7px;border:1px solid rgba(124,108,255,.5);background:rgba(124,108,255,.14);color:#e8e9ee;font-size:12px;cursor:pointer;line-height:1}
 #sideNews .snSay.on{background:rgba(124,108,255,.45);box-shadow:0 0 12px rgba(124,108,255,.6);animation:snSayP 1s ease-in-out infinite}@keyframes snSayP{50%{box-shadow:0 0 2px rgba(124,108,255,.3)}}
+#sideNews .snH .snListen{flex:none;gap:5px;height:24px;padding:0 9px;margin-left:6px;font:700 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee}
 </style>
 </head>
 <body>
@@ -6820,7 +6821,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (read-aloud microphone icon)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Listen button: AI summary read aloud)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8329,7 +8330,7 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
   const ago=x=>{const m=Math.round((Date.now()-x)/60000);return m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"};
   const rss=(HUB.news||[]).filter(x=>Date.now()-x.t<36*3600e3&&(rx.test(x.title)||(x.tags||[]).includes(b))).slice(0,6);
   const xs=(n&&n.x||[]).slice(0,4),ai=n&&n.news||[];
-  nw.innerHTML=`<div class="snH"><b>${esc(c)} news today</b>${n&&n.mood?`<em class="${esc(n.mood)}">${esc(n.mood)}</em>`:""}<button data-ai="1" title="Search 𝕏 + news with AI">${CNEWS.busy[sy]?"Searching…":"𝕏 + AI"}</button></div>`+
+  nw.innerHTML=`<div class="snH"><b>${esc(c)} news today</b>${n&&n.mood?`<em class="${esc(n.mood)}">${esc(n.mood)}</em>`:""}${n&&n.sum?`<button class="snSay snListen" title="Read the AI summary aloud"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg><span>Listen</span></button>`:""}<button data-ai="1" title="Search 𝕏 + news with AI">${CNEWS.busy[sy]?"Searching…":"𝕏 + AI"}</button></div>`+
     (n&&n.sum?`<div class="snAI ${esc(n.mood||"")}"><div class="snAIh"><span>✦ AI summary</span><button class="snSay" data-say="1" title="Read it aloud" aria-label="Read it aloud"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg></button>${n.mood?`<em>${esc(n.mood)}</em>`:""}<small>${(()=>{const m=Math.round((Date.now()-n.t)/60000);return m<60?m+"m ago":Math.round(m/60)+"h ago"})()}</small></div><p>${esc(n.sum)}</p></div>`:"")+xs.map(p=>`<div class="snI x" data-u="${esc(p.url)}"><b>𝕏 ${esc(p.handle||"")}</b> ${esc(p.text)}<small>${esc(p.when||"")}</small></div>`).join("")+
     [...ai.map(x=>({title:x.title,src:x.source,link:x.url,when:x.when})),...rss.map(x=>({title:x.title,src:x.src,link:x.link,when:ago(x.t)}))].slice(0,7).map(x=>`<div class="snI" data-u="${esc(x.link||"")}">${esc(x.title)}<small>${esc(x.src||"")}${x.when?" · "+esc(x.when):""}</small></div>`).join("")+
     (!rss.length&&!ai.length&&!xs.length?`<div class="snE">No ${esc(c)} headlines in the last day yet. Tap “𝕏 + AI” to search 𝕏 and the web.</div>`:"")}
@@ -8486,8 +8487,10 @@ function f3Draw(g,t,l,atr,B){
 /* 🔊 read the AI news summary aloud (tap again to stop) */
 document.addEventListener("click",e=>{const b=e.target.closest(".snSay");if(!b)return;e.preventDefault();e.stopPropagation();const ss=window.speechSynthesis;if(!ss){toast("Your browser can't read aloud");return}
   if(ss.speaking){ss.cancel();document.querySelectorAll(".snSay.on").forEach(x=>x.classList.remove("on"));return}
-  const p=b.closest(".snAI")&&b.closest(".snAI").querySelector("p");if(!p)return;const u=new SpeechSynthesisUtterance(p.textContent);const V=ss.getVoices(),v=V.find(x=>/en-(IE|GB)/i.test(x.lang)&&/natural|online|google/i.test(x.name))||V.find(x=>/en-(IE|GB)/i.test(x.lang))||V.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.rate=1;
+  const tl=b.closest(".sTile,#sideNews")||document,p=(b.closest(".snAI")||tl.querySelector(".snAI")||document.querySelector(".snAI"))?.querySelector("p");if(!p)return;const u=new SpeechSynthesisUtterance(p.textContent);const V=ss.getVoices(),v=V.find(x=>/en-(IE|GB)/i.test(x.lang)&&/natural|online|google/i.test(x.name))||V.find(x=>/en-(IE|GB)/i.test(x.lang))||V.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.rate=1;
   b.classList.add("on");u.onend=u.onerror=()=>b.classList.remove("on");ss.cancel();ss.speak(u)},true);
+
+window.cwNews={CNEWS,sideNews:f=>sideNews(f),S};
 
 }
 </script>

@@ -2001,6 +2001,10 @@ body.sTilesOn .sTile .tSz{display:none!important}
 </style>
 </head>
 <body>
+<div id="cwBoot" style="position:fixed;inset:0;z-index:2147483646;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s"><img src="/icons/icon-192.png" alt="" style="width:76px;height:76px;border-radius:18px;box-shadow:0 0 34px rgba(212,175,55,.35)"><div style="margin-top:22px;color:#d4af37;font:700 15px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.32em;opacity:.85">CHAMBERS WICKS</div></div>
+<script>(function(){var t0=Date.now();function done(){var b=document.getElementById("cwBoot");if(!b)return;b.style.opacity="0";setTimeout(function(){b&&b.remove()},280)}
+var mo=new MutationObserver(function(){if(document.getElementById("cwSplash")){mo.disconnect();setTimeout(done,60)}});mo.observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(function(){if(!document.getElementById("cwSplash")){mo.disconnect();done()}},1600)})();</script>
 <div id="top">
   <button id="drawT2" title="Drawing tools"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
   <button id="symBtn" title="Symbol search"><svg class="i" viewBox="0 0 24 24"><path d="M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM16 16l5 5"/></svg><b id="symTxt">BTCUSDT</b></button>
@@ -6890,7 +6894,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (new tab opens the chart; smaller chart buttons)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (no flash of other screens on launch)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 

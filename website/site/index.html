@@ -6147,6 +6147,7 @@ async function puLoad(force){if(PLS.busy)return;if(!force&&PLS.d&&Date.now()-PLS
   /* market breadth + leaders from every liquid USDT coin */
   let alts=[];if(Array.isArray(tk)){const L=tk.filter(t=>/USDT$/.test(t.symbol)).map(t=>({b:t.symbol.slice(0,-4),ch:+t.priceChangePercent/100,qv:+t.quoteVolume,p:+t.lastPrice}))
       .filter(t=>!STABLE.has(t.b)&&!/(UP|DOWN|BULL|BEAR)$/.test(t.b)&&t.qv>3e6&&isFinite(t.ch));
+    try{const want=L.filter(t=>t.qv>2e7||t.b==="BTC").map(t=>t.b+"USDT");const td=await tdayTick(want),M={};for(const x of td)M[x.symbol.slice(0,-4)]=+x.priceChangePercent/100;for(const t of L)if(M[t.b]!=null)t.ch=M[t.b]}catch(e){}
     const bt=L.find(t=>t.b==="BTC");if(bt)out.btc.c24=bt.ch;if(out.btc.p==null&&bt)out.btc.p=bt.p;
     const liq=L.filter(t=>t.qv>2e7&&t.b!=="BTC");out.breadth={up:liq.filter(t=>t.ch>0).length,n:liq.length};
     out.gain=liq.slice().sort((a,b)=>b.ch-a.ch).slice(0,5);out.lose=liq.slice().sort((a,b)=>a.ch-b.ch).slice(0,5);
@@ -6211,7 +6212,7 @@ function puDraw(){const B=document.getElementById("puBody");if(!B)return;const o
   const X=pxCards();B.innerHTML=`<div class="wrap">${X.b}
   <div class="puC full hero" style="--mc:${mc}"><h3>Market mood<i></i><em>Bitcoin trend · breadth · sentiment</em></h3>
     <div class="puHero">${puGauge(o.score)}<div class="txt"><div class="lab">${o.mood}</div><div class="sub">${o.head}</div>
-      <div class="chips"><span class="puChip ${b.c24>=0?"up":"dn"}">BTC 24h ${puPct(b.c24,1)}</span>${o.mcapCh!=null?`<span class="puChip ${o.mcapCh>=0?"up":"dn"}">Total market ${puPct(o.mcapCh,1)}</span>`:""}${o.breadth&&o.breadth.n?`<span class="puChip ${o.breadth.up/o.breadth.n>.5?"up":"dn"}">${o.breadth.up}/${o.breadth.n} coins green</span>`:""}<span class="puChip nt">Leader: ${o.lead==="no one clearly"?"none clear":o.lead}</span></div></div></div></div>
+      <div class="chips"><span class="puChip ${b.c24>=0?"up":"dn"}">BTC today ${puPct(b.c24,1)}</span>${o.mcapCh!=null?`<span class="puChip ${o.mcapCh>=0?"up":"dn"}">Total market 24h ${puPct(o.mcapCh,1)}</span>`:""}${o.breadth&&o.breadth.n?`<span class="puChip ${o.breadth.up/o.breadth.n>.5?"up":"dn"}">${o.breadth.up}/${o.breadth.n} coins green</span>`:""}<span class="puChip nt">Leader: ${o.lead==="no one clearly"?"none clear":o.lead}</span></div></div></div></div>
   <div class="puC"><h3>Bitcoin<i></i><em>tap to chart</em></h3>
     <div class="puBtc" data-pu="BTC" style="cursor:pointer"><span class="p">$${puFmtP(b.p)}</span><span class="c ${puCls(b.c24)}">${puPct(b.c24)}</span><span class="c ${puCls(b.c7)}" style="font-size:12px">7d ${puPct(b.c7,1)}</span></div>
     <div class="puTf"><div><span>4 HOUR</span>${tfc(b.h4)}</div><div><span>DAILY</span>${tfc(b.d1)}</div><div><span>WEEKLY</span>${tfc(b.w1)}</div></div>
@@ -6843,7 +6844,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (quantum status column)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Market Pulse % since today's open)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8111,7 +8112,7 @@ function hmNewsCard(wr,mk){if(!HM.m)return;const key="price_change_percentage_24
 
 /* market map uses the SAME live Binance 24h numbers as your watchlist (CoinGecko only fills coins Binance doesn't list) */
 async function hmLive(){if(!HM.m||HM.lvBusy||Date.now()-(HM.lvAt||0)<25000)return;HM.lvBusy=1;try{const syms=HM.m.map(c=>String(c.symbol).toUpperCase()+"USDT").filter(x=>/^[A-Z0-9]+$/.test(x));
-  const r=await getJSON(`${BIN}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`,8000).catch(async()=>{const all=await getJSON(`${BIN}/api/v3/ticker/24hr`,12000);return (all||[]).filter(x=>syms.includes(x.symbol))});
+  const r=await tdayTick(syms);
   const lv={};for(const x of r||[])if(+x.quoteVolume>50000)lv[x.symbol.replace(/USDT$/,"")]=+x.priceChangePercent;HM.lv=lv;HM.lvAt=Date.now();try{if($("hmBox"))hmDrawMap()}catch(e){}}catch(e){HM.lvAt=Date.now()}finally{HM.lvBusy=0}}
 setInterval(()=>{try{if($("hmBox")&&!document.hidden)hmLive()}catch(e){}},30000);
 
@@ -8545,6 +8546,10 @@ var QST={QRL:["safe","Quantum-safe","XMSS hash-based signatures since launch"],A
  ETH:["plan","Planned","On the long-term roadmap (hash-based signatures)"],BTC:["plan","Planned","Proposals (e.g. BIP-360) under discussion"],ZEC:["plan","Planned","Quantum recoverability on the roadmap"],ADA:["plan","Planned","Research stage, no rollout yet"],XRP:["plan","Planned","Research stage, no rollout yet"],IOTA:["plan","Planned","Moved to Ed25519; post-quantum planned"],
  TRX:["none","No plan yet","Nothing announced"],KMD:["none","Unclear","No clear post-quantum plan"],FHE:["none","Unclear","Encryption focus, not quantum signatures"],QUBIC:["none","Unclear","No clear post-quantum plan"]};
 function qStat(sy){const b=ex(isPerp(sy)?pBase(sy):sy),q=(QST||{})[b];return q?`<i class="qS ${q[0]}" title="${esc(q[2])}">${esc(q[1])}</i>`:`<i class="qS none">—</i>`}
+
+/* Binance "trading day" tickers: change since today's open (midnight UTC = midnight Irish time in winter), in batches of 100 */
+async function tdayTick(syms){syms=[...new Set(syms)].filter(x=>/^[A-Z0-9]+$/.test(x)&&(!BINSET||BINSET.has(x.replace(/USDT$/,""))));const out=[];for(let i=0;i<syms.length;i+=100){const part=syms.slice(i,i+100);try{const r=await getJSON(`${BIN}/api/v3/ticker/tradingDay?symbols=${encodeURIComponent(JSON.stringify(part))}`,10000);if(Array.isArray(r))out.push(...r)}catch(e){
+  try{const r=await Promise.all(part.map(sy=>getJSON(`${BIN}/api/v3/ticker/tradingDay?symbol=${sy}`,8000).catch(()=>null)));out.push(...r.filter(Boolean))}catch(_){}}}return out.filter(x=>x&&+x.quoteVolume>50000)}
 
 }
 </script>

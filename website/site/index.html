@@ -6894,7 +6894,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Cipher B forming arrow reads the live Cipher values)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (YouTube live detection via site)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8681,10 +8681,8 @@ function bubble(txt,x,y,c,tail){const cx=C2();cx.font="600 12px -apple-system,Se
 const YTCH=[{key:"cb",ch:"UCN9Nj4tjXbVTLYWN0EKly_Q",name:"Crypto Banter",fb:"fqLjnPazvqs"},{key:"bb",ch:"UCia6oYbLKo8fLOguATpACmA",name:"Blockchain Backer",fb:"OYUc_HM7vpM"}].map(o=>Object.assign(o,{v:null,at:0,live:null,lat:0,cur:null,el:null}));
 function ytbAgo(t){const m=Math.round((Date.now()-t)/60000);return m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"}
 function ytbEmbed(id,auto){return`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=${auto?1:0}&mute=${auto?1:0}&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
-async function ytLoad(Y){try{if(!Y.v||Date.now()-Y.at>600000){const x=await fetch("/px/yt/feeds/videos.xml?channel_id="+Y.ch).then(r=>r.text());const d=new DOMParser().parseFromString(x,"text/xml"),E=[...d.getElementsByTagName("entry")];
-    const v=E.slice(0,15).map(e=>{const g=t=>{const n=e.getElementsByTagName(t)[0];return n?n.textContent:""};const th=e.getElementsByTagName("media:thumbnail")[0],st=e.getElementsByTagName("media:statistics")[0];return{id:g("yt:videoId"),t:g("title"),d:Date.parse(g("published")),img:th?th.getAttribute("url"):"",views:st?+st.getAttribute("views"):0}}).filter(v=>v.id);if(v.length){Y.v=v;Y.at=Date.now()}}}catch(e){}
-  try{if(Date.now()-Y.lat>180000){Y.lat=Date.now();const h=await fetch("/px/yt/channel/"+Y.ch+"/live").then(r=>r.text());const m=h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);const was=Y.live;Y.live=m&&/"isLive(Now)?":true/.test(h)?m[1]:null;
-    if(Y.live&&Y.live!==was){let seen="";try{seen=localStorage.getItem("ytLive_"+Y.key)||""}catch(_){}if(seen!==Y.live){try{localStorage.setItem("ytLive_"+Y.key,Y.live)}catch(_){}try{phoneNote(`${Y.name} is LIVE`,"A live stream is playing now — tap to watch in Market Pulse","ytlive_"+Y.key,null,false,"/?pulse=1")}catch(_){}try{toast(`● ${Y.name} is LIVE — open Market Pulse to watch`)}catch(_){}}}}}catch(e){}
+async function ytLoad(Y){try{if(Date.now()-Y.lat>100000){Y.lat=Date.now();const j=await getJSON("/api/yt?ch="+Y.ch,12000);if(j&&j.ok){if(j.videos&&j.videos.length){Y.v=j.videos.filter(v=>v.id);Y.at=Date.now()}const was=Y.live;Y.live=j.live||null;
+    if(Y.live&&Y.live!==was){let seen="";try{seen=localStorage.getItem("ytLive_"+Y.key)||""}catch(_){}if(seen!==Y.live){try{localStorage.setItem("ytLive_"+Y.key,Y.live)}catch(_){}try{phoneNote(`${Y.name} is LIVE`,"A live stream is playing now — tap to watch in Market Pulse","ytlive_"+Y.key,null,false,"/?pulse=1")}catch(_){}try{toast(`● ${Y.name} is LIVE — open Market Pulse to watch`)}catch(_){}}}}}}catch(e){}
   ytPaint(Y)}
 function ytPaint(Y){const c=Y.el;if(!c||!c.isConnected)return;const L=Y.v||[];const want=Y.live?{id:Y.live,auto:1,live:1}:L[0]?{id:L[0].id,auto:1}:{id:Y.fb,auto:1,fb:1};
   if(!Y.cur||(!Y.cur.user&&Y.cur.id!==want.id))Y.cur=want;
@@ -8696,7 +8694,7 @@ function ytTile(Y){if(!Y.el){const c=document.createElement("div");c.className="
     c.innerHTML=`<h3><span class="ytHd"><svg width="20" height="14" viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#ff0033"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg>${esc(Y.name)}</span><span class="ytLive" style="display:none"><i></i>LIVE</span><i></i><em>Latest videos · tap to play</em></h3><div class="ytBan" style="display:none"><i></i>${esc(Y.name.toUpperCase())} LIVE</div><div class="ytP"></div><div class="ytL"></div>`;
     c.addEventListener("click",e=>{const b=e.target.closest("[data-yt]");if(!b)return;Y.cur={id:b.dataset.yt,auto:1,user:1};ytPaint(Y)});Y.el=c}return Y.el}
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const m=$("hmCard");if(m&&m.parentNode){for(const Y of YTCH){const t=ytTile(Y);if(t.nextSibling!==m)m.parentNode.insertBefore(t,m);ytLoad(Y)}}}catch(e){}return r}}
-setTimeout(()=>YTCH.forEach(ytLoad),8000);setInterval(()=>{if(!document.hidden)YTCH.forEach(ytLoad)},180000);
+setTimeout(()=>YTCH.forEach(ytLoad),8000);setInterval(()=>{if(!document.hidden)YTCH.forEach(ytLoad)},120000);
 
 /* ===== chart tabs (phone): each tab is a completely separate setup — its own coin, timeframe, indicators, settings and drawings.
    Watchlists stay shared. Switching saves this tab, loads the other and reloads the chart. ===== */

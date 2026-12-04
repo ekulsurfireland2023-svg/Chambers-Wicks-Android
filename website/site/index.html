@@ -2026,6 +2026,25 @@ body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTab
 #mzCard .bd{overflow:auto;padding:10px 12px}#mzCard .mzS{margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}#mzCard .mzS>b{display:block;font-size:14px}#mzCard b.r{color:#f23645}#mzCard b.g{color:#22e39b}#mzCard small{color:#8a90a6}
 #mzCard p{margin:8px 0;line-height:1.45}#mzCard ul{margin:4px 0 6px;padding-left:18px;line-height:1.45}#mzCard li{margin:3px 0}#mzCard .t{padding:8px;border-radius:9px;background:rgba(124,108,255,.12)}#mzCard .nt{color:#8a90a6;font-size:11.5px}
 #mzCard .ft{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}#mzCard .ft button{width:100%;height:36px;border-radius:10px;border:1px solid rgba(243,215,122,.5);background:rgba(243,215,122,.1);color:#f3d77a;font-weight:800}
+#cfCard{position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:80vh;display:none;flex-direction:column;border-radius:16px;background:rgba(14,17,28,.98);border:1px solid rgba(243,215,122,.35);box-shadow:0 24px 60px rgba(0,0,0,.7);color:#e8e9ee;font-size:13px;overflow:hidden}
+#cfCard.on{display:flex}
+#cfCard .hd{display:flex;align-items:center;padding:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+#cfCard .hd b{flex:1;color:#f3d77a;font:900 15px -apple-system,Segoe UI,Roboto,sans-serif}
+#cfCard .hd button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:none;color:#e8e9ee}
+#cfCard .bd{overflow:auto;padding:10px 12px}
+#cfCard .mzS{margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+#cfCard .mzS>b{display:block;font-size:14px}
+#cfCard b.r{color:#f23645}
+#cfCard b.g{color:#22e39b}
+#cfCard small{color:#8a90a6}
+#cfCard p{margin:8px 0;line-height:1.45}
+#cfCard ul{margin:4px 0 6px;padding-left:18px;line-height:1.45}
+#cfCard li{margin:3px 0}
+#cfCard .t{padding:8px;border-radius:9px;background:rgba(124,108,255,.12)}
+#cfCard .nt{color:#8a90a6;font-size:11.5px}
+#cfCard .ft{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}
+#cfCard .ft button{width:100%;height:36px;border-radius:10px;border:1px solid rgba(243,215,122,.5);background:rgba(243,215,122,.1);color:#f3d77a;font-weight:800}
+#cfCard .hd b{color:#e8e9ee}
 </style>
 </head>
 <body>
@@ -6914,7 +6933,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
   /* smarter: fade out of the way while you pan / zoom the chart, come back when you stop */
   let ft=null;const box=$("chartBox");const fade=on=>{const f=$("favbar");if(f)f.classList.toggle("cwfade",on)};
   if(box){box.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#favbar"))return;clearTimeout(ft);ft=setTimeout(()=>fade(true),180)},true);
-    const back=()=>{clearTimeout(ft);ft=setTimeout(()=>fade(false),700)};addEventListener("pointerup",back,true);addEventListener("pointercancel",back,true);
+    const back=()=>{clearTimeout(ft);ft=setTimeout(()=>fade(false),700)};try{const ex=document.exitFullscreen;if(ex)document.exitFullscreen=function(){try{localStorage.cwWantFS="0"}catch(e){}return ex.apply(document,arguments)}}catch(e){}addEventListener("pointerup",back,true);addEventListener("pointercancel",back,true);
     box.addEventListener("wheel",()=>{fade(true);clearTimeout(ft);ft=setTimeout(()=>fade(false),900)},{passive:true})}
   /* smarter: dropped near the top or bottom of the chart → it snaps neatly to that edge */
   addEventListener("pointerup",()=>setTimeout(()=>{const f=$("favbar");if(!f||!document.body.classList.contains("mapp")||!f.classList.contains("horiz"))return;const r=f.getBoundingClientRect(),b=box&&box.getBoundingClientRect();if(!b)return;
@@ -8836,13 +8855,28 @@ setTimeout(()=>fmRun(),20000);setInterval(()=>{if(!document.hidden)fmRun()},1200
 
 /* most major support / resistance: the strongest confluence zone above and below price, built from this chart plus daily & weekly swings,
    VWAPs, weekly EMAs, fibs, volume profile and your own lines — shaded green / red with a label saying what makes it strong */
-let MZ={k:"",v:null};
-function majorZones(){const n=bars.length;if(!n)return null;const k=S.sym+"|"+S.tf+"|"+n+"|"+Math.round(bars[n-1].close*1e4);if(MZ.k===k&&MZ.v&&Date.now()-MZ.t<20000)return MZ.v;let Z=[];try{Z=conflZones({range:60,minCount:2,max:40,tol:.45,mz:1})}catch(e){}
-  const last=bars[n-1].close;let atr=0;for(let i=Math.max(1,n-14);i<n;i++)atr+=bars[i].high-bars[i].low;atr=atr/Math.min(14,n-1)||last*.01;const htf=z=>z.names.some(x=>/Weekly|Daily|Monthly|200|100W|50W|20W|Yearly|Prev Week|Prev Month/i.test(x))?1.35:1,w=z=>z.score*htf(z)/(1+Math.abs(z.mid-last)/(atr*25));const below=Z.filter(z=>z.hi<last),above=Z.filter(z=>z.lo>last);const sup=(below.length?below:Z.filter(z=>z.mid<last)).sort((a,b)=>w(b)-w(a)).slice(0,1),res=(above.length?above:Z.filter(z=>z.mid>=last)).sort((a,b)=>w(b)-w(a)).slice(0,1);MZ={k,t:Date.now(),v:{sup,res}};return MZ.v}
+let MZ={k:"",v:null},MZS=null;
+function majorZones(){const n=bars.length;if(!n)return null;const last=bars[n-1].close,k=S.sym+"|"+Math.round(last*1e3);if(MZ.k===k&&MZ.v&&Date.now()-MZ.t<30000)return MZ.v;
+  /* the SAME zones on every timeframe: built only from daily, weekly & monthly data plus fixed levels (VWAPs, weekly EMAs, volume profile, your lines) — never from the chart's own timeframe */
+  const D=S.tf==="1D"?bars:htfBars("1D"),W=S.tf==="1W"?bars:htfBars("1W"),M=S.tf==="1M"?bars:htfBars("1M");if(!D||D.length<30){MZ={k:"",v:null};return null}
+  let atr=0;const dl_=D.slice(-15);for(let i=1;i<dl_.length;i++)atr+=Math.max(dl_[i].high-dl_[i].low,Math.abs(dl_[i].high-dl_[i-1].close),Math.abs(dl_[i].low-dl_[i-1].close));atr/=Math.max(1,dl_.length-1);
+  const src=[],add=(p,name,w,kind)=>{if(isN(p)&&p>0)src.push({p,name,w,kind})};
+  const piv=(B,nm,w,look,kk)=>{if(!B||B.length<kk*2+5)return;const L=B.slice(-look);for(let i=kk;i<L.length-kk;i++){let h=true,l=true;for(let j=i-kk;j<=i+kk;j++){if(L[j].high>L[i].high)h=false;if(L[j].low<L[i].low)l=false}if(h)add(L[i].high,nm+" swing high",w,"piv"+nm);if(l)add(L[i].low,nm+" swing low",w,"piv"+nm)}};
+  piv(D,"Daily",1.4,240,3);piv(W,"Weekly",2.4,156,2);piv(M,"Monthly",3,60,2);
+  const fibs=(B,tag,w,look)=>{if(!B||B.length<20)return;const L=B.slice(-look);let hi=-1e99,lo=1e99,ih=0,il=0;L.forEach((b,i)=>{if(b.high>hi){hi=b.high;ih=i}if(b.low<lo){lo=b.low;il=i}});if(!(hi>lo))return;const up=il<ih,P=r=>up?hi-(hi-lo)*r:lo+(hi-lo)*r;
+    for(const[r,nm,kk]of[[.618,"golden pocket",1.6],[.65,"golden pocket",1.6],[.5,"fib 0.5",1],[.786,"fib 0.786",1],[.382,"fib 0.382",.8]])add(P(r),`${tag} ${nm}`,w*kk,"fib")};
+  fibs(D,"Daily",1.3,180);fibs(W,"Weekly",2,104);fibs(M,"Monthly",2.4,60);fibs(W&&W.length>(M?M.length*4:0)?W:M,"All-time",2.8,9999);
+  try{for(const x of conflSources({mz:1}))if(!/^piv$|^round$/.test(x.kind)&&!/swing (high|low)$|swing fib|swing golden|Round/i.test(x.name)&&!/^(1m|3m|5m|15m|30m|1h|2h|4h|6h|8h|12h|1D|1W) swing/.test(x.name)&&!/^Fib |^Golden pocket$|^\d+[mhH] |^4H|^1H|Session/.test(x.name))src.push(x)}catch(e){}
+  const tol=Math.max(atr*.35,last*.002);src.sort((a,b)=>a.p-b.p);MZS={k:S.sym,t:Date.now(),src:src.slice(),atr,tol};const Z=[];
+  for(const x of src){const z=Z[Z.length-1];if(z&&x.p-z.hi<=tol&&x.p-z.lo<=tol*2.4){z.m.push(x);z.hi=x.p}else Z.push({lo:x.p,hi:x.p,m:[x]})}
+  const zones=Z.map(z=>{const names=[...new Set(z.m.map(x=>x.name))],kinds=new Set(z.m.map(x=>x.kind));let score=0;const seen={};for(const x of z.m){seen[x.name]=(seen[x.name]||0)+1;score+=x.w*(seen[x.name]>1?.35:1)}score+=Math.max(0,kinds.size-1)*.6;const mid=(z.lo+z.hi)/2,pad=tol*.3;return{lo:z.lo-pad,hi:z.hi+pad,mid,score:+score.toFixed(1),count:names.length,names}}).filter(z=>z.count>=2&&Math.abs(z.mid-last)<=atr*40);
+  const w=z=>z.score/(1+Math.abs(z.mid-last)/(atr*12));const below=zones.filter(z=>z.hi<last),above=zones.filter(z=>z.lo>last);
+  const pick=L=>{const o=[];for(const z of L.sort((a,b)=>w(b)-w(a))){if(o.some(q=>Math.abs(q.mid-z.mid)<atr*1.5))continue;if(z.score<3.5&&o.length)continue;o.push(z);if(o.length>=4)break}return o.sort((a,b)=>Math.abs(a.mid-last)-Math.abs(b.mid-last))};const sup=pick(below),res=pick(above);
+  MZ={k,t:Date.now(),v:{sup,res}};return MZ.v}
 function majorDraw(){try{const P=S.autoP||{};if(S.autoLv===false||(P.msup===false&&P.mres===false)||BCL.contains("mh"))return;const m=majorZones();if(!m)return;const c=octx,top=paneTops()[0];if(!top)return;
   const one=(z,isRes,rank)=>{if(!z)return;const y1=Y(z.hi),y2=Y(z.lo);if(y1==null||y2==null)return;const col=isRes?"242,54,69":"34,227,155",yt=Math.min(y1,y2),h=Math.max(4,Math.abs(y2-y1));
-    c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.fillStyle=`rgba(${col},${rank?.07:.14})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt);c.lineTo(PW,yt);c.moveTo(0,yt+h);c.lineTo(PW,yt+h);c.stroke();c.setLineDash([]);
-    const why=z.names.slice(0,3).join(" + ")+(z.names.length>3?` +${z.names.length-3} more`:""),t1=(rank?(isRes?"Resistance #"+(rank+1)+" ":"Support #"+(rank+1)+" "):(isRes?"MAJOR RESISTANCE ":"MAJOR SUPPORT "))+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi));
+    c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.fillStyle=`rgba(${col},${z.score>=12?.15:z.score>=8?.1:.06})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt);c.lineTo(PW,yt);c.moveTo(0,yt+h);c.lineTo(PW,yt+h);c.stroke();c.setLineDash([]);
+    const why=z.names.slice(0,3).join(" + ")+(z.names.length>3?` +${z.names.length-3} more`:""),t1=(z.score>=12?"MAJOR ":z.score>=8?"STRONG ":"")+(isRes?"RESISTANCE ":"SUPPORT ")+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi));
     c.font="800 10.5px -apple-system,Segoe UI,sans-serif";const w1=c.measureText(t1).width;c.font="600 9.5px -apple-system,Segoe UI,sans-serif";const w2=c.measureText(why).width,w=Math.max(w1,w2)+14,bx=8;let by=isRes?yt-34:yt+h+4;if(by<top[0]+70)by=yt+h+4;if(by>top[0]+top[1]-34)by=yt-34;
     c.fillStyle="rgba(10,12,20,.88)";c.strokeStyle=`rgba(${col},.8)`;c.beginPath();c.roundRect?c.roundRect(bx,by,w,30,7):c.rect(bx,by,w,30);c.fill();c.stroke();
     c.fillStyle=`rgb(${col})`;c.font="800 10.5px -apple-system,Segoe UI,sans-serif";c.textBaseline="middle";c.textAlign="left";c.fillText(t1,bx+7,by+10);c.fillStyle="#c9ccd6";c.font="600 9.5px -apple-system,Segoe UI,sans-serif";c.fillText(why,bx+7,by+22);c.restore()};
@@ -8894,11 +8928,69 @@ function mzOpen(){const m=majorZones();let c=$("mzCard");if(!c){c=document.creat
     return`<div class="mzS"><b class="${res?"r":"g"}">${res?"Major resistance":"Major support"} · ${f2(z.lo)}–${f2(z.hi)}</b><small>${d}% ${res?"above":"below"} price · ${str} (${z.count} levels stacked, score ${z.score})</small>
      <p>${res?"This is the area most likely to <b>reject</b> price on the way up":"This is the area most likely to <b>bounce</b> price on the way down"}, because several separate reasons line up in the same spot:</p>
      <ul>${z.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
-     <p class="t">${res?`Watch for a rejection here. If price <b>closes a ${S.tf} candle above ${f2(z.hi)}</b>, the resistance has broken and often flips into support.`:`Watch for a bounce here. If price <b>closes a ${S.tf} candle below ${f2(z.lo)}</b>, the support has broken and often flips into resistance.`}</p></div>`};
-  c.innerHTML=`<div class="hd"><b>Major zones · ${esc(cbdCoin(S.sym))}</b><button data-mz="x">×</button></div><div class="bd">${one(m&&m.res[0],1)}${one(m&&m.sup[0],0)}<p class="nt">Built from this chart plus the daily, weekly and monthly charts: swing highs & lows, golden pockets & fibs, VWAPs, weekly EMAs, volume profile and your own lines. The more of them that stack in one spot, the stronger the zone. Not financial advice.</p></div><div class="ft"><button data-mz="t">${shown?"Hide zones from chart":"Show zones on chart"}</button></div>`;c.classList.add("on")}
+     <p class="t">${res?`Watch for a rejection here. If price <b>closes a daily candle above ${f2(z.hi)}</b>, the resistance has broken and often flips into support.`:`Watch for a bounce here. If price <b>closes a daily candle below ${f2(z.lo)}</b>, the support has broken and often flips into resistance.`}</p></div>`};
+  c.innerHTML=`<div class="hd"><b>Major zones · ${esc(cbdCoin(S.sym))}</b><button data-mz="x">×</button></div><div class="bd">${m&&m.res.length?m.res.slice().reverse().map(z=>one(z,1)).join(""):one(null,1)}${m&&m.sup.length?m.sup.map(z=>one(z,0)).join(""):one(null,0)}<p class="nt">The same zones show on every timeframe, from 5m to 1W. They are built only from the daily, weekly and monthly charts and the all-time high/low fibs: swing highs & lows, golden pockets & fibs, VWAPs, weekly EMAs, volume profile and your own lines. The more of them that stack in one spot, the stronger the zone. Not financial advice.</p></div><div class="ft"><button data-mz="t">${shown?"Hide zones from chart":"Show zones on chart"}</button></div>`;c.classList.add("on")}
 function mzPill(){const box=$("chartBox");if(!box)return;let p=$("mzTab");if(!p){p=document.createElement("button");p.id="mzTab";p.title="Major support & resistance";p.innerHTML=`<i class="r"></i><i class="g"></i>`;box.appendChild(p);p.onclick=e=>{e.stopPropagation();mzOpen()}}
   p.style.display=BCL.contains("mh")?"none":"";const t=$("fmTab");if(t&&t.offsetParent){p.style.left=(t.offsetLeft+t.offsetWidth+6)+"px";p.style.top=t.offsetTop+"px"}}
 setInterval(mzPill,1500);
+
+/* Fib checker: whenever you draw a fib (or a golden pocket box), the bot looks under its golden pocket, 0.5 and 0.786
+   for the same daily / weekly / monthly levels the major zones use, and puts a small tag beside the level if something real is there.
+   Tap the tag to see why. Works with auto levels switched off, and draws no extra lines. */
+const CFH=new Map();
+function cfSrc(){if(!MZS||MZS.k!==S.sym||Date.now()-MZS.t>60000){MZ={k:""};try{majorZones()}catch(e){}}return MZS&&MZS.k===S.sym?MZS:null}
+function cfCheck(lo,hi){const Z=cfSrc();if(!Z||!bars.length)return null;const last=bars[bars.length-1].close,tol=Z.tol*.8;
+  const hit=Z.src.filter(x=>x.p>=lo-tol&&x.p<=hi+tol&&!/^Your /.test(x.name));if(!hit.length)return null;
+  const seen={};let sc=0;for(const x of hit){seen[x.name]=(seen[x.name]||0)+1;sc+=x.w*(seen[x.name]>1?.35:1)}
+  const names=[...new Set(hit.map(x=>x.name))];if(sc<2.2)return null;
+  const res=(lo+hi)/2>last,lab=(sc>=9?"Very strong ":sc>=5.5?"Strong ":"Good ")+(res?"resistance":"support");return{lo,hi,res,sc:+sc.toFixed(1),names,lab}}
+function cfTag(id,r,x,y,what){if(!(y>8&&y<PH-8))return;const c=octx;c.save();c.font="800 10px -apple-system,Segoe UI,sans-serif";const t=r.lab,w=c.measureText(t).width+26,h=17,bx=Math.min(Math.max(4,x<0?-x:x-w-4),PW-w-4),by=y-h/2,col=r.res?"242,54,69":"34,227,155";
+  c.fillStyle="rgba(10,12,20,.9)";c.strokeStyle=`rgba(${col},${r.sc>=9?1:.75})`;c.lineWidth=r.sc>=9?1.4:1;c.beginPath();c.roundRect?c.roundRect(bx,by,w,h,8):c.rect(bx,by,w,h);c.fill();c.stroke();
+  c.fillStyle=`rgb(${col})`;c.textBaseline="middle";c.textAlign="left";c.fillText(t,bx+7,by+h/2+.5);
+  c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.beginPath();c.arc(bx+w-10,by+h/2,5,0,7);c.stroke();c.fillStyle="#fff";c.font="800 8px Georgia,serif";c.textAlign="center";c.fillText("i",bx+w-10,by+h/2+.5);c.restore();
+  CFH.set(id,{x:bx,y:by,w,h,r,what})}
+{const od=drawTool;drawTool=function(d,P,c){const out=od.apply(this,arguments);try{if(S.cfOff||SEC&&false)return out;const[a,b]=P;
+  if(d.k==="fib"&&d.pts&&d.pts.length>1){const p1=d.rev?d.pts[1].p:d.pts[0].p,p2=d.rev?d.pts[0].p:d.pts[1].p;
+    for(const[l1,l2,nm]of[[.618,.65,"golden pocket"],[.5,.5,"0.5"],[.786,.786,"0.786"]]){const A=p2+(p1-p2)*l1,B=p2+(p1-p2)*l2,lo=Math.min(A,B),hi=Math.max(A,B),r=cfCheck(lo,hi);if(!r)continue;const y=Y((lo+hi)/2);if(y==null)continue;cfTag(d.id+"|"+nm,r,-(Math.min(a.x,b.x)+(d.lbl===0?8:118)),y,"your fib's "+nm)}}
+  else if(d.note&&/^Golden pocket/.test(d.note)&&d.pts&&d.pts.length>1){const lo=Math.min(d.pts[0].p,d.pts[1].p),hi=Math.max(d.pts[0].p,d.pts[1].p),r=cfCheck(lo,hi);if(r){const y=Y((lo+hi)/2);if(y!=null)cfTag(d.id+"|gp",r,Math.max(a.x,b.x),y,"your golden pocket")}}}catch(e){}return out}}
+{const op=paintInds;paintInds=function(){CFH.clear();return op.apply(this,arguments)}}
+function cfOpen(h){let c=$("cfCard");if(!c){c=document.createElement("div");c.id="cfCard";document.body.appendChild(c);c.addEventListener("click",e=>{if(e.target.closest("[data-cf]"))c.classList.remove("on")})}
+  const r=h.r,f2=v=>fp(v,decFor(v)),zone=r.lo===r.hi?f2(r.lo):f2(r.lo)+"–"+f2(r.hi);
+  c.innerHTML=`<div class="hd"><b>${esc(r.lab)} · ${zone}</b><button data-cf="x">×</button></div><div class="bd"><div class="mzS"><b class="${r.res?"r":"g"}">Why ${esc(h.what)} matters here</b><small>Score ${r.sc} · ${r.names.length} level${r.names.length>1?"s":""} sitting in the same spot</small>
+   <p>${r.res?"Price coming up into this area is likely to get <b>rejected</b>":"Price coming down into this area is likely to <b>bounce</b>"}, because your fib lands on top of:</p>
+   <ul>${r.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
+   <p class="t">${r.res?`If a daily candle closes above ${f2(r.hi)}, this resistance has failed.`:`If a daily candle closes below ${f2(r.lo)}, this support has failed.`}</p></div>
+   <p class="nt">Checked against daily, weekly and monthly swing levels, all-time and higher-timeframe fibs, VWAPs, weekly EMAs and volume profile — the same on every timeframe. Not financial advice.</p></div>`;c.classList.add("on")}
+{const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;for(const h of CFH.values())if(x>=h.x-4&&x<=h.x+h.w+4&&y>=h.y-5&&y<=h.y+h.h+5)return h;return null};
+  const fn=e=>{if(typeof tool!=="undefined"&&tool!=="cursor")return;const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;cfOpen(h)};
+  window.addEventListener("pointerdown",fn,true);window.addEventListener("click",e=>{if(hitAt(e)){e.stopPropagation();e.preventDefault()}},true)}
+
+/* smooth mode: phones get lighter effects (no glow blur, fewer sparks, effects at 30fps), and if the phone still
+   struggles during wild candles, effects ease off automatically until things calm down */
+const PERF={phone:matchMedia("(pointer:coarse)").matches,lv:0,dt:[],last:0,calm:0,told:0};
+PERF.lv=PERF.phone?1:0;
+(function mon(t){requestAnimationFrame(mon);if(document.hidden){PERF.last=0;return}if(PERF.last){const d=t-PERF.last;PERF.dt.push(d);if(PERF.dt.length>40)PERF.dt.shift()}PERF.last=t;
+  if(PERF.dt.length<40)return;const avg=PERF.dt.reduce((a,b)=>a+b,0)/PERF.dt.length;const base=PERF.phone?1:0;
+  if(avg>30&&PERF.lv<2){PERF.lv=2;PERF.calm=0;PERF.dt=[];FX.P=[];try{F2.P=[];F2.R=[];F2.SH=[];F2.BO=[];F2.CM=[]}catch(e){}if(!PERF.told){PERF.told=1;toast("Effects eased off to keep the chart smooth")}}
+  else if(avg<19&&PERF.lv>base){if(++PERF.calm>600){PERF.lv=base;PERF.calm=0}}else PERF.calm=0})(0);
+const noBlur=g=>{try{if(g&&!g.__nb){g.__nb=1;Object.defineProperty(g,"shadowBlur",{get(){return 0},set(){}})}}catch(e){}};
+{const of=fxBurst;fxBurst=function(up,mag){if(PERF.lv>=2)return;if(PERF.lv>=1){const n=performance.now();if(n-(PERF.fb||0)<320)return;PERF.fb=n}const r=of.apply(this,arguments);if(PERF.lv>=1){noBlur(FX.x);if(FX.P.length>60)FX.P.splice(0,FX.P.length-60)}return r}}
+{const ol=f2Loop;let fr=0;f2Loop=function(t){if(PERF.lv>=1){noBlur(F2.g);fr++;if(fr%(PERF.lv>=2?3:2)){requestAnimationFrame(f2Loop);return}}return ol.apply(this,arguments)}}
+{const ofi=f2Fire;f2Fire=function(){if(PERF.lv>=2)return;return ofi.apply(this,arguments)}}
+
+/* live ticks are bundled: during wild candles the exchange can send dozens of updates a second; the chart now takes
+   at most ~4 a second on phones (~8 on desktop, fewer if the phone is struggling), always the newest one, so dragging stays smooth */
+{const ob=onBar;let pend=null,tm=0,lastAt=0;const gap=()=>PERF.lv>=2?500:PERF.phone?250:120;
+  const flush=()=>{tm=0;if(!pend)return;const b=pend;pend=null;lastAt=performance.now();ob(b)};
+  onBar=function(b){if(!b)return ob.apply(this,arguments);if(pend&&pend.time!==b.time){clearTimeout(tm);flush()}
+    const n=performance.now();if(!pend&&n-lastAt>=gap()){lastAt=n;return ob(b)}pend=b;if(!tm)tm=setTimeout(flush,Math.max(16,gap()-(n-lastAt)))}}
+
+/* phone app: if Android drops full screen (a lag spike, a notification, the keyboard), the next touch puts it straight back */
+(function(){if(!(typeof isPhoneApp==="function"&&isPhoneApp()))return;const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||matchMedia("(display-mode: fullscreen)").matches&&screen.height-innerHeight<4;
+  document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement){try{localStorage.cwWantFS="1"}catch(e){}}});
+  const back=()=>{let want=false;try{want=localStorage.cwWantFS==="1"}catch(e){}if(!want||document.fullscreenElement||document.hidden)return;if(Date.now()-(back.t||0)<1500)return;back.t=Date.now();
+    try{if(window.cwFS)window.cwFS(true);else{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const pr=f&&f.call(el,{navigationUI:"hide"});pr&&pr.catch&&pr.catch(()=>{})}}catch(e){}};
+  addEventListener("pointerup",back,true);addEventListener("touchend",back,{capture:true,passive:true})})();
 
 }
 </script>

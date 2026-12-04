@@ -1912,7 +1912,7 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 .qTile .qAt{animation:qAtom 4s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
 .qWh,.qR{display:grid;grid-template-columns:1fr auto 70px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
 .qR{flex:none;height:34px;border-bottom:1px solid rgba(124,108,255,.10);cursor:pointer;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee;font-variant-numeric:tabular-nums}.qR:hover,.qR.on{background:linear-gradient(90deg,rgba(79,209,255,.10),rgba(124,108,255,.08))}
-.qR b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qR span,.qR em{text-align:right;font-style:normal}.qR em.up{color:#22e39b}.qR em.dn{color:#f23645}
+.qR b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.qR span,.qR em{text-align:right;font-style:normal}.qR em.up{color:#22e39b}.qR em.dn{color:#f23645}
 #sideNews .snAI{margin:0 0 10px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(124,108,255,.14),rgba(79,209,255,.06));border:1px solid rgba(124,108,255,.35);box-shadow:0 0 16px rgba(124,108,255,.12)}
 #sideNews .snAI.bullish{border-color:rgba(34,227,155,.45)}#sideNews .snAI.bearish{border-color:rgba(242,54,69,.5)}
 #sideNews .snAIh{display:flex;align-items:center;gap:7px;margin-bottom:6px;font:800 11px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c2ff}
@@ -6818,7 +6818,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (old signals drop off; signal box floats; faster signal scan)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (quantum coins get scores)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -6935,7 +6935,7 @@ function cwsCalc(h4,d1,divs){const L=a=>{for(let i=a.length-1;i>=0;i--)if(isN(a[
   const base=1+98*pts/(max||1);let s=base;const dv=divs||[],adj=[];const big=t=>({"1W":12,"1D":10,"12h":9,"4h":8,"2h":7,"1h":6,"30m":4,"15m":3,"5m":2,"3m":1,"1m":1})[t]||2;
   for(const d of dv){const v=(d.bull?1:-1)*big(d.tf);s+=v;adj.push([(d.bull?"Bullish":"Bearish")+" Cipher B divergence on "+d.tf+((d.cn||1)>=2?" (confluence)":""),v]);why.push((d.bull?"bullish":"bearish")+" divergence "+d.tf)}
   return{s:Math.max(1,Math.min(99,Math.round(s))),why:why.slice(0,5).join(" · "),parts,base:Math.round(base),pts,max,adj}}
-function cwsSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)&&!isPerp(x)}catch(e){return false}})}
+function cwsSyms(){return[...new Set([...(S.wl||[]),...((S.wlSets||[]).flatMap(x=>x.l||[]))])].filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)&&!isPerp(x)}catch(e){return false}})}
 async function cwsK(sym,bin,lim){const perp=isPerp(sym),b=perp?ex(pBase(sym)):ex(sym),m=k=>(k||[]).map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));
   /* score from the market itself: perps from their own exchange, spot from Binance — with fallbacks so every coin gets a rating */
   if(perp){const e=pEx(sym);if(e==="BN"){try{const k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${pBin(sym)}&interval=${bin}&limit=${lim}`,9000);if(k&&k.length)return m(k)}catch(_){}}
@@ -6943,7 +6943,7 @@ async function cwsK(sym,bin,lim){const perp=isPerp(sym),b=perp?ex(pBase(sym)):ex
     for(const x of [xe,"bitget","gate","mexc","bingx"].filter(Boolean)){try{const j=await getJSON(`/api/ohlc?ex=${x}&type=perp&base=${encodeURIComponent(b)}&tf=${tfk}&limit=${lim}`,12000);if(j&&j.ok&&j.bars&&j.bars.length>20)return j.bars}catch(_){}}}
   try{const k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=${bin}&limit=${lim}`,9000);if(k&&k.length)return m(k)}catch(_){}
   const k=await getJSON(`${FAPI2}/fapi/v1/klines?symbol=${b}USDT&interval=${bin}&limit=${lim}`,9000);return m(k)}
-function cwsScanSyms(){return(S.wl||[]).filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)}catch(e){return false}})}
+function cwsScanSyms(){return[...new Set([...(S.wl||[]),...((S.wlSets||[]).flatMap(x=>x.l||[]))])].filter(x=>{try{return!isStk(x)&&!isCap(x)&&!isPair(x)}catch(e){return false}})}
 const CWS_TF=[["1m","1m",200],["3m","3m",200],["5m","5m",200],["15m","15m",200],["30m","30m",200],["1h","1h",200],["2h","2h",200],["4h","4h",300],["12h","12h",300],["1D","1d",300],["1W","1w",300]];
 async function cwsOne(sy){const o={};for(const[k,bn,lim]of CWS_TF){try{o[k]=await cwsK(sy,bn,lim)}catch(e){}}if(!o["4h"]||o["4h"].length<60)return;
   let lv=[];try{const cv=a=>a&&a.map(b=>({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}));lv=cwLevels({H1:cv(o["1h"]),H4:cv(o["4h"]),D:cv(o["1D"]),W:cv(o["1W"])});CWS.lv=CWS.lv||{};CWS.lv[sy]=lv}catch(e){}
@@ -8393,7 +8393,7 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
     const r=e.target.closest(".qR");if(r){setSym(r.dataset.s)}},true);
   /* quantum rows */
   const qRender=()=>{wlSetsInit();const q=S.wlSets.find(x=>/quantum/i.test(x.n));const L=q?q.l:[];const B=tQ.querySelector(".stB");
-    const h=`<div class="qWh"><span>Symbol</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}</b><span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
+    const h=`<div class="qWh"><span>Symbol</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b><span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
   /* drag to reorder */
   box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button"))return;e.preventDefault();const tile=hd.parentElement;tile.classList.add("drag");const ph=document.createElement("div");ph.className="sPh";ph.style.height=tile.offsetHeight+"px";
     const r0=tile.getBoundingClientRect(),dy0=e.clientY-r0.top;tile.style.cssText+=`;position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;z-index:50`;box.insertBefore(ph,tile);document.body.appendChild(tile);

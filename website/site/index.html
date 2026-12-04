@@ -8821,8 +8821,8 @@ setTimeout(()=>fmRun(),20000);setInterval(()=>{if(!document.hidden)fmRun()},1200
 /* most major support / resistance: the strongest confluence zone above and below price, built from this chart plus daily & weekly swings,
    VWAPs, weekly EMAs, fibs, volume profile and your own lines — shaded green / red with a label saying what makes it strong */
 let MZ={k:"",v:null};
-function majorZones(){const n=bars.length;if(!n)return null;const k=S.sym+"|"+S.tf+"|"+n+"|"+Math.round(bars[n-1].close*1e4);if(MZ.k===k&&MZ.v&&Date.now()-MZ.t<20000)return MZ.v;let Z=[];try{Z=conflZones({range:60,minCount:2,max:40,tol:.45})}catch(e){}
-  const last=bars[n-1].close;let atr=0;for(let i=Math.max(1,n-14);i<n;i++)atr+=bars[i].high-bars[i].low;atr=atr/Math.min(14,n-1)||last*.01;const w=z=>z.score/(1+Math.abs(z.mid-last)/(atr*10));const sup=Z.filter(z=>z.mid<last).sort((a,b)=>w(b)-w(a)).slice(0,1),res=Z.filter(z=>z.mid>=last).sort((a,b)=>w(b)-w(a)).slice(0,1);MZ={k,t:Date.now(),v:{sup,res}};return MZ.v}
+function majorZones(){const n=bars.length;if(!n)return null;const k=S.sym+"|"+S.tf+"|"+n+"|"+Math.round(bars[n-1].close*1e4);if(MZ.k===k&&MZ.v&&Date.now()-MZ.t<20000)return MZ.v;let Z=[];try{Z=conflZones({range:60,minCount:2,max:40,tol:.45,mz:1})}catch(e){}
+  const last=bars[n-1].close;let atr=0;for(let i=Math.max(1,n-14);i<n;i++)atr+=bars[i].high-bars[i].low;atr=atr/Math.min(14,n-1)||last*.01;const htf=z=>z.names.some(x=>/Weekly|Daily|Monthly|200|100W|50W|20W|Yearly|Prev Week|Prev Month/i.test(x))?1.35:1,w=z=>z.score*htf(z)/(1+Math.abs(z.mid-last)/(atr*25));const below=Z.filter(z=>z.hi<last),above=Z.filter(z=>z.lo>last);const sup=(below.length?below:Z.filter(z=>z.mid<last)).sort((a,b)=>w(b)-w(a)).slice(0,1),res=(above.length?above:Z.filter(z=>z.mid>=last)).sort((a,b)=>w(b)-w(a)).slice(0,1);MZ={k,t:Date.now(),v:{sup,res}};return MZ.v}
 function majorDraw(){try{const P=S.autoP||{};if(S.autoLv===false||(P.msup===false&&P.mres===false)||BCL.contains("mh"))return;const m=majorZones();if(!m)return;const c=octx,top=paneTops()[0];if(!top)return;
   const one=(z,isRes,rank)=>{if(!z)return;const y1=Y(z.hi),y2=Y(z.lo);if(y1==null||y2==null)return;const col=isRes?"242,54,69":"34,227,155",yt=Math.min(y1,y2),h=Math.max(4,Math.abs(y2-y1));
     c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.fillStyle=`rgba(${col},${rank?.07:.14})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt);c.lineTo(PW,yt);c.moveTo(0,yt+h);c.lineTo(PW,yt+h);c.stroke();c.setLineDash([]);
@@ -8832,6 +8832,13 @@ function majorDraw(){try{const P=S.autoP||{};if(S.autoLv===false||(P.msup===fals
     c.fillStyle=`rgb(${col})`;c.font="800 10.5px -apple-system,Segoe UI,sans-serif";c.textBaseline="middle";c.textAlign="left";c.fillText(t1,bx+7,by+10);c.fillStyle="#c9ccd6";c.font="600 9.5px -apple-system,Segoe UI,sans-serif";c.fillText(why,bx+7,by+22);c.restore()};
   if(P.mres!==false)m.res.forEach((z,i)=>one(z,true,i));if(P.msup!==false)m.sup.forEach((z,i)=>one(z,false,i))}catch(e){}}
 {const op=paintInds;paintInds=function(){const r=op.apply(this,arguments);majorDraw();return r}}
+
+/* major zones also weigh golden pockets & key fibs — of the local swing on this chart and of the big daily / weekly swings */
+{const oc=conflSources;conflSources=function(opt={}){const out=oc.apply(this,arguments);if(!opt.mz)return out;try{
+  const fibs=(H,L,tag,w)=>{const n=H.length;if(n<20)return;let hi=-1e99,lo=1e99,ih=0,il=0;for(let i=0;i<n;i++){if(H[i]>hi){hi=H[i];ih=i}if(L[i]<lo){lo=L[i];il=i}}if(!(hi>lo))return;const up=il<ih,P=r=>up?hi-(hi-lo)*r:lo+(hi-lo)*r;
+    for(const[r,nm,k]of[[.618,"golden pocket",1.6],[.65,"golden pocket",1.6],[.5,"fib 0.5",1],[.786,"fib 0.786",1],[.382,"fib 0.382",.8]])out.push({p:P(r),name:`${tag} ${nm}`,w:w*k,kind:"fib"})};
+  const n=bars.length,lb=bars.slice(-Math.min(n,150));fibs(lb.map(b=>b.high),lb.map(b=>b.low),S.tf+" swing",1);
+  for(const[tfk,nm,w]of[["1D","Daily",1.6],["1W","Weekly",2.2]]){const hb=htfBars(tfk);if(hb&&hb.length>=20&&tfk!==S.tf){const L=hb.slice(-(tfk==="1W"?104:180));fibs(L.map(b=>b.high),L.map(b=>b.low),nm,w)}}}catch(e){}return out}}
 
 }
 </script>

@@ -2019,6 +2019,13 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #cbdCard.min{height:auto!important;max-height:none!important;width:auto!important;max-width:300px;background:rgba(14,17,28,.96)!important;padding:6px 8px!important;border-radius:14px}#cbdCard.min>*:not(.hd){display:none!important}#cbdCard.min .hd{margin:0;zoom:1!important}#cbdCard.min .hd small{display:none}
 .sec.full>*:not(iframe){visibility:hidden}.sec.full{position:relative}.sec.full iframe.secF{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;visibility:visible}
 body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTabs,body.emb #tabPill{display:none!important}
+#mzTab{position:absolute;z-index:26;display:flex;flex-direction:column;justify-content:center;gap:3px;width:30px;height:26px;padding:0 6px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,23,.85);backdrop-filter:blur(6px)}
+#mzTab i{display:block;height:5px;border-radius:2px}#mzTab i.r{background:rgba(242,54,69,.85)}#mzTab i.g{background:rgba(34,227,155,.85)}
+#mzCard{position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:80vh;display:none;flex-direction:column;border-radius:16px;background:rgba(14,17,28,.98);border:1px solid rgba(243,215,122,.35);box-shadow:0 24px 60px rgba(0,0,0,.7);color:#e8e9ee;font-size:13px;overflow:hidden}
+#mzCard.on{display:flex}#mzCard .hd{display:flex;align-items:center;padding:12px;border-bottom:1px solid rgba(255,255,255,.07)}#mzCard .hd b{flex:1;color:#f3d77a;font:900 15px -apple-system,Segoe UI,Roboto,sans-serif}#mzCard .hd button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:none;color:#e8e9ee}
+#mzCard .bd{overflow:auto;padding:10px 12px}#mzCard .mzS{margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}#mzCard .mzS>b{display:block;font-size:14px}#mzCard b.r{color:#f23645}#mzCard b.g{color:#22e39b}#mzCard small{color:#8a90a6}
+#mzCard p{margin:8px 0;line-height:1.45}#mzCard ul{margin:4px 0 6px;padding-left:18px;line-height:1.45}#mzCard li{margin:3px 0}#mzCard .t{padding:8px;border-radius:9px;background:rgba(124,108,255,.12)}#mzCard .nt{color:#8a90a6;font-size:11.5px}
+#mzCard .ft{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}#mzCard .ft button{width:100%;height:36px;border-radius:10px;border:1px solid rgba(243,215,122,.5);background:rgba(243,215,122,.1);color:#f3d77a;font-weight:800}
 </style>
 </head>
 <body>
@@ -8861,6 +8868,37 @@ setTimeout(()=>{try{secFullApply()}catch(e){}},1500);
 function secSeed(n){try{const ws="panel"+n,kS="cw3@"+ws,vk="secSeedV2@"+ws;if(localStorage.getItem(kS)&&localStorage.getItem(vk))return;localStorage.setItem(vk,"1");const o=JSON.parse(JSON.stringify(S));o.layout="1";o.secFull=false;delete o.ctabs;localStorage.setItem(kS,JSON.stringify(o));const d=localStorage.getItem(KS("cw2_draws"));if(d)localStorage.setItem("cw2_draws@"+ws,d);for(const k of["cbdNd","cbdHide"]){const v=localStorage.getItem(k);if(v!=null)localStorage.setItem(k+"@"+ws,v)}}catch(e){}}
 /* inside a panel: no duplicate background work — the main chart already scans your watchlist, sends notifications and checks YouTube */
 if(EMB){try{phoneNote=function(){}}catch(e){}try{cwsRun=async function(){}}catch(e){}try{fmRun=async function(){}}catch(e){}try{ytLoad=async function(){}}catch(e){}try{cbdNotify=function(){}}catch(e){}}
+
+/* major zones button (next to ⚑) + a plain-English explanation of why each zone is major */
+function mzWhy(n){const t=n.toLowerCase();
+  if(/golden pocket/.test(t))return"the 0.618–0.65 golden pocket of a big swing — the most watched pullback level, where trends often resume";
+  if(/fib/.test(t))return"a Fibonacci level of a big swing that traders use for entries and targets";
+  if(/200w/.test(t))return"the 200-week average — the long-term line that has marked major bottoms";
+  if(/\d+w ema|weekly ema/.test(t))return"a weekly moving average that big players track";
+  if(/vwap/.test(t))return"the average price traders actually paid over that period — big money defends it";
+  if(/poc|value area|vah|val/.test(t))return"a volume-profile level where the most trading happened, so lots of orders sit there";
+  if(/weekly swing|week high|week low/.test(t))return"a weekly turning point — higher timeframes carry the most weight";
+  if(/daily swing|day high|day low|daily open/.test(t))return"a daily turning point";
+  if(/monthly|month/.test(t))return"a monthly level — very high-timeframe";
+  if(/year/.test(t))return"a yearly high/low — the biggest range on the chart";
+  if(/your line/.test(t))return"a line you drew yourself";
+  if(/swing high/.test(t))return"a recent peak where sellers stepped in before";
+  if(/swing low/.test(t))return"a recent dip where buyers stepped in before";
+  if(/round/.test(t))return"a round number — people naturally place orders there";
+  if(/trend/.test(t))return"a trend line running through this price";
+  return"a level the chart has reacted to before"}
+function mzOpen(){const m=majorZones();let c=$("mzCard");if(!c){c=document.createElement("div");c.id="mzCard";document.body.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-mz]");if(!b)return;const k=b.dataset.mz;if(k==="x")c.classList.remove("on");else if(k==="t"){S.autoP=S.autoP||{};const on=S.autoP.msup===false&&S.autoP.mres===false;S.autoP.msup=on;S.autoP.mres=on;if(on)S.autoLv=true;save();RD++;mzOpen();toast(on?"Major zones shown on the chart":"Major zones hidden")}})}
+  const last=bars.length?bars[bars.length-1].close:0,f2=v=>fp(v,decFor(v)),P=S.autoP||{},shown=!(P.msup===false&&P.mres===false)&&S.autoLv!==false;
+  const one=(z,res)=>{if(!z)return`<div class="mzS"><b class="${res?"r":"g"}">${res?"Major resistance":"Major support"}</b><p>None found close enough to price right now.</p></div>`;
+    const d=((res?z.lo/last-1:1-z.hi/last)*100).toFixed(1),str=z.score>=12?"Very strong":z.score>=8?"Strong":z.score>=5?"Moderate":"Light";
+    return`<div class="mzS"><b class="${res?"r":"g"}">${res?"Major resistance":"Major support"} · ${f2(z.lo)}–${f2(z.hi)}</b><small>${d}% ${res?"above":"below"} price · ${str} (${z.count} levels stacked, score ${z.score})</small>
+     <p>${res?"This is the area most likely to <b>reject</b> price on the way up":"This is the area most likely to <b>bounce</b> price on the way down"}, because several separate reasons line up in the same spot:</p>
+     <ul>${z.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
+     <p class="t">${res?`Watch for a rejection here. If price <b>closes a ${S.tf} candle above ${f2(z.hi)}</b>, the resistance has broken and often flips into support.`:`Watch for a bounce here. If price <b>closes a ${S.tf} candle below ${f2(z.lo)}</b>, the support has broken and often flips into resistance.`}</p></div>`};
+  c.innerHTML=`<div class="hd"><b>Major zones · ${esc(cbdCoin(S.sym))}</b><button data-mz="x">×</button></div><div class="bd">${one(m&&m.res[0],1)}${one(m&&m.sup[0],0)}<p class="nt">Built from this chart plus the daily, weekly and monthly charts: swing highs & lows, golden pockets & fibs, VWAPs, weekly EMAs, volume profile and your own lines. The more of them that stack in one spot, the stronger the zone. Not financial advice.</p></div><div class="ft"><button data-mz="t">${shown?"Hide zones from chart":"Show zones on chart"}</button></div>`;c.classList.add("on")}
+function mzPill(){const box=$("chartBox");if(!box)return;let p=$("mzTab");if(!p){p=document.createElement("button");p.id="mzTab";p.title="Major support & resistance";p.innerHTML=`<i class="r"></i><i class="g"></i>`;box.appendChild(p);p.onclick=e=>{e.stopPropagation();mzOpen()}}
+  p.style.display=BCL.contains("mh")?"none":"";const t=$("fmTab");if(t&&t.offsetParent){p.style.left=(t.offsetLeft+t.offsetWidth+6)+"px";p.style.top=t.offsetTop+"px"}}
+setInterval(mzPill,1500);
 
 }
 </script>

@@ -1,1 +1,1 @@
-build: pulse since today's open
+build: split panels are full charts

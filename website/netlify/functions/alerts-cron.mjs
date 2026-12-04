@@ -92,6 +92,22 @@ export default async () => {
     const jobs = []; for (const b of want) for (const [, bin, lim, every] of DIV_TF) if (minute % every === 0) jobs.push([b, bin, lim]);
     let i = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (i < jobs.length && Date.now() - t0 < 20000) { const j = jobs[i++]; await get(...j) } }));
   }
+  // YouTube: tell everyone the moment Crypto Banter or Blockchain Backer go live (checked every 2 minutes)
+  if (minute % 2 === 0) try {
+    const YT = [["UCN9Nj4tjXbVTLYWN0EKly_Q", "Crypto Banter"], ["UCia6oYbLKo8fLOguATpACmA", "Blockchain Backer"]];
+    const H = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "accept-language": "en-US,en;q=0.9", cookie: "SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=YES+cb.20210328-17-p0.en+FX+999" };
+    const tx = async u => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000); try { const r = await fetch(u, { headers: H, signal: ac.signal }); return r.ok ? await r.text() : "" } catch (e) { return "" } finally { clearTimeout(t) } };
+    const seen = (await st.get("ytlive", { type: "json" })) || {}; let ch = false;
+    await Promise.all(YT.map(async ([id, name]) => {
+      const h = await tx(`https://www.youtube.com/channel/${id}/live`); let vid = null;
+      if (/"isLiveNow":true/.test(h)) { const m = h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || h.match(/"videoDetails":\{"videoId":"([\w-]{11})"/); vid = m ? m[1] : null }
+      if (!vid || seen[id] === vid) return; seen[id] = vid; ch = true;
+      for (const key of idx) { const u = await st.get("u:" + key, { type: "json" }); if (!u || !(u.subs || []).length) continue; let dirty = false;
+        for (const sb of u.subs) { const s = await push(st, sb, { title: `● ${name} is LIVE`, body: "A live stream is playing now — tap to watch in Market Pulse", tag: "ytlive-" + id, url: "/?pulse=1", ts: Date.now() }); if (s === 404 || s === 410) { sb.dead = 1; dirty = true } }
+        if (dirty) { u.subs = u.subs.filter(x => !x.dead); await st.setJSON("u:" + key, u) } }
+    }));
+    if (ch) await st.setJSON("ytlive", seen);
+  } catch (e) { }
   for (const key of idx) {
     if (Date.now() - t0 > 24000) break;
     try {

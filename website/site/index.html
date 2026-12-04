@@ -1935,6 +1935,21 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #sideNews .snSay{flex:none;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:26px;padding:0 6px;border-radius:7px;border:1px solid rgba(124,108,255,.5);background:rgba(124,108,255,.14);color:#e8e9ee;font-size:12px;cursor:pointer;line-height:1}
 #sideNews .snSay.on{background:rgba(124,108,255,.45);box-shadow:0 0 12px rgba(124,108,255,.6);animation:snSayP 1s ease-in-out infinite}@keyframes snSayP{50%{box-shadow:0 0 2px rgba(124,108,255,.3)}}
 #sideNews .snH .snListen{flex:none;gap:5px;height:24px;padding:0 9px;margin-left:6px;font:700 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee}
+.sTile.sFloat #wl{flex:none;max-height:55%;overflow:auto}
+.sTile.sFloat #wl .row{border-bottom:1px solid rgba(255,255,255,.05)}
+.sTile.sFloat #wl *{font-variant-numeric:tabular-nums}
+.sTile.sFloat #wl [class*="sc"],.sTile.sFloat #wl .scB,.sTile.sFloat #wl b.sc{font-weight:900!important}
+.sTile.sFloat #det:hover .tSz.dT{opacity:1}
+.sTile.sFloat #wl .sym,.sTile.sFloat #wl [class*="nm"]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sTile.sFloat .up{color:#22e39b!important}
+.sTile.sFloat .dn{color:#f23645!important}
+.sTile.sFloat #sideNews{flex:1 1 auto;min-height:60px}
+.sTile.sFloat .wh{flex:none!important}
+.sTile.sFloat .up{color:#22e39b!important}.sTile.sFloat .dn{color:#f23645!important}
+.wlTile .wlTt{background:linear-gradient(90deg,#f3d77a,#fff3c4,#22d3ee,#f3d77a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qOrb 7s linear infinite;font-weight:900;letter-spacing:.04em;filter:drop-shadow(0 0 6px rgba(243,215,122,.25))}
+.wlTile{border-color:rgba(243,215,122,.28)!important;box-shadow:0 6px 18px rgba(0,0,0,.25),0 0 14px rgba(243,215,122,.08)!important}
+.wlTile .stH{background:linear-gradient(90deg,rgba(243,215,122,.08),rgba(34,211,238,.05))!important}
+.wlTile .wlIc{filter:drop-shadow(0 0 4px rgba(243,215,122,.45))}
 </style>
 </head>
 <body>
@@ -6821,7 +6836,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (change % now since today's open)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (bigger quantum list; floating colours match; new Watchlist title)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8097,7 +8112,7 @@ setInterval(()=>{try{if($("hmBox")&&!document.hidden)hmLive()}catch(e){}},30000)
 {const pi0=paintInds;paintInds=function(tops){try{if(S.pcar&&Array.isArray(tops))tops=tops.map((t,i)=>i>0&&t&&t[1]<8?[-99999,0]:t)}catch(e){}return pi0.call(this,tops)}}
 
 /* ===== several watchlists (tap "Watchlist" again to switch / rename / add) — starts with a Quantum-resistant list ===== */
-function wlSetsInit(){if(!Array.isArray(S.wlSets)||!S.wlSets.length){S.wlSets=[{n:"Watchlist",l:(S.wl||[]).slice()},{n:"Quantum coins",l:["ALGO","NEAR","SOL","XRP","IOTA","HBAR","APT","SUI","TRX","ZEC","ADA","ETH"]}];S.wlCur=0;save()}if(!(S.wlCur>=0&&S.wlCur<S.wlSets.length))S.wlCur=0}
+function wlSetsInit(){if(!Array.isArray(S.wlSets)||!S.wlSets.length){S.wlSets=[{n:"Watchlist",l:(S.wl||[]).slice()},{n:"Quantum coins",l:["ALGO","NEAR","SOL","XRP","IOTA","HBAR","APT","SUI","TRX","ZEC","ADA","ETH","QRL","CKB","STRK","QUBIC","NAORIS","QANX","ABEL","CELL","NXS","KMD","MINIMA","FHE","QONE"]}];S.wlCur=0;save()}if(!(S.wlCur>=0&&S.wlCur<S.wlSets.length))S.wlCur=0}
 function wlSwitch(i){wlSetsInit();if(i===S.wlCur)return;S.wlSets[S.wlCur].l=(S.wl||[]).slice();S.wlCur=i;S.wl=S.wlSets[i].l.slice();save();try{window.mhRender&&window.mhRender()}catch(e){}wlTabName();try{CWS&&cwScanSyms&&0}catch(e){}}
 function wlTabName(){wlSetsInit();const tb=$("mhTabs");if(!tb)return;const pf=$("mhome")&&$("mhome").classList.contains("pfOn");
   const h=S.wlSets.map((x,i)=>`<button data-wl="${i}" class="wlT${!pf&&i===S.wlCur?" on":""}${/quantum/i.test(x.n)?" qT":""}">${/quantum/i.test(x.n)?`<svg class="qAt" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="url(#qG)" stroke-width="1.4"><defs><linearGradient id="qG" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>`:""}<span>${esc(x.n)}</span></button>`).join("")+`<button data-v="pf" class="${pf?"on":""}">Portfolio<em id="pfTabTot"></em></button><button data-wladd="1" class="wlAdd" title="New watchlist">+</button>`;
@@ -8389,7 +8404,7 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   wlSetsInit();const qi=S.wlSets.findIndex(x=>/quantum/i.test(x.n));if(S.wlCur===qi&&qi>=0)wlSwitch(0);
   const box=document.createElement("div");box.id="sideTiles";sd.insertBefore(box,wh);
   const mk=(id,title,cls,zk)=>{const t=document.createElement("section");t.className="sTile "+(cls||"");t.dataset.id=id;t.innerHTML=`<div class="stH"><span class="stG">⋮⋮</span><b>${title}</b><span class="stZ"><button data-z="${zk}:-0.1">A−</button><button data-z="${zk}:0.1">A+</button></span></div><div class="stB"></div><div class="stR" title="Drag to resize"></div>`;return t};
-  const tW=mk("wl","Watchlist","","zT_wl"),tQ=mk("q",'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="url(#qG3)" stroke-width="1.6" class="qAt"><defs><linearGradient id="qG3" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8" fill="#f3f0ff" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span class="qTt">Quantum coins</span>',"qTile","zT_q"),tN=mk("news","News","","zT_n"),tD=mk("det","Price","","zT_d");
+  const tW=mk("wl",'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="url(#wlG)" stroke-width="2.2" stroke-linecap="round" class="wlIc"><defs><linearGradient id="wlG" x1="0" x2="1"><stop offset="0" stop-color="#f3d77a"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="#f3d77a" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="#ffe9a8" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="#22d3ee" stroke="none"/></svg><span class="wlTt">Watchlist</span>',"wlTile","zT_wl"),tQ=mk("q",'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="url(#qG3)" stroke-width="1.6" class="qAt"><defs><linearGradient id="qG3" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".6" stop-color="#5eead4"/><stop offset="1" stop-color="#7c6cff"/></linearGradient></defs><circle cx="12" cy="12" r="1.8" fill="#f3f0ff" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span class="qTt">Quantum coins</span>',"qTile","zT_q"),tN=mk("news","News","","zT_n"),tD=mk("det","Price","","zT_d");
   tW.querySelector(".stB").append(wh,wl);tN.querySelector(".stB").append(nw);tD.querySelector(".stB").append(det);
   const T={wl:tW,q:tQ,news:tN,det:tD};const order=(S.sideOrder&&S.sideOrder.length===4)?S.sideOrder:["wl","q","news","det"];for(const k of order)box.appendChild(T[k]);
   const fl=S.sideFlex||{};for(const k in T)T[k].style.flexGrow=fl[k]||(k==="det"?.6:1);
@@ -8512,6 +8527,9 @@ async function dopenLoad(){try{const day=new Date().toISOString().slice(0,10);if
   for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&isN(t.last))t.chg=t.last/o-1}}catch(e){}}
 setTimeout(dopenLoad,1200);setInterval(()=>{const day=new Date().toISOString().slice(0,10);if(day!==DOPEN_DAY)dopenLoad()},20000);setInterval(dopenLoad,300000);
 setInterval(()=>{try{for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&isN(t.last)){const c=t.last/o-1;if(Math.abs((t.chg||0)-c)>1e-9)t.chg=c}}}catch(e){}},1000);
+
+/* bigger Quantum coins list: post-quantum projects from the CoinGecko / CoinMarketCap "quantum-resistant" categories, added once */
+(function qMore(){try{wlSetsInit();if(localStorage.getItem("qMore1"))return;const q=S.wlSets.find(x=>/quantum/i.test(x.n));if(!q)return;const add=["QRL","CKB","STRK","QUBIC","NAORIS","QANX","ABEL","CELL","NXS","KMD","MINIMA","FHE","QONE"];for(const c of add)if(!q.l.includes(c))q.l.push(c);if(S.wlCur===S.wlSets.indexOf(q))S.wl=q.l.slice();localStorage.setItem("qMore1","1");save()}catch(e){}})();
 
 }
 </script>

@@ -1,1 +1,1 @@
-build: change % since today's open
+build: bigger quantum list

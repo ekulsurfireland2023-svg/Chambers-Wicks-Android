@@ -1918,6 +1918,10 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 #sideNews .snAIh{display:flex;align-items:center;gap:7px;margin-bottom:6px;font:800 11px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c2ff}
 #sideNews .snAIh em{font-style:normal;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08)}#sideNews .snAI.bullish em{color:#22e39b}#sideNews .snAI.bearish em{color:#f23645}
 #sideNews .snAIh small{margin-left:auto;font-weight:600;text-transform:none;color:#8a8f98}#sideNews .snAI p{margin:0;font-size:13px;line-height:1.5;color:#e6e8ee}
+#sideGrip{position:absolute;left:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:30}
+#sideGrip::after{content:"";position:absolute;left:3px;top:50%;width:3px;height:46px;margin-top:-23px;border-radius:2px;background:rgba(255,255,255,.18);transition:background .15s,height .15s}
+#sideGrip:hover::after,body.sgDrag #sideGrip::after{background:#d4af37;height:90px;margin-top:-45px}
+body.sgDrag,body.sgDrag *{cursor:col-resize!important;user-select:none!important}
 </style>
 </head>
 <body>
@@ -6804,7 +6808,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (4 tiles + AI news summary paragraph)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (drag panel edge to widen)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8382,6 +8386,16 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   box.addEventListener("pointerdown",e=>{const g=e.target.closest(".stR");if(!g)return;e.preventDefault();const a=g.parentElement,b=a.nextElementSibling;if(!b)return;const ha=a.offsetHeight,hb=b.offsetHeight,y0=e.clientY,fa=+a.style.flexGrow||1,fb=+b.style.flexGrow||1,tot=fa+fb;
     const mv=ev=>{const d=ev.clientY-y0,na=Math.max(60,ha+d),nb=Math.max(60,hb-d);a.style.flexGrow=(tot*na/(na+nb)).toFixed(3);b.style.flexGrow=(tot*nb/(na+nb)).toFixed(3)};
     const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.sideFlex={};for(const c of box.children)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)})})();
+
+/* ===== drag the side panel's left edge to make it wider ===== */
+(function sideWidthBoot(){const sd=$("side");if(!sd){setTimeout(sideWidthBoot,1200);return}if($("sideGrip"))return;
+  const g=document.createElement("div");g.id="sideGrip";g.title="Drag to resize the panel (double-click to reset)";sd.appendChild(g);
+  const desk=()=>getComputedStyle(sd).position!=="absolute";
+  const apply=()=>{if(desk()&&S.sideW)sd.style.setProperty("width",S.sideW+"px","important");else sd.style.removeProperty("width");try{dispatchEvent(new Event("resize"))}catch(_){}};apply();
+  addEventListener("pointerdown",e=>{if(e.target!==g||!desk())return;e.preventDefault();e.stopPropagation();document.body.classList.add("sgDrag");const x0=e.clientX,w0=sd.offsetWidth;
+    const mv=ev=>{S.sideW=Math.round(Math.max(240,Math.min(innerWidth-360,w0+(x0-ev.clientX))));sd.style.setProperty("width",S.sideW+"px","important");dispatchEvent(new Event("resize"))};
+    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);document.body.classList.remove("sgDrag");save()};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+  g.addEventListener("dblclick",()=>{S.sideW=0;save();apply()})})();
 
 }
 </script>

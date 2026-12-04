@@ -1,1 +1,1 @@
-build: panel never opens taking over the screen 00:42
+build: single panel no longer stuck huge

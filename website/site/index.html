@@ -6818,7 +6818,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (sparks match your candle colours)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (5 new effects: flare, volume surge glow, level hit, close pulse, 24h high/low)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8287,7 +8287,7 @@ function f2Loop(t){requestAnimationFrame(f2Loop);const g=F2.g,c=F2.c;if(!g)retur
   if(t-(F2._t||0)<30)return;F2._t=t;g.clearRect(0,0,c.width,c.height);F2._dirty=1;const B=bars;if(!B||!B.length||usingDemo)return;const l=B[B.length-1],atr=f2ATR(14)||l.close*.004;
   g.save();g.beginPath();g.rect(0,0,PW,PH);g.clip();
   /* aura */if(fx2on("aura")&&B.length>8){const m=(l.close-B[B.length-6].close)/atr,a=Math.min(.16,Math.abs(m)*.035);if(a>.015){const col=m>0?fxUC():fxDC(),w=Math.min(90,PW*.12);let gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,w,PH);gr=g.createLinearGradient(PW,0,PW-w,0);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(PW-w,0,w,PH)}}
-  /* glow */if(fx2on("glow")){const a=f2XY(l,l.open),b=f2XY(l,l.close);if(a&&b){let bs=6;try{bs=ts().options().barSpacing||6}catch(e){}const up=l.close>=l.open,k=Math.min(1,Math.abs(l.close-l.open)/atr),pul=.6+.4*Math.sin(t/260);g.shadowColor=up?"#2cf5bb":"#ff4060";g.shadowBlur=6+18*k*pul;g.strokeStyle=up?`rgba(${fxUC()},${.35+.5*k})`:`rgba(${fxDC()},${.35+.5*k})`;g.lineWidth=1.5;const w=Math.max(3,bs*.8);g.strokeRect(a[0]-w/2,Math.min(a[1],b[1]),w,Math.max(2,Math.abs(b[1]-a[1])));g.shadowBlur=0}}
+  /* glow */if(fx2on("glow")){const a=f2XY(l,l.open),b=f2XY(l,l.close);if(a&&b){let bs=6;try{bs=ts().options().barSpacing||6}catch(e){}const up=l.close>=l.open,k=Math.min(1,Math.abs(l.close-l.open)/atr),pul=.6+.4*Math.sin(t/260);g.shadowColor=`rgb(${up?fxUC():fxDC()})`;g.shadowBlur=6+18*k*pul;g.strokeStyle=up?`rgba(${fxUC()},${.35+.5*k})`:`rgba(${fxDC()},${.35+.5*k})`;g.lineWidth=1.5;const w=Math.max(3,bs*.8);g.strokeRect(a[0]-w/2,Math.min(a[1],b[1]),w,Math.max(2,Math.abs(b[1]-a[1])));g.shadowBlur=0}}
   /* ripples */for(const r of F2.R){r.r+=1.4;r.life-=.024;if(r.life<=0)continue;g.strokeStyle=r.up?`rgba(${fxUC()},${r.life*.8})`:`rgba(${fxDC()},${r.life*.8})`;g.lineWidth=2*r.life+.4;g.beginPath();g.arc(r.x,r.y,r.r,0,6.283);g.stroke()}F2.R=F2.R.filter(r=>r.life>0).slice(-12);
   /* shockwaves */for(const s2 of F2.SH){s2.life-=.018;if(s2.life<=0)continue;const sp=(1-s2.life)*PW,col=s2.up?fxUC():fxDC();const gr=g.createLinearGradient(s2.x-sp,0,s2.x+sp,0);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},${s2.life})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(s2.x-sp,s2.y-3*s2.life-1,sp*2,6*s2.life+2);
     g.globalAlpha=Math.min(1,s2.life*1.6);g.font="800 11px -apple-system,Roboto,sans-serif";const tw=g.measureText(s2.txt).width+12;g.fillStyle=`rgba(${col},.95)`;g.fillRect(s2.x-tw-10,s2.y-20,tw,16);g.fillStyle="#06140f";if(!s2.up)g.fillStyle="#fff";g.fillText(s2.txt,s2.x-tw-4,s2.y-8);g.globalAlpha=1}F2.SH=F2.SH.filter(x=>x.life>0);
@@ -8296,6 +8296,7 @@ function f2Loop(t){requestAnimationFrame(f2Loop);const g=F2.g,c=F2.c;if(!g)retur
   /* fireworks + flash */for(const p of F2.P){if(p.dl>0){p.dl--;continue}p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+p.g;p.life-=.016;if(p.life<=0)continue;g.globalAlpha=Math.min(1,p.life);g.fillStyle=`rgb(${p.col})`;g.shadowColor=`rgb(${p.col})`;g.shadowBlur=8;g.beginPath();g.arc(p.x,p.y,p.sz,0,6.283);g.fill()}g.globalAlpha=1;g.shadowBlur=0;F2.P=F2.P.filter(p=>p.life>0);
   if(F2.flash){F2.flash.life-=.04;if(F2.flash.life>0){g.fillStyle=`rgba(${F2.flash.col},${F2.flash.life*.18})`;g.fillRect(0,0,PW,PH)}else F2.flash=null}
   /* embers / rain */if(F2.mood&&Date.now()<F2.mood.until&&fx2on("rain")){const left=(F2.mood.until-Date.now())/4500;for(let i=0;i<2;i++)F2.P.push(F2.mood.up?{x:Math.random()*PW,y:PH,vx:(Math.random()-.5)*.4,vy:-1-Math.random()*1.6,life:.9*left+.1,sz:1+Math.random()*1.4,col:Math.random()<.5?"255,170,60":"255,220,120",g:-.004,dl:0}:{x:Math.random()*PW,y:0,vx:-.3,vy:3+Math.random()*2,life:.7*left+.1,sz:.9,col:"140,170,255",g:.02,dl:0})}
+  try{f3Draw(g,t,l,atr,B)}catch(e){}
   g.restore()}
 {const ob2=onBar;onBar=function(){const r=ob2.apply(this,arguments);try{f2Init();if(S.fx2a!==false)f2Tick()}catch(e){}return r}}
 setTimeout(()=>{try{f2Init()}catch(e){}},1500);
@@ -8457,6 +8458,28 @@ window.cwCbd={card:(...a)=>cbdCard(...a),CBD,bars:()=>bars,S,L2X,tToL};
 
 /* scan signals a few seconds after any timeframe's candle closes, not just on the 45s timer */
 {const M={"1m":1,"3m":3,"5m":5,"15m":15,"30m":30,"1h":60,"2h":120,"4h":240,"6h":360,"8h":480,"12h":720,"1D":1440};let last=-1;setInterval(()=>{const m=Math.floor((Date.now()-4000)/60000);if(m===last)return;last=m;if(Object.entries(M).some(([k,v])=>(CBD_TFS||[]).includes(k)&&m%v===0)){CBD.busy=false;cbdScan()}},3000)}
+
+/* ===== more effects: big-move flare, volume surge glow, level hit flash, candle close pulse, new 24h high/low burst ===== */
+FX2K.push(["flare","Big-move flare","Sharp sudden moves throw a much bigger, brighter burst"],["volg","Volume surge glow","The live candle pulses hard and bright when volume is unusually high"],["lvl","Level hit flash","A line flashes when price touches support, resistance or VWAP"],["cls","Candle close pulse","One soft pulse in the candle's colour as each candle closes"],["hl","New high / low burst","A bigger burst when price breaks the last 24 hours' high or low"]);
+const F3={P:[],L:[],C:[],R:[],lvAt:{},hlAt:0,n:0,last:null};
+function f3Burst(x,y,col,n,sp,up){for(let i=0;i<n;i++){const a=up==null?Math.random()*6.283:(up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*2.2,v=(1+Math.random()*sp);F3.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,sz:1.4+Math.random()*2.8,col})}if(F3.P.length>400)F3.P.splice(0,F3.P.length-400)}
+{const ot=f2Tick;f2Tick=function(){const pv=F2.last;const r=ot.apply(this,arguments);try{const B=bars;if(!B||B.length<30||usingDemo)return r;const l=B[B.length-1],n=B.length,atr=f2ATR(14)||l.close*.004,xy=f2XY(l,l.close);
+  if(pv!=null&&l.close!==pv&&xy){const up=l.close>pv,d=Math.abs(l.close-pv),col=up?fxUC():fxDC();
+    if(fx2on("flare")&&(d>atr*.3||d/pv>.005)){f3Burst(xy[0],xy[1],col,60,6,up);f3Burst(xy[0],xy[1],"255,255,255",18,4,up);F3.R.push({x:xy[0],y:xy[1],r:4,life:1,col})}
+    if(fx2on("lvl")){for(const dd of dl()){if(!dd.pts||!dd.pts[0]||dd.k!=="hline")continue;const lv=dd.pts[0].p;if(!isN(lv))continue;const hit=(pv<lv&&l.close>=lv)||(pv>lv&&l.close<=lv)||Math.abs(l.close-lv)/lv<.0004;const key=lv.toFixed(8);if(hit&&Date.now()-(F3.lvAt[key]||0)>45000){F3.lvAt[key]=Date.now();const y=main.priceToCoordinate(lv);if(y!=null)F3.L.push({y,life:1,col:dd.c||dd.color||"255,214,102",x:xy[0]})}}}
+    if(fx2on("hl")){const t0=l.time-86400,prev=B.filter(b=>b.time>=t0&&b!==l);if(prev.length>3){const hi=Math.max(...prev.map(b=>b.high)),lo=Math.min(...prev.map(b=>b.low));if(((up&&l.close>hi)||(!up&&l.close<lo))&&Date.now()-F3.hlAt>30000){F3.hlAt=Date.now();f3Burst(xy[0],xy[1],col,90,7,null);f3Burst(xy[0],xy[1],"255,236,170",30,5,null);F3.R.push({x:xy[0],y:xy[1],r:6,life:1,col},{x:xy[0],y:xy[1],r:2,life:1.2,col:"255,236,170"});toast((up?"New 24h high ":"New 24h low ")+fp(l.close,decFor(l.close)))}}}}
+  if(F3.n&&n===F3.n+1&&fx2on("cls")){const c=B[n-2];F3.C.push({b:c,life:1,up:c.close>=c.open})}F3.n=n}catch(e){}return r}}
+function f3Draw(g,t,l,atr,B){
+  /* volume surge glow — compares this candle's volume to what's normal for this far into the candle */
+  if(fx2on("volg")&&B.length>25){const av=B.slice(-21,-1).reduce((a,b)=>a+(b.volume||0),0)/20;const dur=B[B.length-1].time-B[B.length-2].time||60,el=Math.max(.15,Math.min(1,(Date.now()/1000-l.time)/dur)),ratio=av>0?(l.volume||0)/(av*el):0;
+    if(ratio>1.8){const a=f2XY(l,l.high),b=f2XY(l,l.low);if(a&&b){let bs=6;try{bs=ts().options().barSpacing||6}catch(e){}const k=Math.min(1,(ratio-1.8)/2.5),up=l.close>=l.open,col=up?fxUC():fxDC(),pul=.5+.5*Math.sin(t/(140-60*k)),w=Math.max(10,bs*1.6)+26*k*pul,cy=(a[1]+b[1])/2,h=Math.abs(b[1]-a[1])+30+40*k*pul;
+      const gr=g.createRadialGradient(a[0],cy,2,a[0],cy,Math.max(w,h)/1.4);gr.addColorStop(0,`rgba(${col},${.55+.4*k*pul})`);gr.addColorStop(.45,`rgba(${col},${.22+.25*k*pul})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(a[0]-w*2,cy-h,w*4,h*2);
+      g.shadowColor=`rgb(${col})`;g.shadowBlur=25+45*k*pul;g.strokeStyle=`rgba(255,255,255,${.5+.5*pul})`;g.lineWidth=2+2*k;const cw=Math.max(4,bs*.9);g.strokeRect(a[0]-cw/2,a[1],cw,Math.max(2,b[1]-a[1]));g.shadowBlur=0}}}
+  /* level hit flash */for(const L of F3.L){L.life-=.02;if(L.life<=0)continue;const col=/^\d/.test(L.col)?L.col:fxRGB(L.col,[255,214,102]).join(",");g.shadowColor=`rgb(${col})`;g.shadowBlur=18*L.life;g.strokeStyle=`rgba(${col},${L.life})`;g.lineWidth=1+3*L.life;g.beginPath();g.moveTo(0,L.y);g.lineTo(PW,L.y);g.stroke();
+    const gr=g.createRadialGradient(L.x,L.y,0,L.x,L.y,60+80*(1-L.life));gr.addColorStop(0,`rgba(${col},${.5*L.life})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(L.x-150,L.y-150,300,300);g.shadowBlur=0}F3.L=F3.L.filter(x=>x.life>0);
+  /* candle close pulse */for(const C of F3.C){C.life-=.03;if(C.life<=0)continue;const a=f2XY(C.b,C.b.high),b=f2XY(C.b,C.b.low);if(!a||!b)continue;let bs=6;try{bs=ts().options().barSpacing||6}catch(e){}const col=C.up?fxUC():fxDC(),grow=(1-C.life)*14,w=Math.max(4,bs*.9)+grow;g.strokeStyle=`rgba(${col},${.8*C.life})`;g.shadowColor=`rgb(${col})`;g.shadowBlur=14*C.life;g.lineWidth=2;g.strokeRect(a[0]-w/2,a[1]-grow/2,w,Math.max(2,b[1]-a[1])+grow);g.shadowBlur=0}F3.C=F3.C.filter(x=>x.life>0);
+  /* rings */for(const R of F3.R){R.r+=3.2;R.life-=.03;if(R.life<=0)continue;g.strokeStyle=`rgba(${R.col},${Math.min(1,R.life)})`;g.lineWidth=2.5*Math.min(1,R.life);g.beginPath();g.arc(R.x,R.y,R.r,0,6.283);g.stroke()}F3.R=F3.R.filter(x=>x.life>0);
+  /* particles */for(const p of F3.P){p.x+=p.vx;p.y+=p.vy;p.vx*=.955;p.vy=p.vy*.955+.03;p.life-=.02;if(p.life<=0)continue;g.globalAlpha=p.life;g.fillStyle=`rgb(${p.col})`;g.shadowColor=`rgba(${p.col},.95)`;g.shadowBlur=8;g.beginPath();g.arc(p.x,p.y,p.sz*p.life+.3,0,6.283);g.fill()}g.globalAlpha=1;g.shadowBlur=0;F3.P=F3.P.filter(p=>p.life>0)}
 
 }
 </script>

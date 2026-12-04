@@ -1922,6 +1922,14 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 #sideGrip::after{content:"";position:absolute;left:3px;top:50%;width:3px;height:46px;margin-top:-23px;border-radius:2px;background:rgba(255,255,255,.18);transition:background .15s,height .15s}
 #sideGrip:hover::after,body.sgDrag #sideGrip::after{background:#d4af37;height:90px;margin-top:-45px}
 body.sgDrag,body.sgDrag *{cursor:col-resize!important;user-select:none!important}
+.stX{font-size:13px!important;color:#e8d59a!important;border-color:rgba(212,175,55,.45)!important}
+.sTile.sFloat{position:fixed!important;z-index:60;flex:none!important;min-height:0;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(212,175,55,.35)!important;backdrop-filter:blur(8px)}
+body.sTilesOn .sTile .tSz{display:none!important}
+.sTile.sFloat:not(.qTile){background:rgba(13,16,28,.94)!important}
+.sTile.sFloat .stH{height:38px;cursor:move}.sTile.sFloat .stH b{font-size:14px}.sTile.sFloat .stR{display:none}.sTile.sFloat.fMove{opacity:.9}
+.sFR{display:none}.sTile.sFloat .sFR{display:block;position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;z-index:3;background:linear-gradient(135deg,transparent 50%,rgba(212,175,55,.6) 50%,rgba(212,175,55,.6) 58%,transparent 58%,transparent 70%,rgba(212,175,55,.6) 70%,rgba(212,175,55,.6) 78%,transparent 78%)}
+.sStub{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:12px;border:1px dashed rgba(212,175,55,.4);color:#9aa0ad;font:600 11.5px -apple-system,Segoe UI,Roboto,sans-serif}
+.sStub span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sStub button{height:24px;padding:0 9px;border-radius:7px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.1);color:#e8d59a;font:700 11px inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -6808,7 +6816,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (drag panel edge to widen)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (pop-out tiles: ⤢ float on chart, ⤡ back)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8370,7 +8378,7 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   const T={wl:tW,q:tQ,news:tN,det:tD};const order=(S.sideOrder&&S.sideOrder.length===4)?S.sideOrder:["wl","q","news","det"];for(const k of order)box.appendChild(T[k]);
   const fl=S.sideFlex||{};for(const k in T)T[k].style.flexGrow=fl[k]||(k==="det"?.6:1);
   document.body.classList.add("sTilesOn");
-  const zap=()=>{for(const[k,el]of Object.entries(T)){const z=S["zT_"+({wl:"wl",q:"q",news:"n",det:"d"}[k])]||1;el.querySelector(".stB").style.zoom=z}};zap();
+  const zap=()=>{for(const[k,el]of Object.entries(T)){const z=S["zT_"+({wl:"wl",q:"q",news:"n",det:"d"}[k])]||1;el.querySelector(".stB").style.zoom=z*(el.classList.contains("sFloat")?1.5:1)}};zap();
   box.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b){e.stopPropagation();const[k,d]=b.dataset.z.split(":");S[k]=Math.max(.8,Math.min(2,Math.round(((S[k]||1)+ +d)*10)/10));save();zap();return}
     const r=e.target.closest(".qR");if(r){setSym(r.dataset.s)}},true);
   /* quantum rows */
@@ -8385,7 +8393,29 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   /* drag bottom edge to resize (shares space with the tile below) */
   box.addEventListener("pointerdown",e=>{const g=e.target.closest(".stR");if(!g)return;e.preventDefault();const a=g.parentElement,b=a.nextElementSibling;if(!b)return;const ha=a.offsetHeight,hb=b.offsetHeight,y0=e.clientY,fa=+a.style.flexGrow||1,fb=+b.style.flexGrow||1,tot=fa+fb;
     const mv=ev=>{const d=ev.clientY-y0,na=Math.max(60,ha+d),nb=Math.max(60,hb-d);a.style.flexGrow=(tot*na/(na+nb)).toFixed(3);b.style.flexGrow=(tot*nb/(na+nb)).toFixed(3)};
-    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.sideFlex={};for(const c of box.children)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)})})();
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.sideFlex={};for(const c of box.children)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)})
+  /* ⤢ pop a tile out onto the chart as a big floating window, ⤡ sends it back */
+  const ttl={wl:"Watchlist",q:"Quantum coins",news:"News",det:"Price"};S.sFl=S.sFl||{};
+  for(const[k,el]of Object.entries(T)){const b=document.createElement("button");b.className="stX";b.title="Pop out onto the chart";b.textContent="⤢";el.querySelector(".stZ").appendChild(b);
+    const st=document.createElement("div");st.className="sStub";st.dataset.id=k;st.innerHTML=`<span>${ttl[k]} is floating on the chart</span><button>⤡ Bring back</button>`;el._stub=st}
+  const popOut=(k,quiet)=>{const el=T[k];if(el.classList.contains("sFloat"))return;el.parentNode.insertBefore(el._stub,el);el.classList.add("sFloat");document.body.appendChild(el);
+    const g=S.sFl[k]||{x:Math.max(20,innerWidth/2-300-["wl","q","news","det"].indexOf(k)*40+60),y:70+["wl","q","news","det"].indexOf(k)*40,w:600,h:Math.min(560,innerHeight-140)};g.on=1;S.sFl[k]=g;Object.assign(el.style,{left:g.x+"px",top:g.y+"px",width:g.w+"px",height:g.h+"px"});el.querySelector(".stX").textContent="⤡";el.querySelector(".stX").title="Send back to the side panel";zap();save();
+    if(!quiet)try{el.animate([{transform:"scale(.6)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"cubic-bezier(.2,.9,.3,1.2)"})}catch(_){}};
+  const popIn=k=>{const el=T[k];if(!el.classList.contains("sFloat"))return;const st=el._stub;el.classList.remove("sFloat");["left","top","width","height"].forEach(p=>el.style[p]="");st.parentNode.insertBefore(el,st);st.remove();el.querySelector(".stX").textContent="⤢";el.querySelector(".stX").title="Pop out onto the chart";if(S.sFl[k])S.sFl[k].on=0;zap();save();try{el.animate([{transform:"scale(1.04)"},{transform:"none"}],{duration:180})}catch(_){}};
+  document.addEventListener("click",e=>{const x=e.target.closest(".stX");if(x){e.stopPropagation();const k=x.closest(".sTile").dataset.id;T[k].classList.contains("sFloat")?popIn(k):popOut(k);return}
+    const sb=e.target.closest(".sStub button");if(sb){popIn(sb.closest(".sStub").dataset.id);return}
+    const f=e.target.closest(".sTile.sFloat");if(!f)return;const z=e.target.closest("[data-z]");if(z){e.stopPropagation();const[kk,d]=z.dataset.z.split(":");S[kk]=Math.max(.8,Math.min(2,Math.round(((S[kk]||1)+ +d)*10)/10));save();zap();return}
+    const r=e.target.closest(".qR");if(r)setSym(r.dataset.s)},true);
+  /* move a floating window by its title bar; size it from the bottom-right corner */
+  document.addEventListener("pointerdown",e=>{const hd=e.target.closest(".sFloat .stH");if(!hd||e.target.closest("button"))return;e.preventDefault();e.stopPropagation();const el=hd.parentElement,k=el.dataset.id,x0=e.clientX-el.offsetLeft,y0=e.clientY-el.offsetTop;el.classList.add("fMove");
+    const mv=ev=>{el.style.left=Math.max(-el.offsetWidth+80,Math.min(innerWidth-80,ev.clientX-x0))+"px";el.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-y0))+"px"};
+    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);el.classList.remove("fMove");Object.assign(S.sFl[k],{x:el.offsetLeft,y:el.offsetTop});save()};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+  document.addEventListener("pointerdown",e=>{const g=e.target.closest(".sFloat .sFR");if(!g)return;e.preventDefault();e.stopPropagation();const el=g.parentElement,k=el.dataset.id,x0=e.clientX,y0=e.clientY,w0=el.offsetWidth,h0=el.offsetHeight;
+    const mv=ev=>{el.style.width=Math.max(260,w0+ev.clientX-x0)+"px";el.style.height=Math.max(140,h0+ev.clientY-y0)+"px"};
+    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);Object.assign(S.sFl[k],{w:el.offsetWidth,h:el.offsetHeight});save()};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+  for(const el of Object.values(T)){const r=document.createElement("div");r.className="sFR";r.title="Drag to resize";el.appendChild(r)}
+  for(const k in T)if(S.sFl[k]&&S.sFl[k].on)popOut(k,1);
+})();
 
 /* ===== drag the side panel's left edge to make it wider ===== */
 (function sideWidthBoot(){const sd=$("side");if(!sd){setTimeout(sideWidthBoot,1200);return}if($("sideGrip"))return;

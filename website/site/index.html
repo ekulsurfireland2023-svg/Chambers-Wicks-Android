@@ -1976,6 +1976,8 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #ytbCard .ytV.live .ytTh{background:linear-gradient(135deg,#ff0033,#7a0019)}#ytbCard .ytV.live .ytTh b{color:#fff;font:900 16px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.1em}
 #ytbCard .ytT{font:700 12.5px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #ytbCard .ytM{font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#8a90a6}
+#ytbCard .ytBan{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:7px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(34,227,155,.22),rgba(34,227,155,.08));border:1px solid rgba(34,227,155,.6);color:#22e39b;font:900 13px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;text-shadow:0 0 10px rgba(34,227,155,.6);box-shadow:0 0 18px rgba(34,227,155,.2);animation:ytBn 1.6s ease-in-out infinite}
+#ytbCard .ytBan i{width:9px;height:9px;border-radius:50%;background:#22e39b;box-shadow:0 0 10px #22e39b}@keyframes ytBn{50%{box-shadow:0 0 30px rgba(34,227,155,.45)}}
 </style>
 </head>
 <body>
@@ -6863,7 +6865,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Crypto Banter videos on Pulse)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Crypto Banter autoplay + live alert)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8574,20 +8576,22 @@ async function tdayTick(syms){syms=[...new Set(syms)].filter(x=>/^[A-Z0-9]+$/.te
 const YTB={ch:"UCN9Nj4tjXbVTLYWN0EKly_Q",v:null,at:0,live:null,lat:0,cur:null,el:null};
 async function ytbLoad(){try{if(!YTB.v||Date.now()-YTB.at>600000){const x=await fetch("/px/yt/feeds/videos.xml?channel_id="+YTB.ch).then(r=>r.text());const d=new DOMParser().parseFromString(x,"text/xml"),E=[...d.getElementsByTagName("entry")];
     YTB.v=E.slice(0,15).map(e=>{const g=t=>{const n=e.getElementsByTagName(t)[0];return n?n.textContent:""};const th=e.getElementsByTagName("media:thumbnail")[0],st=e.getElementsByTagName("media:statistics")[0];return{id:g("yt:videoId"),t:g("title"),d:Date.parse(g("published")),img:th?th.getAttribute("url"):"",views:st?+st.getAttribute("views"):0}}).filter(v=>v.id);YTB.at=Date.now()}}catch(e){}
-  try{if(Date.now()-YTB.lat>180000){YTB.lat=Date.now();const h=await fetch("/px/yt/channel/"+YTB.ch+"/live").then(r=>r.text());const m=h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);YTB.live=m&&/"isLive(Now)?":true/.test(h)?m[1]:null}}catch(e){YTB.live=null}
+  try{if(Date.now()-YTB.lat>180000){YTB.lat=Date.now();const h=await fetch("/px/yt/channel/"+YTB.ch+"/live").then(r=>r.text());const m=h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/);const was=YTB.live;YTB.live=m&&/"isLive(Now)?":true/.test(h)?m[1]:null;if(YTB.live&&YTB.live!==was&&S.ytbNotify!==0&&localStorage.getItem("ytbLiveSeen")!==YTB.live){localStorage.setItem("ytbLiveSeen",YTB.live);try{phoneNote("Crypto Banter is LIVE","A live stream is playing now — open Market Pulse to watch")}catch(_){}try{toast("● Crypto Banter is LIVE now — open Pulse to watch")}catch(_){}}}}catch(e){}
   ytbPaint()}
 function ytbAgo(t){const m=Math.round((Date.now()-t)/60000);return m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"}
 function ytbEmbed(id,auto){return`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=${auto?1:0}&mute=${auto?1:0}&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`}
-function ytbPaint(){const c=YTB.el;if(!c)return;const L=YTB.v||[];if(!YTB.cur||(!YTB.cur.user&&YTB.cur.fb&&(YTB.live||L[0])))YTB.cur=YTB.live?{id:YTB.live,auto:1}:L[0]?{id:L[0].id,auto:0}:{id:"fqLjnPazvqs",auto:0,fb:1};
+function ytbPaint(){const c=YTB.el;if(!c||!c.isConnected)return;const L=YTB.v||[];const want=YTB.live?{id:YTB.live,auto:1,live:1}:L[0]?{id:L[0].id,auto:1}:{id:"fqLjnPazvqs",auto:1,fb:1};if(!YTB.cur||(!YTB.cur.user&&YTB.cur.id!==want.id)||(YTB.live&&!YTB.cur.live&&YTB.cur.id!==YTB.live&&!YTB.cur.user))YTB.cur=want;
   const pl=c.querySelector(".ytP");if(YTB.cur&&pl.dataset.id!==YTB.cur.id){pl.dataset.id=YTB.cur.id;pl.innerHTML=ytbEmbed(YTB.cur.id,YTB.cur.auto)}else if(!YTB.cur)pl.innerHTML=`<div class="ytE">Loading Crypto Banter…</div>`;
-  c.querySelector(".ytLive").style.display=YTB.live?"":"none";
+  c.querySelector(".ytLive").style.display=YTB.live?"":"none";c.querySelector(".ytBan").style.display=YTB.live&&YTB.cur&&YTB.cur.id===YTB.live?"":"none";
   const h=(YTB.live?`<button class="ytV live${YTB.cur&&YTB.cur.id===YTB.live?" on":""}" data-yt="${YTB.live}"><span class="ytTh"><b>LIVE</b></span><span class="ytT">Live now on Crypto Banter</span><span class="ytM">Streaming</span></button>`:"")+L.map(v=>`<button class="ytV${YTB.cur&&YTB.cur.id===v.id?" on":""}" data-yt="${v.id}"><span class="ytTh" style="background-image:url('${esc(v.img)}')"></span><span class="ytT">${esc(v.t)}</span><span class="ytM">${ytbAgo(v.d)}${v.views?" · "+(v.views>=1e3?(v.views/1e3).toFixed(v.views>=1e4?0:1)+"K":v.views)+" views":""}</span></button>`).join("");
   const ls=c.querySelector(".ytL");if(ls._h!==h){ls._h=h;ls.innerHTML=h||`<div class="ytE">No videos yet</div>`}}
 function ytbTile(){if(!YTB.el){const c=document.createElement("div");c.className="puC full";c.id="ytbCard";
-    c.innerHTML=`<h3><span class="ytHd"><svg width="20" height="14" viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#ff0033"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg>Crypto Banter</span><span class="ytLive" style="display:none"><i></i>LIVE</span><i></i><em>Latest videos · tap to play</em></h3><div class="ytP"></div><div class="ytL"></div>`;
+    c.innerHTML=`<h3><span class="ytHd"><svg width="20" height="14" viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#ff0033"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg>Crypto Banter</span><span class="ytLive" style="display:none"><i></i>LIVE</span><i></i><em>Latest videos · tap to play</em></h3><div class="ytBan" style="display:none"><i></i>CRYPTO BANTER LIVE</div><div class="ytP"></div><div class="ytL"></div>`;
     c.addEventListener("click",e=>{const b=e.target.closest("[data-yt]");if(!b)return;YTB.cur={id:b.dataset.yt,auto:1,user:1};ytbPaint();c.querySelector(".ytP").scrollIntoView({behavior:"smooth",block:"nearest"})});YTB.el=c}
   return YTB.el}
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const m=$("hmCard");if(m&&m.parentNode){const t=ytbTile();if(t.nextSibling!==m)m.parentNode.insertBefore(t,m);ytbLoad()}}catch(e){}return r}}
+
+setTimeout(()=>ytbLoad(),8000);setInterval(()=>{if(!document.hidden)ytbLoad()},180000);
 
 }
 </script>

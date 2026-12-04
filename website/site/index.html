@@ -6818,7 +6818,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (old signals drop off; signal box floats by the move)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (old signals drop off; signal box floats; faster signal scan)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8452,6 +8452,9 @@ addEventListener("pointerdown",e=>{const c=$("cbdCard");if(!c||!c.contains(e.tar
   const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);c.classList.remove("ccMv");if(rz){S.ccW=c.offsetWidth;S.ccH=c.offsetHeight;save()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
 
 window.cwCbd={card:(...a)=>cbdCard(...a),CBD,bars:()=>bars,S,L2X,tToL};
+
+/* scan signals a few seconds after any timeframe's candle closes, not just on the 45s timer */
+{const M={"1m":1,"3m":3,"5m":5,"15m":15,"30m":30,"1h":60,"2h":120,"4h":240,"6h":360,"8h":480,"12h":720,"1D":1440};let last=-1;setInterval(()=>{const m=Math.floor((Date.now()-4000)/60000);if(m===last)return;last=m;if(Object.entries(M).some(([k,v])=>(CBD_TFS||[]).includes(k)&&m%v===0)){CBD.busy=false;cbdScan()}},3000)}
 
 }
 </script>

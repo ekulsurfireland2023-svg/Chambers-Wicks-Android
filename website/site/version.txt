@@ -1,1 +1,1 @@
-build: panels return to normal size after full screen
+build: change % since today's open

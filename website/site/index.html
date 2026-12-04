@@ -2105,7 +2105,7 @@ const SRC={
   async hist(sym,end){const T=tf();const d=await getJSON(`${BIN}/api/v3/klines?symbol=${ex(sym)}USDT&interval=${T.bin}&limit=1000${end?`&endTime=${end*1000-1}`:""}`);
     return d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],tb:+k[9]}))},
   async tickers(list){list=list.filter(s=>!BINSET||BINSET.has(ex(s)));if(!list.length)return;const back={};list.forEach(s=>back[ex(s)]=s);const d=await getJSON(`${BIN}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(list.map(s=>ex(s)+"USDT")))}`);
-    for(const t of d)TK[back[t.symbol.replace(/USDT$/,"")]||t.symbol.replace(/USDT$/,"")]={last:+t.lastPrice,chg:+t.priceChangePercent/100,high:+t.highPrice,low:+t.lowPrice,qv:+t.quoteVolume}},
+    for(const t of d)TK[back[t.symbol.replace(/USDT$/,"")]||t.symbol.replace(/USDT$/,"")]={last:+t.lastPrice,chg:(window.DOPEN&&DOPEN[t.symbol.replace(/USDT$/,"")])?+t.lastPrice/DOPEN[t.symbol.replace(/USDT$/,"")]-1:+t.priceChangePercent/100,high:+t.highPrice,low:+t.lowPrice,qv:+t.quoteVolume}},
   async universe(){const d=await getJSON(`${BIN}/api/v3/ticker/price`,9000);return d.map(x=>x.symbol).filter(s=>/USDT$/.test(s)&&!/(UP|DOWN|BULL|BEAR)USDT$/.test(s)).map(s=>s.slice(0,-4))},
   supports:T=>!!T.bin},
  cdc:{name:"Crypto.com",
@@ -5678,7 +5678,7 @@ function vivid(hex){try{let h=String(hex);if(h[0]!=="#")return hex;h=h.slice(1);
     for(const sy of L){try{map[String(SL(sy)).replace(/[^A-Za-z0-9]/g,"").toLowerCase()]=sy}catch(e){}}const streams=Object.keys(map).slice(0,180).map(k=>k+"@miniTicker").join("/");
     try{ws=new WebSocket("wss://data-stream.binance.vision/stream?streams="+streams)}catch(e){ws=null;return}
     ws.onopen=()=>$("mhLive").classList.remove("off");ws.onclose=()=>{$("mhLive").classList.add("off");ws=null};
-    ws.onmessage=ev=>{try{const m=JSON.parse(ev.data).data;if(!m)return;const sy=map[String(m.s).toLowerCase()];if(!sy)return;const c=+m.c,o=+m.o;TK[sy]=Object.assign(TK[sy]||{},{last:c,chg:o?c/o-1:0,high:+m.h,low:+m.l,qv:+m.q});paint(sy)}catch(e){}}}
+    ws.onmessage=ev=>{try{const m=JSON.parse(ev.data).data;if(!m)return;const sy=map[String(m.s).toLowerCase()];if(!sy)return;const c=+m.c,o=+m.o;const dO=window.DOPEN&&DOPEN[ex(sy)];TK[sy]=Object.assign(TK[sy]||{},{last:c,chg:dO?c/dO-1:o?c/o-1:0,high:+m.h,low:+m.l,qv:+m.q});paint(sy)}catch(e){}}}
   function closeWs(){if(ws){try{ws.onclose=null;ws.close()}catch(e){}ws=null}wsKey="";const l=$("mhLive");if(l)l.classList.add("off")}
   function live(on){if(on&&!document.hidden){openWs();if(!fast)fast=setInterval(async()=>{try{await pollTickers()}catch(e){}for(const sy of S.wl)paint(sy);if(!ws||ws.readyState>1){const l=$("mhLive");l&&l.classList.toggle("off",false)}},4000)}else{closeWs();clearInterval(fast);fast=null}}
   const obs=new MutationObserver(()=>live(document.body.classList.contains("mh")));obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
@@ -6821,7 +6821,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (panels return to normal size after full screen)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (change % now since today's open)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8502,6 +8502,16 @@ window.cwPane=()=>{try{return chart.panes().map(p=>[p.getStretchFactor&&p.getStr
 function paneNormal(){try{if(maxP||S.pcar&&chart.panes().length>2)return;const P=chart.panes();if(P.length<2)return;const hh=($("chartBox")||{}).clientHeight||800,n=P.length-1,each=Math.max(64,Math.min(130,hh*(n>3?.13:.17))),main=Math.max(100,hh-each*n);
   if(!P.slice(1).some(q=>q.getHeight()>hh*.36)&&P[0].getHeight()>hh*.3)return;P[0].setStretchFactor(1);for(let i=1;i<P.length;i++)P[i].setStretchFactor(each/main)}catch(e){}}
 setTimeout(paneNormal,2500);setTimeout(paneNormal,6000);
+
+/* Change % = since today's open (midnight UTC = midnight Irish time in winter), like TradingView — not the rolling 24 hours */
+window.DOPEN={};let DOPEN_DAY="";
+async function dopenLoad(){try{const day=new Date().toISOString().slice(0,10);if(day!==DOPEN_DAY){DOPEN={};window.DOPEN=DOPEN;DOPEN_DAY=day}
+  const all=[...new Set([...(S.wl||[]),...((S.wlSets||[]).flatMap(x=>x.l||[])),S.sym].filter(Boolean))].filter(sy=>{try{return!isStk(sy)&&!isPerp(sy)&&!isPair(sy)&&srcOf(sy)==="binance"}catch(e){return false}}).map(sy=>ex(sy)).filter(b=>/^[A-Z0-9]+$/.test(b)&&!DOPEN[b]);
+  for(let i=0;i<all.length;i+=90){const part=all.slice(i,i+90);try{const d=await getJSON(`${BIN}/api/v3/ticker/tradingDay?symbols=${encodeURIComponent(JSON.stringify(part.map(b=>b+"USDT")))}`,12000);for(const t of d||[]){const b=t.symbol.replace(/USDT$/,"");if(+t.openPrice>0)DOPEN[b]=+t.openPrice}}catch(e){
+      for(const b of part){try{const k=await getJSON(`${BIN}/api/v3/klines?symbol=${b}USDT&interval=1d&limit=1`,8000);if(k&&k[0])DOPEN[b]=+k[0][1]}catch(_){}}}}
+  for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&isN(t.last))t.chg=t.last/o-1}}catch(e){}}
+setTimeout(dopenLoad,1200);setInterval(()=>{const day=new Date().toISOString().slice(0,10);if(day!==DOPEN_DAY)dopenLoad()},20000);setInterval(dopenLoad,300000);
+setInterval(()=>{try{for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&isN(t.last)){const c=t.last/o-1;if(Math.abs((t.chg||0)-c)>1e-9)t.chg=c}}}catch(e){}},1000);
 
 }
 </script>

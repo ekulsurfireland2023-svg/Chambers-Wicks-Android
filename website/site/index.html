@@ -153,7 +153,7 @@ body.clean:not(.rev) #legend,body.clean:not(.rev) #plegs,body.clean:not(.rev) .s
 .sec{display:flex;flex-direction:column;background:var(--bg)}.sech{display:flex;align-items:center;gap:4px;height:30px;padding:0 4px 0 8px;border-bottom:1px solid var(--line);font-size:12px;flex:none;overflow:hidden}
 .sech button{min-height:26px;padding:0 6px;font-size:12px;gap:4px}.sech .slb{font-size:11px}.sec{container-type:inline-size}.sech .sp{margin-left:4px;overflow:hidden;text-overflow:ellipsis;min-width:0}@container (max-width:560px){.sech .slb{display:none}}@container (max-width:330px){.sech .sp{display:none}}.sech .sind,.sech .sx,.sech .smax{border:1px solid var(--line);border-radius:6px}
 .seclg{position:absolute;left:6px;top:4px;z-index:4;display:flex;flex-direction:column;gap:2px;max-width:70%}.seclg .sl{display:flex;align-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:4px;width:max-content}.seclg button{min-height:20px;height:20px;padding:0 5px;font-size:11px;color:var(--ink)}.seclg .i{width:12px;height:12px}.sech .sp{white-space:nowrap;font-size:12px}.secc{flex:1;position:relative;min-height:0}.secch{position:absolute;inset:0;z-index:1}.seco{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-.secwm{position:absolute;z-index:0;transform:translate(-50%,-50%);font-weight:600;white-space:nowrap;pointer-events:none}.secmsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--mute);z-index:4;pointer-events:none}
+.secwm{position:absolute;z-index:0;transform:translate(-50%,-50%);font-weight:600;white-space:nowrap;pointer-events:none}.secmsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--mute);z-index:4;cursor:nwse-resize;touch-action:none}
 @media(max-width:700px){#grid.l2,#grid.l3,#grid.l4c{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}#grid.l2{grid-template-rows:3fr 2fr}#grid.lm2{grid-template-columns:1fr 1fr;grid-template-rows:3fr 2fr}#grid.lm2 #chartBox{grid-row:auto;grid-column:1/3}}
 #aboxes{position:absolute;right:8px;top:8px;z-index:9;display:flex;flex-direction:column;gap:8px;width:min(calc(var(--aifsn,15) * 24px),calc(100% - 16px));pointer-events:none}
 .abox{pointer-events:auto;position:relative;background:var(--pop);border:1px solid #ff9800;border-left:4px solid #ff9800;border-radius:6px;padding:10px 36px 10px 12px;box-shadow:0 8px 24px #0008;font-size:13px}.abox b{color:#ff9800}.abox .sub{color:var(--mute);font-size:12px}.abox button{position:absolute;right:4px;top:4px;min-height:28px;padding:0 4px}
@@ -2045,6 +2045,15 @@ body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTab
 #cfCard .ft{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}
 #cfCard .ft button{width:100%;height:36px;border-radius:10px;border:1px solid rgba(243,215,122,.5);background:rgba(243,215,122,.1);color:#f3d77a;font-weight:800}
 #cfCard .hd b{color:#e8e9ee}
+
+#zDet{position:absolute;z-index:40;display:none;width:300px;height:220px;min-width:180px;min-height:90px;max-width:92%;max-height:70%;overflow:auto;background:rgba(10,12,20,.94);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px 14px;font-size:11.5px;line-height:1.35;color:#c9ccd6;box-shadow:0 8px 24px rgba(0,0,0,.5);-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#zDet.on{display:block}
+#zDet .zh{font-weight:800;font-size:1.05em}#zDet .r{color:#f23645}#zDet .g{color:#22e39b}
+#zDet .zs{color:#8a8f9c;font-size:.85em;margin:2px 0 6px}
+#zDet .zr{border-top:1px solid rgba(255,255,255,.07);padding:5px 0}#zDet .zr b{color:#e8e9ee}#zDet .zr span{float:right;font-weight:700;font-variant-numeric:tabular-nums}
+#zDet .zr p{margin:2px 0 0;color:#9aa0ad;font-size:.9em}
+#zDet .zt{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);color:#d9b45a;font-size:.9em}
+#zDet .zg{position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.35) 50%);border-radius:0 0 8px 0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -8877,9 +8886,9 @@ function majorDraw(){try{const P=S.autoP||{};if(S.autoLv===false||(P.msup===fals
   const one=(z,isRes,rank)=>{if(!z)return;const y1=Y(z.hi),y2=Y(z.lo);if(y1==null||y2==null)return;const col=isRes?"242,54,69":"34,227,155",yt=Math.min(y1,y2),h=Math.max(4,Math.abs(y2-y1));
     c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.fillStyle=`rgba(${col},${z.score>=12?.15:z.score>=8?.1:.06})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt);c.lineTo(PW,yt);c.moveTo(0,yt+h);c.lineTo(PW,yt+h);c.stroke();c.setLineDash([]);
     const why=z.names.slice(0,3).join(" + ")+(z.names.length>3?` +${z.names.length-3} more`:""),t1=z.lab?z.lab+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi)):(z.score>=12?"MAJOR ":z.score>=8?"STRONG ":"")+(isRes?"RESISTANCE ":"SUPPORT ")+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi));
-    c.font="800 10.5px -apple-system,Segoe UI,sans-serif";const w1=c.measureText(t1).width;c.font="600 9.5px -apple-system,Segoe UI,sans-serif";const w2=c.measureText(why).width,w=Math.max(w1,w2)+14,bx=8;let by=isRes?yt-34:yt+h+4;if(by<top[0]+70)by=yt+h+4;if(by>top[0]+top[1]-34)by=yt-34;
+    c.font="800 10.5px -apple-system,Segoe UI,sans-serif";const w1=c.measureText(t1).width;c.font="600 9.5px -apple-system,Segoe UI,sans-serif";const w2=c.measureText(why).width,w=Math.max(w1+14,w2)+14,bx=8;let by=isRes?yt-34:yt+h+4;if(by<top[0]+70)by=yt+h+4;if(by>top[0]+top[1]-34)by=yt-34;
     c.fillStyle="rgba(10,12,20,.88)";c.strokeStyle=`rgba(${col},.8)`;c.beginPath();c.roundRect?c.roundRect(bx,by,w,30,7):c.rect(bx,by,w,30);c.fill();c.stroke();
-    c.fillStyle=`rgb(${col})`;c.font="800 10.5px -apple-system,Segoe UI,sans-serif";c.textBaseline="middle";c.textAlign="left";c.fillText(t1,bx+7,by+10);c.fillStyle="#c9ccd6";c.font="600 9.5px -apple-system,Segoe UI,sans-serif";c.fillText(why,bx+7,by+22);c.restore()};
+    c.fillStyle=`rgb(${col})`;c.font="800 10.5px -apple-system,Segoe UI,sans-serif";c.textBaseline="middle";c.textAlign="left";c.fillText(t1,bx+7,by+10);c.fillStyle="#c9ccd6";c.font="600 9.5px -apple-system,Segoe UI,sans-serif";c.fillText(why,bx+7,by+22);const zk=(isRes?"r":"s")+Math.round(z.lo*1e4)/1e4;const op=ZD.k===zk;c.fillStyle=`rgb(${col})`;c.font="800 10px -apple-system,Segoe UI,sans-serif";c.textAlign="right";c.fillText(op?"▴":"▾",bx+w-4,by+10);c.restore();try{CFH.set("mz|"+zk,{x:bx,y:by,w,h:30,kind:"mz",zk,z,isRes});if(op)zdPlace(bx,by+32)}catch(e){}};
   if(P.mres!==false)m.res.forEach((z,i)=>one(z,true,i));if(P.msup!==false)m.sup.forEach((z,i)=>one(z,false,i));try{const L=localZones();if(L){const ov=(z,A)=>A.some(q=>z.lo<=q.hi&&z.hi>=q.lo);const tag=S.tf+" ";if(P.lres!==false)L.res.forEach(z=>{if(!ov(z,m.res))one(Object.assign({},z,{lab:tag+"MAJOR RESISTANCE "}),true,0)});if(P.lsup!==false)L.sup.forEach(z=>{if(!ov(z,m.sup))one(Object.assign({},z,{lab:tag+"MAJOR SUPPORT "}),false,0)})}}catch(e){}}catch(e){}}
 {const op=paintInds;paintInds=function(){const r=op.apply(this,arguments);majorDraw();return r}}
 
@@ -8965,7 +8974,7 @@ function cfOpen(h){let c=$("cfCard");if(!c){c=document.createElement("div");c.id
    <p class="t">${r.res?`If a daily candle closes above ${f2(r.hi)}, this resistance has failed.`:`If a daily candle closes below ${f2(r.lo)}, this support has failed.`}</p></div>
    <p class="nt">Checked against daily, weekly and monthly swing levels, all-time and higher-timeframe fibs, VWAPs, weekly EMAs and volume profile — the same on every timeframe. Not financial advice.</p></div>`;c.classList.add("on")}
 {const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;for(const h of CFH.values())if(x>=h.x-4&&x<=h.x+h.w+4&&y>=h.y-5&&y<=h.y+h.h+5)return h;return null};
-  const fn=e=>{if(typeof tool!=="undefined"&&tool!=="cursor")return;const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;cfOpen(h)};
+  const fn=e=>{if(typeof tool!=="undefined"&&tool!=="cursor")return;const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;h.kind==="mz"?zdToggle(h):cfOpen(h)};
   window.addEventListener("pointerdown",fn,true);window.addEventListener("click",e=>{if(hitAt(e)){e.stopPropagation();e.preventDefault()}},true)}
 
 /* smooth mode: phones get lighter effects (no glow blur, fewer sparks, effects at 30fps), and if the phone still
@@ -8994,6 +9003,24 @@ const noBlur=g=>{try{if(g&&!g.__nb){g.__nb=1;Object.defineProperty(g,"shadowBlur
   const back=()=>{let want=false;try{want=localStorage.cwWantFS==="1"}catch(e){}if(!want||document.fullscreenElement||document.hidden)return;if(Date.now()-(back.t||0)<1500)return;back.t=Date.now();
     try{if(window.cwFS)window.cwFS(true);else{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const pr=f&&f.call(el,{navigationUI:"hide"});pr&&pr.catch&&pr.catch(()=>{})}}catch(e){}};
   addEventListener("pointerup",back,true);addEventListener("touchend",back,{capture:true,passive:true})})();
+
+/* tap a major-zone label: a box opens right under it listing every level inside the zone, one per line, with what it is.
+   Drag its bottom-right corner to make it bigger or smaller (text grows with it). Tap the label again to tuck it away. */
+const ZD={k:null};
+function zdPlace(x,y){const d=$("zDet");if(!d)return;const cv=octx.canvas,R=cv.getBoundingClientRect(),B=$("chartBox").getBoundingClientRect();d.style.left=(R.left-B.left+x)+"px";d.style.top=(R.top-B.top+y)+"px"}
+function zdToggle(h){let d=$("zDet");if(ZD.k===h.zk){ZD.k=null;if(d)d.classList.remove("on");RD++;return}
+  if(!d){d=document.createElement("div");d.id="zDet";$("chartBox").appendChild(d);["pointerdown","touchstart","wheel","click"].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+    try{new ResizeObserver(()=>{const w=d.offsetWidth;d.style.fontSize=Math.max(10,Math.min(20,w/26))+"px";try{localStorage.cwZD=JSON.stringify([d.offsetWidth,d.offsetHeight])}catch(e){}}).observe(d)}catch(e){}
+    try{const v=JSON.parse(localStorage.cwZD||"null");if(v){d.style.width=v[0]+"px";d.style.height=v[1]+"px"}}catch(e){}}
+  ZD.k=h.zk;const z=h.z,isRes=h.isRes,f2=v=>fp(v,decFor(v)),last=bars.length?bars[bars.length-1].close:0,cls=isRes?"r":"g";
+  const src=(()=>{try{const Z=cfSrc();return Z?Z.src.filter(x=>x.p>=z.lo&&x.p<=z.hi):[]}catch(e){return[]}})();
+  const byName={};for(const x of src)if(!byName[x.name]||Math.abs(x.p-(z.lo+z.hi)/2)<Math.abs(byName[x.name]-(z.lo+z.hi)/2))byName[x.name]=x.p;
+  const rows=z.names.map(n=>`<div class="zr"><b>${esc(n)}</b>${byName[n]!=null?`<span class="${cls}">${f2(byName[n])}</span>`:""}<p>${mzWhy(n)}</p></div>`).join("");
+  d.innerHTML=`<div class="zh ${cls}">${esc((z.lab||(isRes?"Resistance ":"Support ")).trim())} ${f2(z.lo)}–${f2(z.hi)}</div>
+   <div class="zs">${z.names.length} level${z.names.length>1?"s":""} stacked here · score ${z.score} · ${last?((isRes?z.lo/last-1:1-z.hi/last)*100).toFixed(2)+"% "+(isRes?"above":"below")+" price":""}</div>${rows}
+   <div class="zt">${isRes?`Expect sellers here. A candle close above ${f2(z.hi)} means it broke — the next resistance up becomes the target.`:`Expect buyers here. A candle close below ${f2(z.lo)} means it broke — the next support down becomes the target.`}</div><div class="zg" title="Drag to resize"></div>`;
+  const g=d.querySelector(".zg");g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY,w0=d.offsetWidth,h0=d.offsetHeight;g.onpointermove=m=>{d.style.width=Math.max(180,w0+m.clientX-sx)+"px";d.style.height=Math.max(90,h0+m.clientY-sy)+"px"};g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null}};
+  d.onscroll=()=>{g.style.bottom=-d.scrollTop+"px"};d.classList.add("on");zdPlace(h.x,h.y+h.h+2);RD++}
 
 }
 </script>

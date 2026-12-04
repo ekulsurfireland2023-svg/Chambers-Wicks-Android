@@ -8438,11 +8438,12 @@ function sideNews(force){const nw=$("sideNews");if(!nw||!$("side").offsetParent)
   ap();setInterval(ap,3000)})();
 
 /* EMA AL: 20W / 50W / 100W / 200W weekly EMAs as auto levels */
-async function autoWEMA(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||usingDemo)return;const on=(S.autoP||{}).wema!==false;const clr=()=>{draws[sym]=(draws[sym]||[]).filter(x=>!x.autoWE)};if(!on){clr();RD++;return}
+async function autoWEMA(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||usingDemo)return;const on=(S.autoP||{}).wema!==false;const clr=()=>{draws[sym]=(draws[sym]||[]).filter(x=>!x.autoWE);try{(window.__wePL||[]).forEach(l=>main.removePriceLine(l))}catch(e){}window.__wePL=[]};if(!on){clr();RD++;return}
   const b=isPerp(sym)?ex(pBase(sym)):ex(sym);const W=await adK(b,"1w",500);if(S.sym!==sym||!W||W.length<25)return;const C=W.map(x=>x.c);
   const ema=n=>{if(C.length<Math.min(n,C.length))return null;const k=2/(n+1);let e=C[0];for(let i=1;i<C.length;i++)e=C[i]*k+e*(1-k);return e};
   const last=bars.length?bars[bars.length-1].close:C[C.length-1],t1=bars.length?bars[bars.length-1].time:W[W.length-1].t;clr();
   for(const[n,c,w]of[[20,"#22d3ee",1],[50,"#3b82f6",2],[100,"#a855f7",2],[200,"#facc15",3]]){if(C.length<Math.min(n,40))continue;const v=ema(n);if(!v||!isFinite(v))continue;
+    try{window.__wePL.push(main.createPriceLine({price:v,color:c,lineVisible:false,axisLabelVisible:true,title:n+"W EMA",axisLabelColor:c,axisLabelTextColor:"#111"}))}catch(e){}
     draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p:v}],c,w,auto:1,autoWE:1,v:"both",ls:0,txt:`${n}W EMA${C.length<n?" (short history)":""} ${last>=v?"(support)":"(resistance)"}`})}
   saveD();RD++}
 {const ad1=autoDraw;autoDraw=function(){const k=AUTOK,r=ad1.apply(this,arguments);if(AUTOK!==k)autoWEMA().catch(()=>{});return r}}

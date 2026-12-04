@@ -1978,6 +1978,7 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #ytbCard .ytM{font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#8a90a6}
 #ytbCard .ytBan{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:7px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(34,227,155,.22),rgba(34,227,155,.08));border:1px solid rgba(34,227,155,.6);color:#22e39b;font:900 13px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;text-shadow:0 0 10px rgba(34,227,155,.6);box-shadow:0 0 18px rgba(34,227,155,.2);animation:ytBn 1.6s ease-in-out infinite}
 #ytbCard .ytBan i{width:9px;height:9px;border-radius:50%;background:#22e39b;box-shadow:0 0 10px #22e39b}@keyframes ytBn{50%{box-shadow:0 0 30px rgba(34,227,155,.45)}}
+#invBtn.on{color:#f3d77a!important;background:rgba(243,215,122,.14)!important}
 </style>
 </head>
 <body>
@@ -2017,7 +2018,7 @@ body.sTilesOn .sTile .tSz{display:none!important}
       <span id="src"><i></i><span id="srcT">Connecting…</span></span>
       <span class="grow"></span>
       <span id="clock"></span><div class="sep"></div>
-      <button id="pctBtn" title="Percentage scale">%</button><button id="logBtn" title="Log scale">log</button><button id="autoBtn" title="Auto-fit price scale">auto</button><button id="axBtn" title="Price scale &amp; countdown text size — click for bigger, right-click for smaller">Aa</button>
+      <button id="pctBtn" title="Percentage scale">%</button><button id="logBtn" title="Log scale">log</button><button id="invBtn" title="Invert scale (Alt+I)">inv</button><button id="autoBtn" title="Auto-fit price scale">auto</button><button id="axBtn" title="Price scale &amp; countdown text size — click for bigger, right-click for smaller">Aa</button>
     </div>
   </div>
   <aside id="side">
@@ -6865,7 +6866,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Crypto Banter autoplay + live alert)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (26 more TradingView drawing tools, invert scale, Bitstamp)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8592,6 +8593,79 @@ function ytbTile(){if(!YTB.el){const c=document.createElement("div");c.className
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const m=$("hmCard");if(m&&m.parentNode){const t=ytbTile();if(t.nextSibling!==m)m.parentNode.insertBefore(t,m);ytbLoad()}}catch(e){}return r}}
 
 setTimeout(()=>ytbLoad(),8000);setInterval(()=>{if(!document.hidden)ytbLoad()},180000);
+
+/* Bitstamp: every coin it lists shows in the exchange picker (charts come through /api/ohlc) */
+async function spotUniBS(){if(SPOTU.bitstamp&&Date.now()-(spotUniBS.at||0)<300000)return;spotUniBS.at=Date.now();try{const d=await getJSON("/px/bitstamp/api/v2/ticker/",12000);const m={};for(const x of d||[]){const p=String(x.pair||"");if(!/\/USD$/.test(p))continue;const b=p.slice(0,-4),l=+x.last,o=+x.open;m[b]={last:l,chg:o?(l-o)/o:0,high:+x.high,low:+x.low,qv:(+x.volume||0)*l}}SPOTU.bitstamp=m}catch(e){SPOTU.bitstamp=SPOTU.bitstamp||{}}}
+{const oe=exchangesFor;exchangesFor=async function(sym){const out=await oe.apply(this,arguments);try{if(!out.some(x=>x.e==="Bitstamp")){await spotUniBS();const t=(SPOTU.bitstamp||{})[ex(sym)];if(t){out.push({e:"Bitstamp",t:"USD",v:t.qv||0});out.sort((a,b)=>b.v-a.v)}}}catch(e){}return out}}
+setTimeout(spotUniBS,6000);
+
+/* invert the price scale (TradingView's "Invert scale", Alt+I) */
+function invApply(){try{chart.priceScale("right").applyOptions({invertScale:!!S.inv});const b=$("invBtn");if(b)b.classList.toggle("on",!!S.inv);document.body.classList.toggle("cwInv",!!S.inv)}catch(e){}}
+function invToggle(){S.inv=!S.inv;save();invApply();toast(S.inv?"Chart inverted":"Chart back to normal")}
+$("invBtn").onclick=invToggle;addEventListener("keydown",e=>{if(e.altKey&&(e.key==="i"||e.key==="I")&&!/INPUT|TEXTAREA/.test((e.target.tagName||""))){e.preventDefault();invToggle()}});
+setTimeout(invApply,1500);{const ol=load;load=function(){const r=ol.apply(this,arguments);setTimeout(invApply,800);return r}}
+
+/* ===== more TradingView drawing tools ===== */
+Object.assign(TOOLS,{
+ insidepf:{n:3,name:"Inside pitchfork",g:"lines",sec:"Pitchforks",i:"M3 14h18M8 7h13M8 19h13M8 7v12"},
+ pitchfan:{n:3,name:"Pitchfan",g:"lines",sec:"Pitchforks",i:"M3 20L21 4M3 20L21 12M3 20L21 20"},
+ fibwedge:{n:3,name:"Fib wedge",g:"fib",sec:"Fibonacci",i:"M3 20L21 6M3 20L21 18M12 13a9 9 0 010 5M16 10a13 13 0 010 9"},
+ fibarcs:{n:2,name:"Fib speed resistance arcs",g:"fib",sec:"Fibonacci",i:"M4 18a8 8 0 0116 0M7 18a5 5 0 0110 0M10 18a2 2 0 014 0"},
+ fibspiral:{n:2,name:"Fib spiral",g:"fib",sec:"Fibonacci",i:"M12 12a1 1 0 011 1 2 2 0 01-2 2 3 3 0 01-3-3 5 5 0 015-5 8 8 0 018 8"},
+ gannsq:{n:2,name:"Gann square",g:"fib",sec:"Gann",i:"M4 4h16v16H4zM4 4l16 16M20 4L4 20M12 4v16M4 12h16"},
+ gannsqf:{n:2,name:"Gann square fixed",g:"fib",sec:"Gann",i:"M4 4h16v16H4zM4 20L20 4M4 12h16M12 4v16"},
+ cypher:{n:5,name:"Cypher pattern",g:"patterns",sec:"Chart patterns",i:"M2 16L7 6l4 7 5-10 5 15"},
+ threedrv:{n:7,name:"Three drives pattern",g:"patterns",sec:"Chart patterns",i:"M2 20l3-6 2 2 4-8 2 2 4-8 2 2"},
+ ewtri:{n:6,name:"Elliott triangle wave (ABCDE)",g:"patterns",sec:"Elliott waves",i:"M2 6l4 12 4-9 4 6 4-4 4 2"},
+ ewwxy:{n:4,name:"Elliott double combo wave (WXY)",g:"patterns",sec:"Elliott waves",i:"M3 6l6 10 5-5 7 9"},
+ ewwxyxz:{n:6,name:"Elliott triple combo wave (WXYXZ)",g:"patterns",sec:"Elliott waves",i:"M2 5l4 9 3-3 4 6 3-3 6 8"},
+ cyclic:{n:2,name:"Cyclic lines",g:"patterns",sec:"Cycles",i:"M4 3v18M10 3v18M16 3v18M22 3v18"},
+ timecyc:{n:2,name:"Time cycles",g:"patterns",sec:"Cycles",i:"M2 18a4 4 0 018 0 4 4 0 018 0 3 3 0 016 0"},
+ sine:{n:2,name:"Sine line",g:"patterns",sec:"Cycles",i:"M2 12c3-8 5-8 7 0s4 8 7 0 4-8 6 0"},
+ forecast:{n:2,name:"Forecast",g:"forecast",sec:"Projection",i:"M3 18L12 12l9-6M12 12l9 4"},
+ projection:{n:3,name:"Projection",g:"forecast",sec:"Projection",i:"M3 18L11 6l8 10M11 6v12"},
+ rotrect:{n:3,name:"Rotated rectangle",g:"shapes",sec:"Shapes",i:"M7 3l14 6-4 12L3 15z"},
+ arc:{n:3,name:"Arc",g:"shapes",sec:"Shapes",i:"M3 18Q12 2 21 18"},
+ curve:{n:3,name:"Curve",g:"shapes",sec:"Shapes",i:"M3 18C8 4 16 4 21 14"},
+ dcurve:{n:3,name:"Double curve",g:"shapes",sec:"Shapes",i:"M3 12c3-8 6-8 9 0s6 8 9 0"},
+ pricenote:{n:2,name:"Price note",g:"text",sec:"Text & notes",i:"M4 18L14 8M14 8h7v5h-7z"},
+ signpost:{n:1,name:"Signpost",g:"text",sec:"Text & notes",i:"M12 22V10M6 3h12l2 3-2 3H6z"},
+ comment:{n:1,name:"Comment",g:"text",sec:"Text & notes",i:"M4 4h16v12H9l-5 4z"},
+ pin:{n:1,name:"Pin",g:"text",sec:"Text & notes",i:"M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 10m-2 0a2 2 0 104 0 2 2 0 10-4 0"},
+ anchtext:{n:1,name:"Anchored text",g:"text",sec:"Text & notes",i:"M5 6V4h14v2M12 4v12M8 20h8M12 16v4"}});
+["signpost","comment","pin","anchtext","pricenote"].forEach(k=>TEXTY.add(k));
+function qbez(a,c,b,n=32){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push({x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y})}return o}
+function arcPts(cx,cy,r,a0,a1,n=40){const o=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;o.push({x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)})}return o}
+function bubble(txt,x,y,c,tail){const cx=C2();cx.font="600 12px -apple-system,Segoe UI,sans-serif";const w=cx.measureText(txt).width+16,h=24;RECT_(x,y-h,x+w,y,rgba(c,.9));if(tail)FILL_([{x:x+6,y},{x:x+16,y},{x:x+6,y:y+8}],rgba(c,.9));TXT_(txt,x+8,y-h/2,"#fff",12,"left","middle",true)}
+{const od=drawTool;drawTool=function(d,P,c){const[a,b]=P,k=d.k;
+ switch(k){
+ case"insidepf":{if(!P[2]){L_(a,b);return}const M=mid(b,P[2]),O=mid(a,M),dir={x:M.x-O.x,y:M.y-O.y},tb={x:b.x+dir.x,y:b.y+dir.y},tc={x:P[2].x+dir.x,y:P[2].y+dir.y};FILL_([b,far(b,tb),far(P[2],tc),P[2]],rgba(c,.08));L_(O,far(O,M));L_(b,far(b,tb));L_(P[2],far(P[2],tc));L_(b,P[2]);L_(a,O,[3,3]);return}
+ case"pitchfan":{if(!P[2]){L_(a,b);return}const M=mid(b,P[2]);L_(b,P[2]);for(const q of[b,M,P[2]])L_(a,far(a,q));FILL_([a,far(a,b),far(a,P[2])],rgba(c,.06),false);return}
+ case"fibwedge":{L_(a,b);if(!P[2])return;L_(a,P[2]);const r=Math.hypot(b.x-a.x,b.y-a.y),t0=Math.atan2(b.y-a.y,b.x-a.x),t1=Math.atan2(P[2].y-a.y,P[2].x-a.x);for(const[l,col]of FIBL.filter(([l])=>l>0&&l<=1)){C2().strokeStyle=col;PL_(arcPts(a.x,a.y,r*l,t0,t1));TXT_(String(l),a.x+r*l*Math.cos(t0)+4,a.y+r*l*Math.sin(t0),col,11)}return}
+ case"fibarcs":{const r=Math.hypot(b.x-a.x,b.y-a.y),up=b.y<a.y;L_(a,b,[4,4]);for(const[l,col]of FIBL.filter(([l])=>l>0&&l<=1)){C2().strokeStyle=col;PL_(arcPts(b.x,b.y,r*l,up?0:Math.PI,up?Math.PI:2*Math.PI));TXT_(String(l),b.x+4,b.y+(up?1:-1)*r*l,col,11)}return}
+ case"fibspiral":{const r0=Math.hypot(b.x-a.x,b.y-a.y),t0=Math.atan2(b.y-a.y,b.x-a.x),phi=1.618034,g=Math.log(phi)/(Math.PI/2),o=[];for(let t=-6*Math.PI;t<=2*Math.PI;t+=.05){const r=r0*Math.exp(g*t);if(r<1)continue;o.push({x:a.x+r*Math.cos(t0+t),y:a.y+r*Math.sin(t0+t)})}PL_(o);L_(a,b,[3,3]);return}
+ case"gannsq":case"gannsqf":{let x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);if(k==="gannsqf"){const s_=Math.max(x2-x1,y2-y1);x2=x1+s_;y2=y1+s_}RECT_(x1,y1,x2,y2,rgba(c,.05),c);C2().strokeStyle=rgba(c,.45);for(const f of[.25,.382,.5,.618,.75]){L_({x:x1+(x2-x1)*f,y:y1},{x:x1+(x2-x1)*f,y:y2},[2,3]);L_({x:x1,y:y1+(y2-y1)*f},{x:x2,y:y1+(y2-y1)*f},[2,3])}C2().strokeStyle=c;L_({x:x1,y:y2},{x:x2,y:y1});L_({x:x1,y:y1},{x:x2,y:y2});ELL_((x1+x2)/2,(y1+y2)/2,(x2-x1)/2,(y2-y1)/2);return}
+ case"cypher":case"threedrv":case"ewtri":case"ewwxy":case"ewwxyxz":{const L={cypher:["X","A","B","C","D"],threedrv:["","1","A","2","B","3",""],ewtri:["(0)","(A)","(B)","(C)","(D)","(E)"],ewwxy:["(0)","(W)","(X)","(Y)"],ewwxyxz:["(0)","(W)","(X)","(Y)","(X)","(Z)"]}[k];
+   if(k==="cypher"&&P.length>=3)FILL_([P[0],P[1],P[2]],rgba(c,.12));if(k==="cypher"&&P.length>=5)FILL_([P[2],P[3],P[4]],rgba(c,.12));if(k==="ewtri"&&P.length>=5){C2().strokeStyle=rgba(c,.6);L_(P[1],far(P[1],P[3]),[4,4]);L_(P[2],far(P[2],P[4]),[4,4])}
+   C2().strokeStyle=c;PL_(P);const pr=d.pts.map(q=>q.p),rat=(i1,i2,j1,j2)=>Math.abs((pr[i2]-pr[i1])/((pr[j2]-pr[j1])||1e-9)).toFixed(3);
+   if(k==="cypher"){if(P.length>=3)TAG_(rat(1,2,0,1),mid(P[0],P[2]).x,mid(P[0],P[2]).y,c);if(P.length>=5){L_(P[0],P[4],[3,3]);TAG_(rat(3,4,0,3),mid(P[0],P[4]).x,mid(P[0],P[4]).y,c)}}
+   P.forEach((q,i)=>{const t=L[i];if(!t)return;const up=i>0?q.y<=P[i-1].y:(P[1]?q.y<=P[1].y:true);TXT_(t,q.x,q.y+(up?-12:12),c,12,"center","middle",true)});return}
+ case"cyclic":{const dx=b.x-a.x;if(Math.abs(dx)<3){L_(a,b);return}for(let x=a.x,i=0;i<200&&x>-PW&&x<PW*2;x+=dx,i++)L_({x,y:0},{x,y:PH},i?[4,4]:null);return}
+ case"timecyc":{const dx=b.x-a.x,r=Math.abs(dx)/2;if(r<2){L_(a,b);return}for(let x=a.x,i=0;i<100&&x<PW*2&&x>-PW;x+=dx,i++)PL_(arcPts(x+dx/2,a.y,r,Math.PI,2*Math.PI));return}
+ case"sine":{const hp=b.x-a.x,A=b.y-a.y;if(Math.abs(hp)<3){L_(a,b);return}const o=[];for(let x=Math.min(0,a.x);x<=PW;x+=3)o.push({x,y:a.y+A*(1-Math.cos(Math.PI*(x-a.x)/hp))/2});PL_(o);return}
+ case"forecast":{const dp=d.pts[1].p-d.pts[0].p,pc=dp/d.pts[0].p*100,up=dp>=0,col=up?"#22e39b":"#f23645";C2().strokeStyle=col;L_(a,b);FILL_([a,{x:b.x,y:b.y-12},{x:b.x,y:b.y+12}],rgba(col,.12),false);ELL_(b.x,b.y,4,4,col);bubble(`${up?"+":""}${pc.toFixed(2)}%  ${fp(d.pts[1].p)}`,b.x+8,b.y-6,col);return}
+ case"projection":{if(!P[2]){L_(a,b);return}FILL_([a,b,P[2]],rgba(c,.1));PL_([a,b,P[2]]);L_(a,P[2],[3,3]);const r=(d.pts[2].p-d.pts[1].p)/((d.pts[1].p-d.pts[0].p)||1e-9);TAG_(Math.abs(r).toFixed(3),mid(a,P[2]).x,mid(a,P[2]).y,c);return}
+ case"rotrect":{if(!P[2]){L_(a,b);return}const ux=b.x-a.x,uy=b.y-a.y,len=Math.hypot(ux,uy)||1,nx=-uy/len,ny=ux/len,h=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny,p3={x:b.x+nx*h,y:b.y+ny*h},p4={x:a.x+nx*h,y:a.y+ny*h};FILL_([a,b,p3,p4],rgba(c,.12));PL_([a,b,p3,p4],true);return}
+ case"arc":{if(!P[2]){L_(a,b);return}const ctl={x:2*P[2].x-(a.x+b.x)/2,y:2*P[2].y-(a.y+b.y)/2};const pts=qbez(a,ctl,b);FILL_(pts,rgba(c,.08),false);PL_(pts);return}
+ case"curve":{if(!P[2]){L_(a,b);return}PL_(qbez(a,P[2],b));return}
+ case"dcurve":{if(!P[2]){L_(a,b);return}const m=mid(a,b),c1=P[2],c2={x:2*m.x-c1.x,y:2*m.y-c1.y};PL_(qbez(a,{x:(a.x+c1.x)/2+(c1.x-m.x)/2,y:c1.y},m));PL_(qbez(m,{x:(m.x+b.x)/2+(c2.x-m.x)/2,y:c2.y},b));return}
+ case"pricenote":{L_(a,b);ELL_(a.x,a.y,3,3,c);bubble((d.txt?d.txt+"  ":"")+fp(d.pts[0].p),b.x+4,b.y+12,c);return}
+ case"signpost":{const top=a.y-60;L_(a,{x:a.x,y:top});ELL_(a.x,a.y,3,3,c);bubble(d.txt||"Signpost",a.x-4,top,c,false);return}
+ case"comment":{bubble(d.txt||"Comment",a.x,a.y,c,true);return}
+ case"pin":{const cx=C2();cx.fillStyle=c;cx.beginPath();cx.arc(a.x,a.y-18,8,0,Math.PI*2);cx.fill();FILL_([{x:a.x-7,y:a.y-14},{x:a.x+7,y:a.y-14},{x:a.x,y:a.y}],c);ELL_(a.x,a.y-18,3,3,"#fff");if(d.txt)TXT_(d.txt,a.x+12,a.y-18,c,12,"left","middle",true);REC&&REC.push({r:[a.x-9,a.y-27,a.x+9,a.y]});return}
+ case"anchtext":{TXT_(d.txt||"Text",a.x,a.y,c,14,"left","middle",true);REC&&REC.push({r:[a.x-4,a.y-10,a.x+Math.max(40,(d.txt||"Text").length*8),a.y+10]});return}}
+ return od.apply(this,arguments)}}
+
 
 }
 </script>

@@ -70,10 +70,12 @@ export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1),
   const wt2 = cipherWT(d).wt2, frT = [], frB = [];
   for (let i = 4; i < n; i++) { const m = wt2[i - 2]; if (!isN(m) || !isN(wt2[i - 4])) continue;
     if (wt2[i - 4] < m && wt2[i - 3] < m && m > wt2[i - 1] && m > wt2[i]) frT.push(i - 2); else if (wt2[i - 4] > m && wt2[i - 3] > m && m < wt2[i - 1] && m < wt2[i]) frB.push(i - 2) }
-  const out = [], add = (p, q, bull) => { if (!out.some(o => o.q === q && o.bull === bull)) out.push({ bull, p, q, tq: d[q].t, age: n - 1 - (q + 2) }) };
+  const out = [], add = (p, q, bull, hid) => { if (!out.some(o => o.q === q && o.bull === bull)) out.push({ bull, hid: !!hid, p, q, tq: d[q].t, age: n - 1 - (q + 2) }) };
   const scan = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue;
       if (top ? d[q].h > d[p].h && wt2[q] < wt2[p] : d[q].l < d[p].l && wt2[q] > wt2[p]) add(p, q, !top) } };
   scan(frT, true, 45); scan(frB, false, -65); scan(frT, true, 15); scan(frB, false, -40);
+  const scanH = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue; if (top ? d[q].h < d[p].h && wt2[q] > wt2[p] + 2 : d[q].l > d[p].l && wt2[q] < wt2[p] - 2) add(p, q, !top, 1) } };
+  scanH(frT, true, 15); scanH(frB, false, -40);
   return out.filter(o => o.age <= maxAge) }
 export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 200, 5], ["15m", "15m", 200, 5], ["30m", "30m", 200, 5], ["1h", "1h", 200, 5], ["2h", "2h", 200, 5], ["4h", "4h", 300, 5], ["12h", "12h", 300, 5], ["1D", "1d", 300, 5], ["1W", "1w", 300, 5]];
 // [timeframe, Binance interval, candles, how often to check in minutes]

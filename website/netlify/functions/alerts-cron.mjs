@@ -30,6 +30,30 @@ async function priceAlerts(st, u, now, get) {
   return fired;
 }
 
+
+// Formations: bull & bear flags on 1h, 4h and daily for every watchlist coin (every 15 minutes) — same rules as the app
+function fmFind(B) { const n = B.length; if (n < 60) return null; const H = B.map(b => b.h), L = B.map(b => b.l), C = B.map(b => b.c), V = B.map(b => b.v || 0);
+  const tr = []; for (let i = 1; i < n; i++) tr.push(Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1]))); const atr = tr.slice(-30).reduce((a, b) => a + b, 0) / 30; if (!(atr > 0)) return null;
+  const reg = a => { const m = a.length, mx = (m - 1) / 2, my = a.reduce((x, y) => x + y, 0) / m; let nu = 0, de = 0; for (let i = 0; i < m; i++) { nu += (i - mx) * (a[i] - my); de += (i - mx) ** 2 } const k = de ? nu / de : 0; return { k, b: my - k * mx } };
+  let best = null;
+  for (const bull of [true, false]) for (let fl = 5; fl <= 22; fl++) { const f0 = n - fl; if (f0 < 15) continue;
+    for (let pl = 3; pl <= 12; pl++) { const p0 = f0 - pl; if (p0 < 5) continue; const base = bull ? Math.min(...L.slice(p0, p0 + 2)) : Math.max(...H.slice(p0, p0 + 2)), tip = bull ? Math.max(...H.slice(f0 - 2, f0 + 1)) : Math.min(...L.slice(f0 - 2, f0 + 1)), pole = bull ? tip - base : base - tip;
+      if (!(pole > 3.2 * atr) || pole / base < .025) continue; const fh = H.slice(f0, n), flo_ = L.slice(f0, n), fhi = Math.max(...fh), flo = Math.min(...flo_); const retr = bull ? (tip - flo) / pole : (fhi - tip) / pole; if (retr > .55 || retr < .08) continue; if (bull ? fhi > tip * 1.004 : flo < tip * .996) continue;
+      const up = reg(fh), lo = reg(flo_), slope = (up.k + lo.k) / 2; if (bull ? slope > atr * .15 : slope < -atr * .15) continue; const width = Math.abs((up.b + up.k * (fl - 1)) - (lo.b + lo.k * (fl - 1))); if (width > pole * .6) continue;
+      const vp = V.slice(p0, f0).reduce((a, b) => a + b, 0) / pl, vf = V.slice(f0, n).reduce((a, b) => a + b, 0) / fl, ema = C.slice(-50).reduce((a, b) => a + b, 0) / Math.min(50, n);
+      let sc = 3; sc += Math.min(2, (pole / atr - 3) / 3); sc += retr < .38 ? 1.5 : retr < .5 ? .8 : 0; sc += vf < vp * .7 ? 1.5 : vf < vp ? .7 : 0; sc += width < pole * .35 ? 1 : 0; sc += (bull ? C[n - 1] > ema : C[n - 1] < ema) ? 1 : 0;
+      const upNow = up.b + up.k * fl, loNow = lo.b + lo.k * fl, last = C[n - 1], broke = bull ? last > upNow : last < loNow; if (broke) sc += 1; if (bull ? last < loNow * .995 : last > upNow * 1.005) continue;
+      sc = Math.max(1, Math.min(10, Math.round(sc))); const brk = bull ? upNow : loNow, tgt = bull ? brk + pole : brk - pole; const o = { bull, sc, broke, brk, tgt, t1: B[f0].t }; if (!best || o.sc > best.sc) best = o } }
+  return best }
+async function fmAlerts(st, u, now, get, minute) {
+  if (minute % 15 !== 0 || !(u.wl || []).length || !(u.subs || []).length) return false; u.fmSeen = u.fmSeen || {}; let changed = false;
+  for (const [sym, base] of u.wl.slice(0, 25)) for (const [tf, bin] of [["1h", "1h"], ["4h", "4h"], ["1D", "1d"]]) {
+    try { const k = await get(base, bin, 200); if (!k || k.length < 60) continue; const f = fmFind(k); if (!f || f.sc < 7) continue; const key = sym + "|" + tf + "|" + f.t1; if (u.fmSeen[key]) continue; u.fmSeen[key] = now; changed = true;
+      const coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, ""), pc = ((f.tgt / f.brk - 1) * 100).toFixed(1);
+      for (const sb of u.subs) { const s = await push(st, sb, { title: `⚑ ${coin} ${f.bull ? "bull" : "bear"} flag ${f.broke ? "breaking out" : "forming"} · ${TFNAME[tf]} · ${f.sc}/10`, body: `Target ${fmt(f.tgt)} (${f.bull ? "+" : ""}${pc}%). Tap to see it on the chart.`, tag: "fm-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+      u.subs = u.subs.filter(x => !x.dead) } catch (e) { } }
+  for (const k in u.fmSeen) if (now - u.fmSeen[k] > 7 * 86400) delete u.fmSeen[k];
+  return changed }
 async function divAlerts(st, u, now, get, minute) {
   if (u.divs === false || !(u.wl || []).length || !(u.subs || []).length) return false;
   u.seen = u.seen || {}; const first = !u.divInit; let changed = false; const lvCache = {};
@@ -116,6 +140,7 @@ export default async () => {
       const fired = await priceAlerts(st, u, now, get); let changed = fired.length > 0;
       if (doDivs && await divAlerts(st, u, now, get, minute)) changed = true;
       try { if (await spikeAlerts(st, u, now, get, minute)) changed = true } catch (e) { }
+      try { if (await fmAlerts(st, u, now, get, minute)) changed = true } catch (e) { }
       try { if (await extrasRun(st, u, now, get, minute)) changed = true } catch (e) { }
       try { if (await scalpRun(st, u, now, get, minute)) changed = true } catch (e) { }
       try { const X = u.extras || {}, on = k => X[k] !== false, allp = async (st_, u_, msg) => { for (const sb of u_.subs || []) { const s = await push(st_, sb, msg); if (s === 404 || s === 410) sb.dead = 1 } };

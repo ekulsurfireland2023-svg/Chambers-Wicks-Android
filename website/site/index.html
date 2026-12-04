@@ -1998,6 +1998,21 @@ body.sTilesOn .sTile .tSz{display:none!important}
 #chartFab>*,#chartFab .aiOrb{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;padding:0!important;margin:0!important;flex:none!important}
 #chartFab .aiOrb b{font-size:11px!important}#chartFab .aiOrb::after{inset:2px!important}
 #chartFab #penPill{right:auto!important;bottom:auto!important;position:relative!important;justify-content:center;gap:0!important;border-radius:50%!important;font-size:0!important}
+#fmTab{position:absolute;z-index:26;left:120px;top:44px;display:flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,23,.85);color:#cfd3dc;font:800 12px -apple-system,Segoe UI,Roboto,sans-serif;backdrop-filter:blur(6px)}
+#fmTab span{color:#f3d77a}#fmTab.hot{border-color:rgba(243,215,122,.7);box-shadow:0 0 12px rgba(243,215,122,.35)}
+#fmP{position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(440px,94vw);max-height:78vh;display:none;flex-direction:column;border-radius:16px;background:rgba(14,17,28,.98);border:1px solid rgba(243,215,122,.35);box-shadow:0 24px 60px rgba(0,0,0,.7);overflow:hidden}
+#fmP.on{display:flex;transform:translate(-50%,-50%)}
+#fmP .fmH{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid rgba(255,255,255,.07)}#fmP .fmH b{color:#f3d77a;font:900 15px -apple-system,Segoe UI,Roboto,sans-serif}#fmP .fmH span{flex:1;color:#8a90a6;font-size:11px}
+#fmP .fmH button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e8e9ee;font-size:15px}
+#fmP .fmL{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}#fmP .fmE{padding:20px;text-align:center;color:#8a90a6;font-size:13px}
+.fmR{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:#e8e9ee}
+.fmR.bu{border-left:3px solid #22e39b}.fmR.be{border-left:3px solid #f23645}.fmR i{flex:none;width:44px;text-align:center;font:900 17px -apple-system,Segoe UI,Roboto,sans-serif;font-style:normal}.fmR i small{font-size:10px;color:#8a90a6}
+.fmR i.sc9{color:#22e39b}.fmR i.sc7{color:#f3d77a}.fmR i.sc5{color:#cfd3dc}.fmR b{display:block;font:800 13px -apple-system,Segoe UI,Roboto,sans-serif}.fmR span{font-size:11.5px;color:#9aa0ad}
+#fmCard{position:fixed;z-index:79;left:10px;right:10px;bottom:84px;max-width:440px;margin:auto;display:none;padding:12px;border-radius:16px;background:rgba(14,17,28,.97);border:1px solid rgba(243,215,122,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e9ee;font-size:13px}
+#fmCard.on{display:block}#fmCard .hd{display:flex;align-items:center;gap:10px}#fmCard .hd b{font:900 22px -apple-system,Segoe UI,Roboto,sans-serif}#fmCard .hd b i{font-size:11px;font-style:normal;color:#8a90a6}#fmCard .hd b.g{color:#22e39b}#fmCard .hd b.r{color:#f23645}
+#fmCard .hd div{flex:1}#fmCard .hd span{display:block;font-weight:800}#fmCard .hd small{color:#8a90a6}#fmCard .hd button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:none;color:#e8e9ee}
+#fmCard ul{margin:10px 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px;line-height:1.45}#fmCard .idea{padding:8px 10px;border-radius:10px;background:rgba(124,108,255,.12);font-size:12.5px}
+#fmCard .ft{display:flex;gap:8px;margin-top:10px}#fmCard .ft button{flex:1;height:34px;border-radius:10px;border:1px solid rgba(124,108,255,.5);background:rgba(124,108,255,.18);color:#fff;font-weight:800}#fmCard .ft button.rm{border-color:rgba(242,54,69,.5);background:rgba(242,54,69,.12);color:#ffb3bb}
 </style>
 </head>
 <body>
@@ -6894,7 +6909,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (hidden divergences + forming)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Formations: bull & bear flags)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8749,6 +8764,58 @@ function cbFormArrow(o){const diag=m=>{if(window.__cbDg===m)return;window.__cbDg
 /* forming tags & arrowheads: small, fixed size, sitting just past the tip and off the line (below for bullish, above for bearish) */
 function fmHead(c,a,z,col){const ang=Math.atan2(z.y-a.y,z.x-a.x),h=9;c.save();c.setLineDash([]);c.fillStyle=col;c.beginPath();c.moveTo(z.x,z.y);c.lineTo(z.x-h*Math.cos(ang-.45),z.y-h*Math.sin(ang-.45));c.lineTo(z.x-h*Math.cos(ang+.45),z.y-h*Math.sin(ang+.45));c.closePath();c.fill();c.restore()}
 function fmTag(c,x,y,t,col,bull){c.save();c.setLineDash([]);c.shadowBlur=0;c.font="700 9.5px -apple-system,Segoe UI,sans-serif";const w=c.measureText(t).width+10,h=15,tx=x+8,ty=bull?y+10:y-10-h;c.globalAlpha=.95;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(tx,ty,w,h,7.5):c.rect(tx,ty,w,h);c.fill();c.globalAlpha=1;c.fillStyle=bull?"#04140d":"#fff";c.textAlign="left";c.textBaseline="middle";c.fillText(t,tx+5,ty+h/2+.5);c.restore()}
+
+/* ===================== FORMATIONS: bull & bear flags (continuation patterns) on every timeframe of your watchlist =====================
+   Finds a strong pole, then a tight counter-trend flag on falling volume. Rated out of 10. Target = pole length projected from the breakout. */
+const FM={d:{},at:0,busy:false,seen:{}};try{FM.d=JSON.parse(localStorage.getItem("fmD")||"{}")}catch(e){FM.d={}}
+const FM_TFS=["15m","1h","4h","1D"];
+function fmFind(B){const n=B.length;if(n<60)return null;const H=B.map(b=>b.high),L=B.map(b=>b.low),C=B.map(b=>b.close),V=B.map(b=>b.volume||0);
+  const tr=[];for(let i=1;i<n;i++)tr.push(Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])));const atr=tr.slice(-30).reduce((a,b)=>a+b,0)/30;if(!(atr>0))return null;
+  let best=null;
+  for(const bull of[true,false])for(let fl=5;fl<=22;fl++){const f0=n-fl;if(f0<15)continue;
+    for(let pl=3;pl<=12;pl++){const p0=f0-pl;if(p0<5)continue;const base=bull?Math.min(...L.slice(p0,p0+2)):Math.max(...H.slice(p0,p0+2)),tip=bull?Math.max(...H.slice(f0-2,f0+1)):Math.min(...L.slice(f0-2,f0+1)),pole=bull?tip-base:base-tip;
+      if(!(pole>3.2*atr)||pole/base<.025)continue;
+      const fh=H.slice(f0,n),fl_=L.slice(f0,n),fhi=Math.max(...fh),flo=Math.min(...fl_);const retr=bull?(tip-flo)/pole:(fhi-tip)/pole;if(retr>.55||retr<.08)continue;if(bull?fhi>tip*1.004:flo<tip*.996)continue;
+      const reg=a=>{const m=a.length,xs=a.map((_,i)=>i),mx=(m-1)/2,my=a.reduce((x,y)=>x+y,0)/m;let nu=0,de=0;for(let i=0;i<m;i++){nu+=(i-mx)*(a[i]-my);de+=(i-mx)**2}const k=de?nu/de:0;return{k,b:my-k*mx}};
+      const up=reg(fh),lo=reg(fl_);const slope=(up.k+lo.k)/2;if(bull?slope>atr*.15:slope<-atr*.15)continue;
+      const width=Math.abs((up.b+up.k*(fl-1))-(lo.b+lo.k*(fl-1)));if(width>pole*.6)continue;
+      const vp=V.slice(p0,f0).reduce((a,b)=>a+b,0)/pl,vf=V.slice(f0,n).reduce((a,b)=>a+b,0)/fl;
+      const ema=C.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,n);
+      let sc=3;sc+=Math.min(2,(pole/atr-3)/3);sc+=retr<.38?1.5:retr<.5?.8:0;sc+=vf<vp*.7?1.5:vf<vp?.7:0;sc+=width<pole*.35?1:0;sc+=(bull?C[n-1]>ema:C[n-1]<ema)?1:0;
+      const upNow=up.b+up.k*fl,loNow=lo.b+lo.k*fl,last=C[n-1],broke=bull?last>upNow:last<loNow;if(broke)sc+=1;if(bull?last<loNow*.995:last>upNow*1.005)continue;
+      sc=Math.max(1,Math.min(10,Math.round(sc)));const brk=bull?upNow:loNow,tgt=bull?brk+pole:brk-pole,stop=bull?flo:fhi;
+      const o={bull,sc,state:broke?"breakout":"forming",pole,base,tip,brk,tgt,stop,retr,t0:B[p0].time,t1:B[f0].time,tN:B[n-1].time,u:[up.b,up.k],l:[lo.b,lo.k],fl,f0t:B[f0].time,step:B[n-1].time-B[n-2].time,vdry:vf<vp};
+      if(!best||o.sc>best.sc)best=o}}
+  return best}
+async function fmRun(force){if(FM.busy||(!force&&Date.now()-FM.at<600000))return;FM.busy=true;FM.at=Date.now();try{const syms=(S.wl||[]).filter(sy=>{try{return!isStk(sy)}catch(e){return true}}).slice(0,30);const jobs=[];for(const sy of syms)for(const tf of FM_TFS)jobs.push([sy,tf]);let i=0;
+  await Promise.all(Array.from({length:4},async()=>{while(i<jobs.length){const[sy,tf]=jobs[i++];try{const b=await cbdBars(sy,tf);if(!b||b.length<60)continue;const cl=b.slice(0,-1).concat([b[b.length-1]]);const f=fmFind(cl);const k=sy+"|"+tf;
+      if(f){f.sy=sy;f.tf=tf;FM.d[k]=f;const key=k+"|"+f.t1;if(f.sc>=7&&!FM.seen[key]&&!cwMuted(sy)){FM.seen[key]=1;try{phoneNote(`⚑ ${cbdCoin(sy)} ${f.bull?"bull":"bear"} flag ${f.state==="breakout"?"breaking out":"forming"} · ${cbdName(tf)} · ${f.sc}/10`,`Target ${fp(f.tgt,decFor(f.tgt))} (${f.bull?"+":""}${((f.tgt/f.brk-1)*100).toFixed(1)}%). Tap to see it.`,"fm-"+sy+"-"+tf,sy,false)}catch(_){}}}else delete FM.d[k]}catch(e){}}}));
+  try{localStorage.setItem("fmD",JSON.stringify(FM.d))}catch(e){}}finally{FM.busy=false;fmPill();if($("fmP")&&$("fmP").classList.contains("on"))fmDraw()}}
+function fmList(){return Object.values(FM.d).filter(f=>f&&Date.now()/1000-f.tN<f.step*6).sort((a,b)=>b.sc-a.sc||(b.state==="breakout")-(a.state==="breakout"))}
+function fmPill(){const box=$("chartBox");if(!box)return;let p=$("fmTab");if(!p){p=document.createElement("button");p.id="fmTab";p.title="Formations: bull & bear flags";box.appendChild(p);p.onclick=e=>{e.stopPropagation();fmOpen()}}
+  const L=fmList(),hi=L.filter(f=>f.sc>=7).length;p.innerHTML=`<span>⚑</span><b>${L.length}</b>`;p.classList.toggle("hot",hi>0);p.style.display=BCL.contains("mh")?"none":"";
+  const t=$("cbdTab");if(t&&t.offsetParent){const r=t.getBoundingClientRect(),br=box.getBoundingClientRect();p.style.left=(r.right-br.left+6)+"px";p.style.top=(r.top-br.top)+"px"}else{p.style.left="";p.style.top=""}}
+function fmOpen(){let p=$("fmP");if(!p){p=document.createElement("div");p.id="fmP";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target.closest("[data-fmx]")){p.classList.remove("on");return}if(e.target.closest("[data-fmr]")){fmRun(true);toast("Scanning every timeframe…");return}const r=e.target.closest("[data-fk]");if(r){p.classList.remove("on");fmGo(r.dataset.fk)}})}
+  fmDraw();p.classList.add("on");if(Date.now()-FM.at>600000)fmRun(true)}
+function fmDraw(){const p=$("fmP");if(!p)return;const L=fmList(),f2=v=>fp(v,decFor(v));
+  p.innerHTML=`<div class="fmH"><b>⚑ Formations</b><span>Bull & bear flags · every timeframe · your watchlist</span><button data-fmr="1" title="Scan now">↻</button><button data-fmx="1">×</button></div><div class="fmL">${L.length?L.map(f=>`<button class="fmR ${f.bull?"bu":"be"}" data-fk="${esc(f.sy+"|"+f.tf)}"><i class="sc${f.sc>=8?"9":f.sc>=6?"7":"5"}">${f.sc}<small>/10</small></i><div><b>${esc(cbdCoin(f.sy))} · ${esc(cbdName(f.tf))} · ${f.bull?"Bull flag":"Bear flag"}</b><span>${f.state==="breakout"?"▲ Breaking out":"◷ Forming"} · target ${f2(f.tgt)} (${f.bull?"+":""}${((f.tgt/f.brk-1)*100).toFixed(1)}%)</span></div></button>`).join(""):`<div class="fmE">${FM.busy?"Scanning every timeframe…":"No flags right now. The scan runs every 10 minutes across 15m, 1h, 4h and daily."}</div>`}</div>`}
+function fmGo(k){const f=FM.d[k];if(!f)return;try{if(BCL.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}}catch(e){}
+  const go=()=>{if(f.tf!==S.tf)setTf(f.tf);setTimeout(()=>{fmShow(f)},900)};if(f.sy!==S.sym){setSym(f.sy);setTimeout(go,800)}else go()}
+function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",at=i=>f.f0t+i*f.step,ln=(o,i)=>o[0]+o[1]*i,id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:col,w:2,fm:1},extra||{}));
+  add("trend",[{t:f.t0,p:f.base},{t:f.t1,p:f.tip}],{w:3});add("trend",[{t:at(0),p:ln(f.u,0)},{t:at(f.fl+3),p:ln(f.u,f.fl+3)}]);add("trend",[{t:at(0),p:ln(f.l,0)},{t:at(f.fl+3),p:ln(f.l,f.fl+3)}]);
+  add("hray",[{t:at(f.fl),p:f.tgt}],{c:col,ls:1});add("pricenote",[{t:at(f.fl),p:f.tgt},{t:at(f.fl+4),p:f.tgt}],{txt:"Flag target"});add("hray",[{t:at(f.fl),p:f.stop}],{c:"#8a90a6",ls:2});
+  saveD();try{drawAll()}catch(e){}try{fitAll&&0}catch(e){}fmCard(f)}
+function fmClear(){const L=dl();for(let i=L.length-1;i>=0;i--)if(L[i].fm)L.splice(i,1);saveD();try{drawAll()}catch(e){}}
+function fmCard(f){let c=$("fmCard");if(!c){c=document.createElement("div");c.id="fmCard";document.body.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(!b)return;const k=b.dataset.fc;if(k==="x")c.classList.remove("on");if(k==="rm"){fmClear();c.classList.remove("on");toast("Formation drawings removed")}if(k==="ai"){try{aiAsk(b.dataset.q)}catch(_){try{openAI&&openAI(b.dataset.q)}catch(__){toast("Open the AI to ask")}}}})}
+  const f2=v=>fp(v,decFor(v)),w=f.bull?"Bull flag":"Bear flag",pc=((f.tgt/f.brk-1)*100).toFixed(1),rr=Math.abs((f.tgt-f.brk)/(f.brk-f.stop||1)).toFixed(1);
+  c.innerHTML=`<div class="hd"><b class="${f.bull?"g":"r"}">${f.sc}<i>/10</i></b><div><span>${esc(cbdCoin(f.sy))} · ${esc(cbdName(f.tf))} · ${w}</span><small>${f.state==="breakout"?"Breaking out now":"Forming — not broken out yet"}</small></div><button data-fc="x">×</button></div>
+   <ul><li><b>Pole</b> ${f.bull?"+":"−"}${f2(f.pole)} (${(f.pole/f.base*100).toFixed(1)}%) — a fast ${f.bull?"rally":"drop"}.</li>
+   <li><b>Flag</b> pulled back ${(f.retr*100).toFixed(0)}% of the pole in a tight ${f.bull?"downward":"upward"} channel${f.vdry?", on falling volume (good)":""}.</li>
+   <li><b>Target</b> ${f2(f.tgt)} (${f.bull?"+":""}${pc}%) — the pole's length added ${f.bull?"to":"below"} the breakout at ${f2(f.brk)}.</li>
+   <li><b>Invalid</b> if a ${f.tf} candle closes ${f.bull?"below":"above"} ${f2(f.stop)} · reward:risk about ${rr}R.</li></ul>
+   <div class="idea">${f.state==="breakout"?"It has closed outside the flag. Watch for a retest of the flag line holding.":`Wait for a ${f.tf} candle to close ${f.bull?"above":"below"} ${f2(f.brk)} before trusting it.`} Not financial advice.</div>
+   <div class="ft"><button data-fc="ai" data-q="Explain the ${w.toLowerCase()} on ${esc(cbdCoin(f.sy))} ${f.tf}: is it valid, where would I enter, where's the stop and how realistic is the target ${f2(f.tgt)}?">✦ Ask AI</button><button data-fc="rm" class="rm">Remove drawings from chart</button></div>`;c.classList.add("on")}
+setTimeout(()=>fmRun(),20000);setInterval(()=>{if(!document.hidden)fmRun()},120000);setInterval(fmPill,1500);
 
 }
 </script>

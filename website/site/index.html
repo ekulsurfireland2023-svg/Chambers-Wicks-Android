@@ -2002,7 +2002,7 @@ body.sTilesOn .sTile .tSz{display:none!important}
 </head>
 <body>
 <div id="cwBoot" style="position:fixed;inset:0;z-index:2147483646;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s"><img src="/icons/icon-192.png" alt="" style="width:76px;height:76px;border-radius:18px;box-shadow:0 0 34px rgba(212,175,55,.35)"><div style="margin-top:22px;color:#d4af37;font:700 15px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.32em;opacity:.85">CHAMBERS WICKS</div></div>
-<script>(function(){var t0=Date.now();function done(){var b=document.getElementById("cwBoot");if(!b)return;b.style.opacity="0";setTimeout(function(){b&&b.remove()},280)}
+<script>(function(){var t0=Date.now();try{if(sessionStorage.getItem("ctGo")){var bb=document.getElementById("cwBoot");bb.innerHTML="";bb.style.background="#0b0e14";bb.style.transition="opacity .12s";setTimeout(function(){bb.style.opacity="0";setTimeout(function(){bb.remove()},130)},450);return}}catch(e){}function done(){var b=document.getElementById("cwBoot");if(!b)return;b.style.opacity="0";setTimeout(function(){b&&b.remove()},280)}
 var mo=new MutationObserver(function(){if(document.getElementById("cwSplash")){mo.disconnect();setTimeout(done,60)}});mo.observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(function(){if(!document.getElementById("cwSplash")){mo.disconnect();done()}},1600)})();</script>
 <div id="top">
@@ -6894,7 +6894,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (forming divergence drawn on Cipher B)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Cipher B forming arrow fix; faster tab switch)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8730,13 +8730,15 @@ function ctSwitch(store,i){store.tabs[store.cur]=Object.assign(store.tabs[store.
 
 /* forming divergence: also draw the dashed amber line on the Cipher B panel (low→higher low for bullish, high→lower high for bearish) */
 {const od=cbdDraw;cbdDraw=function(){od.apply(this,arguments);try{if(CBD.sym!==S.sym||!cbdTfOn(S.tf))return;const F=CBD.form[S.tf]||[],R=(CBD.res[S.tf]||[]).filter(x=>!cbdHidden(S.sym,S.tf,x));if(!F.length&&!R.length)return;
-  const b=built.find(q=>q.x&&q.x.k==="cipherb"&&q.x.on&&!q.ghost&&q.series&&q.series[0]);if(!b)return;const top=paneTops()[b.pane];if(!top)return;const conv=b.series[0],c=octx;
+  const TP=paneTops(),cand=built.filter(q=>q.x&&q.x.k==="cipherb"&&q.x.on&&!q.ghost&&!q.pcHide&&q.series&&q.series[0]&&TP[q.pane]&&TP[q.pane][1]>40).sort((u,v)=>TP[v.pane][1]-TP[u.pane][1]);const b=cand[0];if(!b)return;const top=TP[b.pane];const conv=b.series[0],c=octx;
   const one=(o,form)=>{if(!isN(o.wp)||!isN(o.wq))return;if(typeof CBD_ND!=="undefined"&&CBD_ND[S.sym+"|"+S.tf+"|"+(o.bull?1:0)])return;const x1=X(o.tp),x2=X(o.tq),y1=conv.priceToCoordinate(o.wp),y2=conv.priceToCoordinate(o.wq);if(x1==null||x2==null||y1==null||y2==null)return;
     const col=form?"#ffb020":o.bull?"#2cf5bb":"#ff3f58",off=o.bull?8:-8;c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.translate(0,top[0]);c.strokeStyle=col;c.lineWidth=2;if(form)c.setLineDash([6,5]);c.shadowColor=col;c.shadowBlur=6;
     const a={x:x1,y:y1+off},z={x:x2,y:y2+off};c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.setLineDash([]);c.shadowBlur=0;
     const ang=Math.atan2(z.y-a.y,z.x-a.x),h=9;c.fillStyle=col;c.beginPath();c.moveTo(z.x,z.y);c.lineTo(z.x-h*Math.cos(ang-.45),z.y-h*Math.sin(ang-.45));c.lineTo(z.x-h*Math.cos(ang+.45),z.y-h*Math.sin(ang+.45));c.closePath();c.fill();
     c.beginPath();c.arc(a.x,a.y,3,0,7);c.fill();if(form){c.font="800 10px -apple-system,Segoe UI,sans-serif";const t="◷ forming",w=c.measureText(t).width+10,ly=z.y+(o.bull?14:-14);c.fillStyle="#ffb020";c.beginPath();c.roundRect?c.roundRect(z.x-w/2,ly-8,w,16,8):c.rect(z.x-w/2,ly-8,w,16);c.fill();c.fillStyle="#1d1200";c.textAlign="center";c.textBaseline="middle";c.fillText(t,z.x,ly)}c.restore()};
   for(const o of F)one(o,1)}catch(e){}}}
+
+
 
 }
 </script>

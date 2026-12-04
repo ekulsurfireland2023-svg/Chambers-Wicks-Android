@@ -1,6 +1,6 @@
 // Chambers Wicks — the alert robot's clock. Runs every minute on Netlify, even when your phone is off:
 //  • price and candle-close alerts (every minute)
-//  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; 5m, 15m, 30m, 1h, 2h, 4h, 12h, daily, weekly every 5 minutes
+//  • Cipher B divergences on every watchlist coin — 1m and 3m every minute; every other timeframe the minute its candle closes, plus a safety check every 5 minutes
 import { getStore } from "@netlify/blobs";
 import { extrasRun, scalpRun, resetRun, inQuiet, localNow, batch3, resetRun3, batch4 } from "../lib/extras.mjs";
 import { TF, BIN, fmt, push, klines, divergences, DIV_TF, TFNAME, cwConf, cwLevels, formingDivs, spikeCheck, headlines, newsFor } from "../lib/cw.mjs";
@@ -35,7 +35,8 @@ async function divAlerts(st, u, now, get, minute) {
   u.seen = u.seen || {}; const first = !u.divInit; let changed = false; const lvCache = {};
   const want = Array.isArray(u.divTfs) && u.divTfs.length ? new Set(u.divTfs) : null;
   for (const [sym, base] of u.wl) for (const [tf, bin, lim, every] of DIV_TF) {
-    if (minute % every || (want && !want.has(tf))) continue;
+    const tfm = { "5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "12h": 720, "1D": 1440 }[tf]; const justClosed = tfm && (minute % tfm === 0 || minute % tfm === 1);
+    if ((minute % every && !justClosed) || (want && !want.has(tf))) continue;
     const k = await get(base, bin, lim); if (!k || k.length < 90) continue;
     const cl = k.slice(0, -1), H = cl.map(b => b.h), L = cl.map(b => b.l), Cc = cl.map(b => b.c), zones = (u.zones || {})[sym] || null;
     // ◷ a divergence building right now at a strong confluence zone (not confirmed yet)

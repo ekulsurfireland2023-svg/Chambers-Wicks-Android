@@ -8101,7 +8101,7 @@ setInterval(()=>{try{if(!document.hidden)autoGP()}catch(e){}},5000);
 /* ===================== candle sparks: tiny fragments burst from the live candle — white going up, red going down ===================== */
 const FX={c:null,x:null,P:[],run:false,last:null,at:0};
 function fxInit(){const box=$("chartBox");if(!box||FX.c)return;const c=document.createElement("canvas");c.id="fxC";c.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:4";box.appendChild(c);FX.c=c;FX.x=c.getContext("2d");
-  const rs=()=>{const r=box.getBoundingClientRect(),d=matchMedia("(pointer:coarse)").matches?1:Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
+  const rs=()=>{const r=box.getBoundingClientRect(),d=1;c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
 function fxUC(){return fxRGB(S.up,[44,245,187]).join(",")}function fxDC(){return fxRGB(S.dn,[255,64,96]).join(",")}
 function fxRGB(c,fb){try{fxRGB.k=fxRGB.k||{};if(fxRGB.k[c])return fxRGB.k[c];const g=(fxRGB.g=fxRGB.g||document.createElement("canvas").getContext("2d"));g.clearRect(0,0,1,1);g.fillStyle="#000";g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return fxRGB.k[c]=[d[0],d[1],d[2]]}catch(e){return fb}}
 function fxBurst(up,mag){if(S.fx===false||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
@@ -8404,7 +8404,7 @@ const FX2K=[["rip","Price ripple","A ring pulses from the live price on every ti
 const FX2OFF={rip:1};function fx2on(k){if(S.fx2a===false)return false;const v=S.fx2&&S.fx2[k];return v===undefined?!FX2OFF[k]:v!==false}
 const F2={c:null,g:null,R:[],SH:[],CM:[],BO:[],P:[],flash:null,last:null,lastN:0,volBar:null,rec:{},mood:null,moodAt:0};
 function f2Init(){const box=$("chartBox");if(!box||F2.c)return;const c=document.createElement("canvas");c.id="fx2C";c.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:4";box.appendChild(c);F2.c=c;F2.g=c.getContext("2d");
-  const rs=()=>{const r=box.getBoundingClientRect(),d=matchMedia("(pointer:coarse)").matches?1:Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";F2.g.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box);requestAnimationFrame(f2Loop)}
+  const rs=()=>{const r=box.getBoundingClientRect(),d=1;c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";F2.g.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box);requestAnimationFrame(f2Loop)}
 function f2ATR(n){const B=bars;if(!B||B.length<n+2)return 0;let a=0;for(let i=B.length-1-n;i<B.length-1;i++)a+=B[i].high-B[i].low;return a/n}
 function f2XY(b,p){try{const x=ts().timeToCoordinate(b.time),y=main.priceToCoordinate(p);return x==null||y==null?null:[x,y]}catch(e){return null}}
 function f2Tick(){const B=bars;if(!B||!B.length)return;const l=B[B.length-1],pv=F2.last,n=B.length;F2.last=l.close;
@@ -8988,7 +8988,7 @@ PERF.lv=PERF.phone?1:0;
   else if(avg<19&&PERF.lv>base){if(++PERF.calm>600){PERF.lv=base;PERF.calm=0}}else PERF.calm=0})(0);
 const noBlur=g=>{try{if(g&&!g.__nb){g.__nb=1;Object.defineProperty(g,"shadowBlur",{get(){return 0},set(){}})}}catch(e){}};
 {const of=fxBurst;fxBurst=function(up,mag){if(PERF.lv>=1){const n=performance.now();if(n-(PERF.fb||0)<(PERF.lv>=2?450:220))return;PERF.fb=n;mag=Math.min(mag,PERF.lv>=2?.4:.8)}const r=of.apply(this,arguments);if(PERF.lv>=1){noBlur(FX.x);const cap=PERF.lv>=2?30:60;if(FX.P.length>cap)FX.P.splice(0,FX.P.length-cap)}return r}}
-{const ol=f2Loop;let lastD=0;f2Loop=function(t){if(PERF.lv>=2){if(F2._dirty&&F2.g){F2.g.clearRect(0,0,F2.c.width,F2.c.height);F2._dirty=0}requestAnimationFrame(f2Loop);return}if(PERF.lv>=1){noBlur(F2.g);const busy=F2.R.length||F2.SH.length||F2.CM.length||F2.BO.length||F2.P.length||F2.flash||(F2.mood&&Date.now()<F2.mood.until);const gap=busy?(PERF.lv>=2?66:40):(PERF.lv>=2?400:200);if(t-lastD<gap){requestAnimationFrame(f2Loop);return}lastD=t;F2._t=0}return ol.apply(this,arguments)}}
+{const ol=f2Loop;let lastD=0;f2Loop=function(t){if(PERF.drag&&performance.now()-PERF.drag<4000){requestAnimationFrame(f2Loop);return}if(PERF.lv>=2){if(F2._dirty&&F2.g){F2.g.clearRect(0,0,F2.c.width,F2.c.height);F2._dirty=0}requestAnimationFrame(f2Loop);return}{if(PERF.lv>=1)noBlur(F2.g);const busy=F2.R.length||F2.SH.length||F2.CM.length||F2.BO.length||F2.P.length||F2.flash||(F2.mood&&Date.now()<F2.mood.until);const gap=busy?(PERF.lv>=2?66:PERF.lv>=1?40:16):(PERF.lv>=2?400:PERF.lv>=1?200:120);if(t-lastD<gap){requestAnimationFrame(f2Loop);return}lastD=t;F2._t=0}return ol.apply(this,arguments)}}
 {const ofi=f2Fire;f2Fire=function(){if(PERF.lv>=2)return;return ofi.apply(this,arguments)}}
 
 /* live ticks are bundled: during wild candles the exchange can send dozens of updates a second; the chart now takes
@@ -9031,6 +9031,9 @@ function zdDrag(e,h){const sx=e.clientX,k=h.zk,k0=ZOFF[k]||ZOFF[h.isRes?"R":"S"]
   const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(moved){try{localStorage.cwZOFF=JSON.stringify(ZOFF)}catch(e){}}else zdToggle(h)};
   addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
 function zdSize(d){let v=ZS()+d;v=Math.max(.8,Math.min(2.4,+v.toFixed(2)));try{localStorage.cwZS=v}catch(e){}RD++}
+
+/* while you're dragging or scrolling the chart, the background effects pause so the chart gets the whole frame */
+{const bx=$("chartBox");if(bx){bx.addEventListener("pointerdown",()=>{PERF.drag=performance.now()},{capture:true,passive:true});bx.addEventListener("wheel",()=>{PERF.drag=performance.now()-3000},{capture:true,passive:true});bx.addEventListener("pointermove",e=>{if(PERF.drag&&e.buttons)PERF.drag=performance.now()},{capture:true,passive:true});addEventListener("pointerup",()=>{if(PERF.drag)PERF.drag=performance.now()-3500},true)}}
 
 }
 </script>

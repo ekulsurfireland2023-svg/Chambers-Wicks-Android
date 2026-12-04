@@ -8445,7 +8445,7 @@ async function autoWEMA(){const sym=S.sym;if(isStk(sym)||S.autoLv===false||using
   const ema=n=>{if(C.length<Math.min(n,C.length))return null;const k=2/(n+1);let e=C[0];for(let i=1;i<C.length;i++)e=C[i]*k+e*(1-k);return e};
   const last=bars.length?bars[bars.length-1].close:C[C.length-1],t1=bars.length?bars[bars.length-1].time:W[W.length-1].t;clr();
   for(const[n,c,w]of[[20,"#22d3ee",1],[50,"#3b82f6",2],[100,"#a855f7",2],[200,"#facc15",3]]){if(C.length<Math.min(n,40))continue;const v=ema(n);if(!v||!isFinite(v))continue;
-    try{window.__wePL.push(main.createPriceLine({price:v,color:c,lineVisible:false,axisLabelVisible:true,title:n+"W EMA",axisLabelColor:c,axisLabelTextColor:"#111"}))}catch(e){}
+    try{window.__wePL.push(main.createPriceLine({price:v,color:c,lineVisible:true,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:n+"W EMA",axisLabelColor:c,axisLabelTextColor:"#111"}))}catch(e){}
     draws[sym].push({id:uid(),k:"hline",pts:[{t:t1,p:v}],c,w,auto:1,autoWE:1,v:"both",ls:0,txt:`${n}W EMA${C.length<n?" (short history)":""} ${last>=v?"(support)":"(resistance)"}`})}
   saveD();RD++}
 {const ad1=autoDraw;autoDraw=function(){const k=AUTOK,r=ad1.apply(this,arguments);if(AUTOK!==k)autoWEMA().catch(()=>{});return r}}
@@ -8852,10 +8852,15 @@ function majorDraw(){try{const P=S.autoP||{};if(S.autoLv===false||(P.msup===fals
 /* ===== full charts in every split panel: each extra panel is a complete copy of the app (its own pen, AI, auto levels, indicators, drawings & settings) ===== */
 const EMB=/[?&]emb=1/.test(location.search);
 if(EMB){document.body.classList.add("emb");{const q=new URLSearchParams(location.search),es=q.get("esym"),et=q.get("etf"),k="embInit";let done=false;try{done=localStorage.getItem(KS(k))==="1"}catch(e){}if(!done){setTimeout(()=>{try{if(et&&et!==S.tf)setTf(et);if(es&&es!==S.sym)setSym(es);localStorage.setItem(KS(k),"1")}catch(e){}},1500)}}try{sessionStorage.setItem("cw_splash","1")}catch(e){}let n=0;const t=setInterval(()=>{n++;if(document.body.classList.contains("mh")){const b=document.querySelector('#mnav [data-n="chart"]');b?b.click():document.body.classList.remove("mh")}if(n>30)clearInterval(t)},200)}
-function secFullApply(){for(const C of SECS){let f=C.el.querySelector("iframe.secF");if(S.secFull!==false&&!EMB){if(!f){const sym=C.sym||S.sym,tf=C.tf||"1D";f=document.createElement("iframe");f.className="secF";f.setAttribute("allow","clipboard-write; fullscreen");f.src=`/?ws=panel${C.i+1}&emb=1&esym=${encodeURIComponent(sym)}&etf=${encodeURIComponent(tf)}`;C.el.appendChild(f)}C.el.classList.add("full")}else{if(f)f.remove();C.el.classList.remove("full")}}}
+function secFullApply(){for(const C of SECS){let f=C.el.querySelector("iframe.secF");if(S.secFull!==false&&!EMB){if(!f){const sym=C.sym||S.sym,tf=C.tf||"1D";secSeed(C.i+1);f=document.createElement("iframe");f.className="secF";f.setAttribute("allow","clipboard-write; fullscreen");f.src=`/?ws=panel${C.i+1}&emb=1&esym=${encodeURIComponent(sym)}&etf=${encodeURIComponent(tf)}`;C.el.appendChild(f)}C.el.classList.add("full")}else{if(f)f.remove();C.el.classList.remove("full")}}}
 {const al=applyLayout;applyLayout=function(){const r=al.apply(this,arguments);try{secFullApply()}catch(e){}return r}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-t='secFull']");if(!b)return;e.stopPropagation();S.secFull=S.secFull===false;save();secFullApply();try{closePop()}catch(_){document.querySelectorAll(".pop").forEach(x=>x.remove())}toast(S.secFull!==false?"Every panel is now a full chart with its own tools and setup":"Panels back to quick view charts")},true);
 setTimeout(()=>{try{secFullApply()}catch(e){}},1500);
+
+/* a new full panel starts as an exact copy of the main chart's setup (indicators, colours, effects, auto levels, drawings); after that it keeps its own */
+function secSeed(n){try{const ws="panel"+n,kS="cw3@"+ws,vk="secSeedV2@"+ws;if(localStorage.getItem(kS)&&localStorage.getItem(vk))return;localStorage.setItem(vk,"1");const o=JSON.parse(JSON.stringify(S));o.layout="1";o.secFull=false;delete o.ctabs;localStorage.setItem(kS,JSON.stringify(o));const d=localStorage.getItem(KS("cw2_draws"));if(d)localStorage.setItem("cw2_draws@"+ws,d);for(const k of["cbdNd","cbdHide"]){const v=localStorage.getItem(k);if(v!=null)localStorage.setItem(k+"@"+ws,v)}}catch(e){}}
+/* inside a panel: no duplicate background work — the main chart already scans your watchlist, sends notifications and checks YouTube */
+if(EMB){try{phoneNote=function(){}}catch(e){}try{cwsRun=async function(){}}catch(e){}try{fmRun=async function(){}}catch(e){}try{ytLoad=async function(){}}catch(e){}try{cbdNotify=function(){}}catch(e){}}
 
 }
 </script>

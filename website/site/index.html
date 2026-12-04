@@ -6844,7 +6844,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Market Pulse % since today's open)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (Pulse % since today's open; quantum labels match Pulse)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8541,10 +8541,10 @@ setInterval(()=>{try{for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&is
 
 /* quantum status per coin — a short, plain summary (hover for the detail) */
 var QST={QRL:["safe","Quantum-safe","XMSS hash-based signatures since launch"],ABEL:["safe","Quantum-safe","Lattice-based (Dilithium / Kyber) cryptography"],CELL:["safe","Quantum-safe","Built from scratch with post-quantum signatures"],QANX:["safe","Quantum-safe","Lattice-based post-quantum signatures"],NAORIS:["safe","Quantum-safe","Post-quantum security layer (Dilithium)"],MINIMA:["safe","Quantum-safe","Winternitz hash-based signatures"],
- CKB:["part","Partly safe","Optional SPHINCS+ post-quantum locks"],ALGO:["part","Partly safe","Falcon signatures protect chain history; wallets still classic"],STRK:["part","Partly safe","Hash-based STARK proofs; accounts still classic signatures"],HBAR:["part","Partly safe","SHA-384 hashing; signatures still classic"],NXS:["part","Partly safe","Claims quantum resistance (hash-based / Falcon keys)"],QONE:["part","Claims safe","Markets itself as quantum-resistant"],
- NEAR:["build","Building","Post-quantum security roadmap in progress"],SOL:["build","Building","Opt-in Winternitz quantum-safe vaults; more research"],APT:["build","Building","Proposal for post-quantum (SLH-DSA) accounts"],SUI:["build","Building","Research on a post-quantum upgrade path for wallets"],
- ETH:["plan","Planned","On the long-term roadmap (hash-based signatures)"],BTC:["plan","Planned","Proposals (e.g. BIP-360) under discussion"],ZEC:["plan","Planned","Quantum recoverability on the roadmap"],ADA:["plan","Planned","Research stage, no rollout yet"],XRP:["plan","Planned","Research stage, no rollout yet"],IOTA:["plan","Planned","Moved to Ed25519; post-quantum planned"],
- TRX:["none","No plan yet","Nothing announced"],KMD:["none","Unclear","No clear post-quantum plan"],FHE:["none","Unclear","Encryption focus, not quantum signatures"],QUBIC:["none","Unclear","No clear post-quantum plan"]};
+ CKB:["part","Partly safe","Optional SPHINCS+ post-quantum locks"],ALGO:["safe","Live","Falcon post-quantum signatures on mainnet since 2022; full PQ accounts by end 2027"],STRK:["part","Partly safe","Hash-based STARK proofs; accounts still classic signatures"],HBAR:["build","Building","Named among the more prepared networks; SHA-384 hashing"],NXS:["part","Partly safe","Claims quantum resistance (hash-based / Falcon keys)"],QONE:["part","Claims safe","Markets itself as quantum-resistant"],
+ NEAR:["build","Building","Adding ML-DSA (FIPS-204) keys; aiming to be fully quantum-resistant by mid-2027"],SOL:["part","Partly live","Optional Winternitz quantum vault live; Falcon chosen for migration"],APT:["build","Building","Proposal for post-quantum (SLH-DSA) accounts"],SUI:["build","Building","Research on a post-quantum upgrade path for wallets"],
+ ETH:["plan","Planned","Opt-in hash/lattice signatures via account abstraction"],BTC:["plan","Planned","Proposals (e.g. BIP-360) under discussion"],ZEC:["build","Building","Quantum-recoverable wallets first, full post-quantum later"],ADA:["plan","Research","Research-first post-quantum roadmap"],XRP:["build","Building","Ripple roadmap: PQ signatures on Devnet 2026, full switch by 2028"],IOTA:["build","Building","Moving to NIST post-quantum signatures (hybrid)"],
+ TRX:["build","Testnet","NIST PQ signatures on Nile testnet, mainnet planned"],KMD:["none","Unclear","No clear post-quantum plan"],FHE:["none","Unclear","Encryption focus, not quantum signatures"],QUBIC:["none","Unclear","No clear post-quantum plan"]};
 function qStat(sy){const b=ex(isPerp(sy)?pBase(sy):sy),q=(QST||{})[b];return q?`<i class="qS ${q[0]}" title="${esc(q[2])}">${esc(q[1])}</i>`:`<i class="qS none">—</i>`}
 
 /* Binance "trading day" tickers: change since today's open (midnight UTC = midnight Irish time in winter), in batches of 100 */

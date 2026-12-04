@@ -1,1 +1,1 @@
-build: single panel no longer stuck huge
+build: panels return to normal size after full screen

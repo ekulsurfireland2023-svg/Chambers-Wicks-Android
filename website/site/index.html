@@ -5709,7 +5709,7 @@ function vivid(hex){try{let h=String(hex);if(h[0]!=="#")return hex;h=h.slice(1);
     if(now-lastTap<420&&Math.hypot(sx-lastXY[0],sy-lastXY[1])<60){lastTap=0;clearTimeout(tapSetT);
       /* double-tap an indicator panel: that panel goes full screen; double-tap again to come back */
       let pk=0;try{pk=pp?paneAt(pp.y):0}catch(_){}
-      if(maxP&&maxP!=="main"){maxP=null;buildInds();if(M.contains("cfs")&&cfsByPane){M.remove("cfs")}cfsByPane=false;RD++;toast("Chart and panels back");return}
+      if(maxP&&maxP!=="main"){maxP=null;buildInds();setTimeout(()=>{try{paneNormal()}catch(_){}},60);if(M.contains("cfs")&&cfsByPane){M.remove("cfs")}cfsByPane=false;RD++;toast("Chart and panels back");return}
       if(pk>0){try{toggleMax(pp)}catch(_){}if(maxP&&!M.contains("cfs")){M.add("cfs");cfsByPane=true}RD++;return}
       const on=M.toggle("cfs");cfsByPane=false;RD++;if(on&&!S.cfsTip2){S.cfsTip2=1;save();toast("Full screen · double-tap again (or press Back) to come out · double-tap an indicator panel to make it full screen")}}else{lastTap=now;lastXY=[sx,sy];clearTimeout(tapSetT);if(tool==="cursor"&&pp){const q=pp;tapSetT=setTimeout(()=>{if(lastTap!==now)return;try{if(paneAt(q.y)>0||maxP)return;const xi=indAt(q,10);if(xi&&xi.k!=="vol"&&!modal.classList.contains("on"))indSettings(xi)}catch(_){}},440)}}},{passive:true,capture:true});
 })();
@@ -6821,7 +6821,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (single panel no longer stuck huge)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (panels return to normal size after full screen)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8005,8 +8005,8 @@ setInterval(()=>{try{if(!document.hidden&&S.autoLv!==false)autoVW().catch(()=>{}
 
 /* panel swipe: show ONE indicator panel at a time under the chart, swipe up/down on it (or tap ‹ ›) to flip to the next — switch on/off with the chip */
 function pcName(i){const b=built.find(x=>x.pane===i);if(!b)return "Panel "+i;return (b.c&&(b.c.sh||b.c.name))||String(b.x.k||"").toUpperCase()}
-function paneCar(){let P;try{P=chart.panes()}catch(e){return}const n=P.length-1,chip=pcChip();
-  if(n<1||n<2&&!(maxP&&maxP!=="main")||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1,mi=maxP&&maxP!=="main";const tooBig=!mi&&[...P].slice(1).some(q=>q.getStretchFactor&&q.getStretchFactor()>mf*1.2);if(mi||window.__pcW||tooBig){window.__pcW=0;for(let i=1;i<P.length;i++){P[i].setStretchFactor&&P[i].setStretchFactor(mi?mf*30:mf*.2);const h=P[i].getHTMLElement&&P[i].getHTMLElement();if(h)h.style.visibility=""}}}catch(e){}for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}return}
+function paneCar(){window.__pcN=(window.__pcN||0)+1;let P;try{P=chart.panes()}catch(e){return}const n=P.length-1,chip=pcChip();
+  if(n<1||n<2&&!(maxP&&maxP!=="main")||(maxP&&maxP!=="main")||BCL.contains("mh")){chip.style.display="none";try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1,mi=maxP&&maxP!=="main";const _hh=box.clientHeight||800,tooBig=!mi&&[...P].slice(1).some(q=>(q.getStretchFactor&&q.getStretchFactor()>mf*.6)||(q.getHeight&&q.getHeight()>_hh*.36));if(mi||window.__pcW||tooBig){window.__pcW=0;for(let i=1;i<P.length;i++){P[i].setStretchFactor&&P[i].setStretchFactor(mi?mf*30:mf*.2);const h=P[i].getHTMLElement&&P[i].getHTMLElement();if(h)h.style.visibility=""}}}catch(e){}for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}return}
   chip.style.display="flex";const on=!!S.pcar;document.querySelectorAll(".plg").forEach(el=>el.style.visibility=on&&+el.dataset.p!==(((S.pcarI||0)%n+n)%n+1)?"hidden":"");if(!on){if(window.__pcW){window.__pcW=0;try{const mf=(P[0].getStretchFactor?P[0].getStretchFactor():1)||1;for(let i=1;i<P.length;i++)P[i].setStretchFactor&&P[i].setStretchFactor(mf*.2)}catch(e){}}chip.innerHTML=`<button data-pc="on" title="Swipe panels">${ico("M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4")}<span>Swipe panels</span></button>`;
     for(const b of built)if(b.pane>0)for(const se of b.series)try{se.applyOptions({visible:true})}catch(e){}for(let i=1;i<P.length;i++)try{const h=P[i].getHTMLElement&&P[i].getHTMLElement();if(h)h.style.visibility=""}catch(e){}pcPos();return}
   window.__pcW=1;const a=((S.pcarI||0)%n+n)%n+1,hh=box.clientHeight,H=S.pcarH>=110?Math.min(hh*.45,S.pcarH):Math.max(120,Math.min(220,hh*.3));
@@ -8494,7 +8494,14 @@ window.cwNews={CNEWS,sideNews:f=>sideNews(f),S};
 
 /* clicks on floating tiles (moving, resizing, sending back) must never double-click the chart into full-panel mode */
 addEventListener("dblclick",e=>{if(e.target.closest&&(e.target.closest(".sTile,.sStub,#cbdCard,#side"))||Date.now()-(window._sfNoClk||0)<900){e.stopImmediatePropagation();e.stopPropagation()}},true);
-{const tm=toggleMax;toggleMax=function(){if(Date.now()-(window._sfNoClk||0)<900)return;return tm.apply(this,arguments)}}
+{const tm=toggleMax;toggleMax=function(){if(Date.now()-(window._sfNoClk||0)<900)return;const r=tm.apply(this,arguments);if(!maxP)setTimeout(paneNormal,60);return r}}
+
+window.cwPane=()=>{try{return chart.panes().map(p=>[p.getStretchFactor&&p.getStretchFactor(),p.getHeight()])}catch(e){return String(e)}};
+
+/* put indicator panels back to their normal size under the candles (after full screen, or if a panel opened oversized) */
+function paneNormal(){try{if(maxP||S.pcar&&chart.panes().length>2)return;const P=chart.panes();if(P.length<2)return;const hh=($("chartBox")||{}).clientHeight||800,n=P.length-1,each=Math.max(64,Math.min(130,hh*(n>3?.13:.17))),main=Math.max(100,hh-each*n);
+  if(!P.slice(1).some(q=>q.getHeight()>hh*.36)&&P[0].getHeight()>hh*.3)return;P[0].setStretchFactor(1);for(let i=1;i<P.length;i++)P[i].setStretchFactor(each/main)}catch(e){}}
+setTimeout(paneNormal,2500);setTimeout(paneNormal,6000);
 
 }
 </script>

@@ -1910,7 +1910,7 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 .qTile{background:radial-gradient(closest-side,rgba(37,99,235,.20),transparent),radial-gradient(closest-side,rgba(79,70,229,.18),transparent),linear-gradient(180deg,#0b1130,#070a1c)!important;background-size:130% 60%,130% 60%,100% 100%!important;background-repeat:no-repeat!important;border-color:rgba(124,108,255,.4)!important;box-shadow:0 0 22px rgba(124,108,255,.18)!important}
 .qTile .qTt{background:linear-gradient(90deg,#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#c06cff,#ff4fa3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qOrb 6s linear infinite}
 .qTile .qAt{animation:qAtom 4s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-.qWh,.qR{display:grid;grid-template-columns:1fr auto 70px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
+.qWh,.qR{display:grid;grid-template-columns:minmax(0,1fr) auto auto 64px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
 .qR{flex:none;height:34px;border-bottom:1px solid rgba(124,108,255,.10);cursor:pointer;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee;font-variant-numeric:tabular-nums}.qR:hover,.qR.on{background:linear-gradient(90deg,rgba(79,209,255,.10),rgba(124,108,255,.08))}
 .qR b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.qR span,.qR em{text-align:right;font-style:normal}.qR em.up{color:#22e39b}.qR em.dn{color:#f23645}
 #sideNews .snAI{margin:0 0 10px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(124,108,255,.14),rgba(79,209,255,.06));border:1px solid rgba(124,108,255,.35);box-shadow:0 0 16px rgba(124,108,255,.12)}
@@ -1950,6 +1950,13 @@ body.sTilesOn .sTile .tSz{display:none!important}
 .wlTile{border-color:rgba(243,215,122,.28)!important;box-shadow:0 6px 18px rgba(0,0,0,.25),0 0 14px rgba(243,215,122,.08)!important}
 .wlTile .stH{background:linear-gradient(90deg,rgba(243,215,122,.08),rgba(34,211,238,.05))!important}
 .wlTile .wlIc{filter:drop-shadow(0 0 4px rgba(243,215,122,.45))}
+.qWh span:nth-child(2){text-align:center!important}
+.qS{font-style:normal;justify-self:center;font:800 10px/1 -apple-system,Segoe UI,Roboto,sans-serif;padding:4px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.02em;cursor:help}
+.qS.safe{color:#22e39b;background:rgba(34,227,155,.14);box-shadow:inset 0 0 0 1px rgba(34,227,155,.45),0 0 8px rgba(34,227,155,.25)}
+.qS.part{color:#5eead4;background:rgba(94,234,212,.12);box-shadow:inset 0 0 0 1px rgba(94,234,212,.4)}
+.qS.build{color:#ffc35c;background:rgba(255,195,92,.13);box-shadow:inset 0 0 0 1px rgba(255,195,92,.45)}
+.qS.plan{color:#a5b4fc;background:rgba(165,180,252,.12);box-shadow:inset 0 0 0 1px rgba(165,180,252,.35)}
+.qS.none{color:#8a8f98;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -6836,7 +6843,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (bigger quantum list; floating colours match; new Watchlist title)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (quantum status column)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8414,7 +8421,7 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
     const r=e.target.closest(".qR");if(r){setSym(r.dataset.s)}},true);
   /* quantum rows */
   const qRender=()=>{wlSetsInit();const q=S.wlSets.find(x=>/quantum/i.test(x.n));const L=q?q.l:[];const B=tQ.querySelector(".stB");
-    const h=`<div class="qWh"><span>Symbol</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b><span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
+    const h=`<div class="qWh"><span>Symbol</span><span>Quantum</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b>${qStat(sy)}<span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
   /* drag to reorder */
   box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button"))return;e.preventDefault();const tile=hd.parentElement;tile.classList.add("drag");const ph=document.createElement("div");ph.className="sPh";ph.style.height=tile.offsetHeight+"px";
     const r0=tile.getBoundingClientRect(),dy0=e.clientY-r0.top;tile.style.cssText+=`;position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;z-index:50`;box.insertBefore(ph,tile);document.body.appendChild(tile);
@@ -8530,6 +8537,14 @@ setInterval(()=>{try{for(const k in TK){const t=TK[k],o=DOPEN[ex(k)];if(t&&o&&is
 
 /* bigger Quantum coins list: post-quantum projects from the CoinGecko / CoinMarketCap "quantum-resistant" categories, added once */
 (function qMore(){try{wlSetsInit();if(localStorage.getItem("qMore1"))return;const q=S.wlSets.find(x=>/quantum/i.test(x.n));if(!q)return;const add=["QRL","CKB","STRK","QUBIC","NAORIS","QANX","ABEL","CELL","NXS","KMD","MINIMA","FHE","QONE"];for(const c of add)if(!q.l.includes(c))q.l.push(c);if(S.wlCur===S.wlSets.indexOf(q))S.wl=q.l.slice();localStorage.setItem("qMore1","1");save()}catch(e){}})();
+
+/* quantum status per coin — a short, plain summary (hover for the detail) */
+var QST={QRL:["safe","Quantum-safe","XMSS hash-based signatures since launch"],ABEL:["safe","Quantum-safe","Lattice-based (Dilithium / Kyber) cryptography"],CELL:["safe","Quantum-safe","Built from scratch with post-quantum signatures"],QANX:["safe","Quantum-safe","Lattice-based post-quantum signatures"],NAORIS:["safe","Quantum-safe","Post-quantum security layer (Dilithium)"],MINIMA:["safe","Quantum-safe","Winternitz hash-based signatures"],
+ CKB:["part","Partly safe","Optional SPHINCS+ post-quantum locks"],ALGO:["part","Partly safe","Falcon signatures protect chain history; wallets still classic"],STRK:["part","Partly safe","Hash-based STARK proofs; accounts still classic signatures"],HBAR:["part","Partly safe","SHA-384 hashing; signatures still classic"],NXS:["part","Partly safe","Claims quantum resistance (hash-based / Falcon keys)"],QONE:["part","Claims safe","Markets itself as quantum-resistant"],
+ NEAR:["build","Building","Post-quantum security roadmap in progress"],SOL:["build","Building","Opt-in Winternitz quantum-safe vaults; more research"],APT:["build","Building","Proposal for post-quantum (SLH-DSA) accounts"],SUI:["build","Building","Research on a post-quantum upgrade path for wallets"],
+ ETH:["plan","Planned","On the long-term roadmap (hash-based signatures)"],BTC:["plan","Planned","Proposals (e.g. BIP-360) under discussion"],ZEC:["plan","Planned","Quantum recoverability on the roadmap"],ADA:["plan","Planned","Research stage, no rollout yet"],XRP:["plan","Planned","Research stage, no rollout yet"],IOTA:["plan","Planned","Moved to Ed25519; post-quantum planned"],
+ TRX:["none","No plan yet","Nothing announced"],KMD:["none","Unclear","No clear post-quantum plan"],FHE:["none","Unclear","Encryption focus, not quantum signatures"],QUBIC:["none","Unclear","No clear post-quantum plan"]};
+function qStat(sy){const b=ex(isPerp(sy)?pBase(sy):sy),q=(QST||{})[b];return q?`<i class="qS ${q[0]}" title="${esc(q[2])}">${esc(q[1])}</i>`:`<i class="qS none">—</i>`}
 
 }
 </script>

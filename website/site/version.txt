@@ -1,1 +1,1 @@
-build: bigger quantum list
+build: quantum status column

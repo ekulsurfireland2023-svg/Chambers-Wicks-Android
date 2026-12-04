@@ -1979,6 +1979,14 @@ body.sTilesOn .sTile .tSz{display:none!important}
 .ytCard .ytBan{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:7px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(34,227,155,.22),rgba(34,227,155,.08));border:1px solid rgba(34,227,155,.6);color:#22e39b;font:900 13px -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;text-shadow:0 0 10px rgba(34,227,155,.6);box-shadow:0 0 18px rgba(34,227,155,.2);animation:ytBn 1.6s ease-in-out infinite}
 .ytCard .ytBan i{width:9px;height:9px;border-radius:50%;background:#22e39b;box-shadow:0 0 10px #22e39b}@keyframes ytBn{50%{box-shadow:0 0 30px rgba(34,227,155,.45)}}
 #invBtn.on{color:#f3d77a!important;background:rgba(243,215,122,.14)!important}
+#cTabs{display:none;flex:none;gap:6px;align-items:center;height:34px;padding:3px 8px;overflow-x:auto;scrollbar-width:none;background:var(--bg,#0d1220);border-bottom:1px solid rgba(255,255,255,.06)}
+#cTabs::-webkit-scrollbar{display:none}
+@media(max-width:900px),(pointer:coarse){#cTabs{display:flex}}
+#cTabs .cT{flex:none;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#c7cbd6;font:700 12px -apple-system,Segoe UI,Roboto,sans-serif}
+#cTabs .cT em{font-style:normal;font-weight:600;color:#7c8299;font-size:11px}
+#cTabs .cT.on{border-color:rgba(243,215,122,.7);background:linear-gradient(180deg,rgba(243,215,122,.18),rgba(243,215,122,.06));color:#fff;box-shadow:0 0 10px rgba(243,215,122,.18)}
+#cTabs .cT i{font-style:normal;margin-left:2px;padding:0 3px;color:#8a90a6;font-size:14px;line-height:1}
+#cTabs .cTadd{flex:none;width:30px;height:26px;border-radius:8px;border:1px dashed rgba(243,215,122,.6);background:none;color:#f3d77a;font:800 17px/1 -apple-system,Segoe UI,Roboto,sans-serif}
 </style>
 </head>
 <body>
@@ -6871,7 +6879,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Blockchain Backer tile under Crypto Banter)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="3 Dec 2026 · 15:40 (phone chart tabs)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8674,6 +8682,21 @@ function ytTile(Y){if(!Y.el){const c=document.createElement("div");c.className="
     c.addEventListener("click",e=>{const b=e.target.closest("[data-yt]");if(!b)return;Y.cur={id:b.dataset.yt,auto:1,user:1};ytPaint(Y)});Y.el=c}return Y.el}
 {const hi=hmInject;hmInject=function(){const r=hi.apply(this,arguments);try{const m=$("hmCard");if(m&&m.parentNode){for(const Y of YTCH){const t=ytTile(Y);if(t.nextSibling!==m)m.parentNode.insertBefore(t,m);ytLoad(Y)}}}catch(e){}return r}}
 setTimeout(()=>YTCH.forEach(ytLoad),8000);setInterval(()=>{if(!document.hidden)YTCH.forEach(ytLoad)},180000);
+
+/* ===== chart tabs (phone): keep several charts open and flick between them; + adds a tab, hold a tab to close it ===== */
+(function ctabsBoot(){const box=$("chartBox");if(!box){setTimeout(ctabsBoot,1000);return}if($("cTabs"))return;
+  const bar=document.createElement("div");bar.id="cTabs";const gr=$("grid")||box;gr.parentNode.insertBefore(bar,gr);
+  if(!Array.isArray(S.ctabs)||!S.ctabs.length){S.ctabs=[{sym:S.sym,tf:S.tf}];S.ctab=0}
+  const cur=()=>S.ctabs[S.ctab=Math.max(0,Math.min(S.ctabs.length-1,S.ctab|0))];
+  const paint=()=>{const c=cur();c.sym=S.sym;c.tf=S.tf;bar.innerHTML=S.ctabs.map((t,i)=>`<button class="cT${i===S.ctab?" on":""}" data-i="${i}"><b>${esc(SL(t.sym))}</b><em>${esc(t.tf||"")}</em>${S.ctabs.length>1?`<i data-x="${i}">×</i>`:""}</button>`).join("")+`<button class="cTadd" title="New chart tab">+</button>`;const on=bar.querySelector(".cT.on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})};
+  const go=i=>{if(i===S.ctab)return;cur().sym=S.sym;cur().tf=S.tf;S.ctab=i;const t=cur();save();if(t.tf&&t.tf!==S.tf)try{setTf(t.tf)}catch(e){}if(t.sym!==S.sym)setSym(t.sym);paint();try{box.animate([{opacity:.4},{opacity:1}],{duration:200})}catch(_){}};
+  bar.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(x){e.stopPropagation();const i=+x.dataset.x;S.ctabs.splice(i,1);if(S.ctab>=i&&S.ctab>0)S.ctab--;const t=cur();save();if(t.tf!==S.tf)try{setTf(t.tf)}catch(_){}if(t.sym!==S.sym)setSym(t.sym);paint();return}
+    if(e.target.closest(".cTadd")){cur().sym=S.sym;cur().tf=S.tf;S.ctabs.push({sym:S.sym,tf:S.tf});S.ctab=S.ctabs.length-1;save();paint();toast("New chart tab — pick a coin");try{symSearch(false)}catch(_){}return}
+    const b=e.target.closest(".cT");if(b)go(+b.dataset.i)});
+  /* swipe the tab bar left/right to change tab */
+  let sx=null;bar.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});bar.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60&&bar.scrollWidth<=bar.clientWidth+4)go(Math.max(0,Math.min(S.ctabs.length-1,S.ctab+(dx<0?1:-1))))},{passive:true});
+  setInterval(()=>{const c=cur();if(c&&(c.sym!==S.sym||c.tf!==S.tf)){c.sym=S.sym;c.tf=S.tf;save();paint()}},1000);paint();
+  const t=cur();if(t.sym&&t.sym!==S.sym)setSym(t.sym)})();
 
 }
 </script>

@@ -2058,15 +2058,16 @@ body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTab
 #zDet .zb{float:right;display:flex;gap:4px;margin:-2px -4px 2px 6px}#zDet .zb button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8e9ee;border-radius:6px;font:700 11px -apple-system,Segoe UI,sans-serif;padding:3px 7px;cursor:pointer}#zDet .zb button:hover{background:rgba(255,255,255,.16)}
 .sTile .stH{cursor:row-resize}.sTile .stH .stG{cursor:grab}.sTile .stH.rsz{background:rgba(212,175,55,.12)}.sTile .stH .stG:hover{color:#d4af37}
 body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.cand #cbdFlash,body.cand #cbdCard,body.cand #alPill,body.cand #fmP,body.cand #fx2C,body.cand #zDet{display:none!important}
-#pillBar{position:absolute;z-index:27;top:42px;right:calc(var(--pw,60px) + 84px);display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(12,14,20,.88);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 16px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#pillBar>button,#pillBar>div{position:static!important;left:auto!important;top:auto!important;right:auto!important;transform:none!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:5px!important;width:auto!important;min-width:50px!important;height:28px!important;padding:0 10px!important;border-radius:9px!important;border:0!important;background:transparent!important;box-shadow:none!important;animation:none!important;color:#cfd3dc!important;font:800 12px -apple-system,Segoe UI,Roboto,sans-serif!important;cursor:pointer;backdrop-filter:none!important}
-#pillBar>*:hover{background:rgba(255,255,255,.08)!important}
-#pillBar>*+*{border-left:1px solid rgba(255,255,255,.08)!important;border-radius:0 9px 9px 0!important}
-#pillBar>*:first-child:not(:last-child){border-radius:9px 0 0 9px!important}
-#pillBar #mzTab i{display:block;width:12px;height:3px;border-radius:2px}#pillBar #mzTab i.r{background:#f23645}#pillBar #mzTab i.g{background:#22e39b}
-#pillBar #mzTab{flex-wrap:wrap}#mzTab .mzM{font:900 12px -apple-system,Segoe UI,sans-serif;color:#d4af37;margin-right:2px}
-#pillBar #fmTab.hot{color:#d4af37!important}
-#pillBar #cbdTab *{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#pillBar{position:absolute;z-index:27;top:44px;right:calc(var(--pw,60px) + 84px);display:flex;align-items:stretch;height:26px;border-radius:8px;background:rgba(14,16,23,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 3px 12px rgba(0,0,0,.45);overflow:hidden;user-select:none}
+#pillBar .pbG{width:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:9px;letter-spacing:-2px;cursor:grab}#pillBar .pbG:hover{color:#d4af37}#pillBar.mv .pbG{cursor:grabbing}
+#pillBar>*:not(.pbG){all:unset;box-sizing:border-box;position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;min-width:30px!important;height:100%!important;padding:0!important;margin:0!important;cursor:pointer;border:0!important;border-left:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:none!important;backdrop-filter:none!important;opacity:1!important;visibility:visible!important}
+#pillBar>*:not(.pbG)>*{display:none!important}
+#pillBar>*:not(.pbG)::before{font:800 12px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:#d4af37}
+#pillBar>*:not(.pbG):hover{background:rgba(212,175,55,.12)!important}
+#pillBar #cbdTab#cbdTab::before{content:"S"!important;display:block!important;position:static!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important}#pillBar #fmTab::before{content:"F"}#pillBar #mzTab::before{content:"M"}#pillBar #btcMini::before{content:"₿";font-size:13px}
+#pillBar #fmTab.hot::after,#pillBar #cbdTab.hot::after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#22e39b}
+#pillBar #cbdTab#cbdTab,#pillBar #cbdTab#cbdTab.flat,#pillBar #cbdTab#cbdTab.flat:not(.edge){width:30px!important;min-width:30px!important;height:100%!important;padding:0!important;gap:0!important;border:0!important;border-left:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+#pillBar>.pbG+*{border-left:0!important}
 </style>
 </head>
 <body>
@@ -6964,7 +6965,7 @@ function tfPickClose(){const p=$("tfPick");if(p)p.classList.remove("on")}
 })();
 
 /* build stamp: shows once when a new version arrives, and in Settings → About */
-const CW_BUILD="3 Dec 2026 · 15:40 (Formations + major support/resistance)";window.CW_BUILD=CW_BUILD;
+const CW_BUILD="5 Dec 2026 · 01:00 (Candles view, tile resize, tidy buttons)";window.CW_BUILD=CW_BUILD;
 setTimeout(()=>{try{const sd=$("side");if(sd&&!$("cwBuild")){const d=document.createElement("div");d.id="cwBuild";d.textContent="Version: build "+CW_BUILD;d.style.cssText="padding:10px 14px 16px;font-size:11px;color:#7f86a3;text-align:center";sd.appendChild(d)}}catch(e){}},1500);
 setTimeout(()=>{try{if(S.lastBuild!==CW_BUILD){const first=!S.lastBuild;S.lastBuild=CW_BUILD;save();if(!first)toast(" Updated to the latest version · build "+CW_BUILD)}}catch(e){}},2500);
 
@@ -8540,18 +8541,18 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   const T={wl:tW,q:tQ,news:tN,det:tD};const order=(S.sideOrder&&S.sideOrder.length===4)?S.sideOrder:["wl","q","news","det"];for(const k of order)box.appendChild(T[k]);
   const fl=S.sideFlex||{};for(const k in T)T[k].style.flexGrow=fl[k]||(k==="det"?.6:1);
   document.body.classList.add("sTilesOn");
-  const zap=()=>{for(const[k,el]of Object.entries(T)){const z=S["zT_"+({wl:"wl",q:"q",news:"n",det:"d"}[k])]||1;el.querySelector(".stB").style.zoom=z*(el.classList.contains("sFloat")?Math.max(.9,Math.min(5,Math.min(el.offsetWidth/340,(el.offsetHeight||400)/260))):1)}};zap();
+  const zap=()=>{for(const[k,el]of Object.entries(T)){const z=S["zT_"+({wl:"wl",q:"q",news:"n",det:"d"}[k])]||1;el.querySelector(".stB").style.zoom=z*(el.classList.contains("sFloat")?Math.max(.9,Math.min(5,Math.min(el.offsetWidth/340,(el.offsetHeight||400)/260))):Math.max(.72,Math.min(1.45,Math.min((el.offsetWidth||270)/215,(el.offsetHeight||200)/200))))}};zap();try{let zt=0;const ro=new ResizeObserver(()=>{if(!zt)zt=requestAnimationFrame(()=>{zt=0;zap()})});Object.values(T).forEach(el=>ro.observe(el))}catch(e){}
   box.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b){e.stopPropagation();const[k,d]=b.dataset.z.split(":");S[k]=Math.max(.8,Math.min(2,Math.round(((S[k]||1)+ +d)*10)/10));save();zap();return}
     const r=e.target.closest(".qR");if(r){setSym(r.dataset.s)}},true);
   /* quantum rows */
   const qRender=()=>{wlSetsInit();const q=S.wlSets.find(x=>/quantum/i.test(x.n));const L=q?q.l:[];const B=tQ.querySelector(".stB");
     const h=`<div class="qWh"><span>Symbol</span><span>Quantum</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b>${qStat(sy)}<span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
   /* drag to reorder */
-  box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button")||e.target.closest(".stG"))return;const tile=hd.parentElement,a=tile.previousElementSibling;if(!a||!a.classList.contains("sTile")||tile.classList.contains("sFloat"))return;e.preventDefault();e.stopImmediatePropagation();
+  document.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||!box.contains(hd)||e.target.closest("button")||e.target.closest(".stG"))return;const tile=hd.closest(".sTile");let a=tile&&tile.previousElementSibling;while(a&&!(a.classList.contains("sTile")&&!a.classList.contains("sFloat")))a=a.previousElementSibling;if(!tile||!a||tile.classList.contains("sFloat"))return;e.preventDefault();e.stopImmediatePropagation();
     /* drag a tile's title bar up or down: it grows/shrinks and the tile above squashes to fit (the ⋮⋮ grip still reorders) */
     const ha=a.offsetHeight,hb=tile.offsetHeight,y0=e.clientY,fa=+a.style.flexGrow||1,fb=+tile.style.flexGrow||1,tot=fa+fb;hd.classList.add("rsz");
     const mv=ev=>{const d=ev.clientY-y0,na=Math.max(60,ha+d),nb=Math.max(60,hb-d),sum=na+nb;a.style.flexGrow=(tot*na/sum).toFixed(3);tile.style.flexGrow=(tot*nb/sum).toFixed(3)};
-    const up=()=>{hd.classList.remove("rsz");removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.sideFlex={};for(const c of box.children)if(c.dataset.id)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)},true);
+    const up=()=>{hd.classList.remove("rsz");removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);S.sideFlex={};for(const c of box.children)if(c.dataset.id)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
   box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button")||!(e.target.closest(".stG")||!hd.parentElement.previousElementSibling||!hd.parentElement.previousElementSibling.classList.contains("sTile")))return;e.preventDefault();const tile=hd.parentElement;tile.classList.add("drag");const ph=document.createElement("div");ph.className="sPh";ph.style.height=tile.offsetHeight+"px";
     const r0=tile.getBoundingClientRect(),dy0=e.clientY-r0.top;tile.style.cssText+=`;position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;z-index:50`;box.insertBefore(ph,tile);document.body.appendChild(tile);
     const mv=ev=>{tile.style.top=(ev.clientY-dy0)+"px";const sib=[...box.children].filter(x=>x!==ph);let placed=false;for(const c of sib){const rr=c.getBoundingClientRect();if(ev.clientY<rr.top+rr.height/2){box.insertBefore(ph,c);placed=true;break}}if(!placed)box.appendChild(ph)};
@@ -9078,8 +9079,12 @@ setTimeout(candUI,300);
 try{chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{PERF.drag=performance.now()-3700;PERF.clr=0})}catch(e){}
 
 /* desktop: the signal, formations and major-zone buttons sit together in one tidy tab, all the same size */
-function pillBar(){if(document.body.classList.contains("mapp")||matchMedia("(pointer:coarse)").matches)return;const box=$("chartBox");if(!box)return;let b=$("pillBar");if(!b){b=document.createElement("div");b.id="pillBar";box.appendChild(b)}
-  for(const id of["cbdTab","fmTab","mzTab"]){const e=$(id);if(e&&e.parentNode!==b)b.appendChild(e)}b.style.display=S.cand||BCL.contains("mh")?"none":""}
+function pillBar(){if(document.body.classList.contains("mapp")||matchMedia("(pointer:coarse)").matches)return;const box=$("chartBox");if(!box)return;let b=$("pillBar");if(!b){b=document.createElement("div");b.id="pillBar";b.innerHTML=`<span class="pbG" title="Drag to move">⋮⋮</span>`;box.appendChild(b);
+    try{const v=JSON.parse(localStorage.cwPB||"null");if(v){b.style.left=v[0]+"px";b.style.top=v[1]+"px";b.style.right="auto"}}catch(e){}
+    b.querySelector(".pbG").onpointerdown=e=>{e.preventDefault();e.stopPropagation();const B=box.getBoundingClientRect(),r=b.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;b.classList.add("mv");
+      const mv=m=>{const x=Math.max(0,Math.min(B.width-r.width,m.clientX-B.left-dx)),y=Math.max(0,Math.min(B.height-r.height,m.clientY-B.top-dy));b.style.left=x+"px";b.style.top=y+"px";b.style.right="auto"};
+      const up=()=>{b.classList.remove("mv");removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);try{localStorage.cwPB=JSON.stringify([parseFloat(b.style.left),parseFloat(b.style.top)])}catch(e){}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)}}
+  for(const id of["cbdTab","fmTab","mzTab","btcMini"]){const e=$(id);if(e&&e.parentNode!==b)b.appendChild(e)}b.style.display=S.cand||BCL.contains("mh")?"none":""}
 setInterval(pillBar,700);setTimeout(pillBar,200);
 
 }

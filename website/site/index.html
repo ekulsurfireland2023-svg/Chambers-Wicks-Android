@@ -9135,8 +9135,8 @@ function zdToggle(h){let d=$("zDet");if(ZD.k===h.zk){ZD.k=null;if(d)d.classList.
 /* zone labels: bigger/smaller text (A− / A+ in the breakdown box, remembered), and drag a label left or right along its zone; a quick tap still opens the box */
 const ZS=()=>{let v=0;try{v=+localStorage.cwZS}catch(e){}return v>0?v:(PERF.phone?1:1.3)};
 let ZOFF={};try{ZOFF=JSON.parse(localStorage.cwZOFF||"{}")}catch(e){}
-function zdDrag(e,h){const sx=e.clientX,k=h.zk,k0=ZOFF[k]||ZOFF[h.isRes?"R":"S"]||0;let moved=false;const EAT=["touchstart","touchmove","touchend","mousedown","mousemove","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));const uneat=()=>setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),450);
-  const mv=m=>{m.stopPropagation();const dx=m.clientX-sx;if(!moved&&Math.abs(dx)<6)return;moved=true;m.preventDefault();ZOFF[k]=k0+dx;ZOFF[h.isRes?"R":"S"]=k0+dx;RD++};
+function zdDrag(e,h){const sx=e.clientX,k=h.zk,gk=(String(k)[0]==="F"?"F":"")+(h.isRes?"R":"S"),k0=ZOFF[k]||ZOFF[gk]||0;let moved=false;const EAT=["touchstart","touchmove","touchend","mousedown","mousemove","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));const uneat=()=>setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),450);
+  const mv=m=>{m.stopPropagation();const dx=m.clientX-sx;if(!moved&&Math.abs(dx)<6)return;moved=true;m.preventDefault();ZOFF[k]=k0+dx;ZOFF[gk]=k0+dx;RD++};
   const up=ev=>{if(ev){ev.stopPropagation()}uneat();removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(moved){try{localStorage.cwZOFF=JSON.stringify(ZOFF)}catch(e){}}else zdToggle(h)};
   addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
 function zdSize(d){let v=ZS()+d;v=Math.max(.8,Math.min(2.4,+v.toFixed(2)));try{localStorage.cwZS=v}catch(e){}RD++}
@@ -9404,7 +9404,7 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
     const col=z.isRes?"242,54,69":"34,227,155",a=.06+z.r*.018;c.save();c.fillStyle=`rgba(${col},${a})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.7)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt+.5);c.lineTo(PW,yt+.5);c.moveTo(0,yt+h-.5);c.lineTo(PW,yt+h-.5);c.stroke();c.setLineDash([]);
     const K=typeof ZS==="function"?ZS():1,lab=`${z.isRes?"RESISTANCE":"SUPPORT"} ${z.r}/10`,sub=z.names.slice(0,2).join(" + ")+(z.names.length>2?` +${z.names.length-2}`:"");
     c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;const w1=c.measureText(lab).width;c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;const w2=c.measureText(sub).width;const w=Math.max(w1+18*K,w2)+14*K,bh=30*K;
-    let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null)bx=Math.max(8,Math.min(PW-w-8,lx-w-46+(ZOFF["F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4)]||ZOFF[z.isRes?"R":"S"]||0)))}catch(e){}
+    let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null)bx=Math.max(8,Math.min(PW-w-8,lx-w-46+(ZOFF["F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4)]||ZOFF["F"+(z.isRes?"R":"S")]||0)))}catch(e){}
     let by=z.isRes?yt-bh-3:yt+h+3;if(by<4)by=yt+h+3;if(by>PH-bh-4)by=yt-bh-3;
     for(let g=0;g<6&&FZP.some(q=>bx<q[0]+q[2]+4&&bx+w>q[0]-4&&by<q[1]+q[3]+2&&by+bh>q[1]-2);g++){by+=z.isRes?-(bh+4):(bh+4)}FZP.push([bx,by,w,bh]);
     c.fillStyle="rgba(10,12,20,.92)";c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();

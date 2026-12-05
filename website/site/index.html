@@ -2058,6 +2058,15 @@ body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTab
 #zDet .zb{float:right;display:flex;gap:4px;margin:-2px -4px 2px 6px}#zDet .zb button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8e9ee;border-radius:6px;font:700 11px -apple-system,Segoe UI,sans-serif;padding:3px 7px;cursor:pointer}#zDet .zb button:hover{background:rgba(255,255,255,.16)}
 .sTile .stH{cursor:row-resize}.sTile .stH .stG{cursor:grab}.sTile .stH.rsz{background:rgba(212,175,55,.12)}.sTile .stH .stG:hover{color:#d4af37}
 body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.cand #cbdFlash,body.cand #cbdCard,body.cand #alPill,body.cand #fmP,body.cand #fx2C,body.cand #zDet{display:none!important}
+#pillBar{position:absolute;z-index:27;top:42px;right:calc(var(--pw,60px) + 84px);display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(12,14,20,.88);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 16px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pillBar>button,#pillBar>div{position:static!important;left:auto!important;top:auto!important;right:auto!important;transform:none!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:5px!important;width:auto!important;min-width:50px!important;height:28px!important;padding:0 10px!important;border-radius:9px!important;border:0!important;background:transparent!important;box-shadow:none!important;animation:none!important;color:#cfd3dc!important;font:800 12px -apple-system,Segoe UI,Roboto,sans-serif!important;cursor:pointer;backdrop-filter:none!important}
+#pillBar>*:hover{background:rgba(255,255,255,.08)!important}
+#pillBar>*+*{border-left:1px solid rgba(255,255,255,.08)!important;border-radius:0 9px 9px 0!important}
+#pillBar>*:first-child:not(:last-child){border-radius:9px 0 0 9px!important}
+#pillBar #mzTab i{display:block;width:12px;height:3px;border-radius:2px}#pillBar #mzTab i.r{background:#f23645}#pillBar #mzTab i.g{background:#22e39b}
+#pillBar #mzTab{flex-wrap:wrap}#mzTab .mzM{font:900 12px -apple-system,Segoe UI,sans-serif;color:#d4af37;margin-right:2px}
+#pillBar #fmTab.hot{color:#d4af37!important}
+#pillBar #cbdTab *{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -8952,7 +8961,7 @@ function mzOpen(){const m=majorZones();let c=$("mzCard");if(!c){c=document.creat
      <ul>${z.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
      <p class="t">${res?`Watch for a rejection here. If price <b>closes a daily candle above ${f2(z.hi)}</b>, the resistance has broken and often flips into support.`:`Watch for a bounce here. If price <b>closes a daily candle below ${f2(z.lo)}</b>, the support has broken and often flips into resistance.`}</p></div>`};
   c.innerHTML=`<div class="hd"><b>Major zones · ${esc(cbdCoin(S.sym))}</b><button data-mz="x">×</button></div><div class="bd">${m&&m.res.length?m.res.slice().reverse().map(z=>one(z,1)).join(""):one(null,1)}${m&&m.sup.length?m.sup.map(z=>one(z,0)).join(""):one(null,0)}<p class="nt">The same zones show on every timeframe, from 5m to 1W. They are built only from the daily, weekly and monthly charts and the all-time high/low fibs: swing highs & lows, golden pockets & fibs, VWAPs, weekly EMAs, volume profile and your own lines. The more of them that stack in one spot, the stronger the zone. Not financial advice.</p></div><div class="ft"><button data-mz="t">${shown?"Hide zones from chart":"Show zones on chart"}</button></div>`;c.classList.add("on")}
-function mzPill(){const box=$("chartBox");if(!box)return;let p=$("mzTab");if(!p){p=document.createElement("button");p.id="mzTab";p.title="Major support & resistance";p.innerHTML=`<i class="r"></i><i class="g"></i>`;box.appendChild(p);p.onclick=e=>{e.stopPropagation();mzOpen()}}
+function mzPill(){const box=$("chartBox");if(!box)return;let p=$("mzTab");if(!p){p=document.createElement("button");p.id="mzTab";p.title="Major support & resistance";p.innerHTML=`<b class="mzM">M</b><i class="r"></i><i class="g"></i>`;box.appendChild(p);p.onclick=e=>{e.stopPropagation();mzOpen()}}
   p.style.display=BCL.contains("mh")?"none":"";const t=$("fmTab");if(t&&t.offsetParent){p.style.left=(t.offsetLeft+t.offsetWidth+6)+"px";p.style.top=t.offsetTop+"px"}}
 setInterval(mzPill,1500);
 
@@ -9067,6 +9076,11 @@ setTimeout(candUI,300);
 
 /* the effects layer never lags behind the candles: whenever the chart scrolls or zooms, it's wiped and redrawn in place */
 try{chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{PERF.drag=performance.now()-3700;PERF.clr=0})}catch(e){}
+
+/* desktop: the signal, formations and major-zone buttons sit together in one tidy tab, all the same size */
+function pillBar(){if(document.body.classList.contains("mapp")||matchMedia("(pointer:coarse)").matches)return;const box=$("chartBox");if(!box)return;let b=$("pillBar");if(!b){b=document.createElement("div");b.id="pillBar";box.appendChild(b)}
+  for(const id of["cbdTab","fmTab","mzTab"]){const e=$(id);if(e&&e.parentNode!==b)b.appendChild(e)}b.style.display=S.cand||BCL.contains("mh")?"none":""}
+setInterval(pillBar,700);setTimeout(pillBar,200);
 
 }
 </script>

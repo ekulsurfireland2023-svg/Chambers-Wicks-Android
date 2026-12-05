@@ -2088,6 +2088,11 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .aiwnR b{color:#fff;font-weight:800}.aiwnR span{color:#cfd4e6}.aiwnR em{display:block;font-style:normal;color:#d4af37;font-size:12.5px;margin-top:2px}.aiwnR.q span{color:#7d8394}
 .aiwnR i{font-style:normal;font-size:11px;padding-top:3px}.aiwnR i.g{color:#22e39b}.aiwnR i.r{color:#f23645}.aiwnR i.n{color:#7d8394}
 .aiwnW{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);font-size:13px;color:#e9dcae}.aiwnW b{display:block;color:#d4af37;margin-bottom:3px;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.xv{border-color:rgba(103,232,249,.4)!important}.xv .aiwnT h3{background:linear-gradient(90deg,#e8e9ee,#67e8f9)!important;-webkit-background-clip:text!important;background-clip:text!important}.xv .aiwnH{gap:8px}
+.xvP{margin-top:10px}.xvH{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.xvH b{color:#67e8f9;font-size:14px}.xvH span{color:#8b93ad;font-size:12px}
+.xvT{padding:9px 11px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.xvQ{color:#eef0f8;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.xvS{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(167,139,250,.3);color:#d6ccff;font-size:13px;line-height:1.45}.xvS em{font-style:normal;color:#a78bfa;font-weight:800;margin-right:3px}
+.xvM{margin-top:5px;font-size:11.5px;color:#7d8394}.xvM a{color:#9fdcff;text-decoration:none}.xvN{color:#7d8394;font-size:13px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -9149,6 +9154,31 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function aiwnBody(d){const C=Array.isArray(d.coins)?d.coins:[];const tag=m=>m==="bull"?`<i class="g">▲</i>`:m==="bear"?`<i class="r">▼</i>`:`<i class="n">•</i>`;
   return`<div class="aiwnSum">${esc(d.summary||"")}</div>${C.length?`<div class="aiwnC">${C.map(x=>{const sy=String(x.c||"").toUpperCase(),q=/^quiet/i.test(x.news||"");return`<div class="aiwnR${q?" q":""}" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(x.news||"")}${x.next?`<em>Next: ${esc(x.next)}</em>`:""}</span></div>`}).join("")}</div>`:""}${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(w)}</div>`).join("")}</div>`:""}`}
 function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return(d.summary||"")+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(x.news||"")).map(x=>x.c+": "+x.news+(x.next?" Next: "+x.next:"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
+
+/* ===== X voices (Pulse): the latest posts from the people you follow on X, each with a plain-English summary. Runs on Scan (your AI key). ===== */
+const XV={busy:false,v:null};try{XV.v=JSON.parse(localStorage.cwXV||"null")}catch(e){}
+function xvHandles(){let L=S.xvH;if(!Array.isArray(L)||!L.length)L=["CryptoMichNL","BCBacker"];return L}
+function xvHTML(){const v=XV.v,H=xvHandles(),when=v?new Date(v.t).toLocaleString("en-IE",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Dublin"}):"";
+  const body=XV.busy?`<div class="aiwnL"><span></span>Reading the latest posts from ${H.map(h=>"@"+esc(h)).join(", ")}…</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&Array.isArray(v.d)?v.d.map(p=>`<div class="xvP"><div class="xvH"><b>@${esc(p.h||"")}</b>${p.name?`<span>${esc(p.name)}</span>`:""}</div>${(p.posts||[]).length?(p.posts||[]).map(x=>`<div class="xvT"><div class="xvQ">${esc(x.text||"")}</div><div class="xvS"><em>In short:</em> ${esc(x.sum||"")}</div><div class="xvM">${esc(x.when||"")}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">open on X</a>`:""}</div></div>`).join(""):`<div class="xvN">No posts found in the last 48 hours.</div>`}</div>`).join(""):`<p class="mut">Tap <b>Scan</b> to pull the latest posts from the people you follow, each with a plain-English summary underneath.</p>`;
+  return`<div class="puC full aiwn xv${XV.busy?" busy":""}" id="xvC"><div class="aiwnH"><div class="orb"><i></i><i></i><i></i><b></b></div><div class="aiwnT"><h3>𝕏 Voices</h3><small>${H.map(h=>"@"+esc(h)).join(" · ")}${when?" · "+when:""}</small></div>
+   <button class="aiwnSp" data-xv="edit" title="Choose who to follow"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="aiwnGo" data-xv="go">${XV.busy?"Scanning…":v?"Rescan":"Scan"}</button></div><div class="aiwnB">${body}</div></div>`}
+function xvPaint(){const c=$("xvC");if(c)c.outerHTML=xvHTML()}
+async function xvRun(){if(XV.busy)return;const key=ls.get("cw3_aikey","");if(!key){XV.v={t:Date.now(),err:"Add your AI key first (AI panel → key)."};xvPaint();return}
+  const H=xvHandles();XV.busy=true;xvPaint();const today=new Date().toISOString().slice(0,10);
+  const pr=`Today is ${today}. For each of these X (Twitter) accounts: ${H.map(h=>"@"+h).join(", ")}
+search for their most recent posts (last 48 hours; up to 4 per account, newest first). Use x.com, nitter mirrors, news write-ups that quote them, and any indexed copies.
+Reply with ONLY a JSON array, no other text:
+[{"h":"handle without @","name":"display name","posts":[{"text":"the post text as written (shorten very long ones with …)","sum":"one plain-English sentence: what they are actually saying / their view (bullish, bearish, which coin, which level)","when":"time or date posted","url":"link to the post if you found it, else empty"}]}]
+Only include posts you actually found. If none found for an account, give an empty posts array. Never invent posts, quotes, dates or links.`;
+  try{const Hd={"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};let msgs=[{role:"user",content:pr}],all=[];
+    for(let k=0;k<4;k++){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:Hd,body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:5000,system:"You find and faithfully quote recent X posts. Never invent posts, quotes or links. Final answer must be a single JSON array.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:8}],messages:msgs})});
+      const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");all=all.concat(j.content||[]);if(j.stop_reason==="pause_turn"){msgs=[{role:"user",content:pr},{role:"assistant",content:j.content}];continue}break}
+    const txt=all.filter(x=>x.type==="text").map(x=>x.text).join("").trim(),m=txt.match(/\[[\s\S]*\]/);let d=null;if(m)try{d=JSON.parse(m[0])}catch(e){}
+    if(!d)throw new Error("couldn't read the posts this time — tap Rescan");XV.v={t:Date.now(),d}}catch(e){XV.v={t:Date.now(),err:"Couldn't get the posts: "+(e.message||e)}}
+  XV.busy=false;try{localStorage.cwXV=JSON.stringify(XV.v)}catch(e){}xvPaint()}
+{const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+xvHTML()}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xv]");if(!b)return;e.stopPropagation();if(b.dataset.xv==="go")xvRun();
+  else{const cur=xvHandles().map(h=>"@"+h).join(", ");const v=prompt("X accounts to follow (comma separated):",cur);if(v==null)return;S.xvH=v.split(/[,\s]+/).map(x=>x.replace(/^@/,"").trim()).filter(Boolean).slice(0,10);save();xvPaint()}},true);
 
 }
 </script>

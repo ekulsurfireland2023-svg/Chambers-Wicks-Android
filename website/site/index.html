@@ -9192,7 +9192,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function aiwnBody(d){const C=Array.isArray(d.coins)?d.coins:[];const tag=m=>m==="bull"?`<i class="g">▲</i>`:m==="bear"?`<i class="r">▼</i>`:`<i class="n">•</i>`;
   const N=C.filter(x=>!/^quiet/i.test(cwClean(x.news))),Q=C.filter(x=>/^quiet/i.test(cwClean(x.news))),open=!!S.aiwnOpen;
   const rows=N.map(x=>{const sy=String(x.c||"").toUpperCase();return`<div class="aiwnR" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(cwClean(x.news))}${x.next&&cwClean(x.next)?`<em>Next: ${esc(cwClean(x.next))}</em>`:""}</span></div>`}).join("");
-  return`<div class="aiwnSum" data-aiwn="tog" title="Tap to ${open?"hide":"show"} your coins">${Array.isArray(d.summary)?d.summary.map(x=>`<span class="aiM${x.mood==="bull"?"g":x.mood==="bear"?"r":"n"}">${esc(cwClean(x.t))}</span>`).join(" "):esc(cwClean(d.summary))}</div>
+  return`<div class="aiwnSum" data-aiwn="tog" title="Tap to ${open?"hide":"show"} your coins">${Array.isArray(d.summary)?d.summary.map(x=>`<span class="aiM${x.mood==="bull"?"g":x.mood==="bear"?"r":"n"}">${esc(cwClean(x.t))}</span>`).join(" "):aiMood(cwClean(d.summary))}</div>
    ${C.length?`<button class="aiwnTog${open?" on":""}" data-aiwn="tog"><span>Your coins</span><b>${N.length} with news</b>${Q.length?`<em>${Q.length} quiet</em>`:""}<i>▾</i></button>`:""}
    ${open?`<div class="aiwnC">${rows}${Q.length?`<div class="aiwnQ">Quiet: ${Q.map(x=>esc(String(x.c||"").toUpperCase())).join(", ")}</div>`:""}</div>${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(cwClean(w))}</div>`).join("")}</div>`:""}`:""}`}
 function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return(Array.isArray(d.summary)?d.summary.map(x=>cwClean(x.t)).join(" "):cwClean(d.summary))+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(cwClean(x.news))).map(x=>x.c+": "+cwClean(x.news)+(x.next?" Next: "+cwClean(x.next):"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
@@ -9269,6 +9269,10 @@ function capPaint(){const c=$("capC");if(c)c.outerHTML=capHTML()}
 setInterval(()=>{if(!document.hidden)capScan(false)},10*60000);setTimeout(()=>capScan(false),30000);
 
 function cwClean(t){return String(t==null?"":t).replace(/<\/?cite[^>]*>/gi,"").replace(/<[^>]+>/g,"").replace(/\*\*|__|`/g,"").replace(/\s+/g," ").trim()}
+
+/* colour each sentence of an older (plain-text) brief by its wording, so it shows red/green without a rescan */
+function aiMood(t){const B=/\b(low|lows|fell|falls|fall|drop|dropp|dump|crash|plung|slid|slump|liquidat|lost|loss|outflow|sell|sold|bear|fear|warning|hack|exploit|lawsuit|delist|ban|weak|decline|down|below|risk|panic|capitulat)/i,G=/\b(rose|rise|rising|gain|rall|surge|soar|jump|inflow|bull|record high|all-time high|ath|approv|adopt|upgrade|recover|bounce|strong|partnership|listing|above|buy|accumulat|no practical attack|safe)/i;
+  return t.split(/(?<=[.!?])\s+/).map(x=>{const b=(x.match(new RegExp(B.source,"gi"))||[]).length,g=(x.match(new RegExp(G.source,"gi"))||[]).length;const c=/no practical attack|not .*threat|no immediate/i.test(x)?"g":b>g?"r":g>b?"g":"n";return`<span class="aiM${c}">${esc(x)}</span>`}).join(" ")}
 
 }
 </script>

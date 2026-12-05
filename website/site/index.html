@@ -8064,7 +8064,7 @@ setTimeout(jrAuto,20000);setInterval(jrAuto,5*60000);
 
 /* ===================== hold (or right-click) an alert on the chart → menu: remove it from the chart ===================== */
 (function(){const box=$("chartBox");if(!box)return;
-  const hit=(x,y)=>{try{const r=box.getBoundingClientRect(),yy=y-r.top;if(yy<0||yy>r.height)return null;const P=v=>main.priceToCoordinate(v);let best=null,bd=14;
+  const hit=(x,y)=>{try{if(BCL.contains("mh"))return null;const el_=document.elementFromPoint(x,y);if(!el_||el_.tagName!=="CANVAS"||!box.contains(el_))return null;const r=box.getBoundingClientRect(),yy=y-r.top;if(yy<0||yy>r.height)return null;const P=v=>main.priceToCoordinate(v);let best=null,bd=14;
       for(const a of alerts)if(a.on&&a.type==="price"&&a.sym===S.sym){const py=P(a.value);if(py!=null&&Math.abs(py-yy)<bd){bd=Math.abs(py-yy);best={kind:"alert",a}}}
       for(const d of dl())if((d.alSetup||d.auto||d.ewAuto)&&d.k==="hline"){const py=P(d.pts[0].p);if(py!=null&&Math.abs(py-yy)<bd){bd=Math.abs(py-yy);best={kind:"line",d}}}
       return best}catch(e){return null}};

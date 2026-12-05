@@ -2147,6 +2147,7 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .actG{margin-top:8px}.actGh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font:800 13.5px -apple-system,Segoe UI,sans-serif;color:#e8e9ee}.actGh span{flex:1}.actGh small{color:#8b93ad;font-weight:700}.actGh i{font-style:normal;color:#d4af37}.actG.open .actGh{box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
 .actL{display:flex;flex-direction:column;gap:4px;padding:6px 0 2px 8px}.actV{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font:600 13.5px -apple-system,Segoe UI,sans-serif;color:#cfd4e6}.actV:hover,.actV.on{background:rgba(103,232,249,.08);color:#fff}.actV i{font-style:normal;color:#67e8f9;font-size:11px}.actV span{flex:1}.actV em{font-style:normal;color:#22e39b}
 .acvTile .stB{overflow:auto;padding:8px}.acvTile .actC{padding:0}.acvTile .actH{display:none}.acvTt{font-weight:800;background:linear-gradient(90deg,#f5d27a,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}.acvTile .actPl video{max-height:none}.sFloat.acvTile .actPl video{aspect-ratio:9/16;max-height:calc(100% - 60px)}
+.abox{max-height:150px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}.abox>b:first-child{cursor:move;touch-action:none}.abox.free{position:fixed!important;z-index:9000;margin:0!important}.aboxRz{position:sticky;display:block;float:right;bottom:0;width:26px;height:26px;margin:-10px -8px -8px 0;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,rgba(255,152,0,.6) 50%);border-radius:0 0 8px 0}
 </style>
 </head>
 <body>
@@ -4447,7 +4448,7 @@ function openFromNote(url){const q=new URLSearchParams(String(url||"").split("?"
   if(q.get("an")!=null)setTimeout(()=>alertCard({sym:sy,tf:tfk,what:q.get("an"),p:q.get("ap"),t:q.get("at"),id:q.get("ai")}),700);else if(q.get("div")){setTimeout(()=>cbdGo(sy,tfk,q.get("b")!=="0"),300)}else setTimeout(()=>{try{alertsPanel()}catch(e){}},500);return true}
 function fireAlert(al,m,p){if(al.sound!==0)alSound(al.snd||S.alSnd||"chime");try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
   const el=document.createElement("div");el.className="abox";el.innerHTML=`<b>Alert</b><div>${esc(m)}</div><div class="sub">Price ${esc(fp(p,decFor(p)))} · ${new Date().toLocaleTimeString("en-GB")}</div><button aria-label="Dismiss">${ico(ICO.x)}</button>`;
-  el.querySelector("button").onclick=()=>el.remove();$("aboxes").prepend(el);let keep=false;setTimeout(()=>{if(!keep)el.remove()},20000);
+  el.querySelector("button").onclick=()=>el.remove();$("aboxes").prepend(el);try{aboxGrab(el)}catch(e){}let keep=false;setTimeout(()=>{if(!keep)el.remove()},20000);
   try{aiAlert(al,m,p,el,()=>{keep=true;setTimeout(()=>el.remove(),60000)})}catch(e){}
   try{tgSend(`${m}\nPrice ${fp(p,decFor(p))}`)}catch(e){}
   try{al._tag="al-"+al.id+"-"+Date.now();const w=noteWhat(al);phoneNote(noteTitle(al),w,al._tag,al.sym,false,noteUrl(al,w,p))}catch(e){}}
@@ -5062,7 +5063,7 @@ function drawZone(api,z,label,col,alpha){const c=api.ctx,y1=api.y(z.hi),y2=api.y
 let aiAlertAt=0;
 async function aiAlert(al,m,p,box,extend){if(S.aiAlerts===false||Date.now()-aiAlertAt<45000)return;const smp=await aiSample();if(!smp&&!ls.get("cw3_aikey",""))return;aiAlertAt=Date.now();
   const same=al.sym===S.sym,ctx=same?aiCtx():null;if(ctx){ctx.recent_bars=ctx.recent_bars.slice(-60)}
-  const q=`An alert just fired: "${m}" at price ${p}. In 2–4 short sentences: what just happened (break, rejection, wick?), whether volume/indicators confirm it, the next level up and down, and what would confirm or cancel the move. No intro, no disclaimer line.`+(ctx?"\nChart data (JSON):\n"+JSON.stringify(ctx):"\n(The alert is on "+al.sym+", which isn't the chart on screen, so keep it general.)");
+  const q=`An alert just fired: "${m}" at price ${p}. Reply in ONE or TWO short sentences, MAX 30 words total, plain text: what just happened (break, rejection or wick) and the one level that confirms or cancels it. No intro, no lists, no code blocks, no summary section.`+(ctx?"\nChart data (JSON):\n"+JSON.stringify(ctx):"\n(The alert is on "+al.sym+", which isn't the chart on screen, so keep it general.)");
   const div=document.createElement("div");div.className="sub aitx";div.style.cssText="margin-top:6px;white-space:normal";div.textContent="✦ AI is reading the move…";box.insertBefore(div,box.querySelector("button"));const ctl=document.createElement("div");ctl.className="aisz";ctl.style.cssText="margin-top:8px;position:static";ctl.innerHTML=`<span style="font-size:12px;color:var(--mute);align-self:center;margin-right:4px">Text size</span><button data-fs="-1" style="position:static">A−</button><button data-fs="1" style="position:static">A+</button>`;ctl.onclick=e=>{const b=e.target.closest("[data-fs]");if(b){e.stopPropagation();aiFont(+b.dataset.fs)}};box.insertBefore(ctl,div.nextSibling);extend&&extend();
   try{let text="";const sys="You are the alert analyst inside a crypto charting app. Be direct, concrete, use real prices. Not financial advice; describe, don't instruct.";
     if(smp){const r=await smp([{role:"user",content:sys+"\n\n"+q}],{cache:false,modelTier:"default",onText:({text:t})=>{if(t)div.textContent="✦ "+aiSplit(t).text}});text=r.text}
@@ -9336,6 +9337,20 @@ document.addEventListener("click",e=>{const P=e.target.closest&&e.target.closest
   else if(a==="close"){if(vd)vd.pause();try{speechSynthesis.cancel()}catch(_){}ACT.cur=null;re()}
   else if(a==="vo"){S.acvVoice=S.acvVoice===0?1:0;save();if(S.acvVoice===0){try{speechSynthesis.cancel()}catch(_){}}const t=vd?vd.currentTime:0,pl=!vd||!vd.paused;const N=re(),nv=N.querySelector("video");if(nv){nv.currentTime=t;if(!pl)nv.pause();acvNarrate(nv,ACT.cur)}}
   else if(a==="fs"&&vd){try{(vd.requestFullscreen||vd.webkitRequestFullscreen||vd.webkitEnterFullscreen).call(vd);screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(_){}}},true);
+
+/* alert boxes: start small (scroll inside), drag by the top to move anywhere, drag the corner to resize */
+function aboxGrab(el){const g=document.createElement("i");g.className="aboxRz";el.appendChild(g);
+  const start=(e,mode)=>{if(e.target.closest("button")&&mode==="mv")return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect();if(!el.classList.contains("free")){el.classList.add("free");document.body.appendChild(el);Object.assign(el.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px"})}
+    const sx=e.clientX,sy=e.clientY,x0=r.left,y0=r.top,w0=r.width,h0=r.height;
+    const mv=m=>{if(mode==="mv"){el.style.left=Math.max(0,Math.min(innerWidth-60,x0+m.clientX-sx))+"px";el.style.top=Math.max(0,Math.min(innerHeight-40,y0+m.clientY-sy))+"px"}else{el.style.width=Math.max(220,Math.min(innerWidth-8,w0+m.clientX-sx))+"px";el.style.height=Math.max(90,Math.min(innerHeight-8,h0+m.clientY-sy))+"px";el.style.maxHeight="none"}};
+    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true)};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)};
+  el.addEventListener("pointerdown",e=>{if(e.target===g)return start(e,"rz");const r=el.getBoundingClientRect();if(e.clientY-r.top<44)start(e,"mv")});
+  g.addEventListener("pointerdown",e=>start(e,"rz"))}
+
+/* switching timeframe or coin always re-fits the price axis, so a chart you'd stretched on 1m doesn't open squashed on 1W */
+const reAuto=()=>{try{chart.priceScale("right").applyOptions({autoScale:true})}catch(e){}};
+{const o=setTf;setTf=function(k){const r=o.apply(this,arguments);reAuto();setTimeout(reAuto,600);return r}}
+{const o=setSym;setSym=function(){const r=o.apply(this,arguments);reAuto();setTimeout(reAuto,600);return r}}
 
 }
 </script>

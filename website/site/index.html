@@ -62,9 +62,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4;stro
 #src.live i{background:var(--up)}#src.lim i{background:#f5a623}
 #side{width:290px;border-left:1px solid var(--line);display:flex;flex-direction:column;flex:none;background:var(--bg)}
 #side header{display:flex;align-items:center;padding:4px 4px 4px 12px;border-bottom:1px solid var(--line);font-weight:600}
-.wh{display:grid;grid-template-columns:1fr 84px 64px;gap:6px;padding:6px 12px;color:var(--mute);font-size:12px}
+.wh{display:grid;grid-template-columns:minmax(60px,1fr) 76px 18px 58px;gap:6px;padding:6px 12px;color:var(--mute);font-size:12px}
 #wl{overflow-y:auto;flex:1}
-.row{display:grid;grid-template-columns:1fr 84px 64px;gap:6px;align-items:center;padding:0 12px;height:36px;width:100%;border-radius:0;text-align:left;position:relative}
+.row{display:grid;grid-template-columns:minmax(60px,1fr) 76px 18px 58px;gap:6px;align-items:center;padding:0 12px;height:36px;width:100%;border-radius:0;text-align:left;position:relative}
 .row.sel{background:var(--hl)}
 .row .n{font-weight:600;overflow:hidden;text-overflow:ellipsis}.row .p,.row .c{text-align:right}
 .row .x{position:absolute;right:2px;top:6px;width:24px;min-height:24px;height:24px;padding:0;justify-content:center;display:none;background:var(--pop)}
@@ -1911,7 +1911,7 @@ body.sTilesOn #sideTabs,body.sTilesOn #side .sSpl,body.sTilesOn #szDn,body.sTile
 .qTile{background:radial-gradient(closest-side,rgba(37,99,235,.20),transparent),radial-gradient(closest-side,rgba(79,70,229,.18),transparent),linear-gradient(180deg,#0b1130,#070a1c)!important;background-size:130% 60%,130% 60%,100% 100%!important;background-repeat:no-repeat!important;border-color:rgba(124,108,255,.4)!important;box-shadow:0 0 22px rgba(124,108,255,.18)!important}
 .qTile .qTt{background:linear-gradient(90deg,#ff4fa3,#ffb347,#9ef01a,#4fd1ff,#7c6cff,#c06cff,#ff4fa3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qOrb 6s linear infinite}
 .qTile .qAt{animation:qAtom 4s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-.qWh,.qR{display:grid;grid-template-columns:minmax(0,1fr) auto auto 64px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
+.qWh,.qR{display:grid;grid-template-columns:minmax(0,1fr) auto auto 22px 64px;gap:8px;padding:0 12px;align-items:center}.qWh{flex:none;height:26px;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#7c8299}.qWh span:not(:first-child){text-align:right}
 .qR{flex:none;height:34px;border-bottom:1px solid rgba(124,108,255,.10);cursor:pointer;font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8e9ee;font-variant-numeric:tabular-nums}.qR:hover,.qR.on{background:linear-gradient(90deg,rgba(79,209,255,.10),rgba(124,108,255,.08))}
 .qR b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.qR span,.qR em{text-align:right;font-style:normal}.qR em.up{color:#22e39b}.qR em.dn{color:#f23645}
 #sideNews .snAI{margin:0 0 10px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(124,108,255,.14),rgba(79,209,255,.06));border:1px solid rgba(124,108,255,.35);box-shadow:0 0 16px rgba(124,108,255,.12)}
@@ -2068,6 +2068,8 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 #pillBar #fmTab.hot::after,#pillBar #cbdTab.hot::after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#22e39b}
 #pillBar #cbdTab#cbdTab,#pillBar #cbdTab#cbdTab.flat,#pillBar #cbdTab#cbdTab.flat:not(.edge){width:30px!important;min-width:30px!important;height:100%!important;padding:0!important;gap:0!important;border:0!important;border-left:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
 #pillBar>.pbG+*{border-left:0!important}
+.sgT{display:inline-flex!important;align-items:center;justify-content:center;width:16px;height:16px;margin:0 auto;border-radius:4px;font:900 9px/1 -apple-system,Segoe UI,sans-serif!important;font-style:normal!important;color:#0b0d12!important;background:#d4af37;cursor:pointer;vertical-align:middle;flex:none}.sgT.off{background:#e8e9ee;color:#0b0d12!important;opacity:.85}.sgT:hover{box-shadow:0 0 0 2px rgba(212,175,55,.4)}
+#wl .row .sgT,.qR .sgT{width:16px!important;height:16px!important;min-width:16px;padding:0!important;border-radius:4px!important;background:#d4af37!important;color:#0b0d12!important;font:900 9px/16px -apple-system,Segoe UI,sans-serif!important;text-align:center;justify-self:center;position:static!important}#wl .row .sgT.off,.qR .sgT.off{background:#e8e9ee!important;color:#0b0d12!important}
 </style>
 </head>
 <body>
@@ -2120,7 +2122,7 @@ setTimeout(function(){if(!document.getElementById("cwSplash")){mo.disconnect();d
       <button id="wlEdit" title="Edit list"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
       <button id="wlClose" title="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="wh"><span>Symbol</span><span style="text-align:right">Last</span><span style="text-align:right">Chg%</span></div>
+    <div class="wh"><span>Symbol</span><span style="text-align:right">Last</span><span style="text-align:center" title="Signals on/off">Sig</span><span style="text-align:right">Chg%</span></div>
     <div id="wl"></div>
     <div id="det"></div>
   </aside>
@@ -4149,7 +4151,7 @@ $("pctBtn").onclick=()=>scaleMode(2);$("logBtn").onclick=()=>scaleMode(1);$("aut
 $("wlBtn").onclick=()=>{if(innerWidth<=900)$("side").classList.toggle("open");else{$("side").style.display=$("side").style.display==="none"?"":"none"}};
 $("wlClose").onclick=()=>{if(innerWidth<=900)$("side").classList.remove("open");else $("side").style.display="none"};
 $("wlAdd").onclick=()=>symSearch(true);$("wlEdit").onclick=()=>$("side").classList.toggle("edit");
-function uiWl(){$("wl").innerHTML=S.wl.map(s=>{const t=TK[s],ch=t?t.chg*100:null;return`<button class="row${s===S.sym?" sel":""}" data-s="${esc(s)}"><span class="n">${esc(SL(s))}</span><span class="p">${t?esc(fp(t.last,decFor(t.last))):"—"}</span><span class="c ${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span><span class="x" data-x="${esc(s)}" role="button" aria-label="Remove">${ico("M6 6l12 12M18 6L6 18")}</span></button>`}).join("");
+function uiWl(){$("wl").innerHTML=S.wl.map(s=>{const t=TK[s],ch=t?t.chg*100:null;return`<button class="row${s===S.sym?" sel":""}" data-s="${esc(s)}"><span class="n">${esc(SL(s))}</span><span class="p">${t?esc(fp(t.last,decFor(t.last))):"—"}</span>${typeof sgT==="function"?sgT(s):""}<span class="c ${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span><span class="x" data-x="${esc(s)}" role="button" aria-label="Remove">${ico("M6 6l12 12M18 6L6 18")}</span></button>`}).join("");
   const t=TK[S.sym],l=lastBar();const last=l?l.close:t&&t.last;const ch=t?t.chg*100:null;
   $("det").innerHTML=`<div style="font-weight:600">${esc(SL(S.sym))}</div><div class="big ${ch==null?"":ch>=0?"bUp":"bDn"}">${esc(fp(last))} <span style="font-size:14px" class="${ch==null?"":ch>=0?"up":"dn"}">${ch==null?"":(ch>=0?"+":"")+ch.toFixed(2)+"%"}</span></div>`+
     (t?[["24h high",fp(t.high,decFor(t.high))],["24h low",fp(t.low,decFor(t.low))],["24h volume",fv(t.qv)+(isStk(S.sym)?" USD":isPair(S.sym)?" "+pairP(S.sym)[1]:" USDT")]].map(([a,b])=>`<div class="kv">${a}<b>${esc(b)}</b></div>`).join(""):"")+
@@ -8546,7 +8548,7 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
     const r=e.target.closest(".qR");if(r){setSym(r.dataset.s)}},true);
   /* quantum rows */
   const qRender=()=>{wlSetsInit();const q=S.wlSets.find(x=>/quantum/i.test(x.n));const L=q?q.l:[];const B=tQ.querySelector(".stB");
-    const h=`<div class="qWh"><span>Symbol</span><span>Quantum</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b>${qStat(sy)}<span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
+    const h=`<div class="qWh"><span>Symbol</span><span>Quantum</span><span>Last</span><span title="Signals on/off">Sig</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b>${qStat(sy)}<span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span>${sgT(sy)}<em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
   /* drag to reorder */
   document.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||!box.contains(hd)||e.target.closest("button")||e.target.closest(".stG"))return;const tile=hd.closest(".sTile");let a=tile&&tile.previousElementSibling;while(a&&!(a.classList.contains("sTile")&&!a.classList.contains("sFloat")))a=a.previousElementSibling;if(!tile||!a||tile.classList.contains("sFloat"))return;e.preventDefault();e.stopImmediatePropagation();
     /* drag a tile's title bar up or down: it grows/shrinks and the tile above squashes to fit (the ⋮⋮ grip still reorders) */
@@ -9086,6 +9088,13 @@ function pillBar(){if(document.body.classList.contains("mapp")||matchMedia("(poi
       const up=()=>{b.classList.remove("mv");removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);try{localStorage.cwPB=JSON.stringify([parseFloat(b.style.left),parseFloat(b.style.top)])}catch(e){}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)}}
   for(const id of["cbdTab","fmTab","mzTab","btcMini"]){const e=$(id);if(e&&e.parentNode!==b)b.appendChild(e)}b.style.display=S.cand||BCL.contains("mh")?"none":""}
 setInterval(pillBar,700);setTimeout(pillBar,200);
+
+/* little S on every watchlist / quantum row: tap it to switch that coin's signals on (gold) or off (grey) — same as muting, so phone alerts follow too */
+function sgT(sy){const off=cwMuted(sy);return`<i class="sgT${off?" off":""}" data-sgt="${esc(sy)}" title="${off?"Signals OFF for this coin — tap to turn on":"Signals ON for this coin — tap to turn off"}">S</i>`}
+
+for(const ev of["pointerdown","mousedown","touchstart"])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-sgt]"))e.stopPropagation()},true);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-sgt]");if(!t)return;e.stopPropagation();e.preventDefault();const sy=t.dataset.sgt;cwMute(sy,!cwMuted(sy));document.querySelectorAll(`[data-sgt="${CSS.escape(sy)}"]`).forEach(x=>{const off=cwMuted(sy);x.classList.toggle("off",off);x.title=off?"Signals OFF for this coin — tap to turn on":"Signals ON for this coin — tap to turn off"});try{cwsPaint()}catch(_){}},true);
+setTimeout(()=>{try{cwsPaint()}catch(e){}},1500);
 
 }
 </script>

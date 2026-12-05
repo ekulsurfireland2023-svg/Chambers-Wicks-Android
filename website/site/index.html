@@ -9083,8 +9083,8 @@ function cfOpen(h){let c=$("cfCard");if(!c){c=document.createElement("div");c.id
    <ul>${r.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
    <p class="t">${r.res?`If a daily candle closes above ${f2(r.hi)}, this resistance has failed.`:`If a daily candle closes below ${f2(r.lo)}, this support has failed.`}</p></div>
    <p class="nt">Checked against daily, weekly and monthly swing levels, all-time and higher-timeframe fibs, VWAPs, weekly EMAs and volume profile — the same on every timeframe. Not financial advice.</p></div>`;c.classList.add("on")}
-{const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;if(BCL.contains("mh")||S.cand)return null;const tg=e.target;if(!tg||!tg.closest||!tg.closest("#chartBox")||tg.closest("button,a,input,.sTile,#zDet,#pillBar,.modal,#mhome,#mhList")||!(tg.tagName==="CANVAS"||tg.closest(".tv-lightweight-charts,#ovC")))return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;for(const h of CFH.values())if(x>=h.x-4&&x<=h.x+h.w+4&&y>=h.y-5&&y<=h.y+h.h+5)return h;return null};
-  const fn=e=>{if(typeof tool!=="undefined"&&tool!=="cursor")return;const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;if(h.kind==="mz"){zdDrag(e,h);return}cfOpen(h)};
+{const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;if(BCL.contains("mh")||S.cand)return null;const tg=e.target;if(!tg||!tg.closest||!tg.closest("#chartBox")||tg.closest("button,a,input,.sTile,#zDet,#pillBar,.modal,#mhome,#mhList")||!(tg.tagName==="CANVAS"||tg.closest(".tv-lightweight-charts,#ovC")))return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;const pd=e.pointerType==="touch"?12:4;for(const h of CFH.values())if(x>=h.x-pd&&x<=h.x+h.w+pd&&y>=h.y-pd&&y<=h.y+h.h+pd)return h;return null};
+  const fn=e=>{const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;if(h.kind==="mz"){zdDrag(e,h);return}cfOpen(h)};
   window.addEventListener("pointerdown",fn,true);window.addEventListener("click",e=>{if(hitAt(e)){e.stopPropagation();e.preventDefault()}},true)}
 
 /* smooth mode: phones get lighter effects (no glow blur, fewer sparks, effects at 30fps), and if the phone still
@@ -9399,13 +9399,14 @@ function fzZones(){const n=bars.length;if(n<30)return null;const last=bars[n-1].
   for(const z of[...res,...sup]){const D=FZ.div.L.filter(d=>d.bull===!z.isRes);const near=z.isRes?z===res[0]:z===sup[0];if(near)for(const d of D){z.names.push(`${TVTF[d.tf]||d.tf} ${d.hid?"hidden ":""}${d.bull?"bullish":"bearish"} divergence ${d.form?"forming":"confirmed"}`);z.score+=d.form?1.2:2}
     z.r=Math.max(1,Math.min(10,Math.round(z.score/1.6)))}
   FZ.k=k;FZ.at=Date.now();FZ.v={res,sup};return FZ.v}
-function fzDraw(){if(!S.alFocus||S.cand||BCL.contains("mh")||!main)return;try{fzDivs()}catch(e){}const m=fzZones();if(!m)return;const c=octx;
+let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!main)return;try{fzDivs()}catch(e){}const m=fzZones();if(!m)return;const c=octx;
   for(const z of[...m.res,...m.sup]){const y1=main.priceToCoordinate(z.hi),y2=main.priceToCoordinate(z.lo);if(y1==null||y2==null)continue;const yt=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));if(yt>PH||yt+h<0)continue;
     const col=z.isRes?"242,54,69":"34,227,155",a=.06+z.r*.018;c.save();c.fillStyle=`rgba(${col},${a})`;c.fillRect(0,yt,PW,h);c.strokeStyle=`rgba(${col},.7)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt+.5);c.lineTo(PW,yt+.5);c.moveTo(0,yt+h-.5);c.lineTo(PW,yt+h-.5);c.stroke();c.setLineDash([]);
     const K=typeof ZS==="function"?ZS():1,lab=`${z.isRes?"RESISTANCE":"SUPPORT"} ${z.r}/10`,sub=z.names.slice(0,2).join(" + ")+(z.names.length>2?` +${z.names.length-2}`:"");
     c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;const w1=c.measureText(lab).width;c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;const w2=c.measureText(sub).width;const w=Math.max(w1+18*K,w2)+14*K,bh=30*K;
     let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null)bx=Math.max(8,Math.min(PW-w-8,lx-w-46+(ZOFF["F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4)]||ZOFF[z.isRes?"R":"S"]||0)))}catch(e){}
     let by=z.isRes?yt-bh-3:yt+h+3;if(by<4)by=yt+h+3;if(by>PH-bh-4)by=yt-bh-3;
+    for(let g=0;g<6&&FZP.some(q=>bx<q[0]+q[2]+4&&bx+w>q[0]-4&&by<q[1]+q[3]+2&&by+bh>q[1]-2);g++){by+=z.isRes?-(bh+4):(bh+4)}FZP.push([bx,by,w,bh]);
     c.fillStyle="rgba(10,12,20,.92)";c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
     c.fillStyle=`rgb(${col})`;c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;c.textBaseline="middle";c.textAlign="left";c.fillText(lab,bx+7*K,by+10*K);
     /* rating bar */const rx=bx+7*K+w1+6*K;for(let i=0;i<10;i++){c.fillStyle=i<z.r?`rgb(${col})`:"rgba(255,255,255,.15)";c.fillRect(rx+i*3.2*K,by+6*K,2.2*K,8*K)}

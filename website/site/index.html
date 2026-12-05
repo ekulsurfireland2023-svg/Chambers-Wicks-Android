@@ -858,7 +858,8 @@ body.mapp #chartFab{bottom:28px!important}
 #favbar .cfseg{display:inline-flex!important;align-items:center;gap:0;margin:0 4px;padding:2px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);flex:none}
 #favbar .cfseg button{display:inline-flex!important;min-height:0!important;height:24px;padding:0 9px;border-radius:7px;font:700 11.5px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:#8b93a7;letter-spacing:.2px}
 #favbar .cfseg button.on{color:#0b0d12;background:linear-gradient(135deg,#f3d77a,#d4af37);box-shadow:0 0 10px rgba(212,175,55,.45)}
-#favbar .cfseg button[data-v=full].on{background:linear-gradient(135deg,#67e8f9,#7c5cff);color:#fff;box-shadow:0 0 10px rgba(124,92,255,.5)}
+#favbar .cfseg button[data-a=cand].on{background:linear-gradient(135deg,#e8e9ee,#9aa0ad);color:#0b0d12;box-shadow:0 0 10px rgba(255,255,255,.3)}
+.cfseg button[data-v=full].on{background:linear-gradient(135deg,#67e8f9,#7c5cff);color:#fff;box-shadow:0 0 10px rgba(124,92,255,.5)}
 #favbar:not(.horiz) .cfseg{flex-direction:column}
 #wm .w3{display:flex;justify-content:center;margin-top:.18em}#wm .w3 img{height:.62em;width:auto;border-radius:.12em;filter:saturate(.9)}
 #cwBadge{display:block!important;left:auto!important;bottom:auto!important;top:8px!important;width:44px!important;height:44px!important;border-radius:11px!important;opacity:.9!important;z-index:5!important;box-shadow:0 1px 6px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,55,.35)!important}
@@ -2055,6 +2056,8 @@ body.emb #mnav,body.emb #cwBoot,body.emb #cwSplash,body.emb #side,body.emb #cTab
 #zDet .zt{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);color:#d9b45a;font-size:.9em}
 #zDet .zg{position:absolute;right:0;bottom:0;width:34px;height:34px;z-index:2;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.35) 50%);border-radius:0 0 8px 0;cursor:nwse-resize;touch-action:none}
 #zDet .zb{float:right;display:flex;gap:4px;margin:-2px -4px 2px 6px}#zDet .zb button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8e9ee;border-radius:6px;font:700 11px -apple-system,Segoe UI,sans-serif;padding:3px 7px;cursor:pointer}#zDet .zb button:hover{background:rgba(255,255,255,.16)}
+.sTile .stH{cursor:row-resize}.sTile .stH .stG{cursor:grab}.sTile .stH.rsz{background:rgba(212,175,55,.12)}.sTile .stH .stG:hover{color:#d4af37}
+body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.cand #cbdFlash,body.cand #cbdCard,body.cand #alPill,body.cand #fmP,body.cand #fx2C,body.cand #zDet{display:none!important}
 </style>
 </head>
 <body>
@@ -3594,7 +3597,8 @@ function drawPattern(d,P,c){const k=d.k;const fill=rgba(c,.12);
 
 /* ================= drawings: state & frame ================= */
 const COLORS=["#ffffff","#2962ff","#f23645","#089981","#ff9800","#9c27b0","#00bcd4","#ffeb3b","#d1d4dc","#131722"];
-const dl=()=>(draws[S.sym]=draws[S.sym]||[]);
+function DSK(){return S.cand?S.sym+"#c":S.sym}
+const dl=()=>(draws[DSK()]=draws[DSK()]||[]);
 function tToL(t){const n=bars.length;if(!n)return 0;const s=tf().s;if(t<=bars[0].time)return(t-bars[0].time)/s;if(t>=bars[n-1].time)return n-1+(t-bars[n-1].time)/s;
   let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(bars[m].time<=t)lo=m;else hi=m}return lo+(t-bars[lo].time)/(bars[hi].time-bars[lo].time)}
 function lToT(l){const n=bars.length,s=tf().s;if(l<=0)return bars[0].time+l*s;if(l>=n-1)return bars[n-1].time+(l-n+1)*s;const i=Math.floor(l);return bars[i].time+(l-i)*(bars[i+1].time-bars[i].time)}
@@ -3667,8 +3671,8 @@ function syncLines(){if(!main)return;const want=new Map(S.hide?[]:dl().filter(d=
 let undo=[],redo=[];
 function snap(){undo.push(JSON.stringify(dl()));if(undo.length>100)undo.shift();redo=[]}
 function urSync(){document.querySelectorAll("#favbar .ur").forEach(b=>{b.disabled=b.dataset.a==="undo"?!undo.length:!redo.length})}setInterval(urSync,400);
-function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(dl()));draws[S.sym]=JSON.parse(undo.pop());sel=null;saveD();syncLines();selbar()}
-function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(dl()));draws[S.sym]=JSON.parse(redo.pop());sel=null;saveD();syncLines();selbar()}
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(dl()));draws[DSK()]=JSON.parse(undo.pop());sel=null;saveD();syncLines();selbar()}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(dl()));draws[DSK()]=JSON.parse(redo.pop());sel=null;saveD();syncLines();selbar()}
 const isDraw=t=>!!TOOLS[t];const DIRECT=new Set(["fvp","measure","pricerange","daterange","rect"]);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const WHT=()=>S.theme==="light"?"#131722":"#ffffff";const defCol=k=>k==="highlighter"?"#ffeb3b":WHT();
@@ -3805,7 +3809,7 @@ $("selbar").addEventListener("click",e=>{const b=e.target.closest("button");cons
   if(b.dataset.a==="set"){drawSettings(d);return}if(b.dataset.a==="alert"){alertDialog({type:"draw",did:d.id});return}if(b.dataset.a==="edit"){askText(d.txt||"",t=>{if(t!=null){snap();d.txt=t;saveD()}});return}if(b.dataset.a==="lockd"){d.locked=!d.locked;saveD();selbar();toast(d.locked?"Locked in place":"Unlocked — drag to move");return}if(b.dataset.a==="note"){askText(d.note||"",t=>{if(t!=null){snap();d.note=t.trim();saveD();selbar()}});return}
   snap();switch(b.dataset.a){case"w":d.w=(d.w||1)%4+1;break;case"ls":d.ls=((d.ls||0)+1)%3;break;case"jlog":{const P=d.pts;jrAdd({sym:S.sym,side:d.k,entry:P[0].p,stop:P[2].p,targets:[P[1].p],note:d.txt||"",from:"position tool"});return}case"albl":d.lbl=d.lbl===0?1:0;break;case"lfs":{const L=[11,13,15,18,22,26,32];d.lfs=L[(L.indexOf(d.lfs||11)+1)%L.length]||11;break}case"fs":d.fs=[12,14,18,24,32][([12,14,18,24,32].indexOf(d.fs||14)+1)%5];break;case"ext":d.ext=!d.ext;if(d.k==="fib")fibFl(d).forEach(x=>{if(x.l<0||x.l>1)x.on=d.ext?(FIBDEF.find(f=>f[0]===x.l)||[0,0,1])[2]:0});break;case"extVA":d.extVA=!d.extVA;break;case"op":d.op=[100,70,50,30,15][([100,70,50,30,15].indexOf(d.op??100)+1)%5];break;case"wpct":d.wpct=[30,45,60,80][([30,45,60,80].indexOf(d.wpct||60)+1)%4];break;case"va":d.va=[60,68,70,80][([60,68,70,80].indexOf(d.va||70)+1)%4];break;case"rows":d.rows=[12,24,48,96][([12,24,48,96].indexOf(d.rows||24)+1)%4];break;
     case"clone":{const c=JSON.parse(JSON.stringify(d));c.id=uid();const off=5*tf().s;c.pts.forEach(q=>q.t+=off);dl().push(c);sel=c.id;break}
-    case"del":{snap();const gp=fibKeepGP(d);draws[S.sym]=dl().filter(x=>x!==d);if(gp){dl().push(gp);toast("Fib deleted — "+(fibGpDown(d)?"red resistance":"yellow support")+" golden pocket kept · tap it to delete it too")}sel=null;break}}
+    case"del":{snap();const gp=fibKeepGP(d);draws[DSK()]=dl().filter(x=>x!==d);if(gp){dl().push(gp);toast("Fib deleted — "+(fibGpDown(d)?"red resistance":"yellow support")+" golden pocket kept · tap it to delete it too")}sel=null;break}}
   saveD();syncLines();selbar()});
 /* deleting a Fibonacci leaves its golden pocket (0.618–0.65) behind as its own box, so you can keep the zone and delete it later */
 /* dragged top → bottom = resistance pocket (red); bottom → top = support pocket (yellow) */
@@ -3815,7 +3819,7 @@ function fibKeepGP(d){if(!d||d.k!=="fib"||S.fibKeepGP===false||!d.pts||d.pts.len
   const g=JSON.parse(JSON.stringify(d));for(const k of["rev","gp","ext","lfs","lbl","pl","bg","fls","tw","lv","levels"])delete g[k];
   const dn=fibGpDown(d),gc=dn?"#f23645":"#ffd600";Object.assign(g,{id:uid(),k:"rect",pts:[{t:t1,p:Math.max(a,b)},{t:t2,p:Math.min(a,b)}],c:gc,fc:gc,fo:dn?30:28,w:1,note:dn?"Golden pocket — resistance 0.618–0.65":"Golden pocket — support 0.618–0.65",xr:d.xr===0?0:1,xl:0,locked:false});
   return g}
-function delSel(){if(!sel)return;snap();const _d=dl().find(x=>x.id===sel),_gp=fibKeepGP(_d);draws[S.sym]=dl().filter(x=>x.id!==sel);if(_gp){dl().push(_gp);toast("Fib deleted — "+(fibGpDown(_d)?"red resistance":"yellow support")+" golden pocket kept · tap it to delete it too")}sel=null;saveD();syncLines();selbar()}
+function delSel(){if(!sel)return;snap();const _d=dl().find(x=>x.id===sel),_gp=fibKeepGP(_d);draws[DSK()]=dl().filter(x=>x.id!==sel);if(_gp){dl().push(_gp);toast("Fib deleted — "+(fibGpDown(_d)?"red resistance":"yellow support")+" golden pocket kept · tap it to delete it too")}sel=null;saveD();syncLines();selbar()}
 
 /* ================= pointer handling ================= */
 let g=null,block=false,lastClick=0,dTap={id:null,t:0};
@@ -3904,9 +3908,9 @@ function favTfScroll(){let L=[];try{L=TFS.filter(t=>{try{return SRC[srcOf(S.sym)
   return`<span class="fsep"></span><div class="tfwrap"><button class="tfar" data-tfs="-1" title="Previous timeframe">‹</button><div class="tfscr" title="Swipe or scroll for more timeframes">${L.map(k=>`<button class="tfb${k===S.tf?" on":""}" data-tf="${k}">${k}</button>`).join("")}</div><button class="tfar" data-tfs="1" title="Next timeframe">›</button></div>`}
 const favMini=()=>S.favMini!=null?!!S.favMini:document.body.classList.contains("mapp");
 function favbar(){let el=$("favbar");const list=(S.favTools||[]).filter(k=>TOOLS[k]);if((!list.length&&!(S.favTfBar!==false&&(tfFavs().length||document.body.classList.contains("mapp"))))||(S.favHide&&!zen)){if(el)el.style.display="none";return}
-  if(!el){el=document.createElement("div");el.id="favbar";document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.grip)return;if(b.dataset.a==="close"){S.favHide=true;save();rail();return}if(b.dataset.a==="orient"){S.favHoriz=!S.favHoriz;save();favbar();return}if(b.dataset.a==="autoLv"){autoSheet();return}if(b.dataset.a==="cf"){if((S.view==="clean"?"clean":"full")!==b.dataset.v)cfToggle();else toast(b.dataset.v==="clean"?"You're already on the Clean chart — tap Full for everything":"You're already on the Full chart — tap Clean for a tidy one");return}if(b.dataset.a==="undo"){doUndo();return}if(b.dataset.a==="redo"){doRedo();return}if(b.dataset.a==="snap"){snapshot();return}if(b.dataset.a==="lc"){setLC(!S.lc);return}if(b.dataset.a==="expand"){S.favMini=!favMini();save();favbar();return}if(b.dataset.tf){setTf(b.dataset.tf);if(document.body.classList.contains("mapp")){S.favMini=true;save()}favbar();return}setTool(b.dataset.t);if(document.body.classList.contains("mapp")){S.favMini=true;save();favbar()}})}
+  if(!el){el=document.createElement("div");el.id="favbar";document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.grip)return;if(b.dataset.a==="close"){S.favHide=true;save();rail();return}if(b.dataset.a==="orient"){S.favHoriz=!S.favHoriz;save();favbar();return}if(b.dataset.a==="autoLv"){autoSheet();return}if(b.dataset.a==="cand"){candToggle();return}if(b.dataset.a==="cf"){if(S.cand){candToggle(b.dataset.v);return}if((S.view==="clean"?"clean":"full")!==b.dataset.v)cfToggle();else toast(b.dataset.v==="clean"?"You're already on the Clean chart — tap Full for everything":"You're already on the Full chart — tap Clean for a tidy one");return}if(b.dataset.a==="undo"){doUndo();return}if(b.dataset.a==="redo"){doRedo();return}if(b.dataset.a==="snap"){snapshot();return}if(b.dataset.a==="lc"){setLC(!S.lc);return}if(b.dataset.a==="expand"){S.favMini=!favMini();save();favbar();return}if(b.dataset.tf){setTf(b.dataset.tf);if(document.body.classList.contains("mapp")){S.favMini=true;save()}favbar();return}setTool(b.dataset.t);if(document.body.classList.contains("mapp")){S.favMini=true;save();favbar()}})}
   el.style.display="";el.classList.toggle("horiz",S.favHoriz!==false);el.classList.toggle("mini",favMini());
-  el.innerHTML=`<button class="grip" data-grip="fav" title="Drag to move">${ico("M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01")}</button>`+`<button data-a="orient" title="${S.favHoriz!==false?"Stand the toolbar up":"Lay the toolbar flat"}">${ico(S.favHoriz!==false?"M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4":"M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4")}</button>`+`<button data-a="undo" class="ur" title="Undo (Ctrl+Z)">${ico("M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3")}</button><button data-a="redo" class="ur" title="Redo (Ctrl+Shift+Z)">${ico("M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3")}</button>`+`<button data-a="autoLv" class="autoLvB ${S.autoLv!==false?"on":""}" title="Auto levels: support/resistance, golden pocket and Elliott count drawn for you">AUTO</button><span class="cfseg" title="Clean = just candles (plus anything you add while on Clean). Full = all your indicators and drawings. Each one remembers its own setup."><button data-a="cf" data-v="clean" class="${S.view==="clean"?"on":""}">Clean</button><button data-a="cf" data-v="full" class="${S.view==="clean"?"":"on"}">Full</button></span>`+(document.body.classList.contains("mapp")?`<button data-a="snap" title="Snapshot">${ico("M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z")}</button>`:"")+`<button data-a="lc" title="${S.lc?"Dark chart":"Light chart"}">${ico(S.lc?"M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z":"M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4")}</button>`+`<button data-a="expand" title="${favMini()?"Open":"Fold"} the toolbar">${ico(favMini()?(TOOLS[tool]&&tool!=="cursor"?TOOLS[tool].i:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"):"M15 18l-6-6 6-6")}</button>`+list.map(k=>`<button data-t="${k}" class="${tool===k?"on":""}" title="${esc(TOOLS[k].name)}">${ico(TOOLS[k].i)}</button>`).join("")+(S.favTfBar!==false?favTfScroll():"")+
+  el.innerHTML=`<button class="grip" data-grip="fav" title="Drag to move">${ico("M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01")}</button>`+`<button data-a="orient" title="${S.favHoriz!==false?"Stand the toolbar up":"Lay the toolbar flat"}">${ico(S.favHoriz!==false?"M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4":"M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4")}</button>`+`<button data-a="undo" class="ur" title="Undo (Ctrl+Z)">${ico("M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3")}</button><button data-a="redo" class="ur" title="Redo (Ctrl+Shift+Z)">${ico("M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3")}</button>`+`<button data-a="autoLv" class="autoLvB ${S.autoLv!==false?"on":""}" title="Auto levels: support/resistance, golden pocket and Elliott count drawn for you">AUTO</button><span class="cfseg" title="Clean = just candles (plus anything you add while on Clean). Full = all your indicators and drawings. Each one remembers its own setup."><button data-a="cf" data-v="clean" class="${S.view==="clean"&&!S.cand?"on":""}">Clean</button><button data-a="cf" data-v="full" class="${S.view==="clean"||S.cand?"":"on"}">Full</button><button data-a="cand" class="${S.cand?"on":""}" title="Just candles: a blank canvas with nothing else on it. Draw what you like here — it has its own drawings. Tap again (or Clean/Full) to go back to your chart exactly as it was">Candles</button></span>`+(document.body.classList.contains("mapp")?`<button data-a="snap" title="Snapshot">${ico("M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z")}</button>`:"")+`<button data-a="lc" title="${S.lc?"Dark chart":"Light chart"}">${ico(S.lc?"M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z":"M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4")}</button>`+`<button data-a="expand" title="${favMini()?"Open":"Fold"} the toolbar">${ico(favMini()?(TOOLS[tool]&&tool!=="cursor"?TOOLS[tool].i:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"):"M15 18l-6-6 6-6")}</button>`+list.map(k=>`<button data-t="${k}" class="${tool===k?"on":""}" title="${esc(TOOLS[k].name)}">${ico(TOOLS[k].i)}</button>`).join("")+(S.favTfBar!==false?favTfScroll():"")+
     `<button data-a="close" title="Hide favourites toolbar">${ico(ICO.x)}</button>`;
   placeFloat(el,S.favPos||{x:innerWidth/2-100,y:56});const sc=el.querySelector(".tfscr");if(sc){const on=sc.querySelector(".on");if(on){const ctr=()=>{const r=sc.getBoundingClientRect(),q=on.getBoundingClientRect();sc.scrollLeft+=q.left-r.left-r.width/2+q.width/2};ctr();requestAnimationFrame(ctr);try{new IntersectionObserver((en,o)=>{if(en.some(x=>x.isIntersecting)){ctr();o.disconnect()}}).observe(sc)}catch(_){}}}}
 let gripDrag=null;
@@ -5032,7 +5036,7 @@ function objTree(){const render_=()=>{const L=dl();$("mBody").innerHTML=L.length
   $("mBody").onclick=e=>{const row=e.target.closest("[data-id]");if(!row)return;const d=dl().find(x=>x.id===row.dataset.id);if(!d)return;const b=e.target.closest("button");
     if(!b){sel=d.id;selbar();try{const l=tToL(d.pts[0].t);const r=ts().getVisibleLogicalRange();if(r&&(l<r.from||l>r.to)){const w=r.to-r.from;ts().setVisibleLogicalRange({from:l-w/2,to:l+w/2})}}catch(_){}render_();return}
     const a=b.dataset.a;if(a==="ren"){askText(d.name||"",t=>{if(t!=null){d.name=t.trim()||undefined;saveD()}objTree()});return}if(a==="set"){drawSettings(d);return}
-    snap();if(a==="hid"){d.hidden=!d.hidden;if(d.hidden&&sel===d.id){sel=null;selbar()}}else if(a==="lck")d.locked=!d.locked;else if(a==="del"){const gp=fibKeepGP(d);draws[S.sym]=dl().filter(x=>x!==d);if(gp)dl().push(gp);if(sel===d.id){sel=null;selbar()}}saveD();render_()};
+    snap();if(a==="hid"){d.hidden=!d.hidden;if(d.hidden&&sel===d.id){sel=null;selbar()}}else if(a==="lck")d.locked=!d.locked;else if(a==="del"){const gp=fibKeepGP(d);draws[DSK()]=dl().filter(x=>x!==d);if(gp)dl().push(gp);if(sel===d.id){sel=null;selbar()}}saveD();render_()};
   $("otShow").onclick=()=>{for(const d of dl())d.hidden=false;saveD();render_()};$("otOk").onclick=closeModal}
 
 /* ================= crosshair sync across charts ================= */
@@ -5666,7 +5670,7 @@ function indNotes(tops){for(const b of built){if(!b.x.on||!b.x.note)continue;con
     for(let k=r.v.length-1;k>=0;k--)if(isN(r.v[k])){v=r.v[k];i=k+(r.off||0);break}if(v==null)continue;let y=null;try{y=(b.series[0]||main).priceToCoordinate(v)}catch(e){}if(y==null)continue;const x=L2X(Math.min(i,bars.length-1));if(x==null)continue;
     const col=(b.x.st&&b.x.st[0]&&b.x.st[0].c)||"#2962ff";octx.save();octx.beginPath();octx.rect(0,top[0],PW,top[1]);octx.clip();octx.translate(0,top[0]);noteBox(b.x.note,Math.min(PW-10,x+10),y-14,col,12,"left");octx.restore()}}
 function clearDrawings(scope){const n=scope==="all"?Object.values(draws).reduce((a,l)=>a+(l||[]).length,0):dl().length;if(!n){toast("No drawings to remove");return}
-  snap();if(scope==="all"){for(const k of Object.keys(draws))draws[k]=[]}else draws[S.sym]=[];sel=null;saveD();try{syncLines()}catch(e){}selbar();RD++;toast(`Removed ${n} drawing${n>1?"s":""} — Ctrl+Z to undo`)}
+  snap();if(scope==="all"){for(const k of Object.keys(draws))draws[k]=[]}else draws[DSK()]=[];sel=null;saveD();try{syncLines()}catch(e){}selbar();RD++;toast(`Removed ${n} drawing${n>1?"s":""} — Ctrl+Z to undo`)}
 function clearMenu(anchor){const here=dl().length,all=Object.values(draws).reduce((a,l)=>a+(l||[]).length,0);
   openPop(anchor,`<div class="h">Remove drawings</div><button data-t="here">${ico("M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13")}All drawings on ${esc(SL(S.sym))} (${here})</button><button data-t="all" style="color:var(--dn)">${ico("M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13")}All drawings on every coin (${all})</button>`,t=>clearDrawings(t==="all"?"all":"here"),"right")}
 
@@ -7934,7 +7938,7 @@ window.cwEW=ewAnalyze;window.cwEWDraw=ewDraw;
 {const oc=aiCtx;aiCtx=function(){const c=oc.apply(this,arguments);if(c){try{const e=ewAnalyze();c.elliott_wave={best:e.best,alternate:e.alternate,method:e.method}}catch(_){}}return c}}
 /* draw the count on the chart when you ask about Elliott waves */
 function ewDraw(silent){const e=ewAnalyze(),b=e._best;if(!b){if(!silent)toast("No clean Elliott count on this timeframe — try a higher one");return}
-  snap&&snap();draws[S.sym]=dl().filter(x=>!x.ewAuto);const k=b.type==="impulse"?"ew5":"ew3";
+  snap&&snap();draws[DSK()]=dl().filter(x=>!x.ewAuto);const k=b.type==="impulse"?"ew5":"ew3";
   dl().push({id:uid(),k,pts:b.waves.map(w=>({t:w.t,p:w.price})),c:b.dir==="up"?"#2cf5bb":"#ff5470",w:2,ewAuto:1});
   dl().push({id:uid(),k:"hline",pts:[{t:bars[bars.length-1].time,p:b.invalidation}],c:"#ff5470",w:1,ewAuto:1,txt:"EW invalidation"});__vb();
   saveD();syncLines&&syncLines();RD++;if(!silent)toast(`Elliott: ${b.status} · ${b.score}% confidence`)}
@@ -7987,7 +7991,7 @@ async function scoreSheet(){cwSheet("Signal scorecard",`<div class="spkWhy"><div
 function __vb(){try{for(const x of dl())if((x.auto||x.ewAuto||x.alSetup)&&x.v!=="both")x.v="both"}catch(e){}}
 let AUTOK="";function autoClear(){try{for(const k in draws)if(Array.isArray(draws[k]))draws[k]=draws[k].filter(x=>!x.auto&&!x.ewAuto);saveD();syncLines&&syncLines();RD++}catch(e){}}
 function autoDraw(){if(S.autoLv===false||!bars||bars.length<80||usingDemo)return;const key=S.sym+"|"+S.tf+"|"+bars[0].time;if(AUTOK===key)return;AUTOK=key;
-  try{draws[S.sym]=dl().filter(x=>!x.auto&&!x.ewAuto);const B=bars,n=B.length,last=B[n-1].close,t1=B[n-1].time;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;
+  try{draws[DSK()]=dl().filter(x=>!x.auto&&!x.ewAuto);const B=bars,n=B.length,last=B[n-1].close,t1=B[n-1].time;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;
     /* swing pivots → clusters = levels price respects */
     const piv=[];for(let i=3;i<n-3;i++){const h=B[i].high,l=B[i].low;if(h>=Math.max(...B.slice(i-3,i+4).map(x=>x.high)))piv.push(h);if(l<=Math.min(...B.slice(i-3,i+4).map(x=>x.low)))piv.push(l)}
     piv.sort((a,b)=>a-b);const cl=[];for(const p of piv){const c=cl[cl.length-1];if(c&&p-c.hi<=atr*.6&&p-c.lo<=atr*1.2){c.hi=p;c.sum+=p;c.n++}else cl.push({lo:p,hi:p,sum:p,n:1})}
@@ -8058,7 +8062,7 @@ setTimeout(jrAuto,20000);setInterval(jrAuto,5*60000);
       go=>{if(go==="hide"){a.hide=1;saveA();syncAlertLines();toast("Line hidden — alert still active")}else if(go==="off"){a.on=0;saveA();syncAlertLines();try{pushAlertsRemote(true)}catch(e){}toast("Alert switched off")}else if(go==="del"){alerts=alerts.filter(x=>x!==a);saveA();syncAlertLines();try{pushAlertsRemote(true)}catch(e){}toast("Alert deleted")}else if(go==="edit"){try{alertDialog(a)}catch(e){}}})}
     else{const d=h.d,grp=d.alSetup?"alSetup":"auto";cwSheet(d.txt||"Line",`<div class="cwL2"><button class="cwR2" data-go="one">${cwIc("menu","#ff5470")}<span class="tx"><b>Remove this line</b><small>${esc(d.txt||"")} ${fp(d.pts[0].p)}</small></span></button>
        <button class="cwR2" data-go="grp">${cwIc("menu","#ff5470")}<span class="tx"><b>${grp==="alSetup"?"Remove entry, stop & target":"Remove all auto levels on this chart"}</b></span></button>${grp==="auto"?`<button class="cwR2" data-go="set">${cwIc("settings","#9aa3ba")}<span class="tx"><b>Auto levels settings</b></span></button>`:""}</div>`,
-      go=>{if(go==="one")draws[S.sym]=dl().filter(x=>x!==d);else if(go==="grp")draws[S.sym]=dl().filter(x=>grp==="alSetup"?!x.alSetup:!(x.auto||x.ewAuto));else if(go==="set"){setTimeout(autoSheet,80);return}saveD();syncLines&&syncLines();RD++;toast("Removed from the chart")})}};
+      go=>{if(go==="one")draws[DSK()]=dl().filter(x=>x!==d);else if(go==="grp")draws[DSK()]=dl().filter(x=>grp==="alSetup"?!x.alSetup:!(x.auto||x.ewAuto));else if(go==="set"){setTimeout(autoSheet,80);return}saveD();syncLines&&syncLines();RD++;toast("Removed from the chart")})}};
   box.addEventListener("contextmenu",e=>{const h=hit(e.clientX,e.clientY);if(!h)return;e.preventDefault();e.stopImmediatePropagation();menu(h)},true);
   let T=null,sx=0,sy=0;box.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;const h=hit(sx,sy);if(!h)return;clearTimeout(T);T=setTimeout(()=>{T=null;box.__holdMenu=Date.now();menu(h)},550)},{capture:true,passive:true});
   box.addEventListener("touchmove",e=>{if(T){const t=e.touches[0];if(Math.hypot(t.clientX-sx,t.clientY-sy)>8){clearTimeout(T);T=null}}},{capture:true,passive:true});
@@ -8086,7 +8090,7 @@ async function autoFlip(){if(S.autoLv===false||document.hidden||!S.sym||isStk(S.
 setInterval(autoFlip,60000);window.cwDbg={pen:()=>JSON.stringify({on:PEN.on,dr:PEN.drawing,tool,draft:draft?{pn:draft.pn,n:draft.pts.length}:null,n:dl().length}),fx:u=>{for(let i=0;i<3;i++)setTimeout(()=>fxBurst(u,1),i*150)},px:()=>{const d=dl().filter(x=>x.pn).pop();if(!d)return "none";DPN=d.pn;const P=pix(d);DPN=0;return [P,offView(d),d.hidden||0,S.hide||0]},ser:i=>{const s=paneSer(i);return s?[typeof s.priceToCoordinate,s.priceToCoordinate(50)]:null},panes:()=>{try{const P=chart.panes();return P.map(p=>[typeof p.getSeries,p.getSeries?p.getSeries().length:-1])}catch(e){return String(e)}},paneTops:()=>paneTops(),aim:(p,f)=>aim(p,f),newD:a=>newD(a),dl:()=>dl(),saveD:()=>saveD(),dpn:()=>DPN,rd:()=>{RD++}};setTimeout(autoFlip,8000);
 
 /* GP AL — golden pocket that follows price: last big swing (ZigZag), zone 0.618–0.65, green when price is above it (support), red/gold when below (resistance) */
-function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bars.length<80||usingDemo){if(dl().some(x=>x.autoGP)){draws[S.sym]=dl().filter(x=>!x.autoGP);RD++}return}
+function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bars.length<80||usingDemo){if(dl().some(x=>x.autoGP)){draws[DSK()]=dl().filter(x=>!x.autoGP);RD++}return}
   const B=bars,n=B.length;let atr=0;for(let i=n-14;i<n;i++)atr+=B[i].high-B[i].low;atr/=14;const th=atr*4;
   /* swings */const P=[];let dir=0,ei=0,ep=B[0].close;for(let i=1;i<n;i++){const h=B[i].high,l=B[i].low;if(dir>=0){if(h>ep){ep=h;ei=i;if(!dir)dir=1}else if(ep-l>th){P.push({i:ei,p:ep,h:1});dir=-1;ep=l;ei=i}}else{if(l<ep){ep=l;ei=i}else if(h-ep>th){P.push({i:ei,p:ep,h:0});dir=1;ep=h;ei=i}}}
   P.push({i:ei,p:ep,h:dir>0?1:0});if(P.length<2)return;
@@ -8095,7 +8099,7 @@ function autoGP(force){if(S.autoLv===false||(S.autoP||{}).gp===false||!bars||bar
   const role=last>hi?"support":last<lo?"resistance":"testing",col=role==="support"?"#22c38e":role==="resistance"?"#ff5470":"#f5c542";
   const txt=`GP AL ${role==="testing"?"· price testing it":role} ${fp(lo)}–${fp(hi)}`,ex_=dl().find(x=>x.autoGP),t0=B[Math.min(a.i,b.i)].time,t1=B[n-1].time;
   if(ex_&&!force&&ex_.txt===txt&&ex_.pts[0].t===t0&&ex_.pts[1].t===t1)return;
-  draws[S.sym]=dl().filter(x=>!x.autoGP);dl().push({id:uid(),k:"rect",pts:[{t:t0,p:hi},{t:t1,p:lo}],c:col,w:1,auto:1,autoGP:1,v:"both",xr:1,txt});RD++}
+  draws[DSK()]=dl().filter(x=>!x.autoGP);dl().push({id:uid(),k:"rect",pts:[{t:t0,p:hi},{t:t1,p:lo}],c:col,w:1,auto:1,autoGP:1,v:"both",xr:1,txt});RD++}
 setInterval(()=>{try{if(!document.hidden)autoGP()}catch(e){}},5000);
 
 /* ===================== candle sparks: tiny fragments burst from the live candle — white going up, red going down ===================== */
@@ -8534,7 +8538,12 @@ function cwDwellArrow(d,r){try{if(!r||lastTouch)return r;if(Date.now()-__penMv.t
   const qRender=()=>{wlSetsInit();const q=S.wlSets.find(x=>/quantum/i.test(x.n));const L=q?q.l:[];const B=tQ.querySelector(".stB");
     const h=`<div class="qWh"><span>Symbol</span><span>Quantum</span><span>Last</span><span>Chg%</span></div>`+L.map(sy=>{const t=TK[sy]||TK[ex(sy)]||{},c=t.chg;return`<div class="qR${sy===S.sym?" on":""}" data-s="${esc(sy)}"><b>${esc(SL(sy))}${(()=>{try{const x=cwsBadge(sy);return x?`<span class="cwsW">${x}</span>`:""}catch(e){return""}})()}</b>${qStat(sy)}<span>${t.last!=null?esc(fp(t.last,decFor(t.last))):"—"}</span><em class="${c==null?"":c>=0?"up":"dn"}">${c==null?"":(c>=0?"+":"")+(c*100).toFixed(2)+"%"}</em></div>`}).join("");if(B._h!==h){B._h=h;B.innerHTML=h}};qRender();setInterval(qRender,1000);
   /* drag to reorder */
-  box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button"))return;e.preventDefault();const tile=hd.parentElement;tile.classList.add("drag");const ph=document.createElement("div");ph.className="sPh";ph.style.height=tile.offsetHeight+"px";
+  box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button")||e.target.closest(".stG"))return;const tile=hd.parentElement,a=tile.previousElementSibling;if(!a||!a.classList.contains("sTile")||tile.classList.contains("sFloat"))return;e.preventDefault();e.stopImmediatePropagation();
+    /* drag a tile's title bar up or down: it grows/shrinks and the tile above squashes to fit (the ⋮⋮ grip still reorders) */
+    const ha=a.offsetHeight,hb=tile.offsetHeight,y0=e.clientY,fa=+a.style.flexGrow||1,fb=+tile.style.flexGrow||1,tot=fa+fb;hd.classList.add("rsz");
+    const mv=ev=>{const d=ev.clientY-y0,na=Math.max(60,ha+d),nb=Math.max(60,hb-d),sum=na+nb;a.style.flexGrow=(tot*na/sum).toFixed(3);tile.style.flexGrow=(tot*nb/sum).toFixed(3)};
+    const up=()=>{hd.classList.remove("rsz");removeEventListener("pointermove",mv);removeEventListener("pointerup",up);S.sideFlex={};for(const c of box.children)if(c.dataset.id)S.sideFlex[c.dataset.id]=+c.style.flexGrow||1;save()};addEventListener("pointermove",mv);addEventListener("pointerup",up)},true);
+  box.addEventListener("pointerdown",e=>{const hd=e.target.closest(".stH");if(!hd||e.target.closest("button")||!(e.target.closest(".stG")||!hd.parentElement.previousElementSibling||!hd.parentElement.previousElementSibling.classList.contains("sTile")))return;e.preventDefault();const tile=hd.parentElement;tile.classList.add("drag");const ph=document.createElement("div");ph.className="sPh";ph.style.height=tile.offsetHeight+"px";
     const r0=tile.getBoundingClientRect(),dy0=e.clientY-r0.top;tile.style.cssText+=`;position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;z-index:50`;box.insertBefore(ph,tile);document.body.appendChild(tile);
     const mv=ev=>{tile.style.top=(ev.clientY-dy0)+"px";const sib=[...box.children].filter(x=>x!==ph);let placed=false;for(const c of sib){const rr=c.getBoundingClientRect();if(ev.clientY<rr.top+rr.height/2){box.insertBefore(ph,c);placed=true;break}}if(!placed)box.appendChild(ph)};
     const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);tile.classList.remove("drag");tile.style.position=tile.style.left=tile.style.top=tile.style.width=tile.style.height=tile.style.zIndex="";box.insertBefore(tile,ph);ph.remove();S.sideOrder=[...box.children].map(x=>x.dataset.id);save();try{tile.animate([{transform:"scale(1.02)"},{transform:"none"}],{duration:180})}catch(_){}};
@@ -9040,6 +9049,21 @@ addEventListener("resize",()=>{document.querySelectorAll(".sTile.sFloat").forEac
 
 /* the zone box's resize corner is listened for at the very top, so no chart tool can swallow the drag */
 addEventListener("pointerdown",e=>{const d=$("zDet");if(!d||!d.classList.contains("on")||!d._rz)return;const r=d.getBoundingClientRect();if(e.clientX>=r.right-36&&e.clientX<=r.right+4&&e.clientY>=r.bottom-36&&e.clientY<=r.bottom+4){e.stopImmediatePropagation();d._rz(e)}},true);
+
+/* Candles: a blank chart with nothing but candles. Indicators, auto levels, zones, signals, effects and your drawings
+   are all put away (not deleted); this view has its own drawings. Tap Candles again, or Clean / Full, to get everything back */
+function candToggle(to){if(!S.cand){S.candPrev={on:Object.fromEntries(S.inds.map(x=>[x.u,x.on?1:0])),al:S.autoLv,fx:S.fx,fx2:S.fx2a};for(const x of S.inds)x.on=0;S.autoLv=false;S.fx=false;S.fx2a=false;S.cand=1;
+    try{autoClear()}catch(e){}try{(window.__wePL||[]).forEach(l=>main.removePriceLine(l));window.__wePL=[]}catch(e){}try{F2.P=[];F2.R=[];F2.SH=[];F2.BO=[];F2.CM=[];F2.g&&F2.g.clearRect(0,0,F2.c.width,F2.c.height)}catch(e){}try{FX.P=[]}catch(e){}
+    toast("Candles only — a blank canvas. Tap Candles again to bring your chart back")}
+  else{const P=S.candPrev||{};S.cand=0;if(P.on)for(const x of S.inds)if(P.on[x.u]!=null)x.on=P.on[x.u];if(P.al!=null)S.autoLv=P.al;if(P.fx!=null)S.fx=P.fx;if(P.fx2!=null)S.fx2a=P.fx2;delete S.candPrev;
+    if(to&&to!==(S.view==="clean"?"clean":"full")){save();cfToggle();candUI();return}toast("Your chart is back");setTimeout(()=>{try{autoWEMA()}catch(e){}},300)}
+  sel=null;try{selbar()}catch(_){}save();buildInds();legend();try{syncLines()}catch(_){}candUI();RD++}
+function candUI(){document.body.classList.toggle("cand",!!S.cand);try{favbar()}catch(e){}try{cfUI()}catch(e){}document.querySelectorAll(".cfseg button[data-a=cand]").forEach(x=>x.classList.toggle("on",!!S.cand));if(S.cand)document.querySelectorAll(".cfseg button[data-a=cf]").forEach(x=>x.classList.remove("on"))}
+{const o=cbdDraw;cbdDraw=function(){if(S.cand)return;return o.apply(this,arguments)}}
+{const o=majorDraw;majorDraw=function(){if(S.cand)return;return o.apply(this,arguments)}}
+{const o=fxBurst;fxBurst=function(){if(S.cand)return;return o.apply(this,arguments)}}
+{const o=cfUI;cfUI=function(){const r=o.apply(this,arguments);document.querySelectorAll(".cfseg button[data-a=cand]").forEach(x=>x.classList.toggle("on",!!S.cand));if(S.cand)document.querySelectorAll(".cfseg button[data-a=cf]").forEach(x=>x.classList.remove("on"));return r}}
+setTimeout(candUI,300);
 
 }
 </script>

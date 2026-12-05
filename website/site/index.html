@@ -2097,6 +2097,34 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .capC.on{border-color:rgba(242,54,69,.6)!important;box-shadow:0 0 24px rgba(242,54,69,.25)}.capSub{color:#9aa3ba;font-size:12.5px;line-height:1.45;margin:2px 0 8px}.capSub b{color:#e8e9ee}
 .capR{display:grid;grid-template-columns:70px 1fr auto auto;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid rgba(255,255,255,.06);font:600 13px -apple-system,Segoe UI,sans-serif;cursor:pointer}.capR b{color:#fff}.capR span{color:#cfd4e6;font-variant-numeric:tabular-nums}.capR em,.capR i{font-style:normal;color:#9aa3ba;font-size:12px}.capR .r{color:#ff5470;font-weight:800}
 .capR.hot{background:rgba(242,54,69,.08);border-radius:8px}.capNo{color:#8b93ad;font-size:13px;padding:6px 0}.capNt{margin-top:8px;font:800 10.5px -apple-system,Segoe UI,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d8394}
+
+/* futuristic restyle: AI brief + capitulation */
+.aiwnSum{position:relative;overflow:hidden;font-size:14.5px!important;line-height:1.6!important;padding:12px 14px 12px 16px!important;border-radius:14px!important;background:linear-gradient(135deg,rgba(103,232,249,.10),rgba(167,139,250,.12) 55%,rgba(240,171,252,.08))!important;border:1px solid transparent!important;background-clip:padding-box!important;box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 0 22px rgba(124,92,255,.25)}
+.aiwnSum::before{content:"";position:absolute;left:0;top:10%;bottom:10%;width:3px;border-radius:3px;background:linear-gradient(#67e8f9,#a78bfa,#f0abfc);box-shadow:0 0 10px #a78bfa}
+.aiwnSum::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(180deg,transparent,rgba(103,232,249,.10),transparent);animation:aiScan 4.5s linear infinite;pointer-events:none}
+@keyframes aiScan{to{top:110%}}
+.aiwnC{gap:6px;margin-top:12px!important}
+.aiwnR{grid-template-columns:4px 58px 1fr!important;gap:10px!important;padding:9px 10px 9px 0!important;border:0!important;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.045),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .15s,box-shadow .15s}
+.aiwnR:hover{transform:translateX(2px);box-shadow:inset 0 0 0 1px rgba(103,232,249,.35),0 0 14px rgba(103,232,249,.12)}
+.aiwnR i{font-size:0!important;align-self:stretch;border-radius:0 3px 3px 0;padding:0!important;background:#4a5068}.aiwnR i.g{background:#22e39b;box-shadow:0 0 10px #22e39b}.aiwnR i.r{background:#f23645;box-shadow:0 0 10px #f23645}
+.aiwnR b{font:900 13px -apple-system,Segoe UI,sans-serif!important;letter-spacing:.06em;color:#e6f7ff!important;text-shadow:0 0 8px rgba(103,232,249,.35)}
+.aiwnR em{display:inline-block!important;margin-top:5px!important;padding:1px 8px;border-radius:999px;font-size:11.5px!important;color:#ffd978!important;background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+.aiwnR.q{opacity:.55}.aiwnR.q b{text-shadow:none}
+.aiwnW{border-radius:12px!important;background:linear-gradient(90deg,rgba(212,175,55,.14),rgba(212,175,55,.04))!important;box-shadow:inset 0 0 0 1px rgba(212,175,55,.35),0 0 16px rgba(212,175,55,.12)}
+.capC{position:relative;overflow:hidden;padding-left:16px!important;background:radial-gradient(100% 80% at 100% 0%,rgba(242,54,69,.14),transparent 60%),linear-gradient(180deg,rgba(18,10,16,.95),rgba(10,10,18,.95))!important;border-color:rgba(242,54,69,.30)!important}
+.capC h3{padding-left:44px;color:#ffb3bd!important;letter-spacing:.14em;text-shadow:0 0 10px rgba(242,54,69,.45)}
+.capRad{position:absolute;left:14px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(242,54,69,.45);background:radial-gradient(circle,rgba(242,54,69,.25),transparent 70%)}
+.capRad b{position:absolute;inset:14px;border-radius:50%;background:#ff3b55;box-shadow:0 0 10px #ff3b55}
+.capRad i{position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(242,54,69,.7);animation:capPing 2.2s ease-out infinite}.capRad i+i{animation-delay:1.1s}
+@keyframes capPing{from{transform:scale(.4);opacity:1}to{transform:scale(1.9);opacity:0}}
+.capC.on .capRad b{animation:capBl .6s ease-in-out infinite alternate}@keyframes capBl{to{box-shadow:0 0 22px #ff3b55,0 0 40px rgba(255,59,85,.6)}}
+.capC.on{box-shadow:0 0 0 1px rgba(242,54,69,.5),0 0 34px rgba(242,54,69,.35)!important}
+.capSub{padding-left:44px}
+.capR{grid-template-columns:62px 1fr auto auto!important;row-gap:5px!important;padding:9px 10px!important;margin-top:6px;border:0!important;border-radius:12px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.capR.hot{background:linear-gradient(90deg,rgba(242,54,69,.20),rgba(242,54,69,.05))!important;box-shadow:inset 0 0 0 1px rgba(242,54,69,.55),0 0 16px rgba(242,54,69,.25)}
+.capR b{letter-spacing:.06em}.capR em,.capR i{font:800 12px -apple-system,Segoe UI,sans-serif!important;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.05)}.capR .r{background:rgba(242,54,69,.18)!important;color:#ff7b8e!important;box-shadow:0 0 10px rgba(242,54,69,.3)}
+.capM{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.capM u{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff3b55,#ff9a3b);box-shadow:0 0 8px rgba(255,59,85,.6);text-decoration:none}.capM u.v{background:linear-gradient(90deg,#a78bfa,#67e8f9);box-shadow:0 0 8px rgba(103,232,249,.5)}
+.capNo{padding-left:44px!important}.capNt{color:#ff9aa8!important;opacity:.7}
 </style>
 </head>
 <body>
@@ -9222,8 +9250,8 @@ async function capScan(force){if(CAP.busy||(!force&&Date.now()-CAP.at<5*60000))r
   CAP.L=out.sort((a,b)=>b.dd-a.dd);CAP.near=near.sort((a,b)=>(b.dd/10+b.vx/3)-(a.dd/10+a.vx/3)).slice(0,4);CAP.at=Date.now();CAP.busy=false;
   for(const r of CAP.L){const k="capN_"+r.sy+"_"+new Date().toISOString().slice(0,10);try{if(!localStorage[k]){localStorage[k]=1;phoneNote(`Capitulation: ${cbdCoin(SL(r.sy))}`,`${r.dd.toFixed(1)}% below yesterday's low on ${r.vx.toFixed(1)}× normal volume`,"cap-"+r.sy)}}catch(e){}}
   capPaint()}
-function capHTML(){const f=v=>fp(v,decFor(v)),row=(r,hot)=>`<div class="capR${hot?" hot":""}" data-pu="${esc(r.sy)}"><b>${esc(cbdCoin(SL(r.sy)))}</b><span>${f(r.c)}</span><em class="${r.dd>=10?"r":""}">${r.dd>=0?"−":"+"}${Math.abs(r.dd).toFixed(1)}% vs yday low</em><i class="${r.vx>=3?"r":""}">${r.vx.toFixed(1)}× vol</i></div>`;
-  return`<div class="puC full capC${CAP.L.length?" on":""}" id="capC"><h3>Capitulation watch<i></i><em>${CAP.busy?"checking…":CAP.at?"checked "+new Date(CAP.at).toLocaleTimeString("en-IE",{hour:"2-digit",minute:"2-digit"}):""}</em></h3>
+function capHTML(){const f=v=>fp(v,decFor(v)),row=(r,hot)=>`<div class="capR${hot?" hot":""}" data-pu="${esc(r.sy)}"><b>${esc(cbdCoin(SL(r.sy)))}</b><span>${f(r.c)}</span><em class="${r.dd>=10?"r":""}">${r.dd>=0?"−":"+"}${Math.abs(r.dd).toFixed(1)}%</em><i class="${r.vx>=3?"r":""}">${r.vx.toFixed(1)}×</i><div class="capM"><u style="width:${Math.max(0,Math.min(100,r.dd*10))}%"></u><u class="v" style="width:${Math.max(0,Math.min(100,r.vx/3*100))}%"></u></div></div>`;
+  return`<div class="puC full capC${CAP.L.length?" on":""}" id="capC"><div class="capRad"><i></i><i></i><b></b></div><h3>Capitulation watch<i></i><em>${CAP.busy?"checking…":CAP.at?"checked "+new Date(CAP.at).toLocaleTimeString("en-IE",{hour:"2-digit",minute:"2-digit"}):""}</em></h3>
    <div class="capSub">Your watchlist coins trading <b>10%+ below yesterday's low</b> on <b>3× normal daily volume</b> — panic selling that often marks a bottom.</div>
    ${CAP.L.length?CAP.L.map(r=>row(r,1)).join(""):`<div class="capNo">${CAP.at?"No capitulation on your watchlist right now.":"Checking your watchlist…"}</div>`}
    ${CAP.near.length?`<div class="capNt">Getting close</div>${CAP.near.map(r=>row(r,0)).join("")}`:""}</div>`}

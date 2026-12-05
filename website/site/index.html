@@ -9084,7 +9084,7 @@ function cfOpen(h){let c=$("cfCard");if(!c){c=document.createElement("div");c.id
    <p class="t">${r.res?`If a daily candle closes above ${f2(r.hi)}, this resistance has failed.`:`If a daily candle closes below ${f2(r.lo)}, this support has failed.`}</p></div>
    <p class="nt">Checked against daily, weekly and monthly swing levels, all-time and higher-timeframe fibs, VWAPs, weekly EMAs and volume profile — the same on every timeframe. Not financial advice.</p></div>`;c.classList.add("on")}
 {const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;if(BCL.contains("mh")||S.cand)return null;const tg=e.target;if(!tg||!tg.closest||!tg.closest("#chartBox")||tg.closest("button,a,input,.sTile,#zDet,#pillBar,.modal,#mhome,#mhList")||!(tg.tagName==="CANVAS"||tg.closest(".tv-lightweight-charts,#ovC")))return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;const pd=e.pointerType==="touch"?12:4;for(const h of CFH.values())if(x>=h.x-pd&&x<=h.x+h.w+pd&&y>=h.y-pd&&y<=h.y+h.h+pd)return h;return null};
-  const fn=e=>{const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;if(h.kind==="mz"){zdDrag(e,h);return}cfOpen(h)};
+  const fn=e=>{const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;if(h.kind==="mz"){zdDrag(e,h);return}eatTap();cfOpen(h)};
   window.addEventListener("pointerdown",fn,true);window.addEventListener("click",e=>{if(hitAt(e)){e.stopPropagation();e.preventDefault()}},true)}
 
 /* smooth mode: phones get lighter effects (no glow blur, fewer sparks, effects at 30fps), and if the phone still
@@ -9135,9 +9135,9 @@ function zdToggle(h){let d=$("zDet");if(ZD.k===h.zk){ZD.k=null;if(d)d.classList.
 /* zone labels: bigger/smaller text (A− / A+ in the breakdown box, remembered), and drag a label left or right along its zone; a quick tap still opens the box */
 const ZS=()=>{let v=0;try{v=+localStorage.cwZS}catch(e){}return v>0?v:(PERF.phone?1:1.3)};
 let ZOFF={};try{ZOFF=JSON.parse(localStorage.cwZOFF||"{}")}catch(e){}
-function zdDrag(e,h){const sx=e.clientX,k=h.zk,k0=ZOFF[k]||ZOFF[h.isRes?"R":"S"]||0;let moved=false;
-  const mv=m=>{const dx=m.clientX-sx;if(!moved&&Math.abs(dx)<6)return;moved=true;m.preventDefault();ZOFF[k]=k0+dx;ZOFF[h.isRes?"R":"S"]=k0+dx;RD++};
-  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(moved){try{localStorage.cwZOFF=JSON.stringify(ZOFF)}catch(e){}}else zdToggle(h)};
+function zdDrag(e,h){const sx=e.clientX,k=h.zk,k0=ZOFF[k]||ZOFF[h.isRes?"R":"S"]||0;let moved=false;const EAT=["touchstart","touchmove","touchend","mousedown","mousemove","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));const uneat=()=>setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),450);
+  const mv=m=>{m.stopPropagation();const dx=m.clientX-sx;if(!moved&&Math.abs(dx)<6)return;moved=true;m.preventDefault();ZOFF[k]=k0+dx;ZOFF[h.isRes?"R":"S"]=k0+dx;RD++};
+  const up=ev=>{if(ev){ev.stopPropagation()}uneat();removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);if(moved){try{localStorage.cwZOFF=JSON.stringify(ZOFF)}catch(e){}}else zdToggle(h)};
   addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
 function zdSize(d){let v=ZS()+d;v=Math.max(.8,Math.min(2.4,+v.toFixed(2)));try{localStorage.cwZS=v}catch(e){}RD++}
 
@@ -9414,6 +9414,8 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
     const zk="F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4);const op=ZD.k===zk;c.textAlign="right";c.fillStyle=`rgb(${col})`;c.fillText(op?"▴":"▾",bx+w-4*K,by+10*K);c.restore();
     const zz={lo:z.lo,hi:z.hi,score:z.r+"/10",names:z.names,lab:(z.isRes?"Resistance ":"Support ")+z.r+"/10 · "};CFH.set("mz|"+zk,{x:bx,y:by,w,h:bh,kind:"mz",zk,z:zz,isRes:z.isRes});if(op&&!ZD.free)zdPlace(bx,by+bh+2,by)}}
 {const op=paintInds;paintInds=function(){const r=op.apply(this,arguments);try{fzDraw()}catch(e){}return r}}
+
+function eatTap(){const EAT=["pointerup","touchend","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),500)}
 
 }
 </script>

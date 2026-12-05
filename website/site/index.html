@@ -2126,6 +2126,9 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .capM{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.capM u{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff3b55,#ff9a3b);box-shadow:0 0 8px rgba(255,59,85,.6);text-decoration:none}.capM u.v{background:linear-gradient(90deg,#a78bfa,#67e8f9);box-shadow:0 0 8px rgba(103,232,249,.5)}
 .capNo{padding-left:44px!important}.capNt{color:#ff9aa8!important;opacity:.7}
 #puP .puC{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#puP .puC a,#puP .xvQ{-webkit-user-select:text;user-select:text}
+.aiwnSum{cursor:pointer}.aiwnTog{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 12px;border-radius:12px;cursor:pointer;background:linear-gradient(90deg,rgba(103,232,249,.08),rgba(167,139,250,.08));box-shadow:inset 0 0 0 1px rgba(103,232,249,.25);font:700 13px -apple-system,Segoe UI,sans-serif;color:#cfeaff}
+.aiwnTog span{flex:1;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:#9fdcff}.aiwnTog b{color:#22e39b;font-size:12px}.aiwnTog em{font-style:normal;color:#7d8394;font-size:12px}.aiwnTog i{font-style:normal;color:#67e8f9;transition:transform .2s}.aiwnTog.on i{transform:rotate(180deg)}
+.aiwnQ{margin-top:4px;padding:8px 10px;border-radius:10px;color:#7d8394;font-size:12.5px;background:rgba(255,255,255,.025)}
 </style>
 </head>
 <body>
@@ -9183,10 +9186,14 @@ Include EVERY coin from my watchlist in "coins", in the same order. Never invent
     AIWN.v={t:Date.now(),d,txt:d?"":txt,links}}catch(e){AIWN.v={t:Date.now(),err:"Couldn't get the news: "+(e.message||e)}}
   AIWN.busy=false;try{localStorage.cwAIWN=JSON.stringify(AIWN.v)}catch(e){}aiwnPaint()}
 {const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+aiwnHTML()}catch(e){}return r}}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aiwn]");if(!b)return;e.stopPropagation();if(b.dataset.aiwn==="go")aiwnRun();else if(b.dataset.aiwn==="say"){try{const t=aiwnSpeak();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IE";speechSynthesis.speak(u)}catch(_){}}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aiwn]");if(!b)return;e.stopPropagation();if(b.dataset.aiwn==="tog"){S.aiwnOpen=!S.aiwnOpen;save();aiwnPaint();return}if(b.dataset.aiwn==="go")aiwnRun();else if(b.dataset.aiwn==="say"){try{const t=aiwnSpeak();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IE";speechSynthesis.speak(u)}catch(_){}}},true);
 
 function aiwnBody(d){const C=Array.isArray(d.coins)?d.coins:[];const tag=m=>m==="bull"?`<i class="g">▲</i>`:m==="bear"?`<i class="r">▼</i>`:`<i class="n">•</i>`;
-  return`<div class="aiwnSum">${esc(cwClean(d.summary))}</div>${C.length?`<div class="aiwnC">${C.map(x=>{const sy=String(x.c||"").toUpperCase(),q=/^quiet/i.test(cwClean(x.news));return`<div class="aiwnR${q?" q":""}" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(cwClean(x.news))}${x.next&&cwClean(x.next)?`<em>Next: ${esc(cwClean(x.next))}</em>`:""}</span></div>`}).join("")}</div>`:""}${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(cwClean(w))}</div>`).join("")}</div>`:""}`}
+  const N=C.filter(x=>!/^quiet/i.test(cwClean(x.news))),Q=C.filter(x=>/^quiet/i.test(cwClean(x.news))),open=!!S.aiwnOpen;
+  const rows=N.map(x=>{const sy=String(x.c||"").toUpperCase();return`<div class="aiwnR" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(cwClean(x.news))}${x.next&&cwClean(x.next)?`<em>Next: ${esc(cwClean(x.next))}</em>`:""}</span></div>`}).join("");
+  return`<div class="aiwnSum" data-aiwn="tog" title="Tap to ${open?"hide":"show"} your coins">${esc(cwClean(d.summary))}</div>
+   ${C.length?`<button class="aiwnTog${open?" on":""}" data-aiwn="tog"><span>Your coins</span><b>${N.length} with news</b>${Q.length?`<em>${Q.length} quiet</em>`:""}<i>▾</i></button>`:""}
+   ${open?`<div class="aiwnC">${rows}${Q.length?`<div class="aiwnQ">Quiet: ${Q.map(x=>esc(String(x.c||"").toUpperCase())).join(", ")}</div>`:""}</div>${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(cwClean(w))}</div>`).join("")}</div>`:""}`:""}`}
 function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return cwClean(d.summary)+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(cwClean(x.news))).map(x=>x.c+": "+cwClean(x.news)+(x.next?" Next: "+cwClean(x.next):"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
 
 /* ===== X voices (Pulse): the latest posts from the people you follow on X, each with a plain-English summary. Runs on Scan (your AI key). ===== */

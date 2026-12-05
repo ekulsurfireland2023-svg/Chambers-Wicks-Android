@@ -5749,7 +5749,7 @@ setTimeout(function(){try{const app=document.body.classList.contains("mapp");con
   el.addEventListener("click",go);el.addEventListener("touchend",e=>{e.preventDefault();go()},{passive:false});
   setTimeout(()=>{if(document.body.contains(el)&&!el.classList.contains("out")){el.classList.add("out");setTimeout(()=>el.remove(),550)}},desk?3600:8000);if(desk)addEventListener("keydown",function k(){removeEventListener("keydown",k);go()})}catch(e){}},0);
 /* ================= text on any drawing / indicator ================= */
-function noteBox(t,x,y,col,fs,align){const c=C2();c.save();c.font=`600 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(t).width+10,h=fs+8;let x0=align==="center"?x-w/2:align==="right"?x-w:x;x0=Math.max(2,Math.min(PW-w-2,x0));const y0=Math.max(2,Math.min(PH-h-2,y-h/2));
+function noteBox(t,x,y,col,fs,align){if(!(y>-2&&y<PH+2))return;const c=C2();c.save();c.font=`600 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(t).width+10,h=fs+8;let x0=align==="center"?x-w/2:align==="right"?x-w:x;x0=Math.max(2,Math.min(PW-w-2,x0));const y0=Math.max(2,Math.min(PH-h-2,y-h/2));
   c.fillStyle=S.theme==="light"?"rgba(255,255,255,.82)":"rgba(0,0,0,.62)";c.beginPath();c.roundRect?c.roundRect(x0,y0,w,h,4):c.rect(x0,y0,w,h);c.fill();c.fillStyle=col;c.textBaseline="middle";c.textAlign="left";c.fillText(t,x0+5,y0+h/2);c.restore();REC&&REC.push({r:[x0,y0,x0+w,y0+h]})}
 function noteDraw(d,P,c){const fs=+d.noteFs||13,col=d.noteC||c,pos=d.notePos||"Above",gap=fs*.9+6;let a=P[0],b=P[1]||P[0];
   if(d.k==="hline"||d.k==="hray"){b={x:Math.min(PW-4,d.k==="hline"?PW-80:Math.max(a.x+120,PW*.6)),y:a.y};a=d.k==="hline"?{x:PW*.5,y:a.y}:a}
@@ -9356,23 +9356,7 @@ const reAuto=()=>{try{chart.priceScale("right").applyOptions({autoScale:true})}c
 {const o=setTf;setTf=function(k){const r=o.apply(this,arguments);reAuto();setTimeout(reAuto,600);return r}}
 {const o=setSym;setSym=function(){const r=o.apply(this,arguments);reAuto();setTimeout(reAuto,600);return r}}
 
-/* ===== fast scroll: while the chart is being dragged, the overlay (drawings, zones, labels, indicator panes) is taken as one
-   picture and slid with the candles instead of being redrawn every frame. One full sharp redraw happens when you let go. ===== */
-const FS={on:false,snap:null,ref:null,down:false,last:0};
-(function(){const bx=$("chartBox");if(!bx)return;bx.addEventListener("pointerdown",e=>{FS.down=e.target.tagName==="CANVAS"},{capture:true,passive:true});
-  addEventListener("pointerup",()=>{FS.down=false;FS.snap=null;lastSig=null},true);addEventListener("pointercancel",()=>{FS.down=false;FS.snap=null;lastSig=null},true)})();
-function fsRef(){try{const T=ts(),r=T.getVisibleLogicalRange();if(!r)return null;const L=Math.round(r.from+((r.to-r.from)/2)),bp=bars[Math.max(0,Math.min(bars.length-1,L))];if(!bp)return null;
-  const x=T.logicalToCoordinate(L),p1=bp.close,y1=main.priceToCoordinate(p1),y2=main.priceToCoordinate(p1*1.01);if(x==null||y1==null||y2==null)return null;return{L,x,p1,y1,sc:y2-y1,bs:T.options().barSpacing,PH,PW}}catch(e){return null}}
-{const od=drawOv;drawOv=function(){const busy=FS.down&&!draft&&(typeof tool==="undefined"||tool==="cursor")&&!(typeof PEN!=="undefined"&&PEN.drawing)&&!BCL.contains("mh");
-  if(busy&&FS.snap&&FS.ref){const r=fsRef();if(r&&Math.abs(r.sc-FS.ref.sc)<0.5&&Math.abs(r.bs-FS.ref.bs)<0.01&&r.PH===FS.ref.PH&&r.PW===FS.ref.PW){
-      const dx=(ts().logicalToCoordinate(FS.ref.L)??FS.ref.x)-FS.ref.x,dy=main.priceToCoordinate(FS.ref.p1)-FS.ref.y1;
-      if(Math.abs(dx)>.5||Math.abs(dy)>.5){const dpr=ov.width/Math.max(1,BW);octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);const ph=Math.round(PH*dpr),pw=Math.round(PW*dpr);
-        octx.save();octx.beginPath();octx.rect(0,0,pw,ph);octx.clip();octx.drawImage(FS.snap,0,0,pw,ph,Math.round(dx*dpr),Math.round(dy*dpr),pw,ph);octx.restore();
-        octx.save();octx.beginPath();octx.rect(0,ph,pw,ov.height-ph);octx.clip();octx.drawImage(FS.snap,0,ph,pw,ov.height-ph,Math.round(dx*dpr),ph,pw,ov.height-ph);octx.restore();
-        octx.setTransform(dpr,0,0,dpr,0,0);try{cdown(BW)}catch(e){}lastSig=null;return}}}
-  const r=od.apply(this,arguments);
-  if(busy&&!FS.snap){try{const c=FS.snap=document.createElement("canvas");c.width=ov.width;c.height=ov.height;c.getContext("2d").drawImage(ov,0,0);FS.ref=fsRef();if(!FS.ref)FS.snap=null}catch(e){FS.snap=null}}
-  else if(!busy)FS.snap=null;return r}}
+
 
 /* ===== Auto levels FOCUS mode (3rd tap on AL): only the nearest support & resistance zones around the candles, built from every
    timeframe (daily/weekly/monthly swings, fibs & golden pockets of the visible move, EMAs/MAs, VWAPs, nPOCs, your lines) plus any
@@ -9386,7 +9370,7 @@ async function fzDivs(){const k=S.sym+"|"+S.tf;if(FZ.div.k===k&&Date.now()-FZ.di
 function fzZones(){const n=bars.length;if(n<30)return null;const last=bars[n-1].close;let vr=null;try{vr=ts().getVisibleLogicalRange()}catch(e){}
   const a=Math.max(0,Math.floor(vr?vr.from:n-150)),b=Math.min(n-1,Math.ceil(vr?vr.to:n-1));const V=bars.slice(a,b+1);if(V.length<5)return null;
   let hi=-1e99,lo=1e99,ih=0,il=0;V.forEach((x,i)=>{if(x.high>hi){hi=x.high;ih=i}if(x.low<lo){lo=x.low;il=i}});const span=hi-lo||last*.02;
-  const k=[S.sym,S.tf,a,b,Math.round(last/(span*.02))].join("|");if(FZ.k===k&&FZ.v&&Date.now()-FZ.at<15000)return FZ.v;
+  const k=[S.sym,S.tf].join("|");if(FZ.k===k&&FZ.v&&(Date.now()-FZ.at<15000||(typeof FSD!=="undefined"&&FSD.down)))return FZ.v;
   const Z=cfSrc();const src=(Z?Z.src.slice():[]).map(x=>Object.assign({},x));
   try{for(const x of conflSources({}))if(/^swing (high|low)$/i.test(x.name))src.push({p:x.p,name:S.tf+" "+x.name.toLowerCase(),w:1,kind:"piv"})}catch(e){}
   const up=il<ih,P=r=>up?hi-(hi-lo)*r:lo+(hi-lo)*r;for(const[r,nm,w]of[[.618,"golden pocket",1.8],[.65,"golden pocket",1.8],[.5,"fib 0.5",1],[.786,"fib 0.786",1],[.382,"fib 0.382",.8]])src.push({p:P(r),name:`${S.tf} swing ${nm} (visible move)`,w,kind:"fib"});
@@ -9405,7 +9389,7 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
     const K=typeof ZS==="function"?ZS():1,lab=`${z.isRes?"RESISTANCE":"SUPPORT"} ${z.r}/10`,sub=z.names.slice(0,2).join(" + ")+(z.names.length>2?` +${z.names.length-2}`:"");
     c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;const w1=c.measureText(lab).width;c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;const w2=c.measureText(sub).width;const w=Math.max(w1+18*K,w2)+14*K,bh=30*K;
     let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null)bx=Math.max(8,Math.min(PW-w-8,lx-w-46+(ZOFF["F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4)]||ZOFF["F"+(z.isRes?"R":"S")]||0)))}catch(e){}
-    let by=z.isRes?yt-bh-3:yt+h+3;if(by<4)by=yt+h+3;if(by>PH-bh-4)by=yt-bh-3;
+    let by=z.isRes?yt-bh-3:yt+h+3;if(by<60)by=Math.max(60,yt+h+3);if(by>PH-bh-4)by=yt-bh-3;
     for(let g=0;g<6&&FZP.some(q=>bx<q[0]+q[2]+4&&bx+w>q[0]-4&&by<q[1]+q[3]+2&&by+bh>q[1]-2);g++){by+=z.isRes?-(bh+4):(bh+4)}FZP.push([bx,by,w,bh]);
     c.fillStyle="rgba(10,12,20,.92)";c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
     c.fillStyle=`rgb(${col})`;c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;c.textBaseline="middle";c.textAlign="left";c.fillText(lab,bx+7*K,by+10*K);
@@ -9416,6 +9400,8 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
 {const op=paintInds;paintInds=function(){const r=op.apply(this,arguments);try{fzDraw()}catch(e){}return r}}
 
 function eatTap(){const EAT=["pointerup","touchend","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),500)}
+
+const FSD={down:false};addEventListener("pointerdown",e=>{if(e.target&&e.target.tagName==="CANVAS")FSD.down=true},true);addEventListener("pointerup",()=>{FSD.down=false},true);addEventListener("pointercancel",()=>{FSD.down=false},true);
 
 }
 </script>

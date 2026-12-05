@@ -8997,7 +8997,7 @@ PERF.lv=PERF.phone?1:0;
   else if(avg<19&&PERF.lv>base){if(++PERF.calm>600){PERF.lv=base;PERF.calm=0}}else PERF.calm=0})(0);
 const noBlur=g=>{try{if(g&&!g.__nb){g.__nb=1;Object.defineProperty(g,"shadowBlur",{get(){return 0},set(){}})}}catch(e){}};
 {const of=fxBurst;fxBurst=function(up,mag){if(PERF.lv>=1){const n=performance.now();if(n-(PERF.fb||0)<(PERF.lv>=2?450:220))return;PERF.fb=n;mag=Math.min(mag,PERF.lv>=2?.4:.8)}const r=of.apply(this,arguments);if(PERF.lv>=1){noBlur(FX.x);const cap=PERF.lv>=2?30:60;if(FX.P.length>cap)FX.P.splice(0,FX.P.length-cap)}return r}}
-{const ol=f2Loop;let lastD=0;f2Loop=function(t){if(PERF.drag&&performance.now()-PERF.drag<4000){requestAnimationFrame(f2Loop);return}if(PERF.lv>=2){if(F2._dirty&&F2.g){F2.g.clearRect(0,0,F2.c.width,F2.c.height);F2._dirty=0}requestAnimationFrame(f2Loop);return}{if(PERF.lv>=1)noBlur(F2.g);const busy=F2.R.length||F2.SH.length||F2.CM.length||F2.BO.length||F2.P.length||F2.flash||(F2.mood&&Date.now()<F2.mood.until);const gap=busy?(PERF.lv>=2?66:PERF.lv>=1?40:16):(PERF.lv>=2?400:PERF.lv>=1?200:120);if(t-lastD<gap){requestAnimationFrame(f2Loop);return}lastD=t;F2._t=0}return ol.apply(this,arguments)}}
+{const ol=f2Loop;let lastD=0;f2Loop=function(t){if(PERF.drag&&performance.now()-PERF.drag<4000){if(!PERF.clr){PERF.clr=1;try{F2.g.clearRect(0,0,F2.c.width,F2.c.height)}catch(e){}try{FX.x.clearRect(0,0,FX.c.width,FX.c.height);FX.P=[]}catch(e){}}requestAnimationFrame(f2Loop);return}PERF.clr=0;if(PERF.lv>=2){if(F2._dirty&&F2.g){F2.g.clearRect(0,0,F2.c.width,F2.c.height);F2._dirty=0}requestAnimationFrame(f2Loop);return}{if(PERF.lv>=1)noBlur(F2.g);const busy=F2.R.length||F2.SH.length||F2.CM.length||F2.BO.length||F2.P.length||F2.flash||(F2.mood&&Date.now()<F2.mood.until);const gap=busy?(PERF.lv>=2?66:PERF.lv>=1?40:16):(PERF.lv>=2?400:PERF.lv>=1?200:120);if(t-lastD<gap){requestAnimationFrame(f2Loop);return}lastD=t;F2._t=0}return ol.apply(this,arguments)}}
 {const ofi=f2Fire;f2Fire=function(){if(PERF.lv>=2)return;return ofi.apply(this,arguments)}}
 
 /* live ticks are bundled: during wild candles the exchange can send dozens of updates a second; the chart now takes
@@ -9064,6 +9064,9 @@ function candUI(){document.body.classList.toggle("cand",!!S.cand);try{favbar()}c
 {const o=fxBurst;fxBurst=function(){if(S.cand)return;return o.apply(this,arguments)}}
 {const o=cfUI;cfUI=function(){const r=o.apply(this,arguments);document.querySelectorAll(".cfseg button[data-a=cand]").forEach(x=>x.classList.toggle("on",!!S.cand));if(S.cand)document.querySelectorAll(".cfseg button[data-a=cf]").forEach(x=>x.classList.remove("on"));return r}}
 setTimeout(candUI,300);
+
+/* the effects layer never lags behind the candles: whenever the chart scrolls or zooms, it's wiped and redrawn in place */
+try{chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{PERF.drag=performance.now()-3700;PERF.clr=0})}catch(e){}
 
 }
 </script>

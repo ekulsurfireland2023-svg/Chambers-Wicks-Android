@@ -2130,6 +2130,7 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .aiwnTog span{flex:1;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:#9fdcff}.aiwnTog b{color:#22e39b;font-size:12px}.aiwnTog em{font-style:normal;color:#7d8394;font-size:12px}.aiwnTog i{font-style:normal;color:#67e8f9;transition:transform .2s}.aiwnTog.on i{transform:rotate(180deg)}
 .aiwnQ{margin-top:4px;padding:8px 10px;border-radius:10px;color:#7d8394;font-size:12.5px;background:rgba(255,255,255,.025)}
 .aiwnSum .aiMg{color:#3df5b0;text-shadow:0 0 8px rgba(34,227,155,.35)}.aiwnSum .aiMr{color:#ff6b80;text-shadow:0 0 8px rgba(242,54,69,.35)}.aiwnSum .aiMn{color:#eef0f8}
+@media (pointer:coarse){#pillBar{height:32px;border-radius:10px}#pillBar>*:not(.pbG){width:36px!important;min-width:36px!important}#pillBar #cbdTab#cbdTab,#pillBar #cbdTab#cbdTab.flat,#pillBar #cbdTab#cbdTab.flat:not(.edge){width:36px!important;min-width:36px!important}#pillBar .pbG{width:16px;font-size:11px}#pillBar>*:not(.pbG)::before{font-size:14px}}
 </style>
 </head>
 <body>
@@ -9141,12 +9142,12 @@ setTimeout(candUI,300);
 try{chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{PERF.drag=performance.now()-3700;PERF.clr=0})}catch(e){}
 
 /* desktop: the signal, formations and major-zone buttons sit together in one tidy tab, all the same size */
-function pillBar(){if(document.body.classList.contains("mapp")||matchMedia("(pointer:coarse)").matches)return;const box=$("chartBox");if(!box)return;let b=$("pillBar");if(!b){b=document.createElement("div");b.id="pillBar";b.innerHTML=`<span class="pbG" title="Drag to move">⋮⋮</span>`;box.appendChild(b);
+function pillBar(){const box=$("chartBox");if(!box)return;let b=$("pillBar");if(!b){b=document.createElement("div");b.id="pillBar";b.innerHTML=`<span class="pbG" title="Drag to move">⋮⋮</span>`;box.appendChild(b);
     try{const v=JSON.parse(localStorage.cwPB||"null");if(v){b.style.left=v[0]+"px";b.style.top=v[1]+"px";b.style.right="auto"}}catch(e){}
     b.querySelector(".pbG").onpointerdown=e=>{e.preventDefault();e.stopPropagation();const B=box.getBoundingClientRect(),r=b.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;b.classList.add("mv");
       const mv=m=>{const x=Math.max(0,Math.min(B.width-r.width,m.clientX-B.left-dx)),y=Math.max(0,Math.min(B.height-r.height,m.clientY-B.top-dy));b.style.left=x+"px";b.style.top=y+"px";b.style.right="auto"};
       const up=()=>{b.classList.remove("mv");removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);try{localStorage.cwPB=JSON.stringify([parseFloat(b.style.left),parseFloat(b.style.top)])}catch(e){}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)}}
-  for(const id of["cbdTab","fmTab","mzTab","btcMini"]){const e=$(id);if(e&&e.parentNode!==b)b.appendChild(e)}b.style.display=S.cand||BCL.contains("mh")?"none":""}
+  {const want=["cbdTab","fmTab","mzTab","btcMini"].map(id=>$(id)).filter(Boolean),cur=[...b.children].filter(x=>!x.classList.contains("pbG"));if(want.length!==cur.length||want.some((e,i)=>cur[i]!==e))want.forEach(e=>b.appendChild(e))}b.style.display=S.cand||BCL.contains("mh")?"none":""}
 setInterval(pillBar,700);setTimeout(pillBar,200);
 
 /* little S on every watchlist / quantum row: tap it to switch that coin's signals on (gold) or off (grey) — same as muting, so phone alerts follow too */

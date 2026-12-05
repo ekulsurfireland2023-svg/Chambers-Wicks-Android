@@ -9365,7 +9365,7 @@ const reAuto=()=>{try{chart.priceScale("right").applyOptions({autoScale:true})}c
 const FZ={at:0,k:"",v:null,div:{at:0,k:"",L:[]}};
 const FZNEXT={"1m":"5m","3m":"15m","5m":"15m","15m":"1h","30m":"1h","1h":"4h","2h":"4h","4h":"1D","6h":"1D","8h":"1D","12h":"1D","1D":"1W","1W":"1M"};
 async function fzDivs(){const k=S.sym+"|"+S.tf;if(FZ.div.k===k&&Date.now()-FZ.div.at<120000)return;FZ.div={k,at:Date.now(),L:FZ.div.k===k?FZ.div.L:[]};const out=[];
-  for(const tfk of[S.tf,FZNEXT[S.tf]].filter(Boolean)){try{const B=tfk===S.tf?bars:await cbdBars(S.sym,tfk);if(!B||B.length<60)continue;
+  for(const tfk of[...new Set([S.tf,FZNEXT[S.tf],FZNEXT[FZNEXT[S.tf]]])].filter(Boolean)){try{const B=tfk===S.tf?bars:await cbdBars(S.sym,tfk);if(!B||B.length<60)continue;
       for(const o of(cbdDetect(B,[],4)||[]))out.push({tf:tfk,bull:!!o.bull,form:false,hid:!!o.hid});for(const o of(cbdForming(B,[],[])||[]))out.push({tf:tfk,bull:!!o.bull,form:true,hid:!!o.hid})}catch(e){}}
   FZ.div.L=out;FZ.at=0;RD++}
 function fzZones(){const n=bars.length;if(n<30)return null;const last=bars[n-1].close;let vr=null;try{vr=ts().getVisibleLogicalRange()}catch(e){}
@@ -9374,6 +9374,8 @@ function fzZones(){const n=bars.length;if(n<30)return null;const last=bars[n-1].
   const k=[S.sym,S.tf].join("|");if(FZ.k===k&&FZ.v&&(Date.now()-FZ.at<15000||(typeof FSD!=="undefined"&&FSD.down)))return FZ.v;
   const Z=cfSrc();const src=(Z?Z.src.slice():[]).map(x=>Object.assign({},x));
   try{for(const x of conflSources({}))if(/^swing (high|low)$/i.test(x.name))src.push({p:x.p,name:S.tf+" "+x.name.toLowerCase(),w:1,kind:"piv"})}catch(e){}
+  try{const cv=a=>a&&a.map(b=>({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}));const H1=htfBars("1h"),H4=htfBars("4h"),D=htfBars("1D"),W=htfBars("1W");
+    if(D&&D.length>25){const have=new Set(src.map(x=>String(x.name).toLowerCase()));for(const x of cwLevels({H1:cv(H1),H4:cv(H4),D:cv(D),W:cv(W)}))if(!have.has(String(x.name).toLowerCase())){have.add(String(x.name).toLowerCase());src.push({p:x.p,name:x.name,w:1.4*(typeof cwLvW==="function"?cwLvW(x.name):1),kind:x.kind||"lvl"})}}}catch(e){}
   const up=il<ih,P=r=>up?hi-(hi-lo)*r:lo+(hi-lo)*r;for(const[r,nm,w]of[[.618,"golden pocket",1.8],[.65,"golden pocket",1.8],[.5,"fib 0.5",1],[.786,"fib 0.786",1],[.382,"fib 0.382",.8]])src.push({p:P(r),name:`${S.tf} swing ${nm} (visible move)`,w,kind:"fib"});
   const tol=Math.min(span*.03,Math.max(span*.012,(Z?Z.tol:0)*.6,last*.0015));src.sort((x,y)=>x.p-y.p);const C=[];
   for(const x of src){if(!(x.p>0))continue;const c=C[C.length-1];if(c&&x.p-c.hi<=tol&&x.p-c.lo<=tol*2.2){c.m.push(x);c.hi=x.p}else C.push({lo:x.p,hi:x.p,m:[x]})}

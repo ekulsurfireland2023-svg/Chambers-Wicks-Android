@@ -2070,6 +2070,19 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 #pillBar>.pbG+*{border-left:0!important}
 .sgT{display:inline-flex!important;align-items:center;justify-content:center;width:16px;height:16px;margin:0 auto;border-radius:4px;font:900 9px/1 -apple-system,Segoe UI,sans-serif!important;font-style:normal!important;color:#0b0d12!important;background:#d4af37;cursor:pointer;vertical-align:middle;flex:none}.sgT.off{background:#e8e9ee;color:#0b0d12!important;opacity:.85}.sgT:hover{box-shadow:0 0 0 2px rgba(212,175,55,.4)}
 #wl .row .sgT,.qR .sgT{width:16px!important;height:16px!important;min-width:16px;padding:0!important;border-radius:4px!important;background:#d4af37!important;color:#0b0d12!important;font:900 9px/16px -apple-system,Segoe UI,sans-serif!important;text-align:center;justify-self:center;position:static!important}#wl .row .sgT.off,.qR .sgT.off{background:#e8e9ee!important;color:#0b0d12!important}
+
+.aiwn{position:relative;overflow:hidden;border-color:rgba(124,92,255,.45)!important;background:radial-gradient(120% 90% at 0% 0%,rgba(124,92,255,.22),transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(34,227,155,.12),transparent 60%),rgba(10,12,22,.92)!important;box-shadow:0 0 0 1px rgba(124,92,255,.15),0 0 28px rgba(124,92,255,.25),inset 0 0 40px rgba(103,232,249,.05)}
+.aiwnH{display:flex;align-items:center;gap:12px}.aiwnT{flex:1;min-width:0}.aiwnT h3{margin:0!important;font-size:15px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}.aiwnT small{display:block;color:#8b93ad;font-size:11.5px;margin-top:2px}
+.aiwn .orb{position:relative;width:46px;height:46px;flex:none}.aiwn .orb b{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a78bfa 45%,#7c3aed 75%);box-shadow:0 0 16px #a78bfa,0 0 30px rgba(103,232,249,.6)}
+.aiwn .orb i{position:absolute;inset:2px;border-radius:50%;border:1.5px solid rgba(103,232,249,.75);animation:aiwnSp 3.2s linear infinite}.aiwn .orb i:nth-child(2){transform:rotate(60deg) scaleY(.38);border-color:rgba(240,171,252,.8);animation-duration:2.4s}.aiwn .orb i:nth-child(3){transform:rotate(-60deg) scaleY(.38);border-color:rgba(34,227,155,.7);animation-duration:4s;animation-direction:reverse}
+.aiwn .orb i:nth-child(1){transform:scaleY(.38)}
+@keyframes aiwnSp{to{rotate:360deg}}
+.aiwn.busy .orb b{animation:aiwnPu .9s ease-in-out infinite alternate}@keyframes aiwnPu{to{box-shadow:0 0 26px #f0abfc,0 0 50px rgba(103,232,249,.9);transform:scale(1.15)}}
+.aiwnGo{border:0;border-radius:10px;padding:8px 14px;font:800 13px -apple-system,Segoe UI,sans-serif;color:#0b0d12;background:linear-gradient(135deg,#67e8f9,#a78bfa);box-shadow:0 0 14px rgba(167,139,250,.5);cursor:pointer}.aiwn.busy .aiwnGo{opacity:.6}
+.aiwnSp{border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.08);border-radius:10px;width:36px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer}.aiwnSp svg{width:18px;height:18px}
+.aiwnB{margin-top:12px;color:#dfe3f0;font-size:14.5px;line-height:1.55}.aiwnB p{margin:6px 0}.aiwnB ul{margin:4px 0 8px;padding-left:18px}.aiwnB li{margin:3px 0}.aiwnB strong,.aiwnB b{color:#fff}.aiwnB .mut{color:#9aa3ba}.aiwnB .er{color:#ff8a9b}
+.aiwnL{display:flex;align-items:center;gap:10px;color:#a9b3d1}.aiwnL span{width:14px;height:14px;border-radius:50%;border:2px solid #a78bfa;border-top-color:transparent;animation:aiwnSp .8s linear infinite}
+.aiwnS{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.aiwnS a{font-size:11.5px;color:#9fdcff;text-decoration:none;border:1px solid rgba(103,232,249,.25);border-radius:8px;padding:3px 8px;background:rgba(103,232,249,.06)}
 </style>
 </head>
 <body>
@@ -9095,6 +9108,33 @@ function sgT(sy){const off=cwMuted(sy);return`<i class="sgT${off?" off":""}" dat
 for(const ev of["pointerdown","mousedown","touchstart"])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-sgt]"))e.stopPropagation()},true);
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-sgt]");if(!t)return;e.stopPropagation();e.preventDefault();const sy=t.dataset.sgt;cwMute(sy,!cwMuted(sy));document.querySelectorAll(`[data-sgt="${CSS.escape(sy)}"]`).forEach(x=>{const off=cwMuted(sy);x.classList.toggle("off",off);x.title=off?"Signals OFF for this coin — tap to turn on":"Signals ON for this coin — tap to turn off"});try{cwsPaint()}catch(_){}},true);
 setTimeout(()=>{try{cwsPaint()}catch(e){}},1500);
+
+/* ===== AI watchlist news (Pulse): the AI searches X and the news sites for every coin on your watchlist and writes one summary.
+   Runs only when you tap Scan (your AI key, on this device). The last result is kept for the day. ===== */
+const AIWN={busy:false,v:null};try{AIWN.v=JSON.parse(localStorage.cwAIWN||"null")}catch(e){}
+function aiwnCoins(){const L=(typeof cwsSyms==="function"?cwsSyms():S.wl||[]).filter(x=>!/^\$/.test(x)).map(x=>cbdCoin?cbdCoin(SL(x)):SL(x).replace(/USDT?$/,""));return[...new Set(L)].slice(0,25)}
+function aiwnHTML(){const v=AIWN.v,C=aiwnCoins(),when=v?new Date(v.t).toLocaleString("en-IE",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Dublin"}):"";
+  return`<div class="puC full aiwn${AIWN.busy?" busy":""}" id="aiwn"><div class="aiwnH"><div class="orb"><i></i><i></i><i></i><b></b></div><div class="aiwnT"><h3>AI news brief</h3><small>𝕏 + news sites · your ${C.length} watchlist coins${when?" · "+when:""}</small></div>
+   <button class="aiwnGo" data-aiwn="go">${AIWN.busy?"Scanning…":v?"Rescan":"Scan now"}</button>${v&&v.txt?`<button class="aiwnSp" data-aiwn="say" title="Read it out">${typeof cwIc==="function"?cwIc("mic","#d4af37"):"▶"}</button>`:""}</div>
+   <div class="aiwnB">${AIWN.busy?`<div class="aiwnL"><span></span>Reading X and the news for ${C.slice(0,8).join(", ")}${C.length>8?"…":""}</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&v.txt?(typeof aiMd==="function"?aiMd(v.txt):esc(v.txt)):`<p class="mut">Tap <b>Scan now</b> and the AI reads X and the crypto news sites for every coin on your watchlist, then tells you what actually matters today — coin by coin, plus any big market news.</p>`}</div>
+   ${v&&v.links&&v.links.length?`<div class="aiwnS">${v.links.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(String(k.t).slice(0,46))}</a>`).join("")}</div>`:""}</div>`}
+function aiwnPaint(){const c=$("aiwn");if(c)c.outerHTML=aiwnHTML()}
+async function aiwnRun(){if(AIWN.busy)return;const key=ls.get("cw3_aikey","");if(!key){AIWN.v={t:Date.now(),err:"Add your AI key first (AI panel → key). It stays on this device."};aiwnPaint();return}
+  const C=aiwnCoins();AIWN.busy=true;aiwnPaint();const today=new Date().toISOString().slice(0,10);
+  const pr=`Today is ${today}. My watchlist: ${C.join(", ")}.
+Search X (posts from the last 24-48h from credible accounts) and major crypto news sites (CoinDesk, The Block, Decrypt, Cointelegraph, Bloomberg crypto, project blogs) for news that matters for these coins today.
+Write in plain simple English, no emoji, no hype:
+**Big picture** — 2-3 short bullets on market-wide news that moves everything (macro, ETFs, regulation, hacks, big liquidations). Skip if nothing.
+**Your coins** — one bullet per coin that has REAL news (listing/delisting, upgrade, unlock, hack, partnership, lawsuit, ETF, big whale/exchange flow, notable X posts from founders). Format: "**COIN** — what happened, and why it matters (bullish/bearish/neutral)". Skip coins with nothing new and list them at the end as "Quiet: A, B, C".
+**Watch today** — up to 3 bullets: scheduled events or levels to watch.
+Max 260 words. Never invent posts, quotes, numbers or links.`;
+  try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1600,system:"You are a sharp, factual crypto news desk for a trader. Only report things you found in search results. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:8}],messages:[{role:"user",content:pr}]})});
+    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");
+    const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim();const links=[];for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<6&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});
+    AIWN.v={t:Date.now(),txt,links}}catch(e){AIWN.v={t:Date.now(),err:"Couldn't get the news: "+(e.message||e)}}
+  AIWN.busy=false;try{localStorage.cwAIWN=JSON.stringify(AIWN.v)}catch(e){}aiwnPaint()}
+{const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+aiwnHTML()}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aiwn]");if(!b)return;e.stopPropagation();if(b.dataset.aiwn==="go")aiwnRun();else if(b.dataset.aiwn==="say"){try{const t=(AIWN.v&&AIWN.v.txt||"").replace(/[*#_`]/g,"");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IE";speechSynthesis.speak(u)}catch(_){}}},true);
 
 }
 </script>

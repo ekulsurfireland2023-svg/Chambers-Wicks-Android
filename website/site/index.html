@@ -2093,6 +2093,10 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .xvT{padding:9px 11px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.xvQ{color:#eef0f8;font-size:14px;line-height:1.5;white-space:pre-wrap}
 .xvS{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(167,139,250,.3);color:#d6ccff;font-size:13px;line-height:1.45}.xvS em{font-style:normal;color:#a78bfa;font-weight:800;margin-right:3px}
 .xvM{margin-top:5px;font-size:11.5px;color:#7d8394}.xvM a{color:#9fdcff;text-decoration:none}.xvN{color:#7d8394;font-size:13px;padding:4px 0}
+.puC.puDrag{position:relative;z-index:50;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 2px #d4af37!important;opacity:.96;transition:none!important;cursor:grabbing}body.puDragging #puBody{touch-action:none;user-select:none}
+.capC.on{border-color:rgba(242,54,69,.6)!important;box-shadow:0 0 24px rgba(242,54,69,.25)}.capSub{color:#9aa3ba;font-size:12.5px;line-height:1.45;margin:2px 0 8px}.capSub b{color:#e8e9ee}
+.capR{display:grid;grid-template-columns:70px 1fr auto auto;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid rgba(255,255,255,.06);font:600 13px -apple-system,Segoe UI,sans-serif;cursor:pointer}.capR b{color:#fff}.capR span{color:#cfd4e6;font-variant-numeric:tabular-nums}.capR em,.capR i{font-style:normal;color:#9aa3ba;font-size:12px}.capR .r{color:#ff5470;font-weight:800}
+.capR.hot{background:rgba(242,54,69,.08);border-radius:8px}.capNo{color:#8b93ad;font-size:13px;padding:6px 0}.capNt{margin-top:8px;font:800 10.5px -apple-system,Segoe UI,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d8394}
 </style>
 </head>
 <body>
@@ -8785,13 +8789,13 @@ function bubble(txt,x,y,c,tail){const cx=C2();cx.font="600 12px -apple-system,Se
 
 /* ===== Market Pulse: YouTube tiles above the market map — Crypto Banter, then Blockchain Backer.
    Each plays its newest upload on entry (muted until you tap); a live stream takes over with a green LIVE banner and a phone alert ===== */
-const YTCH=[{key:"cb",ch:"UCN9Nj4tjXbVTLYWN0EKly_Q",name:"Crypto Banter",fb:"fqLjnPazvqs"},{key:"bb",ch:"UCia6oYbLKo8fLOguATpACmA",name:"Blockchain Backer",fb:"OYUc_HM7vpM"}].map(o=>Object.assign(o,{v:null,at:0,live:null,lat:0,cur:null,el:null}));
+const YTCH=[{key:"cb",ch:"UCN9Nj4tjXbVTLYWN0EKly_Q",name:"Crypto Banter",fb:"fqLjnPazvqs"},{key:"bb",ch:"UCia6oYbLKo8fLOguATpACmA",name:"Blockchain Backer",fb:"OYUc_HM7vpM"},{key:"bc",ch:"UCRvqjQPSeaWn-uEx-w0XOIg",name:"Benjamin Cowen",fb:""}].map(o=>Object.assign(o,{v:null,at:0,live:null,lat:0,cur:null,el:null}));
 function ytbAgo(t){const m=Math.round((Date.now()-t)/60000);return m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"}
 function ytbEmbed(id,auto){return`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=${auto?1:0}&mute=${auto?1:0}&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
 async function ytLoad(Y){try{if(Date.now()-Y.lat>100000){Y.lat=Date.now();const j=await getJSON("/api/yt?ch="+Y.ch,12000);if(j&&j.ok){if(j.videos&&j.videos.length){Y.v=j.videos.filter(v=>v.id);Y.at=Date.now()}const was=Y.live;Y.live=j.live||null;
     if(Y.live&&Y.live!==was){let seen="";try{seen=localStorage.getItem("ytLive_"+Y.key)||""}catch(_){}if(seen!==Y.live){try{localStorage.setItem("ytLive_"+Y.key,Y.live)}catch(_){}try{phoneNote(`${Y.name} is LIVE`,"A live stream is playing now — tap to watch in Market Pulse","ytlive-"+Y.ch,null,false,"/?pulse=1")}catch(_){}try{toast(`● ${Y.name} is LIVE — open Market Pulse to watch`)}catch(_){}}}}}}catch(e){}
   ytPaint(Y)}
-function ytPaint(Y){const c=Y.el;if(!c||!c.isConnected)return;const L=Y.v||[];const want=Y.live?{id:Y.live,auto:1,live:1}:L[0]?{id:L[0].id,auto:1}:{id:Y.fb,auto:1,fb:1};
+function ytPaint(Y){const c=Y.el;if(!c||!c.isConnected)return;const L=Y.v||[];const want=Y.live?{id:Y.live,auto:1,live:1}:L[0]?{id:L[0].id,auto:1}:{id:Y.fb,auto:1,fb:1};if(!want.id)return;
   if(!Y.cur||(!Y.cur.user&&Y.cur.id!==want.id))Y.cur=want;
   const pl=c.querySelector(".ytP");if(pl.dataset.id!==Y.cur.id){pl.dataset.id=Y.cur.id;pl.innerHTML=ytbEmbed(Y.cur.id,Y.cur.auto)}
   c.querySelector(".ytLive").style.display=Y.live?"":"none";c.querySelector(".ytBan").style.display=Y.live&&Y.cur.id===Y.live?"":"none";
@@ -9157,7 +9161,7 @@ function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return(d.summary||""
 
 /* ===== X voices (Pulse): the latest posts from the people you follow on X, each with a plain-English summary. Runs on Scan (your AI key). ===== */
 const XV={busy:false,v:null};try{XV.v=JSON.parse(localStorage.cwXV||"null")}catch(e){}
-function xvHandles(){let L=S.xvH;if(!Array.isArray(L)||!L.length)L=["CryptoMichNL","BCBacker"];return L}
+function xvHandles(){let L=S.xvH;if(!Array.isArray(L)||!L.length)L=["CryptoMichNL","BCBacker","RanNeuner"];return L}
 function xvHTML(){const v=XV.v,H=xvHandles(),when=v?new Date(v.t).toLocaleString("en-IE",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Dublin"}):"";
   const body=XV.busy?`<div class="aiwnL"><span></span>Reading the latest posts from ${H.map(h=>"@"+esc(h)).join(", ")}…</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&Array.isArray(v.d)?v.d.map(p=>`<div class="xvP"><div class="xvH"><b>@${esc(p.h||"")}</b>${p.name?`<span>${esc(p.name)}</span>`:""}</div>${(p.posts||[]).length?(p.posts||[]).map(x=>`<div class="xvT"><div class="xvQ">${esc(x.text||"")}</div><div class="xvS"><em>In short:</em> ${esc(x.sum||"")}</div><div class="xvM">${esc(x.when||"")}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">open on X</a>`:""}</div></div>`).join(""):`<div class="xvN">No posts found in the last 48 hours.</div>`}</div>`).join(""):`<p class="mut">Tap <b>Scan</b> to pull the latest posts from the people you follow, each with a plain-English summary underneath.</p>`;
   return`<div class="puC full aiwn xv${XV.busy?" busy":""}" id="xvC"><div class="aiwnH"><div class="orb"><i></i><i></i><i></i><b></b></div><div class="aiwnT"><h3>𝕏 Voices</h3><small>${H.map(h=>"@"+esc(h)).join(" · ")}${when?" · "+when:""}</small></div>
@@ -9179,6 +9183,52 @@ Only include posts you actually found. If none found for an account, give an emp
 {const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+xvHTML()}catch(e){}return r}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xv]");if(!b)return;e.stopPropagation();if(b.dataset.xv==="go")xvRun();
   else{const cur=xvHandles().map(h=>"@"+h).join(", ");const v=prompt("X accounts to follow (comma separated):",cur);if(v==null)return;S.xvH=v.split(/[,\s]+/).map(x=>x.replace(/^@/,"").trim()).filter(Boolean).slice(0,10);save();xvPaint()}},true);
+
+/* ===== Pulse: hold a tile for half a second, then drag it up or down to reorder. The order is remembered. ===== */
+function puKey(c){if(c.id)return c.id;const h=c.querySelector("h3,h2,.lab");return"t:"+((h&&h.textContent)||"").replace(/[\d\/.:,]+/g,"").trim().slice(0,24)}
+function puOrder(){const B=$("puBody");if(!B)return;const W=B.querySelector(".wrap")||B;const O=Array.isArray(S.puOrd)?S.puOrd:[];if(!O.length)return;
+  const C=[...W.children].filter(c=>c.classList&&c.classList.contains("puC"));const idx=k=>{const i=O.indexOf(k);return i<0?999:i};
+  const sorted=C.slice().sort((a,b)=>{const d=idx(puKey(a))-idx(puKey(b));return d||C.indexOf(a)-C.indexOf(b)});let ok=true;for(let i=0;i<C.length;i++)if(C[i]!==sorted[i]){ok=false;break}if(ok)return;
+  const mark=document.createComment("");W.insertBefore(mark,C[0]);for(const c of sorted.slice().reverse())W.insertBefore(c,mark.nextSibling);mark.remove()}
+{const od=puDraw;puDraw=function(){const r=od.apply(this,arguments);try{puOrder()}catch(e){}return r}}
+setInterval(()=>{try{if($("puP")&&!PUD.on)puOrder()}catch(e){}},1500);
+const PUD={on:false};document.addEventListener("touchmove",e=>{if(PUD.on)e.preventDefault()},{passive:false,capture:true});
+document.addEventListener("pointerdown",e=>{const P=$("puP");if(!P||!P.contains(e.target))return;const card=e.target.closest(".puC");if(!card||e.target.closest("button,a,input,iframe,.ytL,select,label"))return;
+  const sx=e.clientX,sy=e.clientY;let t=setTimeout(()=>{t=null;start()},450);
+  const cancel=m=>{if(t&&(Math.abs(m.clientX-sx)>10||Math.abs(m.clientY-sy)>10)){clearTimeout(t);t=null;off()}};
+  const off=()=>{removeEventListener("pointermove",cancel,true);removeEventListener("pointerup",off2,true);removeEventListener("pointercancel",off2,true)};
+  const off2=()=>{if(t){clearTimeout(t);t=null}off()};
+  addEventListener("pointermove",cancel,true);addEventListener("pointerup",off2,true);addEventListener("pointercancel",off2,true);
+  function start(){off();PUD.on=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}const W=card.parentNode,sc=$("puBody");card.classList.add("puDrag");document.body.classList.add("puDragging");let lastY=sy;
+    const mv=m=>{m.preventDefault();lastY=m.clientY;card.style.transform=`translateY(${m.clientY-sy}px)`;
+      const sibs=[...W.children].filter(c=>c!==card&&c.classList&&c.classList.contains("puC"));
+      for(const c of sibs){const r=c.getBoundingClientRect(),mid=r.top+r.height/2;const cr=card.getBoundingClientRect();
+        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_PRECEDING&&cr.top<mid&&cr.top<r.bottom){const before=card.getBoundingClientRect().top;W.insertBefore(card,c);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`;break}
+        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING&&cr.bottom>mid&&cr.bottom>r.top){const before=card.getBoundingClientRect().top;W.insertBefore(card,c.nextSibling);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`}}
+      const R=sc.getBoundingClientRect();if(m.clientY<R.top+60)sc.scrollTop-=12;else if(m.clientY>R.bottom-90)sc.scrollTop+=12};
+    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);card.classList.remove("puDrag");card.style.transform="";document.body.classList.remove("puDragging");
+      S.puOrd=[...W.children].filter(c=>c.classList&&c.classList.contains("puC")).map(puKey);save();PUD.on=false;try{toast("Tile order saved")}catch(_){}};
+    addEventListener("pointermove",mv,{capture:true,passive:false});addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
+},true);
+
+/* ===== Capitulation watch (Pulse): any watchlist coin trading 10%+ below yesterday's low on 3x+ normal daily volume ===== */
+const CAP={at:0,busy:false,L:[],near:[]};
+async function capScan(force){if(CAP.busy||(!force&&Date.now()-CAP.at<5*60000))return;CAP.busy=true;const out=[],near=[];
+  const syms=(typeof cwsSyms==="function"?cwsSyms():S.wl||[]).filter(x=>!/^\$/.test(x)).slice(0,40);
+  for(const sy of syms){try{const B=await cbdBars(sy,"1D");if(!B||B.length<22)continue;const t=B[B.length-1],y=B[B.length-2],prev=B.slice(-22,-2);
+      const av=prev.reduce((a,b)=>a+(b.volume||0),0)/prev.length;if(!(av>0))continue;const vx=(t.volume||0)/av,dd=(y.low-t.close)/y.low*100;
+      const row={sy,c:t.close,dd,vx,yl:y.low};if(dd>=10&&vx>=3)out.push(row);else if(dd>=4||vx>=2)near.push(row)}catch(e){}}
+  CAP.L=out.sort((a,b)=>b.dd-a.dd);CAP.near=near.sort((a,b)=>(b.dd/10+b.vx/3)-(a.dd/10+a.vx/3)).slice(0,4);CAP.at=Date.now();CAP.busy=false;
+  for(const r of CAP.L){const k="capN_"+r.sy+"_"+new Date().toISOString().slice(0,10);try{if(!localStorage[k]){localStorage[k]=1;phoneNote(`Capitulation: ${cbdCoin(SL(r.sy))}`,`${r.dd.toFixed(1)}% below yesterday's low on ${r.vx.toFixed(1)}× normal volume`,"cap-"+r.sy)}}catch(e){}}
+  capPaint()}
+function capHTML(){const f=v=>fp(v,decFor(v)),row=(r,hot)=>`<div class="capR${hot?" hot":""}" data-pu="${esc(r.sy)}"><b>${esc(cbdCoin(SL(r.sy)))}</b><span>${f(r.c)}</span><em class="${r.dd>=10?"r":""}">${r.dd>=0?"−":"+"}${Math.abs(r.dd).toFixed(1)}% vs yday low</em><i class="${r.vx>=3?"r":""}">${r.vx.toFixed(1)}× vol</i></div>`;
+  return`<div class="puC full capC${CAP.L.length?" on":""}" id="capC"><h3>Capitulation watch<i></i><em>${CAP.busy?"checking…":CAP.at?"checked "+new Date(CAP.at).toLocaleTimeString("en-IE",{hour:"2-digit",minute:"2-digit"}):""}</em></h3>
+   <div class="capSub">Your watchlist coins trading <b>10%+ below yesterday's low</b> on <b>3× normal daily volume</b> — panic selling that often marks a bottom.</div>
+   ${CAP.L.length?CAP.L.map(r=>row(r,1)).join(""):`<div class="capNo">${CAP.at?"No capitulation on your watchlist right now.":"Checking your watchlist…"}</div>`}
+   ${CAP.near.length?`<div class="capNt">Getting close</div>${CAP.near.map(r=>row(r,0)).join("")}`:""}</div>`}
+function capPaint(){const c=$("capC");if(c)c.outerHTML=capHTML()}
+{const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+capHTML();setTimeout(()=>capScan(false),300)}catch(e){}return r}}
+setInterval(()=>{if(!document.hidden)capScan(false)},10*60000);setTimeout(()=>capScan(false),30000);
 
 }
 </script>

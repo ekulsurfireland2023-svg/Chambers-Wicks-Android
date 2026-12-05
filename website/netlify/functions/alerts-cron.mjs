@@ -118,7 +118,7 @@ export default async () => {
   }
   // YouTube: tell everyone the moment Crypto Banter or Blockchain Backer go live (checked every 2 minutes)
   if (minute % 2 === 0) try {
-    const YT = [["UCN9Nj4tjXbVTLYWN0EKly_Q", "Crypto Banter"], ["UCia6oYbLKo8fLOguATpACmA", "Blockchain Backer"]];
+    const YT = [["UCN9Nj4tjXbVTLYWN0EKly_Q", "Crypto Banter"], ["UCia6oYbLKo8fLOguATpACmA", "Blockchain Backer"], ["UCRvqjQPSeaWn-uEx-w0XOIg", "Benjamin Cowen"]];
     const H = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "accept-language": "en-US,en;q=0.9", cookie: "SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=YES+cb.20210328-17-p0.en+FX+999" };
     const tx = async u => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000); try { const r = await fetch(u, { headers: H, signal: ac.signal }); return r.ok ? await r.text() : "" } catch (e) { return "" } finally { clearTimeout(t) } };
     const seen = (await st.get("ytlive", { type: "json" })) || {}; let ch = false;

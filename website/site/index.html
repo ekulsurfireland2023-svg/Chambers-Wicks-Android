@@ -2125,6 +2125,7 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .capR b{letter-spacing:.06em}.capR em,.capR i{font:800 12px -apple-system,Segoe UI,sans-serif!important;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.05)}.capR .r{background:rgba(242,54,69,.18)!important;color:#ff7b8e!important;box-shadow:0 0 10px rgba(242,54,69,.3)}
 .capM{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.capM u{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff3b55,#ff9a3b);box-shadow:0 0 8px rgba(255,59,85,.6);text-decoration:none}.capM u.v{background:linear-gradient(90deg,#a78bfa,#67e8f9);box-shadow:0 0 8px rgba(103,232,249,.5)}
 .capNo{padding-left:44px!important}.capNt{color:#ff9aa8!important;opacity:.7}
+#puP .puC{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#puP .puC a,#puP .xvQ{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -9219,25 +9220,25 @@ function puOrder(){const B=$("puBody");if(!B)return;const W=B.querySelector(".wr
   const C=[...W.children].filter(c=>c.classList&&c.classList.contains("puC"));const idx=k=>{const i=O.indexOf(k);return i<0?999:i};
   const sorted=C.slice().sort((a,b)=>{const d=idx(puKey(a))-idx(puKey(b));return d||C.indexOf(a)-C.indexOf(b)});let ok=true;for(let i=0;i<C.length;i++)if(C[i]!==sorted[i]){ok=false;break}if(ok)return;
   const mark=document.createComment("");W.insertBefore(mark,C[0]);for(const c of sorted.slice().reverse())W.insertBefore(c,mark.nextSibling);mark.remove()}
-{const od=puDraw;puDraw=function(){const r=od.apply(this,arguments);try{puOrder()}catch(e){}return r}}
+{const od=puDraw;puDraw=function(){if(window.__puDrag){window.__puRedraw=1;return}const r=od.apply(this,arguments);try{puOrder()}catch(e){}return r}}
 setInterval(()=>{try{if($("puP")&&!PUD.on)puOrder()}catch(e){}},1500);
-const PUD={on:false};document.addEventListener("touchmove",e=>{if(PUD.on)e.preventDefault()},{passive:false,capture:true});
+const PUD={on:false};document.addEventListener("contextmenu",e=>{if(PUD.on||e.target.closest&&e.target.closest("#puP .puC"))e.preventDefault()},true);document.addEventListener("touchmove",e=>{if(PUD.on)e.preventDefault()},{passive:false,capture:true});
 document.addEventListener("pointerdown",e=>{const P=$("puP");if(!P||!P.contains(e.target))return;const card=e.target.closest(".puC");if(!card||e.target.closest("button,a,input,iframe,.ytL,select,label"))return;
-  const sx=e.clientX,sy=e.clientY;let t=setTimeout(()=>{t=null;start()},450);
+  const sx=e.clientX;let sy=e.clientY;let t=setTimeout(()=>{t=null;start()},380);
   const cancel=m=>{if(t&&(Math.abs(m.clientX-sx)>10||Math.abs(m.clientY-sy)>10)){clearTimeout(t);t=null;off()}};
   const off=()=>{removeEventListener("pointermove",cancel,true);removeEventListener("pointerup",off2,true);removeEventListener("pointercancel",off2,true)};
   const off2=()=>{if(t){clearTimeout(t);t=null}off()};
   addEventListener("pointermove",cancel,true);addEventListener("pointerup",off2,true);addEventListener("pointercancel",off2,true);
-  function start(){off();PUD.on=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}const W=card.parentNode,sc=$("puBody");card.classList.add("puDrag");document.body.classList.add("puDragging");let lastY=sy;
-    const mv=m=>{m.preventDefault();lastY=m.clientY;card.style.transform=`translateY(${m.clientY-sy}px)`;
+  function start(){off();PUD.on=true;window.__puDrag=1;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}const W=card.parentNode,sc=$("puBody");card.classList.add("puDrag");document.body.classList.add("puDragging");let lastY=sy;
+    const mv=m=>{if(PUD.t&&m.pointerType)return;m.preventDefault();const dirY=m.clientY-lastY;lastY=m.clientY;card.style.transform=`translateY(${m.clientY-sy}px)`;
       const sibs=[...W.children].filter(c=>c!==card&&c.classList&&c.classList.contains("puC"));
       for(const c of sibs){const r=c.getBoundingClientRect(),mid=r.top+r.height/2;const cr=card.getBoundingClientRect();
-        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_PRECEDING&&cr.top<mid&&cr.top<r.bottom){const before=card.getBoundingClientRect().top;W.insertBefore(card,c);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`;break}
-        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING&&cr.bottom>mid&&cr.bottom>r.top){const before=card.getBoundingClientRect().top;W.insertBefore(card,c.nextSibling);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`}}
-      const R=sc.getBoundingClientRect();if(m.clientY<R.top+60)sc.scrollTop-=12;else if(m.clientY>R.bottom-90)sc.scrollTop+=12};
-    const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);card.classList.remove("puDrag");card.style.transform="";document.body.classList.remove("puDragging");
-      S.puOrd=[...W.children].filter(c=>c.classList&&c.classList.contains("puC")).map(puKey);save();PUD.on=false;try{toast("Tile order saved")}catch(_){}};
-    addEventListener("pointermove",mv,{capture:true,passive:false});addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
+        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_PRECEDING&&cr.top<r.bottom-Math.min(r.height/2,80)){const before=card.getBoundingClientRect().top;W.insertBefore(card,c);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`;break}
+        if(card.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING&&cr.bottom>r.top+Math.min(r.height/2,80)){const before=card.getBoundingClientRect().top;W.insertBefore(card,c.nextSibling);const after=card.getBoundingClientRect().top;sy+=after-before;card.style.transform=`translateY(${m.clientY-sy}px)`}}
+      const R=sc.getBoundingClientRect();if(m.clientY<R.top+80&&dirY<=0)sc.scrollTop-=18;else if(m.clientY>R.bottom-120&&dirY>=0)sc.scrollTop+=18};
+    let done=0;const up=()=>{if(done)return;done=1;PUD.t=0;removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);card.classList.remove("puDrag");card.style.transform="";document.body.classList.remove("puDragging");
+      S.puOrd=[...W.children].filter(c=>c.classList&&c.classList.contains("puC")).map(puKey);save();PUD.on=false;window.__puDrag=0;if(window.__puRedraw){window.__puRedraw=0;setTimeout(()=>{try{puDraw()}catch(_){}},50)}try{toast("Tile order saved")}catch(_){}};
+    const tmv=te=>{PUD.t=1;const q=te.touches&&te.touches[0];if(!q)return;te.preventDefault();mv({clientX:q.clientX,clientY:q.clientY,preventDefault(){}})};const tup=()=>{removeEventListener("touchmove",tmv,true);removeEventListener("touchend",tup,true);removeEventListener("touchcancel",tup,true);up()};addEventListener("touchmove",tmv,{capture:true,passive:false});addEventListener("touchend",tup,true);addEventListener("touchcancel",tup,true);addEventListener("pointermove",mv,{capture:true,passive:false});addEventListener("pointerup",up,true)}
 },true);
 
 /* ===== Capitulation watch (Pulse): any watchlist coin trading 10%+ below yesterday's low on 3x+ normal daily volume ===== */

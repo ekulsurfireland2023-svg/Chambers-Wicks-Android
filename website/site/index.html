@@ -2129,6 +2129,7 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .aiwnSum{cursor:pointer}.aiwnTog{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 12px;border-radius:12px;cursor:pointer;background:linear-gradient(90deg,rgba(103,232,249,.08),rgba(167,139,250,.08));box-shadow:inset 0 0 0 1px rgba(103,232,249,.25);font:700 13px -apple-system,Segoe UI,sans-serif;color:#cfeaff}
 .aiwnTog span{flex:1;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:#9fdcff}.aiwnTog b{color:#22e39b;font-size:12px}.aiwnTog em{font-style:normal;color:#7d8394;font-size:12px}.aiwnTog i{font-style:normal;color:#67e8f9;transition:transform .2s}.aiwnTog.on i{transform:rotate(180deg)}
 .aiwnQ{margin-top:4px;padding:8px 10px;border-radius:10px;color:#7d8394;font-size:12.5px;background:rgba(255,255,255,.025)}
+.aiwnSum .aiMg{color:#3df5b0;text-shadow:0 0 8px rgba(34,227,155,.35)}.aiwnSum .aiMr{color:#ff6b80;text-shadow:0 0 8px rgba(242,54,69,.35)}.aiwnSum .aiMn{color:#eef0f8}
 </style>
 </head>
 <body>
@@ -9163,17 +9164,17 @@ function aiwnHTML(){const v=AIWN.v,C=aiwnCoins(),when=v?new Date(v.t).toLocaleSt
   return`<div class="puC full aiwn${AIWN.busy?" busy":""}" id="aiwn"><div class="aiwnH"><div class="orb"><i></i><i></i><i></i><b></b></div><div class="aiwnT"><h3>AI news brief</h3><small>𝕏 + news sites · your ${C.length} watchlist coins${when?" · "+when:""}</small></div>
    <button class="aiwnGo" data-aiwn="go">${AIWN.busy?"Scanning…":v?"Rescan":"Scan now"}</button>${v&&(v.txt||v.d)?`<button class="aiwnSp" data-aiwn="say" title="Read it out"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>`:""}</div>
    <div class="aiwnB">${AIWN.busy?`<div class="aiwnL"><span></span>Reading X and the news for ${C.slice(0,8).join(", ")}${C.length>8?"…":""}</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&v.d?aiwnBody(v.d):v&&v.txt?(typeof aiMd==="function"?aiMd(v.txt):esc(v.txt)):`<p class="mut">Tap <b>Scan now</b> and the AI reads X and the crypto news sites for every coin on your watchlist, then tells you what actually matters today — coin by coin, plus any big market news.</p>`}</div>
-   ${v&&v.links&&v.links.length?`<div class="aiwnS">${v.links.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(String(k.t).slice(0,46))}</a>`).join("")}</div>`:""}</div>`}
+   </div>`}
 function aiwnPaint(){const c=$("aiwn");if(c)c.outerHTML=aiwnHTML()}
 async function aiwnRun(){if(AIWN.busy)return;const key=ls.get("cw3_aikey","");if(!key){AIWN.v={t:Date.now(),err:"Add your AI key first (AI panel → key). It stays on this device."};aiwnPaint();return}
   const C=aiwnCoins();AIWN.busy=true;aiwnPaint();const today=new Date().toISOString().slice(0,10);
   const pr=`Today is ${today}. My watchlist: ${C.join(", ")}.
 Search X (posts from credible accounts, last 24-48h) and major crypto news (CoinDesk, The Block, Decrypt, Cointelegraph, Bloomberg, project blogs, token unlock trackers) for what matters today.
 Then reply with ONLY a JSON object, no other text:
-{"summary":"MAX 60 words, 3-4 short plain sentences: why the market moved today and the one thing that matters most. No hype.",
+{"summary":[{"t":"one short plain sentence","mood":"bull|bear|neutral"}],,
  "coins":[{"c":"COIN","mood":"bull|bear|neutral","news":"MAX 15 words: the single most important news or reason it moved. If nothing, exactly 'Quiet'.","next":"MAX 8 words: upcoming unlock/upgrade/listing/event with date, else empty string"}],
  "watch":["up to 3 items, MAX 8 words each"]}
-Plain text only inside the JSON — no citation tags, no markdown, no links.
+"summary" = 3-4 sentences, MAX 60 words total: why the market moved today and the one thing that matters most; "mood" says whether that sentence is bullish or bearish news for crypto prices. No comments in the JSON. Plain text only inside the JSON — no citation tags, no markdown, no links.
 Include EVERY coin from my watchlist in "coins", in the same order. Never invent posts, quotes, numbers, dates or links.`;
   try{const H={"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
     let msgs=[{role:"user",content:pr}],all=[];
@@ -9191,10 +9192,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function aiwnBody(d){const C=Array.isArray(d.coins)?d.coins:[];const tag=m=>m==="bull"?`<i class="g">▲</i>`:m==="bear"?`<i class="r">▼</i>`:`<i class="n">•</i>`;
   const N=C.filter(x=>!/^quiet/i.test(cwClean(x.news))),Q=C.filter(x=>/^quiet/i.test(cwClean(x.news))),open=!!S.aiwnOpen;
   const rows=N.map(x=>{const sy=String(x.c||"").toUpperCase();return`<div class="aiwnR" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(cwClean(x.news))}${x.next&&cwClean(x.next)?`<em>Next: ${esc(cwClean(x.next))}</em>`:""}</span></div>`}).join("");
-  return`<div class="aiwnSum" data-aiwn="tog" title="Tap to ${open?"hide":"show"} your coins">${esc(cwClean(d.summary))}</div>
+  return`<div class="aiwnSum" data-aiwn="tog" title="Tap to ${open?"hide":"show"} your coins">${Array.isArray(d.summary)?d.summary.map(x=>`<span class="aiM${x.mood==="bull"?"g":x.mood==="bear"?"r":"n"}">${esc(cwClean(x.t))}</span>`).join(" "):esc(cwClean(d.summary))}</div>
    ${C.length?`<button class="aiwnTog${open?" on":""}" data-aiwn="tog"><span>Your coins</span><b>${N.length} with news</b>${Q.length?`<em>${Q.length} quiet</em>`:""}<i>▾</i></button>`:""}
    ${open?`<div class="aiwnC">${rows}${Q.length?`<div class="aiwnQ">Quiet: ${Q.map(x=>esc(String(x.c||"").toUpperCase())).join(", ")}</div>`:""}</div>${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(cwClean(w))}</div>`).join("")}</div>`:""}`:""}`}
-function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return cwClean(d.summary)+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(cwClean(x.news))).map(x=>x.c+": "+cwClean(x.news)+(x.next?" Next: "+cwClean(x.next):"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
+function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return(Array.isArray(d.summary)?d.summary.map(x=>cwClean(x.t)).join(" "):cwClean(d.summary))+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(cwClean(x.news))).map(x=>x.c+": "+cwClean(x.news)+(x.next?" Next: "+cwClean(x.next):"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
 
 /* ===== X voices (Pulse): the latest posts from the people you follow on X, each with a plain-English summary. Runs on Scan (your AI key). ===== */
 const XV={busy:false,v:null};try{XV.v=JSON.parse(localStorage.cwXV||"null")}catch(e){}

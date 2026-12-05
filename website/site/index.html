@@ -8995,7 +8995,7 @@ function cfOpen(h){let c=$("cfCard");if(!c){c=document.createElement("div");c.id
    <ul>${r.names.map(n=>`<li><b>${esc(n)}</b> — ${mzWhy(n)}</li>`).join("")}</ul>
    <p class="t">${r.res?`If a daily candle closes above ${f2(r.hi)}, this resistance has failed.`:`If a daily candle closes below ${f2(r.lo)}, this support has failed.`}</p></div>
    <p class="nt">Checked against daily, weekly and monthly swing levels, all-time and higher-timeframe fibs, VWAPs, weekly EMAs and volume profile — the same on every timeframe. Not financial advice.</p></div>`;c.classList.add("on")}
-{const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;for(const h of CFH.values())if(x>=h.x-4&&x<=h.x+h.w+4&&y>=h.y-5&&y<=h.y+h.h+5)return h;return null};
+{const cv=octx.canvas,hitAt=e=>{if(!CFH.size)return null;if(BCL.contains("mh")||S.cand)return null;const tg=e.target;if(!tg||!tg.closest||!tg.closest("#chartBox")||tg.closest("button,a,input,.sTile,#zDet,#pillBar,.modal,#mhome,#mhList")||!(tg.tagName==="CANVAS"||tg.closest(".tv-lightweight-charts,#ovC")))return null;const R=cv.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;for(const h of CFH.values())if(x>=h.x-4&&x<=h.x+h.w+4&&y>=h.y-5&&y<=h.y+h.h+5)return h;return null};
   const fn=e=>{if(typeof tool!=="undefined"&&tool!=="cursor")return;const h=hitAt(e);if(!h)return;e.stopPropagation();e.preventDefault();if(e.type!=="pointerdown")return;if(h.kind==="mz"){zdDrag(e,h);return}cfOpen(h)};
   window.addEventListener("pointerdown",fn,true);window.addEventListener("click",e=>{if(hitAt(e)){e.stopPropagation();e.preventDefault()}},true)}
 

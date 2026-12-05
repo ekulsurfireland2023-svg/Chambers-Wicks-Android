@@ -7063,16 +7063,21 @@ setTimeout(()=>cwLoadLogos(),2500);
 var CBD={sym:null,res:{},busy:false,flash:null};
 var CBD_TFS=["1m","3m","5m","15m","30m","1h","2h","4h","12h","1D","1W"];
 var CBD_SEEN;try{CBD_SEEN=JSON.parse(localStorage.getItem("cbdSeen")||"{}")}catch(e){CBD_SEEN={}}
+function divClean(H,L,W,p,q,bull){/* a divergence only counts if the straight line between the two lows (or highs) isn't broken by anything in between — on price AND on Cipher B — and both ends are real swing points */
+  const P=bull?L:H,n=P.length,snap=k=>{let b=k;for(let i=Math.max(0,k-3);i<=Math.min(n-1,k+3);i++)if(bull?P[i]<P[b]:P[i]>P[b])b=i;return b};
+  const a=snap(p),z=Math.min(n-1,Math.max(snap(q),q));if(z-a>=2){const tol=Math.abs(P[a])*.0006;for(let i=a+1;i<z;i++){const lp=P[a]+(P[z]-P[a])*(i-a)/(z-a);if(bull?P[i]<lp-tol:P[i]>lp+tol)return false}}
+  if(q-p>=2)for(let i=p+1;i<q;i++){const lw=W[p]+(W[q]-W[p])*(i-p)/(q-p);if(isFinite(W[i])&&(bull?W[i]<lw-2:W[i]>lw+2))return false}
+  return true}
 function cbdDetect(bars,zones,maxAge,levels){/* closed candles only — same rules as the Cipher B indicator (VuManChu): 5-bar WT2 fractals, regular divergences beyond 45/−65, 2nd pass 15/−40 */
   const d=bars.slice(0,-1),n=d.length;if(n<80)return[];const B={hlc3:d.map(b=>(b.high+b.low+b.close)/3)};
   const wt2=cipherWT(B,{wtChannel:9,wtAverage:12,wtMA:3}).wt2,h=d.map(b=>b.high),l=d.map(b=>b.low),frT=[],frB=[];
   for(let i=4;i<n;i++){const m=wt2[i-2];if(!isN(m)||!isN(wt2[i-4]))continue;if(wt2[i-4]<m&&wt2[i-3]<m&&m>wt2[i-1]&&m>wt2[i])frT.push(i-2);else if(wt2[i-4]>m&&wt2[i-3]>m&&m<wt2[i-1]&&m<wt2[i])frB.push(i-2)}
   const out=[],add=(p,q,bull,hid)=>{if(!out.some(o=>o.q===q&&o.bull===bull))out.push({bull,hid:!!hid,p,q,tp:d[p].time,tq:d[q].time,pp:bull?l[p]:h[p],pq:bull?l[q]:h[q],wp:wt2[p],wq:wt2[q],age:n-1-(q+2)})};
   const scan=(list,top,lim)=>{const L=list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim);for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<n-40)continue;
-    if(top?h[q]>h[p]&&wt2[q]<wt2[p]:l[q]<l[p]&&wt2[q]>wt2[p])add(p,q,!top)}};
+    if((top?h[q]>h[p]&&wt2[q]<wt2[p]:l[q]<l[p]&&wt2[q]>wt2[p])&&divClean(h,l,wt2,p,q,!top))add(p,q,!top)}};
   scan(frT,true,45);scan(frB,false,-65);scan(frT,true,15);scan(frB,false,-40);
   /* hidden divergences (trend continuation): bullish = price higher low but Cipher B lower low; bearish = price lower high but Cipher B higher high */
-  const scanH=(list,top,lim)=>{const L=list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim);for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<n-40)continue;if(top?h[q]<h[p]&&wt2[q]>wt2[p]+2:l[q]>l[p]&&wt2[q]<wt2[p]-2)add(p,q,!top,1)}};
+  const scanH=(list,top,lim)=>{const L=list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim);for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<n-40)continue;if((top?h[q]<h[p]&&wt2[q]>wt2[p]+2:l[q]>l[p]&&wt2[q]<wt2[p]-2)&&divClean(h,l,wt2,p,q,!top))add(p,q,!top,1)}};
   scanH(frT,true,15);scanH(frB,false,-40);
   return out.filter(o=>o.age<=(maxAge||5)).sort((a,b)=>a.age-b.age).map(o=>{try{o.conf=cwConf(h,l,d.map(b=>b.close),o.q,o.bull,zones,levels,d[n-1].time-d[n-2].time)}catch(e){o.conf={n:1}}return o})}
 /* a signal that has already played out (price made the move) or been invalidated is no longer a signal — drop it from the list */
@@ -7689,6 +7694,7 @@ function cbdFormingCore(H,L,C,T,wt2,bull,zones,levels,hid){const n=H.length;if(n
   for(let i=n-4;i>=Math.max(4,n-45);i--){const m=wt2[i];if(!isFinite(m))continue;const piv=bull?(wt2[i-2]>m&&wt2[i-1]>m&&m<wt2[i+1]&&m<wt2[i+2]&&m<=lim):(wt2[i-2]<m&&wt2[i-1]<m&&m>wt2[i+1]&&m>wt2[i+2]&&m>=lim);if(piv){p=i;break}}
   if(p<0)return null;let j=n-1;for(let i=n-3;i<n;i++){if(bull?L[i]<L[j]:H[i]>H[j])j=i}if(j<=p+3)return null;
   const pp=bull?L[p]:H[p],pj=bull?L[j]:H[j];if(hid){if(bull?!(pj>pp):!(pj<pp))return null;if(!(isFinite(wt2[j])&&(bull?wt2[j]<wt2[p]-2:wt2[j]>wt2[p]+2)))return null}else{if(bull?!(pj<pp):!(pj>pp))return null;if(!(isFinite(wt2[j])&&(bull?wt2[j]>wt2[p]+2:wt2[j]<wt2[p]-2)))return null}
+  if(!divClean(H,L,wt2,p,j,bull))return null;
   const cf=cwConf(H,L,C,j,bull,zones,levels,T[n-1]-T[n-2]);if(!(cf.score>=5&&cf.n>=3))return null;
   const curl=isFinite(wt2[n-2])&&(bull?wt2[n-1]>wt2[n-2]:wt2[n-1]<wt2[n-2]);
   return{bull,hid:!!hid,forming:true,p,q:j,tp:T[p],tq:T[j],pp,pq:pj,wp:wt2[p],wq:wt2[j],age:0,curl,conf:cf}}

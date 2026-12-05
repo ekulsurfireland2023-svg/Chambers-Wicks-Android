@@ -66,15 +66,20 @@ const sma = (a, n) => { const o = Array(a.length).fill(null); for (let i = n - 1
 const isN = v => v != null && isFinite(v);
 export function cipherWT(bars) { const src = bars.map(b => (b.h + b.l + b.c) / 3), esa = ema(src, 9), de = ema(src.map((v, i) => esa[i] == null ? null : Math.abs(v - esa[i])), 9);
   const ci = src.map((v, i) => esa[i] == null || de[i] == null ? null : de[i] === 0 ? 0 : (v - esa[i]) / (0.015 * de[i])), wt1 = ema(ci, 12); return { wt1, wt2: sma(wt1, 3) } }
+export function divClean(H,L,W,p,q,bull){/* a divergence only counts if the straight line between the two lows (or highs) isn't broken by anything in between — on price AND on Cipher B — and both ends are real swing points */
+  const P=bull?L:H,n=P.length,snap=k=>{let b=k;for(let i=Math.max(0,k-3);i<=Math.min(n-1,k+3);i++)if(bull?P[i]<P[b]:P[i]>P[b])b=i;return b};
+  const a=snap(p),z=Math.min(n-1,Math.max(snap(q),q));if(z-a>=2){const tol=Math.abs(P[a])*.0006;for(let i=a+1;i<z;i++){const lp=P[a]+(P[z]-P[a])*(i-a)/(z-a);if(bull?P[i]<lp-tol:P[i]>lp+tol)return false}}
+  if(q-p>=2)for(let i=p+1;i<q;i++){const lw=W[p]+(W[q]-W[p])*(i-p)/(q-p);if(isFinite(W[i])&&(bull?W[i]<lw-2:W[i]>lw+2))return false}
+  return true}
 export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1), n = d.length; if (n < 80) return [];
   const wt2 = cipherWT(d).wt2, frT = [], frB = [];
   for (let i = 4; i < n; i++) { const m = wt2[i - 2]; if (!isN(m) || !isN(wt2[i - 4])) continue;
     if (wt2[i - 4] < m && wt2[i - 3] < m && m > wt2[i - 1] && m > wt2[i]) frT.push(i - 2); else if (wt2[i - 4] > m && wt2[i - 3] > m && m < wt2[i - 1] && m < wt2[i]) frB.push(i - 2) }
   const out = [], add = (p, q, bull, hid) => { if (!out.some(o => o.q === q && o.bull === bull)) out.push({ bull, hid: !!hid, p, q, tq: d[q].t, age: n - 1 - (q + 2) }) };
   const scan = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue;
-      if (top ? d[q].h > d[p].h && wt2[q] < wt2[p] : d[q].l < d[p].l && wt2[q] > wt2[p]) add(p, q, !top) } };
+      if ((top ? d[q].h > d[p].h && wt2[q] < wt2[p] : d[q].l < d[p].l && wt2[q] > wt2[p]) && divClean(d.map(b=>b.h), d.map(b=>b.l), wt2, p, q, !top)) add(p, q, !top) } };
   scan(frT, true, 45); scan(frB, false, -65); scan(frT, true, 15); scan(frB, false, -40);
-  const scanH = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue; if (top ? d[q].h < d[p].h && wt2[q] > wt2[p] + 2 : d[q].l > d[p].l && wt2[q] < wt2[p] - 2) add(p, q, !top, 1) } };
+  const scanH = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue; if ((top ? d[q].h < d[p].h && wt2[q] > wt2[p] + 2 : d[q].l > d[p].l && wt2[q] < wt2[p] - 2) && divClean(d.map(b=>b.h), d.map(b=>b.l), wt2, p, q, !top)) add(p, q, !top, 1) } };
   scanH(frT, true, 15); scanH(frB, false, -40);
   return out.filter(o => o.age <= maxAge) }
 export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 200, 5], ["15m", "15m", 200, 5], ["30m", "30m", 200, 5], ["1h", "1h", 200, 5], ["2h", "2h", 200, 5], ["4h", "4h", 300, 5], ["12h", "12h", 300, 5], ["1D", "1d", 300, 5], ["1W", "1w", 300, 5]];
@@ -144,7 +149,7 @@ export function cbdFormingCore(H,L,C,T,wt2,bull,zones,levels){const n=H.length;i
   for(let i=n-4;i>=Math.max(4,n-45);i--){const m=wt2[i];if(!isFinite(m))continue;const piv=bull?(wt2[i-2]>m&&wt2[i-1]>m&&m<wt2[i+1]&&m<wt2[i+2]&&m<=lim):(wt2[i-2]<m&&wt2[i-1]<m&&m>wt2[i+1]&&m>wt2[i+2]&&m>=lim);if(piv){p=i;break}}
   if(p<0)return null;let j=n-1;for(let i=n-3;i<n;i++){if(bull?L[i]<L[j]:H[i]>H[j])j=i}if(j<=p+3)return null;
   const pp=bull?L[p]:H[p],pj=bull?L[j]:H[j];if(bull?!(pj<pp):!(pj>pp))return null;if(!(isFinite(wt2[j])&&(bull?wt2[j]>wt2[p]+2:wt2[j]<wt2[p]-2)))return null;
-  const cf=cwConf(H,L,C,j,bull,zones,levels,T[n-1]-T[n-2]);if(!(cf.score>=5&&cf.n>=3))return null;
+  if(!divClean(H,L,wt2,p,j,bull))return null;const cf=cwConf(H,L,C,j,bull,zones,levels,T[n-1]-T[n-2]);if(!(cf.score>=5&&cf.n>=3))return null;
   const curl=isFinite(wt2[n-2])&&(bull?wt2[n-1]>wt2[n-2]:wt2[n-1]<wt2[n-2]);
   return{bull,forming:true,p,q:j,tp:T[p],tq:T[j],pp,pq:pj,wp:wt2[p],wq:wt2[j],age:0,curl,conf:cf}}
 

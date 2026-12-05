@@ -2083,6 +2083,11 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 .aiwnB{margin-top:12px;color:#dfe3f0;font-size:14.5px;line-height:1.55}.aiwnB p{margin:6px 0}.aiwnB ul{margin:4px 0 8px;padding-left:18px}.aiwnB li{margin:3px 0}.aiwnB strong,.aiwnB b{color:#fff}.aiwnB .mut{color:#9aa3ba}.aiwnB .er{color:#ff8a9b}
 .aiwnL{display:flex;align-items:center;gap:10px;color:#a9b3d1}.aiwnL span{width:14px;height:14px;border-radius:50%;border:2px solid #a78bfa;border-top-color:transparent;animation:aiwnSp .8s linear infinite}
 .aiwnS{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.aiwnS a{font-size:11.5px;color:#9fdcff;text-decoration:none;border:1px solid rgba(103,232,249,.25);border-radius:8px;padding:3px 8px;background:rgba(103,232,249,.06)}
+.aiwnSum{font-size:15px;line-height:1.6;color:#eef0f8;padding:10px 12px;border-radius:12px;background:rgba(124,92,255,.10);border:1px solid rgba(167,139,250,.22)}
+.aiwnC{margin-top:10px;display:flex;flex-direction:column}.aiwnR{display:grid;grid-template-columns:14px 62px 1fr;gap:8px;align-items:start;padding:8px 2px;border-top:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:13.5px;line-height:1.45}.aiwnR:hover{background:rgba(255,255,255,.03)}
+.aiwnR b{color:#fff;font-weight:800}.aiwnR span{color:#cfd4e6}.aiwnR em{display:block;font-style:normal;color:#d4af37;font-size:12.5px;margin-top:2px}.aiwnR.q span{color:#7d8394}
+.aiwnR i{font-style:normal;font-size:11px;padding-top:3px}.aiwnR i.g{color:#22e39b}.aiwnR i.r{color:#f23645}.aiwnR i.n{color:#7d8394}
+.aiwnW{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);font-size:13px;color:#e9dcae}.aiwnW b{display:block;color:#d4af37;margin-bottom:3px;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
 </style>
 </head>
 <body>
@@ -9115,26 +9120,35 @@ const AIWN={busy:false,v:null};try{AIWN.v=JSON.parse(localStorage.cwAIWN||"null"
 function aiwnCoins(){const L=(typeof cwsSyms==="function"?cwsSyms():S.wl||[]).filter(x=>!/^\$/.test(x)).map(x=>cbdCoin?cbdCoin(SL(x)):SL(x).replace(/USDT?$/,""));return[...new Set(L)].slice(0,25)}
 function aiwnHTML(){const v=AIWN.v,C=aiwnCoins(),when=v?new Date(v.t).toLocaleString("en-IE",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Dublin"}):"";
   return`<div class="puC full aiwn${AIWN.busy?" busy":""}" id="aiwn"><div class="aiwnH"><div class="orb"><i></i><i></i><i></i><b></b></div><div class="aiwnT"><h3>AI news brief</h3><small>𝕏 + news sites · your ${C.length} watchlist coins${when?" · "+when:""}</small></div>
-   <button class="aiwnGo" data-aiwn="go">${AIWN.busy?"Scanning…":v?"Rescan":"Scan now"}</button>${v&&v.txt?`<button class="aiwnSp" data-aiwn="say" title="Read it out">${typeof cwIc==="function"?cwIc("mic","#d4af37"):"▶"}</button>`:""}</div>
-   <div class="aiwnB">${AIWN.busy?`<div class="aiwnL"><span></span>Reading X and the news for ${C.slice(0,8).join(", ")}${C.length>8?"…":""}</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&v.txt?(typeof aiMd==="function"?aiMd(v.txt):esc(v.txt)):`<p class="mut">Tap <b>Scan now</b> and the AI reads X and the crypto news sites for every coin on your watchlist, then tells you what actually matters today — coin by coin, plus any big market news.</p>`}</div>
+   <button class="aiwnGo" data-aiwn="go">${AIWN.busy?"Scanning…":v?"Rescan":"Scan now"}</button>${v&&(v.txt||v.d)?`<button class="aiwnSp" data-aiwn="say" title="Read it out"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>`:""}</div>
+   <div class="aiwnB">${AIWN.busy?`<div class="aiwnL"><span></span>Reading X and the news for ${C.slice(0,8).join(", ")}${C.length>8?"…":""}</div>`:v&&v.err?`<div class="er">${esc(v.err)}</div>`:v&&v.d?aiwnBody(v.d):v&&v.txt?(typeof aiMd==="function"?aiMd(v.txt):esc(v.txt)):`<p class="mut">Tap <b>Scan now</b> and the AI reads X and the crypto news sites for every coin on your watchlist, then tells you what actually matters today — coin by coin, plus any big market news.</p>`}</div>
    ${v&&v.links&&v.links.length?`<div class="aiwnS">${v.links.map(k=>`<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(String(k.t).slice(0,46))}</a>`).join("")}</div>`:""}</div>`}
 function aiwnPaint(){const c=$("aiwn");if(c)c.outerHTML=aiwnHTML()}
 async function aiwnRun(){if(AIWN.busy)return;const key=ls.get("cw3_aikey","");if(!key){AIWN.v={t:Date.now(),err:"Add your AI key first (AI panel → key). It stays on this device."};aiwnPaint();return}
   const C=aiwnCoins();AIWN.busy=true;aiwnPaint();const today=new Date().toISOString().slice(0,10);
   const pr=`Today is ${today}. My watchlist: ${C.join(", ")}.
-Search X (posts from the last 24-48h from credible accounts) and major crypto news sites (CoinDesk, The Block, Decrypt, Cointelegraph, Bloomberg crypto, project blogs) for news that matters for these coins today.
-Write in plain simple English, no emoji, no hype:
-**Big picture** — 2-3 short bullets on market-wide news that moves everything (macro, ETFs, regulation, hacks, big liquidations). Skip if nothing.
-**Your coins** — one bullet per coin that has REAL news (listing/delisting, upgrade, unlock, hack, partnership, lawsuit, ETF, big whale/exchange flow, notable X posts from founders). Format: "**COIN** — what happened, and why it matters (bullish/bearish/neutral)". Skip coins with nothing new and list them at the end as "Quiet: A, B, C".
-**Watch today** — up to 3 bullets: scheduled events or levels to watch.
-Max 260 words. Never invent posts, quotes, numbers or links.`;
-  try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1600,system:"You are a sharp, factual crypto news desk for a trader. Only report things you found in search results. Never invent posts, quotes or links.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:8}],messages:[{role:"user",content:pr}]})});
-    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");
-    const txt=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim();const links=[];for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<6&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});
-    AIWN.v={t:Date.now(),txt,links}}catch(e){AIWN.v={t:Date.now(),err:"Couldn't get the news: "+(e.message||e)}}
+Search X (posts from credible accounts, last 24-48h) and major crypto news (CoinDesk, The Block, Decrypt, Cointelegraph, Bloomberg, project blogs, token unlock trackers) for what matters today.
+Then reply with ONLY a JSON object, no other text:
+{"summary":"4-6 plain-English sentences: why the market moved today, the biggest news, and what it means for a trader. No hype.",
+ "coins":[{"c":"COIN","mood":"bull|bear|neutral","news":"one short sentence: the most important news, post or reason it moved today (who said what, which outlet). If nothing, say 'Quiet — moving with the market.'","next":"upcoming unlock, upgrade, listing, vote, event or deadline with date if known, else empty string"}],
+ "watch":["up to 3 short things to watch today"]}
+Include EVERY coin from my watchlist in "coins", in the same order. Never invent posts, quotes, numbers, dates or links.`;
+  try{const H={"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+    let msgs=[{role:"user",content:pr}],all=[];
+    for(let k=0;k<4;k++){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:H,body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:6000,system:"You are a sharp, factual crypto news desk for a trader. Only report things you found in search results. Never invent posts, quotes or links. Final answer must be a single JSON object.",tools:[{type:"web_search_20250305",name:"web_search",max_uses:10}],messages:msgs})});
+      const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Search failed");all=all.concat(j.content||[]);
+      if(j.stop_reason==="pause_turn"){msgs=[{role:"user",content:pr},{role:"assistant",content:j.content}];continue}break}
+    const links=[];for(const b of all)if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&links.length<6&&!links.some(l=>l.url===x.url))links.push({url:x.url,t:x.title||x.url});
+    const txt=all.filter(x=>x.type==="text").map(x=>x.text).join("").trim();let d=null;const m=txt.match(/\{[\s\S]*\}/);if(m)try{d=JSON.parse(m[0])}catch(e){}
+    if(!d&&!txt)throw new Error("the AI found sources but didn't write a summary — tap Rescan");
+    AIWN.v={t:Date.now(),d,txt:d?"":txt,links}}catch(e){AIWN.v={t:Date.now(),err:"Couldn't get the news: "+(e.message||e)}}
   AIWN.busy=false;try{localStorage.cwAIWN=JSON.stringify(AIWN.v)}catch(e){}aiwnPaint()}
 {const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+aiwnHTML()}catch(e){}return r}}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aiwn]");if(!b)return;e.stopPropagation();if(b.dataset.aiwn==="go")aiwnRun();else if(b.dataset.aiwn==="say"){try{const t=(AIWN.v&&AIWN.v.txt||"").replace(/[*#_`]/g,"");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IE";speechSynthesis.speak(u)}catch(_){}}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aiwn]");if(!b)return;e.stopPropagation();if(b.dataset.aiwn==="go")aiwnRun();else if(b.dataset.aiwn==="say"){try{const t=aiwnSpeak();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-IE";speechSynthesis.speak(u)}catch(_){}}},true);
+
+function aiwnBody(d){const C=Array.isArray(d.coins)?d.coins:[];const tag=m=>m==="bull"?`<i class="g">▲</i>`:m==="bear"?`<i class="r">▼</i>`:`<i class="n">•</i>`;
+  return`<div class="aiwnSum">${esc(d.summary||"")}</div>${C.length?`<div class="aiwnC">${C.map(x=>{const sy=String(x.c||"").toUpperCase(),q=/^quiet/i.test(x.news||"");return`<div class="aiwnR${q?" q":""}" data-pu="${esc(sy)}">${tag(x.mood)}<b>${esc(sy)}</b><span>${esc(x.news||"")}${x.next?`<em>Next: ${esc(x.next)}</em>`:""}</span></div>`}).join("")}</div>`:""}${Array.isArray(d.watch)&&d.watch.length?`<div class="aiwnW"><b>Watch today</b>${d.watch.map(w=>`<div>• ${esc(w)}</div>`).join("")}</div>`:""}`}
+function aiwnSpeak(){const v=AIWN.v||{};if(v.d){const d=v.d;return(d.summary||"")+" "+(d.coins||[]).filter(x=>!/^quiet/i.test(x.news||"")).map(x=>x.c+": "+x.news+(x.next?" Next: "+x.next:"")).join(" ")}return(v.txt||"").replace(/[*#_`]/g,"")}
 
 }
 </script>

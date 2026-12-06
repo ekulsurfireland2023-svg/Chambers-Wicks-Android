@@ -8209,15 +8209,20 @@ function fxInit(){const box=$("chartBox");if(!box||FX.c)return;const c=document.
   const rs=()=>{const r=box.getBoundingClientRect(),d=1;c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
 function fxUC(){return fxRGB(S.up,[44,245,187]).join(",")}function fxDC(){return fxRGB(S.dn,[255,64,96]).join(",")}
 function fxRGB(c,fb){try{fxRGB.k=fxRGB.k||{};if(fxRGB.k[c])return fxRGB.k[c];const g=(fxRGB.g=fxRGB.g||document.createElement("canvas").getContext("2d"));g.clearRect(0,0,1,1);g.fillStyle="#000";g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return fxRGB.k[c]=[d[0],d[1],d[2]]}catch(e){return fb}}
-function fxBurst(up,mag){if(S.fx===false||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
-  try{x=ts().timeToCoordinate(l.time);y=main.priceToCoordinate(l.close)}catch(e){}if(x==null||y==null||x<0||y<0||y>PH)return;
-  const n=Math.min(22,7+Math.round(mag*8)),col=fxRGB(up?(S.wu||S.up):(S.wd||S.dn),up?[255,255,255]:[255,64,96]);
-  for(let i=0;i<n;i++){const a=(up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*1.6,v=1.2+Math.random()*2.6*(.6+mag);FX.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,sz:1.3+Math.random()*2.4,col})}
-  if(FX.P.length>160)FX.P.splice(0,FX.P.length-160);if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}}
-function fxLoop(){const g=FX.x,c=FX.c;if(!g){FX.run=false;return}g.clearRect(0,0,c.width,c.height);
-  for(const p of FX.P){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.02;p.life-=.022;if(p.life<=0)continue;g.globalAlpha=Math.max(0,p.life);g.fillStyle=`rgb(${p.col})`;g.shadowColor=`rgba(${p.col},.9)`;g.shadowBlur=6;g.beginPath();g.arc(p.x,p.y,p.sz*p.life+.3,0,6.283);g.fill()}
-  g.shadowBlur=0;g.globalAlpha=1;FX.P=FX.P.filter(p=>p.life>0);if(FX.P.length)requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}}
-{const ob=onBar;onBar=function(b){const pv=FX.last;const r=ob.apply(this,arguments);try{const l=bars[bars.length-1];if(l&&pv!=null&&l.close!==pv&&Date.now()-FX.at>140){FX.at=Date.now();const ch=Math.abs(l.close-pv)/pv*1e4;fxBurst(l.close>pv,Math.min(1.5,ch/3))}FX.last=l?l.close:null}catch(e){}return r}}
+function fxBurst(up,mag,px){if(S.fx===false||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
+  try{x=ts().timeToCoordinate(l.time);y=main.priceToCoordinate(px!=null?px:l.close)}catch(e){}if(x==null||y==null||x<-20||y<0||y>PH)return;
+  const cu=fxRGB(S.wu||S.up,[255,255,255]),cd=fxRGB(S.wd||S.dn,[255,64,96]),col=up?cu:cd,hot=up?[255,255,255]:[255,200,200];
+  const big=mag>=1,n=Math.min(big?40:20,5+Math.round(mag*12));
+  for(let i=0;i<n;i++){const a=big&&i%3===0?Math.random()*6.283:(up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*(big?2.4:1.4),v=(3+Math.random()*5)*(.7+Math.min(mag,2.5)*.6);
+    FX.P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,dec:.035+Math.random()*.03,sz:1+Math.random()*1.8,col:i%4===0?hot:col})}
+  if(big){FX.R=FX.R||[];FX.R.push({x,y,r:4,life:1,col,m:Math.min(mag,3)});FX.fl={x,y,life:1,col}}
+  if(FX.P.length>220)FX.P.splice(0,FX.P.length-220);if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){const g=FX.x,c=FX.c;if(!g){FX.run=false;return}g.clearRect(0,0,c.width,c.height);g.lineCap="round";
+  if(FX.fl&&FX.fl.life>0){const f=FX.fl;const gr=g.createRadialGradient(f.x,f.y,0,f.x,f.y,34);gr.addColorStop(0,`rgba(${f.col},${.55*f.life})`);gr.addColorStop(1,`rgba(${f.col},0)`);g.fillStyle=gr;g.fillRect(f.x-34,f.y-34,68,68);f.life-=.09}
+  if(FX.R)for(const r of FX.R){r.r+=3.2+r.m*1.6;r.life-=.06;if(r.life<=0)continue;g.globalAlpha=r.life;g.strokeStyle=`rgb(${r.col})`;g.lineWidth=1.6;g.beginPath();g.arc(r.x,r.y,r.r,0,6.283);g.stroke()}
+  for(const p of FX.P){const ox=p.x,oy=p.y;p.x+=p.vx;p.y+=p.vy;p.vx*=.9;p.vy=p.vy*.9+.06;p.life-=p.dec;if(p.life<=0)continue;g.globalAlpha=Math.min(1,p.life*1.4);g.strokeStyle=`rgb(${p.col})`;g.lineWidth=p.sz*p.life+.4;g.beginPath();g.moveTo(ox-p.vx*1.2,oy-p.vy*1.2);g.lineTo(p.x,p.y);g.stroke()}
+  g.globalAlpha=1;FX.P=FX.P.filter(p=>p.life>0);if(FX.R)FX.R=FX.R.filter(r=>r.life>0);
+  if(FX.P.length||(FX.R&&FX.R.length)||(FX.fl&&FX.fl.life>0))requestAnimationFrame(fxLoop);else{FX.run=false;g.clearRect(0,0,c.width,c.height)}}
 
 /* links and alerts sometimes say "NEARUSDT" — the app's own name is "NEAR"; fix it so we never load the fake "NEARUSDTUSDT" */
 function cwNormSym(s){s=String(s||"");if(!s||isStk(s)||isPair(s)||isPerp(s)||/[:\/$^=]/.test(s))return s;const m=s.match(/^([A-Z0-9]{2,15}?)(USDT|USDC)$/);if(m&&m[1]!=="USD")return m[1];return s}
@@ -9097,7 +9102,7 @@ PERF.lv=PERF.phone?1:0;
   if(avg>30&&PERF.lv<2){PERF.lv=2;PERF.calm=0;PERF.dt=[];try{F2.P=[];F2.R=[];F2.SH=[];F2.BO=[];F2.CM=[]}catch(e){}if(!PERF.told){PERF.told=1;toast("Effects eased off to keep the chart smooth")}}
   else if(avg<19&&PERF.lv>base){if(++PERF.calm>600){PERF.lv=base;PERF.calm=0}}else PERF.calm=0})(0);
 const noBlur=g=>{try{if(g&&!g.__nb){g.__nb=1;Object.defineProperty(g,"shadowBlur",{get(){return 0},set(){}})}}catch(e){}};
-{const of=fxBurst;fxBurst=function(up,mag){if(PERF.lv>=1){const n=performance.now();if(n-(PERF.fb||0)<(PERF.lv>=2?450:220))return;PERF.fb=n;mag=Math.min(mag,PERF.lv>=2?.4:.8)}const r=of.apply(this,arguments);if(PERF.lv>=1){noBlur(FX.x);const cap=PERF.lv>=2?30:60;if(FX.P.length>cap)FX.P.splice(0,FX.P.length-cap)}return r}}
+{const of=fxBurst;fxBurst=function(up,mag){if(PERF.lv>=1){const n=performance.now();if(n-(PERF.fb||0)<(PERF.lv>=2?140:50))return;PERF.fb=n;if(PERF.lv>=2)mag=Math.min(mag,1.2)}const r=of.apply(this,arguments);if(PERF.lv>=1){noBlur(FX.x);const cap=PERF.lv>=2?60:140;if(FX.P.length>cap)FX.P.splice(0,FX.P.length-cap)}return r}}
 {const ol=f2Loop;let lastD=0;f2Loop=function(t){if(PERF.drag&&performance.now()-PERF.drag<4000){if(!PERF.clr){PERF.clr=1;try{F2.g.clearRect(0,0,F2.c.width,F2.c.height)}catch(e){}try{FX.x.clearRect(0,0,FX.c.width,FX.c.height);FX.P=[]}catch(e){}}requestAnimationFrame(f2Loop);return}PERF.clr=0;if(PERF.lv>=2){if(F2._dirty&&F2.g){F2.g.clearRect(0,0,F2.c.width,F2.c.height);F2._dirty=0}requestAnimationFrame(f2Loop);return}{if(PERF.lv>=1)noBlur(F2.g);const busy=F2.R.length||F2.SH.length||F2.CM.length||F2.BO.length||F2.P.length||F2.flash||(F2.mood&&Date.now()<F2.mood.until);const gap=busy?(PERF.lv>=2?66:PERF.lv>=1?40:16):(PERF.lv>=2?400:PERF.lv>=1?200:120);if(t-lastD<gap){requestAnimationFrame(f2Loop);return}lastD=t;F2._t=0}return ol.apply(this,arguments)}}
 {const ofi=f2Fire;f2Fire=function(){if(PERF.lv>=2)return;return ofi.apply(this,arguments)}}
 
@@ -9406,6 +9411,9 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
 function eatTap(){const EAT=["pointerup","touchend","mouseup","click","dblclick","contextmenu"],eat=v=>{v.stopPropagation();if(v.cancelable)v.preventDefault()};EAT.forEach(n=>addEventListener(n,eat,{capture:true,passive:false}));setTimeout(()=>EAT.forEach(n=>removeEventListener(n,eat,{capture:true})),500)}
 
 const FSD={down:false};addEventListener("pointerdown",e=>{if(e.target&&e.target.tagName==="CANVAS")FSD.down=true},true);addEventListener("pointerup",()=>{FSD.down=false},true);addEventListener("pointercancel",()=>{FSD.down=false},true);
+
+/* sparks fire on every raw exchange tick (before the chart bundles them), sized by how big the move is versus normal candles */
+setTimeout(()=>{const ob=onBar;let pv=null,pt=null,at=0;onBar=function(b){try{if(b&&bars.length){if(pt!==b.time){pt=b.time;pv=b.open}const p=b.close;if(pv!=null&&p!==pv){const n=performance.now();if(n-at>45){at=n;let ar=0,k=0;for(let i=Math.max(0,bars.length-21);i<bars.length-1;i++){ar+=bars[i].high-bars[i].low;k++}ar=k?ar/k:Math.abs(p)*.002;const mag=Math.min(3,Math.abs(p-pv)/(ar*.08||1));if(mag>.05)fxBurst(p>pv,mag,p)}}pv=p}}catch(e){}return ob.apply(this,arguments)}},0);
 
 }
 </script>

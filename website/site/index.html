@@ -2152,6 +2152,15 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 #legend{background:rgba(6,7,12,.96);padding:3px 8px 4px;border-radius:0 0 8px 0;left:0!important;top:0!important;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .sgTt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}.sgTt b{font-size:16.5px;font-weight:800;letter-spacing:-.01em}.sgTt .dir{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:7px}.sgTt .dir.bu{color:#3dffc0;background:rgba(44,245,187,.12)}.sgTt .dir.be{color:#ff6d86;background:rgba(255,63,88,.12)}.sgTt .cfSc{margin-left:0}
 .wsC .wsS{width:100%;height:auto;display:block;margin:6px 0 4px}.wsT{font:600 7.4px -apple-system,Segoe UI,sans-serif;fill:#8a91a8}.wsT.on{fill:#fff;font-weight:800;font-size:8.6px}.wsN{font:700 6.5px -apple-system,sans-serif;fill:#5c6378;text-transform:uppercase;letter-spacing:.08em}.wsP{animation:wsPu 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes wsPu{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}.wsHere{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}.wsHere b{color:#ffd24a;font-size:14px}.wsHere span{font-size:12.5px;color:#dfe3ee}.wsHere small{font-size:10.5px;color:#8a91a8}
+#pillBar #dvTab::before{content:"D"}#pillBar #dvTab.hot::after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#22e39b}#dvTab{position:relative}#dvP .dvC{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px}#dvP .dvC button{font:600 12px -apple-system,sans-serif;color:#c9cedb;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 10px}#dvP .dvC button.on{background:#d4af37;color:#0b0d12}#dvP .dvC b{opacity:.7;margin-left:3px}
+#dvP{position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(440px,94vw);max-height:78vh;display:none;flex-direction:column;border-radius:16px;background:rgba(14,17,28,.98);border:1px solid rgba(243,215,122,.35);box-shadow:0 24px 60px rgba(0,0,0,.7);overflow:hidden}
+#dvP.on{display:flex;transform:translate(-50%,-50%)}
+#dvP .fmH{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+#dvP .fmH b{color:#f3d77a;font:900 15px -apple-system,Segoe UI,Roboto,sans-serif}
+#dvP .fmH span{flex:1;color:#8a90a6;font-size:11px}
+#dvP .fmH button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e8e9ee;font-size:15px}
+#dvP .fmL{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+#dvP .fmE{padding:20px;text-align:center;color:#8a90a6;font-size:13px}
 </style>
 </head>
 <body>
@@ -2874,7 +2883,7 @@ const CAT=[
     const seen=new Set(),line=(p,q,col,dash,lbl,top)=>{const k=p+"-"+q;if(seen.has(k))return;seen.add(k);const x1=api.x(p),x2=api.x(q);if(x1==null||x2==null)return;c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash?[5,4]:[]);c.beginPath();c.moveTo(x1,api.y(wt2[p]));c.lineTo(x2,api.y(wt2[q]));c.stroke();c.setLineDash([]);dot(q,wt2[q],col,4);
       if(lbl){const y=api.y(wt2[q]);c.font="700 10px -apple-system,Segoe UI,sans-serif";c.fillStyle=col;c.textAlign="center";c.fillText(lbl,x2,top?y-8:y+16)}};
     const find=(list,top,lim,useLim,kind)=>{const bey=i=>top?wt2[i]>=lim:wt2[i]<=lim,L=useLim?list.filter((i,k)=>bey(i)||(k>0&&bey(list[k-1]))):list;for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(useLim&&!bey(p))continue;if(q<a-80||p>b+2)continue;
-       const ok=J.showCleanDivs===0||J.showCleanDivs===false||divClean(B.h,B.l,wt2,p,q,!top);if(!ok)continue;if(kind==="reg"){if(top?B.h[q]>B.h[p]&&wt2[q]<wt2[p]:B.l[q]<B.l[p]&&wt2[q]>wt2[p])line(p,q,top?"#ff3d2e":"#3ee145",false,"",top)}
+       const ok=J.showCleanDivs===0||J.showCleanDivs===false||divClean(B.h,B.l,wt2,p,q,!top);if(!ok)continue;const xH=i=>Math.max(...B.h.slice(Math.max(0,i-4),i+3).filter(isFinite)),xL=i=>Math.min(...B.l.slice(Math.max(0,i-4),i+3).filter(isFinite));if(kind==="reg"){if(top?xH(q)>xH(p)&&wt2[q]<wt2[p]:xL(q)<xL(p)&&wt2[q]>wt2[p])line(p,q,top?"#ff3d2e":"#3ee145",false,"",top)}
        else if(top?B.h[q]<B.h[p]&&wt2[q]>wt2[p]:B.l[q]>B.l[p]&&wt2[q]<wt2[p])line(p,q,top?"#ff8a80":"#7dffb0",true,top?"H▼":"H▲",top)}};
     if(J.showDivergences){find(frT,true,J.divTop,true,"reg");find(frB,false,J.divBottom,true,"reg");if(J.show2ndDivergences){find(frT,true,J.div2Top,true,"reg");find(frB,false,J.div2Bottom,true,"reg")}}
     if(J.showHiddenBearish)find(frT,true,J.divTop,!J.showHiddenAnyLevel,"hid");if(J.showHiddenBullish)find(frB,false,J.divBottom,!J.showHiddenAnyLevel,"hid")}
@@ -9190,7 +9199,7 @@ function pillBar(){const box=$("chartBox");if(!box)return;let b=$("pillBar");if(
     b.querySelector(".pbG").onpointerdown=e=>{e.preventDefault();e.stopPropagation();const B=box.getBoundingClientRect(),r=b.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;b.classList.add("mv");
       const mv=m=>{const x=Math.max(0,Math.min(B.width-r.width,m.clientX-B.left-dx)),y=Math.max(0,Math.min(B.height-r.height,m.clientY-B.top-dy));b.style.left=x+"px";b.style.top=y+"px";b.style.right="auto"};
       const up=()=>{b.classList.remove("mv");removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);try{localStorage.cwPB=JSON.stringify([parseFloat(b.style.left),parseFloat(b.style.top)])}catch(e){}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)}}
-  {const want=["cbdTab","fmTab","mzTab","btcMini"].map(id=>$(id)).filter(Boolean),cur=[...b.children].filter(x=>!x.classList.contains("pbG"));if(want.length!==cur.length||want.some((e,i)=>cur[i]!==e))want.forEach(e=>b.appendChild(e))}b.style.display=S.cand||BCL.contains("mh")?"none":""}
+  {const want=["cbdTab","fmTab","dvTab","mzTab","btcMini"].map(id=>$(id)).filter(Boolean),cur=[...b.children].filter(x=>!x.classList.contains("pbG"));if(want.length!==cur.length||want.some((e,i)=>cur[i]!==e))want.forEach(e=>b.appendChild(e))}b.style.display=S.cand||BCL.contains("mh")?"none":""}
 setInterval(pillBar,700);setTimeout(pillBar,200);
 
 /* little S on every watchlist / quantum row: tap it to switch that coin's signals on (gold) or off (grey) — same as muting, so phone alerts follow too */
@@ -9464,6 +9473,20 @@ function msDraw(q){try{const bull=q.get("md")==="1",col=bull?"#22e39b":"#f23645"
   for(const x of P){const hi=/H$/.test(x.L)&&x.L!=="HL"||x.L==="H";add("text",[{t:x.t,p:x.p+(hi?1:-1)*sp*.06}],{txt:x.L,c:lc(x.L),fs:13})}
   const mb=+q.get("mb"),mt=+q.get("mt");if(mb){add("hray",[{t:P[P.length-1].t,p:mb}],{c:col,ls:1});add("pricenote",[{t:mt||P[P.length-1].t,p:mb},{t:mt||P[P.length-1].t,p:mb}],{txt:bull?"Trend break ▲ (BOS)":"Trend break ▼ (BOS)"})}
   saveD();try{drawAll()}catch(e){}try{toast(bull?"Downtrend broken — structure drawn on the chart":"Uptrend broken — structure drawn on the chart")}catch(e){}}catch(e){}}
+
+/* D button: every divergence on the watchlist — formed and forming, regular and hidden, bullish and bearish */
+let DVF="all";
+function dvRows(){const R=[];for(const[sy,d]of Object.entries(CWS.d||{})){if(!d)continue;for(const x of d.divs||[])R.push({sy,tf:x.tf,bull:x.bull,hid:x.hid,st:"formed",age:x.age,sc:x.sc,why:x.why});for(const x of d.forms||[])R.push({sy,tf:x.tf,bull:x.bull,hid:x.hid,st:"forming",sc:x.sc,why:x.why})}
+  const tfo=t=>CBD_TFS.indexOf(t);return R.sort((a,b)=>(b.sc||0)-(a.sc||0)||tfo(b.tf)-tfo(a.tf))}
+function dvDraw(){const p=$("dvP");if(!p)return;const all=dvRows(),f={all:()=>1,bull:x=>x.bull,bear:x=>!x.bull,hid:x=>x.hid,forming:x=>x.st==="forming",formed:x=>x.st==="formed"},L=all.filter(f[DVF]||f.all),cnt=k=>all.filter(f[k]).length;
+  const chip=(k,t)=>`<button class="${DVF===k?"on":""}" data-dvf="${k}">${t} <b>${cnt(k)}</b></button>`;
+  p.innerHTML=`<div class="fmH"><b>Divergences</b><span>${Object.keys(CWS.d||{}).length} watchlist coins · every timeframe</span><button data-dvx="1">×</button></div>
+   <div class="dvC">${chip("all","All")}${chip("formed","Formed")}${chip("forming","Forming")}${chip("bull","Bullish")}${chip("bear","Bearish")}${chip("hid","Hidden")}</div>
+   <div class="fmL">${L.length?L.map(x=>`<button class="fmR ${x.bull?"bu":"be"}" data-dvs="${esc(x.sy)}" data-dvt="${esc(x.tf)}"><i class="sc${(x.sc||0)>=8?"9":(x.sc||0)>=6?"7":"5"}">${x.sc!=null?x.sc+"<small>/10</small>":x.bull?"▲":"▼"}</i><div><b>${esc(cbdCoin(SL(x.sy)))} · ${esc(cbdName(x.tf))} · ${x.hid?"Hidden ":""}${x.bull?"bullish":"bearish"}</b><span>${x.st==="forming"?"◷ Forming — not confirmed yet":"● Formed"+(x.age!=null?` · ${x.age} candle${x.age===1?"":"s"} ago`:"")}${x.why?" · "+esc(x.why):""}</span></div></button>`).join(""):`<div class="fmE">${CWS.busy?"Scanning your watchlist…":"No divergences on your watchlist right now."}</div>`}</div>`}
+function dvOpen(){let p=$("dvP");if(!p){p=document.createElement("div");p.id="dvP";p.className="fmLike";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target.closest("[data-dvx]")){p.classList.remove("on");return}const c=e.target.closest("[data-dvf]");if(c){DVF=c.dataset.dvf;dvDraw();return}const r=e.target.closest("[data-dvs]");if(r){p.classList.remove("on");const sy=r.dataset.dvs,tf=r.dataset.dvt;try{document.body.classList.remove("mh")}catch(_){}if(sy!==S.sym)setSym(sy);setTimeout(()=>{try{if(tf!==S.tf)setTf(tf)}catch(_){}},sy!==S.sym?400:0)}})}
+  dvDraw();p.classList.add("on");try{cwsRun(true)}catch(e){}}
+setTimeout(()=>{const box=$("chartBox");if(!box||$("dvTab"))return;const t=document.createElement("button");t.id="dvTab";t.title="Divergences on your watchlist";t.onclick=e=>{e.stopPropagation();dvOpen()};box.appendChild(t);
+  setInterval(()=>{const n=dvRows().length;t.classList.toggle("hot",n>0);if($("dvP")&&$("dvP").classList.contains("on"))dvDraw()},5000)},1500);
 
 }
 </script>

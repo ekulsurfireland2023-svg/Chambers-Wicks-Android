@@ -8940,7 +8940,7 @@ function fmFind(B){const n=B.length;if(n<60)return null;const H=B.map(b=>b.high)
       if(!(pole>3.2*atr)||pole/base<.025)continue;
       const fh=H.slice(f0,n),fl_=L.slice(f0,n),fhi=Math.max(...fh),flo=Math.min(...fl_);const retr=bull?(tip-flo)/pole:(fhi-tip)/pole;if(retr>.55||retr<.08)continue;if(bull?fhi>tip*1.004:flo<tip*.996)continue;
       const reg=a=>{const m=a.length,xs=a.map((_,i)=>i),mx=(m-1)/2,my=a.reduce((x,y)=>x+y,0)/m;let nu=0,de=0;for(let i=0;i<m;i++){nu+=(i-mx)*(a[i]-my);de+=(i-mx)**2}const k=de?nu/de:0;return{k,b:my-k*mx}};
-      const up=reg(fh),lo=reg(fl_);const slope=(up.k+lo.k)/2;if(bull?slope>atr*.15:slope<-atr*.15)continue;
+      const mid=reg(fh.map((h,i)=>(h+fl_[i])/2));let du=-1e18,dl_=1e18;for(let i=0;i<fl;i++){const m_=mid.b+mid.k*i;du=Math.max(du,fh[i]-m_);dl_=Math.min(dl_,fl_[i]-m_)}const up={k:mid.k,b:mid.b+du},lo={k:mid.k,b:mid.b+dl_};const slope=mid.k;if(bull?slope>atr*.15:slope<-atr*.15)continue;
       const width=Math.abs((up.b+up.k*(fl-1))-(lo.b+lo.k*(fl-1)));if(width>pole*.6)continue;
       const vp=V.slice(p0,f0).reduce((a,b)=>a+b,0)/pl,vf=V.slice(f0,n).reduce((a,b)=>a+b,0)/fl;
       const ema=C.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,n);
@@ -8948,6 +8948,7 @@ function fmFind(B){const n=B.length;if(n<60)return null;const H=B.map(b=>b.high)
       const upNow=up.b+up.k*fl,loNow=lo.b+lo.k*fl,last=C[n-1],broke=bull?last>upNow:last<loNow;if(broke)sc+=1;if(bull?last<loNow*.995:last>upNow*1.005)continue;
       sc=Math.max(1,Math.min(10,Math.round(sc)));const brk=bull?upNow:loNow,tgt=bull?brk+pole:brk-pole,stop=bull?flo:fhi;
       const o={bull,sc,state:broke?"breakout":"forming",pole,base,tip,brk,tgt,stop,retr,t0:B[p0].time,t1:B[f0].time,tN:B[n-1].time,u:[up.b,up.k],l:[lo.b,lo.k],fl,f0t:B[f0].time,step:B[n-1].time-B[n-2].time,vdry:vf<vp};
+      try{const tA=bull?L:H,tB=bull?H:L,ext=(a,b,mx)=>{let k=a;for(let i=a;i<=b;i++)if(mx?tA===H?H[i]>H[k]:L[i]<L[k]:0)k=i;return k};let ia=f0;for(let i=f0;i<n-2;i++)if(bull?L[i]<L[ia]:H[i]>H[ia])ia=i;let ib=ia+1;for(let i=ia+1;i<n-1;i++)if(bull?H[i]>H[ib]:L[i]<L[ib])ib=i;const S0=tip,Ap=bull?L[ia]:H[ia],Bp=bull?H[ib]:L[ib],leg=Math.abs(Ap-S0),bk=Math.abs(Ap-Bp)/leg;if(ia-f0>=2&&ib>ia&&ib<n-1&&leg>atr*.8&&bk>.3&&bk<.95){const Cp=bull?Bp-leg:Bp+leg,dt=(ia-f0+1)*o.step;o.abc={S:{t:B[f0].time,p:S0},A:{t:B[ia].time,p:Ap},B:{t:B[ib].time,p:Bp},C:{t:B[ib].time+dt,p:Cp}}}}catch(e){}
       if(!best||o.sc>best.sc)best=o}}
   return best}
 async function fmRun(force){if(FM.busy||(!force&&Date.now()-FM.at<600000))return;FM.busy=true;FM.at=Date.now();try{const syms=[...new Set([S.sym,...(S.wl||[])])].filter(sy=>{try{return!isStk(sy)}catch(e){return true}}).slice(0,30);const jobs=[];for(const sy of syms)for(const tf of FM_TFS)jobs.push([sy,tf]);let i=0;
@@ -8966,7 +8967,7 @@ function fmGo(k){const f=FM.d[k];if(!f)return;try{if(BCL.contains("mh")){const c
   const go=()=>{if(f.tf!==S.tf)setTf(f.tf);setTimeout(()=>{fmShow(f)},900)};if(f.sy!==S.sym){setSym(f.sy);setTimeout(go,800)}else go()}
 function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",at=i=>f.f0t+i*f.step,ln=(o,i)=>o[0]+o[1]*i,id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:col,w:2,fm:1},extra||{}));
   add("trend",[{t:f.t0,p:f.base},{t:f.t1,p:f.tip}],{w:3});add("trend",[{t:at(0),p:ln(f.u,0)},{t:at(f.fl+3),p:ln(f.u,f.fl+3)}]);add("trend",[{t:at(0),p:ln(f.l,0)},{t:at(f.fl+3),p:ln(f.l,f.fl+3)}]);
-  add("hray",[{t:at(f.fl),p:f.tgt}],{c:col,ls:1});add("pricenote",[{t:at(f.fl),p:f.tgt},{t:at(f.fl+4),p:f.tgt}],{txt:"Flag target"});add("hray",[{t:at(f.fl),p:f.stop}],{c:"#8a90a6",ls:2});
+  add("hray",[{t:at(f.fl),p:f.tgt}],{c:col,ls:1});add("pricenote",[{t:at(f.fl),p:f.tgt},{t:at(f.fl+4),p:f.tgt}],{txt:"Flag target"});add("hray",[{t:at(f.fl),p:f.stop}],{c:"#8a90a6",ls:2});if(f.abc){const a=f.abc,ac="#ffb020",off=Math.abs(a.A.p-a.B.p)*.12;add("trend",[a.S,a.A],{c:ac,w:1.5});add("trend",[a.A,a.B],{c:ac,w:1.5});add("trend",[a.B,a.C],{c:ac,w:1.5,ls:2});add("text",[{t:a.A.t,p:a.A.p+(f.bull?-off:off)}],{txt:"A",c:ac,fs:13});add("text",[{t:a.B.t,p:a.B.p+(f.bull?off:-off)}],{txt:"B",c:ac,fs:13});add("text",[{t:a.C.t,p:a.C.p+(f.bull?-off:off)}],{txt:"C?",c:ac,fs:13});add("pricenote",[a.C,a.C],{txt:"Possible C"})}
   saveD();try{drawAll()}catch(e){}try{fitAll&&0}catch(e){}fmCard(f)}
 function fmClear(){const L=dl();for(let i=L.length-1;i>=0;i--)if(L[i].fm)L.splice(i,1);saveD();try{drawAll()}catch(e){}}
 function fmCard(f){let c=$("fmCard");if(!c){c=document.createElement("div");c.id="fmCard";document.body.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(!b)return;const k=b.dataset.fc;if(k==="x")c.classList.remove("on");if(k==="rm"){fmClear();c.classList.remove("on");toast("Formation drawings removed")}if(k==="ai"){try{aiAsk(b.dataset.q)}catch(_){try{openAI&&openAI(b.dataset.q)}catch(__){toast("Open the AI to ask")}}}})}

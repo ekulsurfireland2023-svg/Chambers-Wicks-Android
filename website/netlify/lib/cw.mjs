@@ -44,6 +44,7 @@ async function encryptPush(sub, payload) {
   return cat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
 }
 export async function push(st, sub, msg) {
+  if (msg && msg.tf && msg.title && !msg._tf) { const n = TFNAME[msg.tf] || msg.tf; msg._tf = 1; msg.title = n + " · " + msg.title.split(" · " + n).join("").replace(" · " + msg.tf + " ·", " ·"); msg.body = "(" + n + " chart) " + (msg.body || "") }
   { const q = globalThis.__cwQ; if (q && q.on && !msg.urgent && !/★ (9|10)\/10/.test(msg.title || "")) { if (!q.seen.has(msg.tag)) { q.seen.add(msg.tag); q.held.push({ title: msg.title, body: msg.body, url: msg.url, t: Date.now() }) } return 201 } }
   { const q = globalThis.__cwQ; if (q && q.log) q.log.push((msg.tag || "x").split("-")[0]) }
   try {

@@ -24,7 +24,7 @@ async function priceAlerts(st, u, now, get) {
     a.last = now; if (a.freq !== "every") a.on = 0;
     const what = a.what || a.msg || a.desc || "Alert triggered", ts = Math.floor(now);
     const nurl = "/?sym=" + encodeURIComponent(a.sym || sym) + "&tf=" + encodeURIComponent(a.ctf || a.tf || "") + "&an=" + encodeURIComponent(what) + "&ap=" + encodeURIComponent(price) + "&at=" + ts + "&ai=" + encodeURIComponent(a.id || "");
-    for (const sb of u.subs || []) { const s = await push(st, sb, { title: a.title || (sym + "USDT"), body: what, tag: "cw-" + a.id + "-" + ts, url: nurl, ts: ts * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+    for (const sb of u.subs || []) { const s = await push(st, sb, { tf: a.type === "close" ? a.tf : "", title: (a.type === "close" ? "" : "Price · ") + (a.title || (sym + "USDT")), body: what, tag: "cw-" + a.id + "-" + ts, url: nurl, ts: ts * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
     fired.push({ id: a.id, t: ts, m: (a.msg || a.desc || `${sym} alert`) + ` · now ${fmt(price)}`, p: price });
   }
   return fired;
@@ -50,7 +50,7 @@ async function fmAlerts(st, u, now, get, minute) {
   for (const [sym, base] of u.wl.slice(0, 25)) for (const [tf, bin] of [["1h", "1h"], ["4h", "4h"], ["1D", "1d"]]) {
     try { const k = await get(base, bin, 200); if (!k || k.length < 60) continue; const f = fmFind(k); if (!f || f.sc < 7) continue; const key = sym + "|" + tf + "|" + f.t1; if (u.fmSeen[key]) continue; u.fmSeen[key] = now; changed = true;
       const coin = String(sym).replace(/^[A-Z]+:/, "").replace(/(USDT|USDC|USD)(\.P)?$/, ""), pc = ((f.tgt / f.brk - 1) * 100).toFixed(1);
-      for (const sb of u.subs) { const s = await push(st, sb, { title: `⚑ ${coin} ${f.bull ? "bull" : "bear"} flag ${f.broke ? "breaking out" : "forming"} · ${TFNAME[tf]} · ${f.sc}/10`, body: `Target ${fmt(f.tgt)} (${f.bull ? "+" : ""}${pc}%). Tap to see it on the chart.`, tag: "fm-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+      for (const sb of u.subs) { const s = await push(st, sb, { tf, title: `⚑ ${coin} ${f.bull ? "bull" : "bear"} flag ${f.broke ? "breaking out" : "forming"} · ${f.sc}/10`, body: `Target ${fmt(f.tgt)} (${f.bull ? "+" : ""}${pc}%). Tap to see it on the chart.`, tag: "fm-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
       u.subs = u.subs.filter(x => !x.dead) } catch (e) { } }
   for (const k in u.fmSeen) if (now - u.fmSeen[k] > 7 * 86400) delete u.fmSeen[k];
   return changed }
@@ -68,7 +68,7 @@ async function divAlerts(st, u, now, get, minute) {
       if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }
       for (const f of formingDivs(k, zones, lvCache[base])) { const key = sym + "|" + tf + "|f" + (f.bull ? "b" : "s") + "|" + f.tp; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
         const why = []; if (f.conf.gp) why.push("golden pocket"); if (f.conf.sr) why.push(f.bull ? "support" : "resistance"); for (const x of f.conf.lv || []) why.push(x.name);
-        for (const sb of u.subs) { const s = await push(st, sb, { title: `◷ ${coinF} ${f.bull ? "bullish" : "bearish"} divergence forming · ${TFNAME[tf]} · ${f.conf.score}/10`, body: `Not confirmed yet — building at ${why.join(", ")}. Worth a look.`, tag: "cbdf-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (f.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 } } } catch (e) { }
+        for (const sb of u.subs) { const s = await push(st, sb, { tf, title: `◷ ${coinF} ${f.bull ? "bullish" : "bearish"} divergence forming · ${f.conf.score}/10`, body: `Not confirmed yet — building at ${why.join(", ")}. Worth a look.`, tag: "cbdf-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (f.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 } } } catch (e) { }
     for (const d of divergences(k, 2)) {
       const key = sym + "|" + tf + "|" + (d.bull ? "b" : "s") + "|" + d.tq; if (u.seen[key]) continue; u.seen[key] = Math.floor(now); changed = true; if (first) continue;
       if (!lvCache[base]) { const [h1, h4, dd, ww] = await Promise.all([get(base, "1h", 200), get(base, "4h", 300), get(base, "1d", 300), get(base, "1w", 300)]); try { lvCache[base] = cwLevels({ H1: h1 || [], H4: h4 || [], D: dd || [], W: ww || [] }) } catch (e) { lvCache[base] = [] } }
@@ -78,7 +78,7 @@ async function divAlerts(st, u, now, get, minute) {
       if (cf.n >= 2) { const why = [`Cipher B ${word.toLowerCase()} divergence`]; if (cf.gp) why.push(`golden pocket ${fmt(cf.gp.lo)}–${fmt(cf.gp.hi)}${cf.gp.src === "yours" ? " (your fib)" : ""}`); if (cf.sr) why.push(`${d.bull ? "support" : "resistance"} ${fmt(cf.sr.p)}${cf.sr.src === "yours" ? " (your line)" : cf.sr.touches ? ` (${cf.sr.touches} touches)` : ""}`);
         for (const x of cf.lv || []) why.push(`${x.name} ${fmt(x.p)}`);
         title = `★ ${cf.score}/10 · ${coin} ${word} confluence · ${TFNAME[tf]}`; body = why.join(" + ") + ". Tap to open it." }
-      for (const sb of u.subs) { const s = await push(st, sb, { title, body, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (d.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
+      for (const sb of u.subs) { const s = await push(st, sb, { title, body, tf, tag: "cbd-" + sym + "-" + tf, url: "/?sym=" + encodeURIComponent(sym) + "&tf=" + encodeURIComponent(tf) + "&div=1&b=" + (d.bull ? 1 : 0), ts: now * 1000 }); if (s === 404 || s === 410) sb.dead = 1 }
     }
   }
   const cut = now - 14 * 86400; for (const k in u.seen) if (u.seen[k] < cut) { delete u.seen[k]; changed = true }

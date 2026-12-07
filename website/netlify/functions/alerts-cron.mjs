@@ -43,7 +43,7 @@ function fmFind(B) { const n = B.length; if (n < 60) return null; const H = B.ma
       const vp = V.slice(p0, f0).reduce((a, b) => a + b, 0) / pl, vf = V.slice(f0, n).reduce((a, b) => a + b, 0) / fl, ema = C.slice(-50).reduce((a, b) => a + b, 0) / Math.min(50, n);
       let sc = 3; sc += Math.min(2, (pole / atr - 3) / 3); sc += retr < .38 ? 1.5 : retr < .5 ? .8 : 0; sc += vf < vp * .7 ? 1.5 : vf < vp ? .7 : 0; sc += width < pole * .35 ? 1 : 0; sc += (bull ? C[n - 1] > ema : C[n - 1] < ema) ? 1 : 0;
       const upNow = up.b + up.k * fl, loNow = lo.b + lo.k * fl, last = C[n - 1], broke = bull ? last > upNow : last < loNow; if (broke) sc += 1; if (bull ? last < loNow * .995 : last > upNow * 1.005) continue;
-      sc = Math.max(1, Math.min(10, Math.round(sc))); const brk = bull ? upNow : loNow, tgt = bull ? brk + pole : brk - pole; const o = { bull, sc, broke, brk, tgt, t1: B[f0].t }; if (!best || o.sc > best.sc) best = o } }
+      sc = Math.max(1, Math.min(10, Math.round(sc))); const brk = tip, tgt = bull ? flo + pole : fhi - pole, broke2 = bull ? last > tip : last < tip; const o = { bull, sc, broke: broke2, brk, tgt, pole, t1: B[f0].t }; if (!best || o.sc > best.sc || (o.sc === best.sc && o.pole > best.pole)) best = o } }
   return best }
 async function fmAlerts(st, u, now, get, minute) {
   if (minute % 15 !== 0 || !(u.wl || []).length || !(u.subs || []).length) return false; u.fmSeen = u.fmSeen || {}; let changed = false;

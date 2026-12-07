@@ -2885,7 +2885,7 @@ const CAT=[
     const find=(list,top,lim,useLim,kind)=>{const L=useLim?list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim):list;for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<a-80||p>b+2)continue;
        const ok=J.showCleanDivs===0||J.showCleanDivs===false||divClean(B.h,B.l,wt2,p,q,!top);if(!ok)continue;if(kind==="reg"){if(top?B.h[q]>B.h[p]&&wt2[q]<wt2[p]:B.l[q]<B.l[p]&&wt2[q]>wt2[p])line(p,q,top?"#ff3d2e":"#3ee145",false,"",top)}
        else if(top?B.h[q]<B.h[p]&&wt2[q]>wt2[p]:B.l[q]>B.l[p]&&wt2[q]<wt2[p])line(p,q,top?"#ff8a80":"#7dffb0",true,top?"H▼":"H▲",top)}};
-    if(J.showDivergences){find(frT,true,J.divTop,true,"reg");find(frB,false,J.divBottom,true,"reg");try{const T_=B.t||B.time||B.c.map((_,i)=>i);for(const bu of[true,false])for(const hd of[false,true]){const f=cbdFormingCore(B.h,B.l,B.c,T_,wt2,bu,[],[],hd);if(f&&f.q>=a-2)line(f.p,f.q,bu?"#ffd24a":"#ff9f43",true,(hd?"H":"")+(bu?"▲":"▼")+" forming",!bu)}}catch(e){}if(J.show2ndDivergences){find(frT,true,J.div2Top,true,"reg");find(frB,false,J.div2Bottom,true,"reg")}}
+    if(J.showDivergences){find(frT,true,J.divTop,true,"reg");find(frB,false,J.divBottom,true,"reg");if(J.show2ndDivergences){find(frT,true,J.div2Top,true,"reg");find(frB,false,J.div2Bottom,true,"reg")}}
     if(J.showHiddenBearish)find(frT,true,J.divTop,!J.showHiddenAnyLevel,"hid");if(J.showHiddenBullish)find(frB,false,J.divBottom,!J.showHiddenAnyLevel,"hid")}
    for(let i=a;i<=b;i++){if(!isN(wt1[i])||!isN(wt2[i])||!isN(wt1[i-1])||!isN(wt2[i-1]))continue;const up=wt1[i-1]<=wt2[i-1]&&wt1[i]>wt2[i],dn=wt1[i-1]>=wt2[i-1]&&wt1[i]<wt2[i];if(!up&&!dn)continue;
      const buy=up&&wt2[i]<=I.osLevel,sell=dn&&wt2[i]>=I.obLevel,gold=buy&&I.showGold&&wt2[i]<=I.goldLevel&&isN(rsi[i])&&rsi[i]<30;
@@ -7123,7 +7123,7 @@ async function cbdBars(sym,tfk){const T=TFS.find(t=>t.k===tfk);if(!T)return null
 async function cbdScan(){if(CBD.busy||S.cbdOff||document.hidden)return;const sym=S.sym;if(!sym)return;CBD.busy=true;
   if(CBD.sym!==sym){CBD.sym=sym;CBD.res={};CBD.form={};cbdUI()}
   try{const ord=[S.tf,...CBD_TFS.filter(t=>t!==S.tf)].filter(t=>CBD_TFS.includes(t));const one=async tfk=>{if(S.sym!==sym)return;const b=await cbdBars(sym,tfk);if(S.sym!==sym)return;if(!b||b.length<90)return;
-      const r=cbdLive(cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]),b);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]);for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
+      const r=cbdLive(cbdDetect(b,cwZones(sym),undefined,(CWS.lv||{})[sym]),b);CBD.res[tfk]=r;try{CBD.form[tfk]=cbdForming(b,cwZones(sym),(CWS.lv||{})[sym]).filter(f=>!r.some(o=>o.bull===f.bull&&!!o.hid===!!f.hid&&o.tq>=f.tp));for(const f of CBD.form[tfk])cbdFormAlert(sym,tfk,f)}catch(e){}for(const o of r){const key=sym+"|"+tfk+"|"+(o.bull?"b":"s")+"|"+o.tq;if(!CBD_SEEN[key]){CBD_SEEN[key]=Date.now();if(cbdWant(tfk,o))cbdAlert(sym,tfk,o)}}
       cbdUI()};for(let k=0;k<ord.length;k+=4){await Promise.all(ord.slice(k,k+4).map(t=>one(t).catch(()=>{})))}}finally{CBD.busy=false}
   try{const cut=Date.now()-14*864e5;for(const k in CBD_SEEN)if(CBD_SEEN[k]<cut)delete CBD_SEEN[k];localStorage.setItem("cbdSeen",JSON.stringify(CBD_SEEN))}catch(e){}}
 function cbdName(tfk){return{"1m":"1 min","3m":"3 min","5m":"5 min","15m":"15 min","30m":"30 min","1h":"1 hour","2h":"2 hour","4h":"4 hour","12h":"12 hour","1D":"Daily","1W":"Weekly"}[tfk]||tfk}

@@ -4449,7 +4449,7 @@ function alertCard(o){const al=alerts.find(a=>String(a.id)===String(o.id));const
 function openFromNote(url){const q=new URLSearchParams(String(url||"").split("?")[1]||"");if(q.get("pulse")){setTimeout(()=>{try{openPulse()}catch(e){}},200);return true}if(q.get("hub")){document.body.classList.remove("mh");setTimeout(()=>hubOpen(q.get("hub")),300);return true}const sy=q.get("sym");if(!sy)return false;
   const tfk=q.get("tf");document.body.classList.remove("mh");try{closeModal()}catch(e){}
   if(sy!==S.sym)setSym(sy);if(tfk&&TFS.some(t=>t.k===tfk)&&tfk!==S.tf)setTimeout(()=>{try{setTf(tfk)}catch(e){}},sy!==S.sym?400:0);
-  if(q.get("an")!=null)setTimeout(()=>alertCard({sym:sy,tf:tfk,what:q.get("an"),p:q.get("ap"),t:q.get("at"),id:q.get("ai")}),700);else if(q.get("div")){setTimeout(()=>cbdGo(sy,tfk,q.get("b")!=="0"),300)}else setTimeout(()=>{try{alertsPanel()}catch(e){}},500);return true}
+  if(q.get("ms")){setTimeout(()=>msDraw(q),sy!==S.sym||(tfk&&tfk!==S.tf)?1400:200);return true}if(q.get("an")!=null)setTimeout(()=>alertCard({sym:sy,tf:tfk,what:q.get("an"),p:q.get("ap"),t:q.get("at"),id:q.get("ai")}),700);else if(q.get("div")){setTimeout(()=>cbdGo(sy,tfk,q.get("b")!=="0"),300)}else setTimeout(()=>{try{alertsPanel()}catch(e){}},500);return true}
 function fireAlert(al,m,p){if(al.sound!==0)alSound(al.snd||S.alSnd||"chime");try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
   const el=document.createElement("div");el.className="abox";el.innerHTML=`<b>Alert</b><div>${esc(m)}</div><div class="sub">Price ${esc(fp(p,decFor(p)))} · ${new Date().toLocaleTimeString("en-GB")}</div><button aria-label="Dismiss">${ico(ICO.x)}</button>`;
   el.querySelector("button").onclick=()=>el.remove();$("aboxes").prepend(el);try{aboxGrab(el)}catch(e){}let keep=false;setTimeout(()=>{if(!keep)el.remove()},20000);
@@ -9422,11 +9422,11 @@ async function fmRunSym(sy){if(!sy||FM.one===sy)return;FM.one=sy;try{for(const t
 setTimeout(()=>{let last=S.sym;setInterval(()=>{if(S.sym!==last){last=S.sym;fmPill();if($("fmP")&&$("fmP").classList.contains("on"))fmDraw();try{if(!isStk(S.sym))fmRunSym(S.sym)}catch(e){}}},800);try{fmRunSym(S.sym)}catch(e){}},3000);
 
 /* ===== Wall St. cheat sheet (Pulse): the market-cycle emotion curve, drawn here, with a "you are here" dot from Fear & Greed + BTC trend ===== */
-const WS={at:0,busy:false,i:-1,why:"",fg:null};
+const WSC={at:0,busy:false,i:-1,why:"",fg:null};
 const WSP=[["Disbelief",14,128],["Hope",40,110],["Optimism",66,92],["Belief",92,74],["Thrill",118,50],["Euphoria",150,18],["Complacency",178,46],["Anxiety",198,66],["Denial",216,58],["Panic",238,104],["Capitulation",262,150],["Anger",282,128],["Depression",304,146],["Disbelief",330,126]];
 const WSD=["Prices just bounced off the bottom but nobody trusts it — 'this rally will fail.'","Early recovery — a few believe the bottom might be in.","Trend clearly up — people start getting comfortable.","Most now believe this is a real bull market.","Strong rally, big gains, money feels easy.","Euphoria — 'I'm a genius', max greed. Point of maximum financial risk.","First drop is shrugged off — 'we'll be fine.'","Dip is lasting longer than expected — first worry.","'It's just a shakeout, fundamentals are great.' Holding on.","Fast falls, heavy fear, people rush for the exits.","Capitulation — people give up and sell at any price. Often near the bottom.","'Who did this?' — anger at the market, devs, whales.","Depression — 'I'll never touch crypto again.' Point of maximum financial opportunity.","Bounce off the lows that nobody believes — the start of the next cycle."];
-async function wsScan(force){if(WS.busy||(!force&&Date.now()-WS.at<15*60000))return;WS.busy=true;try{
-  const j=await getJSON("https://api.alternative.me/fng/?limit=31",9000);const F=(j&&j.data||[]).map(x=>+x.value);const fg=F[0];WS.fg=fg;
+async function wsScan(force){if(WSC.busy||(!force&&Date.now()-WSC.at<15*60000))return;WSC.busy=true;try{
+  const j=await getJSON("https://api.alternative.me/fng/?limit=31",9000);const F=(j&&j.data||[]).map(x=>+x.value);const fg=F[0];WSC.fg=fg;
   const B=await cbdBars("BTC","1D");if(!B||B.length<60||fg==null)return;const c=B[B.length-1].close,Y=B.slice(-365),hi=Math.max(...Y.map(b=>b.high)),lo60=Math.min(...B.slice(-60).map(b=>b.low)),c30=B[B.length-31].close;
   const dd=(hi-c)/hi*100,bn=(c-lo60)/lo60*100,ch=(c/c30-1)*100;let i;
   if(dd<8&&fg>=75)i=5;else if(dd<8&&fg>=55)i=4;else if(dd<15&&ch<0&&fg>=45)i=6;
@@ -9434,18 +9434,28 @@ async function wsScan(force){if(WS.busy||(!force&&Date.now()-WS.at<15*60000))ret
   else if(dd>=25&&bn<8){i=fg<=12?10:fg<25?9:8}
   else if(dd>=25){i=fg<25?11:fg<40?12:fg<50?13:1}
   else if(ch>0){i=fg<45?1:fg<60?2:3}else i=12;
-  WS.i=i;WS.why=`Fear & Greed ${fg} (month ago ${F[30]!=null?F[30]:"–"}) · BTC ${dd.toFixed(0)}% below its 1-year high · ${ch>=0?"+":""}${ch.toFixed(0)}% in 30 days · ${bn.toFixed(0)}% off the 60-day low`;WS.at=Date.now()}catch(e){}finally{WS.busy=false;wsPaint()}}
+  WSC.i=i;WSC.why=`Fear & Greed ${fg} (month ago ${F[30]!=null?F[30]:"–"}) · BTC ${dd.toFixed(0)}% below its 1-year high · ${ch>=0?"+":""}${ch.toFixed(0)}% in 30 days · ${bn.toFixed(0)}% off the 60-day low`;WSC.at=Date.now()}catch(e){}finally{WSC.busy=false;wsPaint()}}
 function wsHTML(){const P=WSP,d="M"+P.map((p,k)=>k?(()=>{const a=P[k-1],mx=(a[1]+p[1])/2;return`C${mx},${a[2]} ${mx},${p[2]} ${p[1]},${p[2]}`})():`${p[1]},${p[2]}`).join(" ");
-  const i=WS.i,me=i>=0?P[i]:null,col=k=>k<=5?"#2cf5bb":k<=9?"#ffb020":"#ff4d6a";
+  const i=WSC.i,me=i>=0?P[i]:null,col=k=>k<=5?"#2cf5bb":k<=9?"#ffb020":"#ff4d6a";
   const lab=P.map((p,k)=>{const up=k===5||k===4||k===6||k===8;return`<text x="${p[1]}" y="${up?p[2]-8:p[2]+14}" text-anchor="middle" class="wsT${k===i?" on":""}">${p[0]}</text><circle cx="${p[1]}" cy="${p[2]}" r="2.2" fill="${col(k)}" opacity=".8"/>`}).join("");
-  return`<div class="puC full wsC" id="wsC"><h3>Wall St. cheat sheet<i></i><em>${WS.busy?"checking…":WS.fg!=null?"Fear & Greed "+WS.fg:""}</em></h3>
+  return`<div class="puC full wsC" id="wsC"><h3>Wall St. cheat sheet<i></i><em>${WSC.busy?"checking…":WSC.fg!=null?"Fear & Greed "+WSC.fg:""}</em></h3>
    <svg viewBox="-18 -16 380 200" class="wsS"><defs><linearGradient id="wsG" x1="0" x2="1"><stop offset="0" stop-color="#2cf5bb"/><stop offset=".45" stop-color="#ffd24a"/><stop offset=".7" stop-color="#ffb020"/><stop offset="1" stop-color="#ff4d6a"/></linearGradient></defs>
    <text x="150" y="-6" text-anchor="middle" class="wsN">max risk</text><text x="304" y="178" text-anchor="middle" class="wsN">max opportunity</text>
    <path d="${d}" fill="none" stroke="url(#wsG)" stroke-width="2.4"/>${lab}
    ${me?`<circle cx="${me[1]}" cy="${me[2]}" r="9" fill="none" stroke="#fff" stroke-width="1.5" class="wsP"/><circle cx="${me[1]}" cy="${me[2]}" r="4.5" fill="#fff"/>`:""}</svg>
-   ${me?`<div class="wsHere"><b>We look to be around: ${me[0]}</b><span>${esc(WSD[i])}</span><small>${esc(WS.why)}</small><small>A rough guide from sentiment and Bitcoin's trend — not a prediction.</small></div>`:`<div class="capNo">Working out where we are…</div>`}</div>`}
+   ${me?`<div class="wsHere"><b>We look to be around: ${me[0]}</b><span>${esc(WSD[i])}</span><small>${esc(WSC.why)}</small><small>A rough guide from sentiment and Bitcoin's trend — not a prediction.</small></div>`:`<div class="capNo">Working out where we are…</div>`}</div>`}
 function wsPaint(){const c=$("wsC");if(c)c.outerHTML=wsHTML()}
 {const o=pxCards;pxCards=function(){const r=o.apply(this,arguments);try{if(r&&typeof r==="object")r.b=(r.b||"")+wsHTML();setTimeout(()=>wsScan(false),400)}catch(e){}return r}}
+
+/* trend-change alert tapped: draw the swing structure (H/L, HH/HL/LH/LL zigzag), the trend-break line and BOS label on the chart */
+function msDraw(q){try{const bull=q.get("md")==="1",col=bull?"#22e39b":"#f23645",P=String(q.get("ms")).split(";").map(x=>{const[t,p,L]=x.split(",");return{t:+t,p:+p,L}}).filter(x=>x.t&&x.p);if(P.length<2)return;
+  const D=dl();for(let i=D.length-1;i>=0;i--)if(D[i].ms)D.splice(i,1);const id="ms"+Date.now(),add=(k,pts,ex)=>D.push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:col,w:2,ms:1},ex||{}));
+  const lc=L=>/^(HH|HL)$/.test(L)?"#22e39b":/^(LH|LL)$/.test(L)?"#f23645":"#c9cedb";
+  for(let i=1;i<P.length;i++)add("trend",[{t:P[i-1].t,p:P[i-1].p},{t:P[i].t,p:P[i].p}],{c:col,w:2.2});
+  const sp=Math.abs(Math.max(...P.map(x=>x.p))-Math.min(...P.map(x=>x.p)))||P[0].p*.02;
+  for(const x of P){const hi=/H$/.test(x.L)&&x.L!=="HL"||x.L==="H";add("text",[{t:x.t,p:x.p+(hi?1:-1)*sp*.06}],{txt:x.L,c:lc(x.L),fs:13})}
+  const mb=+q.get("mb"),mt=+q.get("mt");if(mb){add("hray",[{t:P[P.length-1].t,p:mb}],{c:col,ls:1});add("pricenote",[{t:mt||P[P.length-1].t,p:mb},{t:mt||P[P.length-1].t,p:mb}],{txt:bull?"Trend break ▲ (BOS)":"Trend break ▼ (BOS)"})}
+  saveD();try{drawAll()}catch(e){}try{toast(bull?"Downtrend broken — structure drawn on the chart":"Uptrend broken — structure drawn on the chart")}catch(e){}}catch(e){}}
 
 }
 </script>

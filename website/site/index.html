@@ -8972,7 +8972,7 @@ function fmGo(k){const f=FM.d[k];if(!f)return;try{if(BCL.contains("mh")){const c
   const go=()=>{if(f.tf!==S.tf)setTf(f.tf);setTimeout(()=>{fmShow(f)},900)};if(f.sy!==S.sym){setSym(f.sy);setTimeout(go,800)}else go()}
 function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:col,w:2,fm:1},extra||{}));
   const P0={t:f.t0,p:f.base},P1={t:f.t1,p:f.tip},X=f.fx||{t:f.tN,p:f.stop},T={t:X.t+Math.max(f.step,f.t1-f.t0),p:f.tgt};
-  add("trend",[P0,P1],{w:3});add("trend",[P1,X],{c:"#ffffff",w:2});add("trend",[X,T],{c:col,w:2,ls:2});
+  add("trend",[P0,P1],{w:2.5,ls:2});add("trend",[P1,X],{w:2.5,ls:2});add("trend",[X,T],{c:col,w:2,ls:2});
   add("hray",[{t:P1.t,p:f.brk}],{c:col,ls:1});add("pricenote",[{t:X.t,p:f.brk},{t:X.t,p:f.brk}],{txt:f.bull?"Break above the high":"Break below the low"});
   add("hray",[{t:X.t,p:f.tgt}],{c:col,ls:2});add("pricenote",[T,T],{txt:"Flag target"});add("hray",[{t:X.t,p:f.stop}],{c:"#8a90a6",ls:2});
   saveD();try{drawAll()}catch(e){}fmCard(f)}

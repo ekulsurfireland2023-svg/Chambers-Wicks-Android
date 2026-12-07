@@ -2873,7 +2873,7 @@ const CAT=[
     for(let i=4;i<n;i++){const m=wt2[i-2];if(!isN(m)||!isN(wt2[i-4]))continue;if(wt2[i-4]<m&&wt2[i-3]<m&&m>wt2[i-1]&&m>wt2[i])frT.push(i-2);else if(wt2[i-4]>m&&wt2[i-3]>m&&m<wt2[i-1]&&m<wt2[i])frB.push(i-2)}
     const seen=new Set(),line=(p,q,col,dash,lbl,top)=>{const k=p+"-"+q;if(seen.has(k))return;seen.add(k);const x1=api.x(p),x2=api.x(q);if(x1==null||x2==null)return;c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash?[5,4]:[]);c.beginPath();c.moveTo(x1,api.y(wt2[p]));c.lineTo(x2,api.y(wt2[q]));c.stroke();c.setLineDash([]);dot(q,wt2[q],col,4);
       if(lbl){const y=api.y(wt2[q]);c.font="700 10px -apple-system,Segoe UI,sans-serif";c.fillStyle=col;c.textAlign="center";c.fillText(lbl,x2,top?y-8:y+16)}};
-    const find=(list,top,lim,useLim,kind)=>{const L=useLim?list.filter(i=>top?wt2[i]>=lim:wt2[i]<=lim):list;for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(q<a-80||p>b+2)continue;
+    const find=(list,top,lim,useLim,kind)=>{const bey=i=>top?wt2[i]>=lim:wt2[i]<=lim,L=useLim?list.filter((i,k)=>bey(i)||(k>0&&bey(list[k-1]))):list;for(let j=1;j<L.length;j++){const p=L[j-1],q=L[j];if(useLim&&!bey(p))continue;if(q<a-80||p>b+2)continue;
        const ok=J.showCleanDivs===0||J.showCleanDivs===false||divClean(B.h,B.l,wt2,p,q,!top);if(!ok)continue;if(kind==="reg"){if(top?B.h[q]>B.h[p]&&wt2[q]<wt2[p]:B.l[q]<B.l[p]&&wt2[q]>wt2[p])line(p,q,top?"#ff3d2e":"#3ee145",false,"",top)}
        else if(top?B.h[q]<B.h[p]&&wt2[q]>wt2[p]:B.l[q]>B.l[p]&&wt2[q]<wt2[p])line(p,q,top?"#ff8a80":"#7dffb0",true,top?"H▼":"H▲",top)}};
     if(J.showDivergences){find(frT,true,J.divTop,true,"reg");find(frB,false,J.divBottom,true,"reg");if(J.show2ndDivergences){find(frT,true,J.div2Top,true,"reg");find(frB,false,J.div2Bottom,true,"reg")}}

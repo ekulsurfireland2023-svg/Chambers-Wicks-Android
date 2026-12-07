@@ -77,7 +77,7 @@ export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1),
   for (let i = 4; i < n; i++) { const m = wt2[i - 2]; if (!isN(m) || !isN(wt2[i - 4])) continue;
     if (wt2[i - 4] < m && wt2[i - 3] < m && m > wt2[i - 1] && m > wt2[i]) frT.push(i - 2); else if (wt2[i - 4] > m && wt2[i - 3] > m && m < wt2[i - 1] && m < wt2[i]) frB.push(i - 2) }
   const out = [], add = (p, q, bull, hid) => { if (!out.some(o => o.q === q && o.bull === bull)) out.push({ bull, hid: !!hid, p, q, tq: d[q].t, age: n - 1 - (q + 2) }) };
-  const scan = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue;
+  const scan = (list, top, lim) => { const bey = i => top ? wt2[i] >= lim : wt2[i] <= lim, L = list.filter((i, k) => bey(i) || (k > 0 && bey(list[k - 1]))); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (!bey(p) || q < n - 40) continue;
       if ((top ? d[q].h > d[p].h && wt2[q] < wt2[p] : d[q].l < d[p].l && wt2[q] > wt2[p]) && divClean(d.map(b=>b.h), d.map(b=>b.l), wt2, p, q, !top)) add(p, q, !top) } };
   scan(frT, true, 45); scan(frB, false, -65); scan(frT, true, 15); scan(frB, false, -40);
   const scanH = (list, top, lim) => { const L = list.filter(i => top ? wt2[i] >= lim : wt2[i] <= lim); for (let j = 1; j < L.length; j++) { const p = L[j - 1], q = L[j]; if (q < n - 40) continue; if ((top ? d[q].h < d[p].h && wt2[q] > wt2[p] + 2 : d[q].l > d[p].l && wt2[q] < wt2[p] - 2) && divClean(d.map(b=>b.h), d.map(b=>b.l), wt2, p, q, !top)) add(p, q, !top, 1) } };

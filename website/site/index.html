@@ -8940,30 +8940,30 @@ function fmTag(c,x,y,t,col,bull){c.save();c.setLineDash([]);c.shadowBlur=0;c.fon
 /* ===================== FORMATIONS: bull & bear flags (continuation patterns) on every timeframe of your watchlist =====================
    Finds a strong pole, then a tight counter-trend flag on falling volume. Rated out of 10. Target = pole length projected from the breakout. */
 const FM={d:{},at:0,busy:false,seen:{}};try{FM.d=JSON.parse(localStorage.getItem("fmD")||"{}")}catch(e){FM.d={}}
-const FM_TFS=["15m","1h","4h","1D"];
+const FM_TFS=["5m","15m","30m","1h","4h","1D"];
 function fmFind(B){const n=B.length;if(n<60)return null;const H=B.map(b=>b.high),L=B.map(b=>b.low),C=B.map(b=>b.close),V=B.map(b=>b.volume||0);
-  const tr=[];for(let i=1;i<n;i++)tr.push(Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])));const atr=tr.slice(-30).reduce((a,b)=>a+b,0)/30;if(!(atr>0))return null;
-  let best=null;
-  for(const bull of[true,false])for(let fl=5;fl<=22;fl++){const f0=n-fl;if(f0<15)continue;
-    for(let pl=3;pl<=12;pl++){const p0=f0-pl;if(p0<5)continue;const base=bull?Math.min(...L.slice(p0,p0+2)):Math.max(...H.slice(p0,p0+2)),tip=bull?Math.max(...H.slice(f0-2,f0+1)):Math.min(...L.slice(f0-2,f0+1)),pole=bull?tip-base:base-tip;
-      if(!(pole>3.2*atr)||pole/base<.025)continue;
-      const fh=H.slice(f0,n),fl_=L.slice(f0,n),fhi=Math.max(...fh),flo=Math.min(...fl_);const retr=bull?(tip-flo)/pole:(fhi-tip)/pole;if(retr>.55||retr<.08)continue;if(bull?fhi>tip*1.004:flo<tip*.996)continue;
-      const reg=a=>{const m=a.length,xs=a.map((_,i)=>i),mx=(m-1)/2,my=a.reduce((x,y)=>x+y,0)/m;let nu=0,de=0;for(let i=0;i<m;i++){nu+=(i-mx)*(a[i]-my);de+=(i-mx)**2}const k=de?nu/de:0;return{k,b:my-k*mx}};
-      const mid=reg(fh.map((h,i)=>(h+fl_[i])/2));let du=-1e18,dl_=1e18;for(let i=0;i<fl;i++){const m_=mid.b+mid.k*i;du=Math.max(du,fh[i]-m_);dl_=Math.min(dl_,fl_[i]-m_)}const up={k:mid.k,b:mid.b+du},lo={k:mid.k,b:mid.b+dl_};const slope=mid.k;if(bull?slope>atr*.15:slope<-atr*.15)continue;
-      const width=Math.abs((up.b+up.k*(fl-1))-(lo.b+lo.k*(fl-1)));if(width>pole*.6)continue;
-      const vp=V.slice(p0,f0).reduce((a,b)=>a+b,0)/pl,vf=V.slice(f0,n).reduce((a,b)=>a+b,0)/fl;
-      const ema=C.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,n);
-      let sc=3;sc+=Math.min(2,(pole/atr-3)/3);sc+=retr<.38?1.5:retr<.5?.8:0;sc+=vf<vp*.7?1.5:vf<vp?.7:0;sc+=width<pole*.35?1:0;sc+=(bull?C[n-1]>ema:C[n-1]<ema)?1:0;
-      const upNow=up.b+up.k*fl,loNow=lo.b+lo.k*fl,last=C[n-1],broke=bull?last>upNow:last<loNow;if(broke)sc+=1;if(bull?last<loNow*.995:last>upNow*1.005)continue;
-      sc=Math.max(1,Math.min(10,Math.round(sc)));const brk=bull?upNow:loNow,tgt=bull?brk+pole:brk-pole,stop=bull?flo:fhi;
-      const o={bull,sc,state:broke?"breakout":"forming",pole,base,tip,brk,tgt,stop,retr,t0:B[p0].time,t1:B[f0].time,tN:B[n-1].time,u:[up.b,up.k],l:[lo.b,lo.k],fl,f0t:B[f0].time,step:B[n-1].time-B[n-2].time,vdry:vf<vp};
-      if(!best||o.sc>best.sc||(o.sc===best.sc&&o.pole>best.pole))best=o}}
-  if(best){/* redraw the flag lines the way a trader does: lines touching the actual swing highs / lows (works for channels, rising/falling wedges and pennants) */
-    const f0=n-best.fl,hl=(arr,top)=>{const m=arr.length;let bb=null;for(let i=0;i<m-1;i++)for(let j=i+2;j<m;j++){const k=(arr[j]-arr[i])/(j-i),b=arr[i]-k*i;let ok=true,t=0;for(let q=0;q<m;q++){const d=top?b+k*q-arr[q]:arr[q]-(b+k*q);if(d<-atr*.03){ok=false;break}if(d<atr*.15)t++}if(!ok)continue;const sc=t*2+(j-i)/m*3;if(!bb||sc>bb.sc)bb={b,k,sc}}return bb};
-    const U=hl(H.slice(f0),true),D=hl(L.slice(f0),false);if(U&&D){best.u=[U.b,U.k];best.l=[D.b,D.k];const fl=best.fl,upNow=U.b+U.k*fl,loNow=D.b+D.k*fl;best.brk=best.bull?upNow:loNow;best.tgt=best.bull?best.brk+best.pole:best.brk-best.pole;
-      best.shape=Math.abs(U.k-D.k)<atr*.03?"channel":(U.k>0&&D.k>0)?"rising wedge":(U.k<0&&D.k<0)?"falling wedge":"pennant"}}
-  if(best){const f0=n-best.fl;let xi=f0;for(let i=f0;i<n;i++)if(best.bull?L[i]<L[xi]:H[i]>H[xi])xi=i;const xp=best.bull?L[xi]:H[xi];
-    best.fx={t:B[xi].time,p:xp};best.brk=best.tip;best.tgt=best.bull?xp+best.pole:xp-best.pole;best.stop=xp;const last=C[n-1];best.state=(best.bull?last>best.tip:last<best.tip)?"breakout":"forming"}
+  const tr=[];for(let i=1;i<n;i++)tr.push(Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])));const atr=tr.slice(-60).reduce((a,b)=>a+b,0)/Math.min(60,tr.length);if(!(atr>0))return null;
+  const reg=a=>{const m=a.length,mx=(m-1)/2,my=a.reduce((x,y)=>x+y,0)/m;let nu=0,de=0;for(let i=0;i<m;i++){nu+=(i-mx)*(a[i]-my);de+=(i-mx)**2}const k=de?nu/de:0;return{k,b:my-k*mx}};
+  let best=null;const FL=[];for(let f=6;f<=120;f+=f<24?1:f<60?3:6)FL.push(f);
+  for(const bull of[true,false])for(const span of FL){
+    for(let brkLen=0;brkLen<=24;brkLen+=brkLen<6?1:3){const e=n-brkLen,f0=e-span;if(f0<10)break;
+      // the flag must stay on its side of the pole tip; anything after e must be the breakout
+      for(let pl=3;pl<=Math.min(60,f0-5);pl+=pl<12?1:pl<30?2:4){const p0=f0-pl;
+        const base=bull?Math.min(...L.slice(p0,p0+2)):Math.max(...H.slice(p0,p0+2)),tip=bull?Math.max(...H.slice(f0-2,f0+1)):Math.min(...L.slice(f0-2,f0+1)),pole=bull?tip-base:base-tip;
+        if(!(pole>3.2*atr)||pole/base<.012)continue;if(pl>span*1.2)continue;
+        const fh=H.slice(f0,e),fl_=L.slice(f0,e),fhi=Math.max(...fh),flo=Math.min(...fl_);if(bull?fhi>tip*1.004:flo<tip*.996)continue;
+        const retr=bull?(tip-flo)/pole:(fhi-tip)/pole;if(retr>.62||retr<.08)continue;
+        if(brkLen){const after=bull?Math.max(...C.slice(e)):Math.min(...C.slice(e));if(bull?after<=tip:after>=tip)continue;if(bull?C.slice(e).some(c=>c<flo):C.slice(e).some(c=>c>fhi))continue}
+        const mid=reg(fh.map((h,i)=>(h+fl_[i])/2));if(bull?mid.k>atr*.15:mid.k<-atr*.15)continue;
+        const vp=V.slice(p0,f0).reduce((a,b)=>a+b,0)/pl,vf=V.slice(f0,e).reduce((a,b)=>a+b,0)/span;
+        let sc=3;sc+=Math.min(2,(pole/atr-3)/3);sc+=retr<.38?1.5:retr<.5?.8:0;sc+=vf<vp*.7?1.5:vf<vp?.7:0;sc+=brkLen?1:0;
+        const ema=C.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,n);sc+=(bull?C[n-1]>ema:C[n-1]<ema)?1:0;sc=Math.max(1,Math.min(10,Math.round(sc)));
+        const o={bull,sc,pole,base,tip,retr,span,e,f0,p0,t0:B[p0].time,t1:B[f0].time,tN:B[n-1].time,fl:span,f0t:B[f0].time,step:B[n-1].time-B[n-2].time,vdry:vf<vp,brkLen};
+        if(!best||o.sc>best.sc||(o.sc===best.sc&&o.pole*Math.sqrt(o.span)>best.pole*Math.sqrt(best.span)))best=o}}}
+  if(!best)return null;
+  {const f0=best.f0,e=best.e;let xi=f0;for(let i=f0;i<e;i++)if(best.bull?L[i]<L[xi]:H[i]>H[xi])xi=i;const xp=best.bull?L[xi]:H[xi];
+    best.fx={t:B[xi].time,p:xp};best.brk=best.tip;best.tgt=best.bull?xp+best.pole:xp-best.pole;best.stop=xp;const last=C[n-1];best.state=(best.bull?last>best.tip:last<best.tip)?"breakout":"forming";
+    const mid=reg(H.slice(f0,e).map((h,i)=>(h+L[f0+i])/2));best.u=[mid.b,mid.k];best.l=[mid.b,mid.k];best.shape=(best.bull?mid.k<0:mid.k>0)?(best.bull?"falling channel":"rising channel"):"sideways range"}
   return best}
 async function fmRun(force){if(FM.busy||(!force&&Date.now()-FM.at<600000))return;FM.busy=true;FM.at=Date.now();try{const syms=[...new Set([S.sym,...(S.wl||[])])].filter(sy=>{try{return!isStk(sy)}catch(e){return true}}).slice(0,30);const jobs=[];for(const sy of syms)for(const tf of FM_TFS)jobs.push([sy,tf]);let i=0;
   await Promise.all(Array.from({length:4},async()=>{while(i<jobs.length){const[sy,tf]=jobs[i++];try{const b=await cbdBars(sy,tf);if(!b||b.length<60)continue;const cl=b.slice(0,-1).concat([b[b.length-1]]);const f=fmFind(cl);const k=sy+"|"+tf;

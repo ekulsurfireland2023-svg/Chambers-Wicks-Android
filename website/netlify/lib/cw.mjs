@@ -85,7 +85,7 @@ export function divergences(barsIn, maxAge = 2) { const d = barsIn.slice(0, -1),
   return out.filter(o => o.age <= maxAge) }
 export const DIV_TF = [["1m", "1m", 200, 1], ["3m", "3m", 200, 1], ["5m", "5m", 200, 5], ["15m", "15m", 200, 5], ["30m", "30m", 200, 5], ["1h", "1h", 200, 5], ["2h", "2h", 200, 5], ["4h", "4h", 300, 5], ["12h", "12h", 300, 5], ["1D", "1d", 300, 5], ["1W", "1w", 300, 5]];
 // [timeframe, Binance interval, candles, how often to check in minutes]
-export const TFNAME = { "1m": "1 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "2h": "2 hour", "4h": "4 hour", "12h": "12 hour", "1D": "Daily", "1W": "Weekly" };
+export const TFNAME = { "1m": "1 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "30m": "30 min", "1h": "1 hour", "2h": "2 hour", "4h": "4 hour", "12h": "12 hour", "1D": "Daily", "1W": "Weekly", "1d": "Daily", "1w": "Weekly" };
 
 // ---------- Confluence: divergence + golden pocket + S/R + EMAs, VWAPs, opens, highs/lows, naked POCs, value areas — rated 1–10 ----------
 export function cwConf(H,L,C,q,bull,zones,levels,tfSec){const n=H.length;let tr=0,k=0;for(let i=Math.max(1,q-13);i<=q;i++){tr+=Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]));k++}const atr=tr/(k||1);

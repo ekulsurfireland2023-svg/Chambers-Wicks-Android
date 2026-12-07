@@ -120,6 +120,22 @@ export async function batch3(st, u, now, get, minute, L, all, on) {
       const bull = c.l < lo - atr * .5 && c.c > lo && c.v > av * 2, bear = c.h > hi + atr * .5 && c.c < hi && c.v > av * 2; if (!bull && !bear) continue; if (u.x.sw[b] && now - u.x.sw[b] < 3 * 3600) continue; u.x.sw[b] = now; ch = true;
       const stop = bull ? c.l * .998 : c.h * 1.002, R = Math.abs(c.c - stop), tp = c.c + (bull ? 1 : -1) * R * 2; cardAdd(u, { kind: "sweep", b, tf: "5m", dir: bull ? 1 : -1, entry: c.c, stop, tp });
       await all(st, u, { title: `${bull ? "▲" : "▼"} ${b} liquidity sweep & reclaim`, body: `Wicked ${bull ? "below the 5-hour low" : "above the 5-hour high"} ${fmt(bull ? lo : hi)} on ${(c.v / av).toFixed(1)}× volume and snapped back — stops taken, classic reversal. Entry ~${fmt(c.c)} · stop ${fmt(stop)} · target ${fmt(tp)}${sizeTxt(u, c.c, stop)}.`, tag: "sw-" + b, url: `/?sym=${b}&tf=5m` + setupQ(c.c, stop, tp) }) } }
+  // 5b. higher-timeframe trend change (4h, 12h, daily, weekly, every 15 min): break of the last lower high in a downtrend (or last higher low in an uptrend), then the confirming higher low / lower high
+  if (on("trend") && minute % 15 === 7) { u.x.tc = u.x.tc || {}; const TN = { "4h": "4 hour", "12h": "12 hour", "1d": "Daily", "1w": "Weekly" }, TK = { "4h": "4h", "12h": "12h", "1d": "1D", "1w": "1W" };
+    for (const b of coins) for (const tf of ["4h", "12h", "1d", "1w"]) { const k = await get(b, tf, 300); if (!k || k.length < 40) continue; const cl = k.slice(0, -1), n = tf === "1w" ? 2 : 3, last = cl[cl.length - 1], prv = cl[cl.length - 2];
+      const H = [], Lo = []; for (let i = n; i < cl.length - n; i++) { let ph = true, pl = true; for (let j = 1; j <= n; j++) { if (!(cl[i].h > cl[i - j].h && cl[i].h >= cl[i + j].h)) ph = false; if (!(cl[i].l < cl[i - j].l && cl[i].l <= cl[i + j].l)) pl = false } if (ph) H.push({ i, p: cl[i].h, t: cl[i].t }); if (pl) Lo.push({ i, p: cl[i].l, t: cl[i].t }) }
+      if (H.length < 2 || Lo.length < 2) continue; const h1 = H[H.length - 1], h0 = H[H.length - 2], l1 = Lo[Lo.length - 1], l0 = Lo[Lo.length - 2], sk = b + "|" + tf, st0 = u.x.tc[sk];
+      const down = h0.p > h1.p && l0.p > l1.p, up = h0.p < h1.p && l0.p < l1.p, url = `/?sym=${b}&tf=${TK[tf]}`;
+      // stage 1: the break
+      if (down && last.c > h1.p * 1.002 && prv.c <= h1.p && !(st0 && st0.t === h1.t)) { u.x.tc[sk] = { d: 1, t: h1.t, lvl: l1.p, at: now }; ch = true;
+        await all(st, u, { tf: TK[tf], title: `▲ ${b} downtrend broken — trend may be turning up`, body: `Lower highs and lower lows, and now a ${TN[tf]} candle closed above the last lower high ${fmt(h1.p)}. Next: a higher low above ${fmt(l1.p)} confirms the trend change.`, tag: "tc-" + sk, url }); continue }
+      if (up && last.c < l1.p * .998 && prv.c >= l1.p && !(st0 && st0.t === l1.t)) { u.x.tc[sk] = { d: -1, t: l1.t, lvl: h1.p, at: now }; ch = true;
+        await all(st, u, { tf: TK[tf], title: `▼ ${b} uptrend broken — trend may be turning down`, body: `Higher highs and higher lows, and now a ${TN[tf]} candle closed below the last higher low ${fmt(l1.p)}. Next: a lower high under ${fmt(h1.p)} confirms the trend change.`, tag: "tc-" + sk, url }); continue }
+      // stage 2: the confirmation (a new swing after the break holds above the old low / below the old high)
+      if (st0 && !st0.ok && now - st0.at < 60 * 86400) { if (st0.d === 1 && l1.t > st0.t && l1.p > st0.lvl && last.c > l1.p) { st0.ok = 1; ch = true;
+          await all(st, u, { tf: TK[tf], title: `▲ ${b} higher low confirmed — trend change up`, body: `After breaking the downtrend it pulled back and made a higher low at ${fmt(l1.p)} (above ${fmt(st0.lvl)}). Higher-timeframe structure has turned bullish.`, tag: "tc2-" + sk, url }) }
+        else if (st0.d === -1 && H[H.length - 1].t > st0.t && h1.p < st0.lvl && last.c < h1.p) { st0.ok = 1; ch = true;
+          await all(st, u, { tf: TK[tf], title: `▼ ${b} lower high confirmed — trend change down`, body: `After breaking the uptrend it bounced and made a lower high at ${fmt(h1.p)} (below ${fmt(st0.lvl)}). Higher-timeframe structure has turned bearish.`, tag: "tc2-" + sk, url }) } } } }
   // 6. grade the scorecard every 15 min
   if (minute % 15 === 0) { try { if (await cardGrade(u, get, now)) ch = true } catch (e) { } }
   // 7. event calendar: high-impact USD events, 60 and 10 minutes before

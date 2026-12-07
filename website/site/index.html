@@ -8949,7 +8949,11 @@ function fmFind(B){const n=B.length;if(n<60)return null;const H=B.map(b=>b.high)
       sc=Math.max(1,Math.min(10,Math.round(sc)));const brk=bull?upNow:loNow,tgt=bull?brk+pole:brk-pole,stop=bull?flo:fhi;
       const o={bull,sc,state:broke?"breakout":"forming",pole,base,tip,brk,tgt,stop,retr,t0:B[p0].time,t1:B[f0].time,tN:B[n-1].time,u:[up.b,up.k],l:[lo.b,lo.k],fl,f0t:B[f0].time,step:B[n-1].time-B[n-2].time,vdry:vf<vp};
       try{const tA=bull?L:H,tB=bull?H:L,ext=(a,b,mx)=>{let k=a;for(let i=a;i<=b;i++)if(mx?tA===H?H[i]>H[k]:L[i]<L[k]:0)k=i;return k};let ia=f0;for(let i=f0;i<n-2;i++)if(bull?L[i]<L[ia]:H[i]>H[ia])ia=i;let ib=ia+1;for(let i=ia+1;i<n-1;i++)if(bull?H[i]>H[ib]:L[i]<L[ib])ib=i;const S0=tip,Ap=bull?L[ia]:H[ia],Bp=bull?H[ib]:L[ib],leg=Math.abs(Ap-S0),bk=Math.abs(Ap-Bp)/leg;if(ia-f0>=2&&ib>ia&&ib<n-1&&leg>atr*.8&&bk>.3&&bk<.95){const Cp=bull?Bp-leg:Bp+leg,dt=(ia-f0+1)*o.step;o.abc={S:{t:B[f0].time,p:S0},A:{t:B[ia].time,p:Ap},B:{t:B[ib].time,p:Bp},C:{t:B[ib].time+dt,p:Cp}}}}catch(e){}
-      if(!best||o.sc>best.sc)best=o}}
+      if(!best||o.sc>best.sc||(o.sc===best.sc&&o.pole>best.pole))best=o}}
+  if(best){/* redraw the flag lines the way a trader does: lines touching the actual swing highs / lows (works for channels, rising/falling wedges and pennants) */
+    const f0=n-best.fl,hl=(arr,top)=>{const m=arr.length;let bb=null;for(let i=0;i<m-1;i++)for(let j=i+2;j<m;j++){const k=(arr[j]-arr[i])/(j-i),b=arr[i]-k*i;let ok=true,t=0;for(let q=0;q<m;q++){const d=top?b+k*q-arr[q]:arr[q]-(b+k*q);if(d<-atr*.03){ok=false;break}if(d<atr*.15)t++}if(!ok)continue;const sc=t*2+(j-i)/m*3;if(!bb||sc>bb.sc)bb={b,k,sc}}return bb};
+    const U=hl(H.slice(f0),true),D=hl(L.slice(f0),false);if(U&&D){best.u=[U.b,U.k];best.l=[D.b,D.k];const fl=best.fl,upNow=U.b+U.k*fl,loNow=D.b+D.k*fl;best.brk=best.bull?upNow:loNow;best.tgt=best.bull?best.brk+best.pole:best.brk-best.pole;
+      best.shape=Math.abs(U.k-D.k)<atr*.03?"channel":(U.k>0&&D.k>0)?"rising wedge":(U.k<0&&D.k<0)?"falling wedge":"pennant"}}
   return best}
 async function fmRun(force){if(FM.busy||(!force&&Date.now()-FM.at<600000))return;FM.busy=true;FM.at=Date.now();try{const syms=[...new Set([S.sym,...(S.wl||[])])].filter(sy=>{try{return!isStk(sy)}catch(e){return true}}).slice(0,30);const jobs=[];for(const sy of syms)for(const tf of FM_TFS)jobs.push([sy,tf]);let i=0;
   await Promise.all(Array.from({length:4},async()=>{while(i<jobs.length){const[sy,tf]=jobs[i++];try{const b=await cbdBars(sy,tf);if(!b||b.length<60)continue;const cl=b.slice(0,-1).concat([b[b.length-1]]);const f=fmFind(cl);const k=sy+"|"+tf;
@@ -8974,7 +8978,7 @@ function fmCard(f){let c=$("fmCard");if(!c){c=document.createElement("div");c.id
   const f2=v=>fp(v,decFor(v)),w=f.bull?"Bull flag":"Bear flag",pc=((f.tgt/f.brk-1)*100).toFixed(1),rr=Math.abs((f.tgt-f.brk)/(f.brk-f.stop||1)).toFixed(1);
   c.innerHTML=`<div class="hd"><b class="${f.bull?"g":"r"}">${f.sc}<i>/10</i></b><div><span>${esc(cbdCoin(f.sy))} · ${esc(cbdName(f.tf))} · ${w}</span><small>${f.state==="breakout"?"Breaking out now":"Forming — not broken out yet"}</small></div><button data-fc="x">×</button></div>
    <ul><li><b>Pole</b> ${f.bull?"+":"−"}${f2(f.pole)} (${(f.pole/f.base*100).toFixed(1)}%) — a fast ${f.bull?"rally":"drop"}.</li>
-   <li><b>Flag</b> pulled back ${(f.retr*100).toFixed(0)}% of the pole in a tight ${f.bull?"downward":"upward"} channel${f.vdry?", on falling volume (good)":""}.</li>
+   <li><b>Flag</b> pulled back ${(f.retr*100).toFixed(0)}% of the pole in a ${f.shape||((f.bull?"downward":"upward")+" channel")}${f.vdry?", on falling volume (good)":""}.</li>
    <li><b>Target</b> ${f2(f.tgt)} (${f.bull?"+":""}${pc}%) — the pole's length added ${f.bull?"to":"below"} the breakout at ${f2(f.brk)}.</li>
    <li><b>Invalid</b> if a ${f.tf} candle closes ${f.bull?"below":"above"} ${f2(f.stop)} · reward:risk about ${rr}R.</li></ul>
    <div class="idea">${f.state==="breakout"?"It has closed outside the flag. Watch for a retest of the flag line holding.":`Wait for a ${f.tf} candle to close ${f.bull?"above":"below"} ${f2(f.brk)} before trusting it.`} Not financial advice.</div>

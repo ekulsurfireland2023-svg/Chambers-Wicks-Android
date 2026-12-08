@@ -8979,11 +8979,11 @@ function fmDraw(){const p=$("fmP");if(!p)return;const L=fmList(),f2=v=>fp(v,decF
   p.innerHTML=`<div class="fmH"><b>⚑ Formations</b><span>${esc(cbdCoin(S.sym))} · bull & bear flags · every timeframe</span><button data-fmr="1" title="Scan now">↻</button><button data-fmx="1">×</button></div><div class="fmL">${L.length?L.map(f=>`<button class="fmR ${f.bull?"bu":"be"}" data-fk="${esc(f.sy+"|"+f.tf)}"><i class="sc${f.sc>=8?"9":f.sc>=6?"7":"5"}">${f.sc}<small>/10</small></i><div><b>${esc(cbdCoin(f.sy))} · ${esc(cbdName(f.tf))} · ${f.bull?"Bull flag":"Bear flag"}</b><span>${f.state==="breakout"?"▲ Breaking out":"◷ Forming"} · target ${f2(f.tgt)} (${f.bull?"+":""}${((f.tgt/f.brk-1)*100).toFixed(1)}%)</span></div></button>`).join(""):`<div class="fmE">${FM.busy?"Scanning every timeframe…":"No flags on this coin right now. Checked on 15m, 1h, 4h and daily."}</div>`}</div>`}
 function fmGo(k){const f=FM.d[k];if(!f)return;try{if(BCL.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}}catch(e){}
   const go=()=>{if(f.tf!==S.tf)setTf(f.tf);setTimeout(()=>{fmShow(f)},900)};if(f.sy!==S.sym){setSym(f.sy);setTimeout(go,800)}else go()}
-function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:col,w:2,fm:1},extra||{}));
+function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",W="#ffffff",id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:W,w:2,fm:1},extra||{}));
   const P0={t:f.t0,p:f.base},P1={t:f.t1,p:f.tip},X=f.fx||{t:f.tN,p:f.stop},T={t:X.t+Math.max(f.step,f.t1-f.t0),p:f.tgt};
-  add("trend",[P0,P1],{w:2.5,ls:2});add("trend",[P1,X],{w:2.5,ls:2});add("trend",[X,T],{c:col,w:2,ls:2});
-  add("hray",[{t:P1.t,p:f.brk}],{c:col,ls:1});add("pricenote",[{t:X.t,p:f.brk},{t:X.t,p:f.brk}],{txt:f.bull?"Break above the high":"Break below the low"});
-  add("hray",[{t:X.t,p:f.tgt}],{c:col,ls:2});add("pricenote",[T,T],{txt:"Flag target"});add("hray",[{t:X.t,p:f.stop}],{c:"#8a90a6",ls:2});
+  add("trend",[P0,P1],{w:2.5});add("trend",[P1,X],{w:2.5});add("trend",[X,T],{w:2});
+  add("hray",[{t:P1.t,p:f.brk}],{w:1.5});add("pricenote",[{t:X.t,p:f.brk},{t:X.t,p:f.brk}],{c:col,txt:f.bull?"Break above the high":"Break below the low"});
+  add("hray",[{t:X.t,p:f.tgt}],{w:1.5});add("pricenote",[T,T],{c:col,txt:"Flag target"});add("hray",[{t:X.t,p:f.stop}],{c:"#8a90a6",w:1});
   saveD();try{drawAll()}catch(e){}fmCard(f)}
 function fmClear(){const L=dl();for(let i=L.length-1;i>=0;i--)if(L[i].fm)L.splice(i,1);saveD();try{drawAll()}catch(e){}}
 function fmCard(f){let c=$("fmCard");if(!c){c=document.createElement("div");c.id="fmCard";document.body.appendChild(c);c.addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(!b)return;const k=b.dataset.fc;if(k==="x")c.classList.remove("on");if(k==="rm"){fmClear();c.classList.remove("on");toast("Formation drawings removed")}if(k==="ai"){try{aiAsk(b.dataset.q)}catch(_){try{openAI&&openAI(b.dataset.q)}catch(__){toast("Open the AI to ask")}}}})}
@@ -9487,6 +9487,9 @@ function dvOpen(){let p=$("dvP");if(!p){p=document.createElement("div");p.id="dv
   dvDraw();p.classList.add("on");try{cwsOne(S.sym).then(dvDraw)}catch(e){}}
 setTimeout(()=>{const box=$("chartBox");if(!box||$("dvTab"))return;const t=document.createElement("button");t.id="dvTab";t.title="Divergences on your watchlist";t.onclick=e=>{e.stopPropagation();dvOpen()};box.appendChild(t);
   setInterval(()=>{const n=dvRows().length;t.classList.toggle("hot",n>0);if($("dvP")&&$("dvP").classList.contains("on"))dvDraw()},5000)},1500);
+
+/* tap any part of a formation drawing → the whole formation is removed */
+{const ob=selbar;selbar=function(){try{const d=dl().find(x=>x.id===sel);if(d&&d.fm){sel=null;fmClear();try{$("fmCard")&&$("fmCard").classList.remove("on")}catch(e){}saveD();try{drawAll()}catch(e){}toast("Formation removed from the chart");return ob.apply(this,arguments)}}catch(e){}return ob.apply(this,arguments)}}
 
 }
 </script>

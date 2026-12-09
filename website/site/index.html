@@ -9497,7 +9497,6 @@ const CFHI=["4h","6h","8h","12h","1D","3D","1W","2W","1M"];let CFR="";
 function cfApply(on){S.cf=!!on;if(on){if(!S._cfPrev)S._cfPrev={alFocus:S.alFocus,autoLv:S.autoLv};S.alFocus=1;S.autoLv=false;try{autoClear()}catch(e){}try{(window.__wePL||[]).forEach(l=>main.removePriceLine(l));window.__wePL=[]}catch(e){}FZ.at=0}else if(S._cfPrev){S.alFocus=S._cfPrev.alFocus;S.autoLv=S._cfPrev.autoLv;S._cfPrev=null;if(S.autoLv!==false){try{AUTOK="";autoDraw()}catch(e){}}}try{alBtnUI()}catch(e){}
   BCL.toggle("cfOn",S.cf);cfVis();const t=$("cfTab");if(t)t.classList.toggle("on",S.cf);try{save()}catch(e){}RD++;try{drawAll()}catch(e){}try{drawOv()}catch(e){}}
 {const orr=render;render=function(d,mode){if(!S.cf)return orr.apply(this,arguments);CFR=mode;
-  if(d.fm&&!CFHI.includes(S.tf)&&mode!=="sel")return;  // formations only on 4h and above in clutter-free
   let a=1;try{const last=Math.max(...(d.pts||[]).map(p=>p.t||0)),stp=bars.length>1?bars[bars.length-1].time-bars[bars.length-2].time:60;if(last&&bars.length&&d.k!=="hline"&&d.k!=="hray"&&bars[bars.length-1].time-last>stp*150)a=.3}catch(e){}
   const ga=octx.globalAlpha;octx.globalAlpha=ga*a*(d.fm||d.auto?.75:1);try{return orr.apply(this,arguments)}finally{octx.globalAlpha=ga;CFR=""}}}
 {const onb=noteBox;noteBox=function(){if(S.cf&&CFR!=="sel"&&CFR!=="hot")return;return onb.apply(this,arguments)}}

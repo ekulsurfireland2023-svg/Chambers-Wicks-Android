@@ -9500,7 +9500,7 @@ function cfApply(on){S.cf=!!on;if(on){if(!S._cfPrev)S._cfPrev={alFocus:S.alFocus
   let a=1;try{const last=Math.max(...(d.pts||[]).map(p=>p.t||0)),stp=bars.length>1?bars[bars.length-1].time-bars[bars.length-2].time:60;if(last&&bars.length&&d.k!=="hline"&&d.k!=="hray"&&bars[bars.length-1].time-last>stp*150)a=.3}catch(e){}
   const ga=octx.globalAlpha;octx.globalAlpha=ga*a*(d.fm||d.auto?.75:1);try{return orr.apply(this,arguments)}finally{octx.globalAlpha=ga;CFR=""}}}
 {const onb=noteBox;noteBox=function(){if(S.cf&&CFR!=="sel"&&CFR!=="hot")return;return onb.apply(this,arguments)}}
-setTimeout(()=>{const box=$("chartBox");if(!box||$("cfTab"))return;const t=document.createElement("button");t.id="cfTab";t.title="Clutter-free chart";t.onclick=e=>{e.stopPropagation();cfApply(!S.cf);toast(S.cf?"Clutter-free on — only what matters near price":"Clutter-free off — everything is back")};box.appendChild(t);if(S.cf)cfApply(true);try{pillBar()}catch(e){}},1600);
+setTimeout(()=>{const box=$("chartBox");if(!box||$("cfTab"))return;const t=document.createElement("button");t.id="cfTab";t.title="Clutter-free chart";t.addEventListener("pointerdown",e=>{e.stopPropagation();try{eatTap()}catch(_){}});t.onclick=e=>{e.stopPropagation();e.preventDefault();cfApply(!S.cf);toast(S.cf?"Clutter-free on — only what matters near price":"Clutter-free off — everything is back")};box.appendChild(t);if(S.cf)cfApply(true);try{pillBar()}catch(e){}},1600);
 
 {const o=cfTag;cfTag=function(){if(S.cf)return;return o.apply(this,arguments)}}
 
@@ -9509,6 +9509,8 @@ const cfHideB=b=>b&&b.c&&b.c.ov&&b.x.k!=="vol";
 function cfVis(){try{for(const b of built)if(cfHideB(b))for(const se of b.series)try{se.applyOptions({visible:!S.cf})}catch(e){}}catch(e){}}
 {const ob=buildInds;buildInds=function(){const r=ob.apply(this,arguments);if(S.cf)cfVis();return r}}
 {const op=paintInds;paintInds=function(){if(!S.cf)return op.apply(this,arguments);const off=[];for(const b of built)if(cfHideB(b)&&b.x.on){b.x.on=0;off.push(b.x)}try{return op.apply(this,arguments)}finally{for(const x of off)x.on=1}}}
+
+{const oi=indAt;indAt=function(){const x=oi.apply(this,arguments);if(x&&S.cf){const c=CATM[x.k];if(c&&c.ov&&x.k!=="vol")return null}return x}}
 
 }
 </script>

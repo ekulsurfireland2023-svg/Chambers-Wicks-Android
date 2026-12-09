@@ -9494,8 +9494,8 @@ setTimeout(()=>{const box=$("chartBox");if(!box||$("dvTab"))return;const t=docum
 
 /* ===== Clutter-free mode (CF button): one tap for a clean chart; off = everything back exactly as it was ===== */
 const CFHI=["4h","6h","8h","12h","1D","3D","1W","2W","1M"];let CFR="";
-function cfApply(on){S.cf=!!on;if(on){if(!S._cfPrev){S._cfPrev={alFocus:S.alFocus,autoLv:S.autoLv,on:Object.fromEntries(S.inds.map(x=>[x.u,x.on?1:0]))};for(const x of S.inds){const c=CATM[x.k];if(c&&c.ov&&!/^vol/i.test(x.k))x.on=0}try{buildInds();legend();syncLines()}catch(e){}}S.alFocus=1;S.autoLv=false;try{autoClear()}catch(e){}try{(window.__wePL||[]).forEach(l=>main.removePriceLine(l));window.__wePL=[]}catch(e){}FZ.at=0}else if(S._cfPrev){S.alFocus=S._cfPrev.alFocus;S.autoLv=S._cfPrev.autoLv;const PO=S._cfPrev.on;if(PO){for(const x of S.inds)if(PO[x.u]!=null)x.on=PO[x.u];try{buildInds();legend();syncLines()}catch(e){}}S._cfPrev=null;if(S.autoLv!==false){try{AUTOK="";autoDraw()}catch(e){}}}try{alBtnUI()}catch(e){}
-  BCL.toggle("cfOn",S.cf);const t=$("cfTab");if(t)t.classList.toggle("on",S.cf);try{save()}catch(e){}RD++;try{drawAll()}catch(e){}try{drawOv()}catch(e){}}
+function cfApply(on){S.cf=!!on;if(on){if(!S._cfPrev)S._cfPrev={alFocus:S.alFocus,autoLv:S.autoLv};S.alFocus=1;S.autoLv=false;try{autoClear()}catch(e){}try{(window.__wePL||[]).forEach(l=>main.removePriceLine(l));window.__wePL=[]}catch(e){}FZ.at=0}else if(S._cfPrev){S.alFocus=S._cfPrev.alFocus;S.autoLv=S._cfPrev.autoLv;S._cfPrev=null;if(S.autoLv!==false){try{AUTOK="";autoDraw()}catch(e){}}}try{alBtnUI()}catch(e){}
+  BCL.toggle("cfOn",S.cf);cfVis();const t=$("cfTab");if(t)t.classList.toggle("on",S.cf);try{save()}catch(e){}RD++;try{drawAll()}catch(e){}try{drawOv()}catch(e){}}
 {const orr=render;render=function(d,mode){if(!S.cf)return orr.apply(this,arguments);CFR=mode;
   if(d.fm&&!CFHI.includes(S.tf)&&mode!=="sel")return;  // formations only on 4h and above in clutter-free
   let a=1;try{const last=Math.max(...(d.pts||[]).map(p=>p.t||0)),stp=bars.length>1?bars[bars.length-1].time-bars[bars.length-2].time:60;if(last&&bars.length&&d.k!=="hline"&&d.k!=="hray"&&bars[bars.length-1].time-last>stp*150)a=.3}catch(e){}
@@ -9504,6 +9504,12 @@ function cfApply(on){S.cf=!!on;if(on){if(!S._cfPrev){S._cfPrev={alFocus:S.alFocu
 setTimeout(()=>{const box=$("chartBox");if(!box||$("cfTab"))return;const t=document.createElement("button");t.id="cfTab";t.title="Clutter-free chart";t.onclick=e=>{e.stopPropagation();cfApply(!S.cf);toast(S.cf?"Clutter-free on — only what matters near price":"Clutter-free off — everything is back")};box.appendChild(t);if(S.cf)cfApply(true);try{pillBar()}catch(e){}},1600);
 
 {const o=cfTag;cfTag=function(){if(S.cf)return;return o.apply(this,arguments)}}
+
+/* clutter-free keeps your chart indicators calculating (so their levels feed the focus zones) but hides them from view */
+const cfHideB=b=>b&&b.c&&b.c.ov&&b.x.k!=="vol";
+function cfVis(){try{for(const b of built)if(cfHideB(b))for(const se of b.series)try{se.applyOptions({visible:!S.cf})}catch(e){}}catch(e){}}
+{const ob=buildInds;buildInds=function(){const r=ob.apply(this,arguments);if(S.cf)cfVis();return r}}
+{const op=paintInds;paintInds=function(){if(!S.cf)return op.apply(this,arguments);const off=[];for(const b of built)if(cfHideB(b)&&b.x.on){b.x.on=0;off.push(b.x)}try{return op.apply(this,arguments)}finally{for(const x of off)x.on=1}}}
 
 }
 </script>

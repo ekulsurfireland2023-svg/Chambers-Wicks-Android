@@ -8222,7 +8222,7 @@ function fxInit(){const box=$("chartBox");if(!box||FX.c)return;const c=document.
   const rs=()=>{const r=box.getBoundingClientRect(),d=1;c.width=r.width*d;c.height=r.height*d;c.style.width=r.width+"px";c.style.height=r.height+"px";FX.x.setTransform(d,0,0,d,0,0)};rs();new ResizeObserver(rs).observe(box)}
 function fxUC(){return fxRGB(S.up,[44,245,187]).join(",")}function fxDC(){return fxRGB(S.dn,[255,64,96]).join(",")}
 function fxRGB(c,fb){try{fxRGB.k=fxRGB.k||{};if(fxRGB.k[c])return fxRGB.k[c];const g=(fxRGB.g=fxRGB.g||document.createElement("canvas").getContext("2d"));g.clearRect(0,0,1,1);g.fillStyle="#000";g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return fxRGB.k[c]=[d[0],d[1],d[2]]}catch(e){return fb}}
-function fxBurst(up,mag,px){if(S.fx===false||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
+function fxBurst(up,mag,px){if(S.cand||document.hidden||BCL.contains("mh")||document.body.classList.contains("maxind"))return;fxInit();if(!FX.c||!bars.length)return;const l=bars[bars.length-1];let x=null,y=null;
   try{x=ts().timeToCoordinate(l.time);y=main.priceToCoordinate(px!=null?px:l.close)}catch(e){}if(x==null||y==null||x<-20||y<0||y>PH)return;
   const cu=fxRGB(S.wu||S.up,[255,255,255]),cd=fxRGB(S.wd||S.dn,[255,64,96]),col=up?cu:cd,hot=up?[255,255,255]:[255,200,200];
   const big=mag>=1,n=Math.min(big?40:20,5+Math.round(mag*12));
@@ -9518,6 +9518,9 @@ function mzToggle(){S.autoP=S.autoP||{};S.mzOn=!S.mzOn;S.autoP.msup=S.mzOn;S.aut
   const t=$("mzTab");if(t)t.classList.toggle("on",S.mzOn);if(S.mzOn){mzOpen();toast("Major zones on the chart — close the card with ×, tap M again to remove them")}else{const c=$("mzCard");if(c)c.classList.remove("on");toast("Major zones removed from the chart")}}
 setTimeout(()=>{const t=$("mzTab");if(t)t.classList.toggle("on",!!S.mzOn)},2000);
 {const o=majorDraw;majorDraw=function(){if(S.cand&&!S.mzOn)return;return o.apply(this,arguments)}}
+
+/* sparks only switch off inside Candles mode; repair a stuck "off" left behind after leaving it */
+setTimeout(()=>{if(!S.cand){if(S.fx===false)S.fx=true;if(S.fx2a===false)S.fx2a=true}},500);
 
 }
 </script>

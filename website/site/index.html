@@ -8981,7 +8981,7 @@ function fmDraw(){const p=$("fmP");if(!p)return;const L=fmList(),f2=v=>fp(v,decF
   p.innerHTML=`<div class="fmH"><b>⚑ Formations</b><span>${esc(cbdCoin(S.sym))} · bull & bear flags · every timeframe</span><button data-fmr="1" title="Scan now">↻</button><button data-fmx="1">×</button></div><div class="fmL">${L.length?L.map(f=>`<button class="fmR ${f.bull?"bu":"be"}" data-fk="${esc(f.sy+"|"+f.tf)}"><i class="sc${f.sc>=8?"9":f.sc>=6?"7":"5"}">${f.sc}<small>/10</small></i><div><b>${esc(cbdCoin(f.sy))} · ${esc(cbdName(f.tf))} · ${f.bull?"Bull flag":"Bear flag"}</b><span>${f.state==="breakout"?"▲ Breaking out":"◷ Forming"} · target ${f2(f.tgt)} (${f.bull?"+":""}${((f.tgt/f.brk-1)*100).toFixed(1)}%)</span></div></button>`).join(""):`<div class="fmE">${FM.busy?"Scanning every timeframe…":"No flags on this coin right now. Checked on 15m, 1h, 4h and daily."}</div>`}</div>`}
 function fmGo(k){const f=FM.d[k];if(!f)return;try{if(BCL.contains("mh")){const cb=document.querySelector('#mnav [data-n="chart"]');cb&&cb.click()}}catch(e){}
   const go=()=>{if(f.tf!==S.tf)setTf(f.tf);setTimeout(()=>{fmShow(f)},900)};if(f.sy!==S.sym){setSym(f.sy);setTimeout(go,800)}else go()}
-function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",W="#ffffff",id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:W,w:2,fm:1},extra||{}));
+function fmShow(f){fmClear();const col=f.bull?"#22e39b":"#f23645",W="#38c8ff",id="fm"+Date.now(),add=(k,pts,extra)=>dl().push(Object.assign({id:id+Math.random().toString(36).slice(2,6),k,pts,c:W,w:2,fm:1},extra||{}));
   const P0={t:f.t0,p:f.base},P1={t:f.t1,p:f.tip},X=f.fx||{t:f.tN,p:f.stop},T={t:X.t+Math.max(f.step,f.t1-f.t0),p:f.tgt};
   add("trend",[P0,P1],{w:2.5});add("trend",[P1,X],{w:2.5});add("trend",[X,T],{w:2});
   add("hray",[{t:P1.t,p:f.brk}],{w:1.5});add("pricenote",[{t:X.t,p:f.brk},{t:X.t,p:f.brk}],{c:col,txt:f.bull?"Break above the high":"Break below the low"});
@@ -9521,6 +9521,10 @@ setTimeout(()=>{const t=$("mzTab");if(t)t.classList.toggle("on",!!S.mzOn)},2000)
 
 /* sparks only switch off inside Candles mode; repair a stuck "off" left behind after leaving it */
 setTimeout(()=>{if(!S.cand){if(S.fx===false)S.fx=true;if(S.fx2a===false)S.fx2a=true}},500);
+
+/* formation lines: AI blue with a soft shimmering glow so they stand out from the candles */
+{const orr=render;render=function(d){if(!d||!d.fm)return orr.apply(this,arguments);const c0=d.c,sb=octx.shadowBlur,sc=octx.shadowColor;if(c0==="#ffffff"||c0==="#fff")d.c="#38c8ff";const ph=(performance.now()/650)%(Math.PI*2);octx.shadowColor="rgba(56,200,255,.95)";octx.shadowBlur=(PERF&&PERF.lv>=2?4:7)+4*Math.sin(ph);try{return orr.apply(this,arguments)}finally{d.c=c0;octx.shadowBlur=sb;octx.shadowColor=sc}}}
+setInterval(()=>{try{if(!document.hidden&&!(PERF&&PERF.lv>=2)&&!(typeof FSD!=="undefined"&&FSD.down)&&dl().some(x=>x.fm))drawOv()}catch(e){}},180);
 
 }
 </script>

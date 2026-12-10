@@ -2163,6 +2163,16 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 #dvP .fmE{padding:20px;text-align:center;color:#8a90a6;font-size:13px}
 #pillBar #cfTab::before{content:"CF";font-size:.85em;letter-spacing:-.02em}#pillBar #cfTab.on{background:linear-gradient(180deg,#f3d27a,#c9a44a)!important;color:#0b0d12!important}#pillBar #cfTab.on::before{color:#0b0d12}
 #pillBar #mzTab.on{background:linear-gradient(180deg,#f3d27a,#c9a44a)!important}#pillBar #mzTab.on::before{color:#0b0d12}
+/* floating toolbar: shimmering AI blue */
+@property --cwa{syntax:"<angle>";inherits:false;initial-value:0deg}
+#favbar{background:linear-gradient(135deg,rgba(8,22,44,.94),rgba(10,30,62,.92) 55%,rgba(6,18,38,.94))!important;border:1px solid rgba(56,200,255,.55)!important;box-shadow:0 0 0 1px rgba(56,200,255,.12),0 0 18px rgba(56,200,255,.35),0 0 42px rgba(40,120,255,.18),0 10px 30px rgba(0,0,0,.6)!important;backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);animation:cwBarGlow 3.2s ease-in-out infinite;isolation:isolate}
+#favbar::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--cwa),rgba(56,200,255,0) 0deg,rgba(56,200,255,.95) 60deg,rgba(140,110,255,.9) 110deg,rgba(56,200,255,0) 170deg,rgba(56,200,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cwBarSpin 4s linear infinite;pointer-events:none;z-index:-1}
+#favbar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(120,220,255,.10) 50%,transparent 65%);background-size:250% 100%;animation:cwBarSheen 5s ease-in-out infinite;pointer-events:none;z-index:-1}
+#favbar button{color:#cfe9ff}
+@keyframes cwBarSpin{to{--cwa:360deg}}
+@keyframes cwBarSheen{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+@keyframes cwBarGlow{0%,100%{box-shadow:0 0 0 1px rgba(56,200,255,.12),0 0 14px rgba(56,200,255,.28),0 0 36px rgba(40,120,255,.14),0 10px 30px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(56,200,255,.22),0 0 22px rgba(56,200,255,.45),0 0 52px rgba(40,120,255,.24),0 10px 30px rgba(0,0,0,.6)}}
+@media (prefers-reduced-motion:reduce){#favbar,#favbar::before,#favbar::after{animation:none}}
 </style>
 </head>
 <body>

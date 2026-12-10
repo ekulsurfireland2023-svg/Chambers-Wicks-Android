@@ -2173,6 +2173,12 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 @keyframes cwBarSheen{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
 @keyframes cwBarGlow{0%,100%{box-shadow:0 0 0 1px rgba(56,200,255,.12),0 0 14px rgba(56,200,255,.28),0 0 36px rgba(40,120,255,.14),0 10px 30px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(56,200,255,.22),0 0 22px rgba(56,200,255,.45),0 0 52px rgba(40,120,255,.24),0 10px 30px rgba(0,0,0,.6)}}
 @media (prefers-reduced-motion:reduce){#favbar,#favbar::before,#favbar::after{animation:none}}
+/* tucked toolbar tab: same shimmering AI blue */
+#favTab{background:linear-gradient(180deg,rgba(10,30,62,.96),rgba(6,18,38,.96))!important;border:1px solid rgba(56,200,255,.7)!important;color:#7fdcff!important;box-shadow:0 0 12px rgba(56,200,255,.45),0 0 28px rgba(40,120,255,.22)!important;animation:cwTabGlow 2.6s ease-in-out infinite;overflow:hidden;isolation:isolate}
+#favTab::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(140,225,255,.28) 50%,transparent 70%);background-size:100% 260%;animation:cwTabSheen 3.2s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes cwTabGlow{0%,100%{box-shadow:0 0 10px rgba(56,200,255,.35),0 0 24px rgba(40,120,255,.16)}50%{box-shadow:0 0 18px rgba(56,200,255,.65),0 0 38px rgba(40,120,255,.3)}}
+@keyframes cwTabSheen{0%{background-position:0 160%}60%,100%{background-position:0 -60%}}
+@media (prefers-reduced-motion:reduce){#favTab,#favTab::after{animation:none}}
 </style>
 </head>
 <body>

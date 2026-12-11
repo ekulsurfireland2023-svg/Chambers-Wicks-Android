@@ -2180,6 +2180,29 @@ body.cand #fmTab,body.cand #mzTab,body.cand #cbdTab,body.cand #cbdStrip,body.can
 @keyframes cwTabSheen{0%{background-position:0 160%}60%,100%{background-position:0 -60%}}
 @media (prefers-reduced-motion:reduce){#favTab,#favTab::after{animation:none}}
 body.mh #favTab,body.mh #favbar{display:none!important}
+/* ===== visual polish pack ===== */
+:root{--cw-ai:#38c8ff;--cw-gold:#e8c25a;--cw-up:#22e39b;--cw-dn:#f23645;--cw-glass:rgba(12,18,32,.82);--cw-edge:rgba(120,190,255,.16)}
+/* live price countdown: soft pulse so price is easy to find */
+#cdown{animation:cwPricePulse 2.4s ease-in-out infinite}
+@keyframes cwPricePulse{0%,100%{box-shadow:0 0 0 rgba(56,200,255,0)}50%{box-shadow:0 0 10px rgba(56,200,255,.55),0 0 22px rgba(56,200,255,.2)}}
+/* subtle vignette so the chart has depth instead of flat black */
+#cwVig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.28) 100%)}
+/* one glass style for every pop-up card and panel */
+#zDet,#fmCard,#mzCard,#cbdCard,#dvP,#fmP,#aiBox,#alertBox,.modal>div,.modal .mdl,.cfBox{background:linear-gradient(180deg,rgba(18,26,44,.9),rgba(10,15,28,.92))!important;border:1px solid var(--cw-edge)!important;border-radius:16px!important;box-shadow:0 0 0 1px rgba(56,200,255,.05),0 18px 50px rgba(0,0,0,.65),0 0 30px rgba(56,200,255,.06)!important;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+/* smooth motion when panels open */
+#zDet.on,#fmCard.on,#mzCard.on,#cbdCard.on,#dvP.on,#fmP.on,.modal.on>div{animation:cwIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes cwIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+#mzCard.on{animation:cwInC .2s cubic-bezier(.2,.8,.2,1)}@keyframes cwInC{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%)}}
+/* bottom bar: AI-blue glow under the active tab */
+#mnav button{position:relative;transition:color .2s,transform .15s}#mnav button:active{transform:scale(.94)}
+#mnav button.on::after{content:"";position:absolute;left:28%;right:28%;bottom:2px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--cw-ai),transparent);box-shadow:0 0 10px rgba(56,200,255,.8)}
+/* watchlist polish */
+#mhList .mr{transition:background .25s}#mhList .mr.on{box-shadow:inset 3px 0 0 var(--cw-ai),inset 0 0 24px rgba(56,200,255,.06)}
+/* Pulse tiles: consistent glass + gentle loading shimmer */
+.puC{border-color:var(--cw-edge)!important;transition:transform .2s,box-shadow .2s}
+.puC .capNo,.puC em:empty{position:relative;overflow:hidden}
+.puC .capNo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(120,200,255,.12) 50%,transparent 70%);background-size:220% 100%;animation:cwBarSheen 1.6s linear infinite}
+@media (prefers-reduced-motion:reduce){#cdown,#zDet.on,#fmCard.on,#mzCard.on,#cbdCard.on,#dvP.on,#fmP.on,.modal.on>div{animation:none}}
 </style>
 </head>
 <body>
@@ -9041,7 +9064,7 @@ function majorDraw(){try{const P=S.mzOn&&(S.cf||S.autoLv===false)?Object.assign(
     c.save();c.beginPath();c.rect(0,top[0],PW,top[1]);c.clip();c.fillStyle=`rgba(${col},${z.score>=12?.15:z.score>=8?.1:.06})`;const ZR=zEnd();if(ZR<=0){c.restore();return}c.fillRect(0,yt,ZR,h);c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,yt);c.lineTo(ZR,yt);c.moveTo(0,yt+h);c.lineTo(ZR,yt+h);c.stroke();c.setLineDash([]);
     const why=z.names.slice(0,3).join(" + ")+(z.names.length>3?` +${z.names.length-3} more`:""),t1=z.lab?z.lab+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi)):(z.score>=12?"MAJOR ":z.score>=8?"STRONG ":"")+(isRes?"RESISTANCE ":"SUPPORT ")+fp(z.lo,decFor(z.lo))+"–"+fp(z.hi,decFor(z.hi));
     const K=ZS()*.72;c.font=`800 ${10.5*K}px -apple-system,Segoe UI,sans-serif`;const w1=c.measureText(t1).width;c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;const w2=c.measureText(why).width,w=Math.max(w1+14*K,w2)+14*K,bh=30*K;let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null){bx=lx-w-46+(ZOFF[(isRes?"r":"s")+Math.round(z.lo*1e4)/1e4]||ZOFF[isRes?"R":"S"]||0);}}catch(e){}let by=isRes?yt-bh-4:yt+h+4;if(by<top[0]+70)by=yt+h+4;if(by>top[0]+top[1]-bh-4)by=yt-bh-4;
-    c.fillStyle="rgba(10,12,20,.88)";c.strokeStyle=`rgba(${col},.8)`;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
+    c.fillStyle="rgba(14,20,34,.64)";c.strokeStyle=`rgba(${col},.8)`;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
     c.fillStyle=`rgb(${col})`;c.font=`800 ${10.5*K}px -apple-system,Segoe UI,sans-serif`;c.textBaseline="middle";c.textAlign="left";c.fillText(t1,bx+7*K,by+10*K);c.fillStyle="#c9ccd6";c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;c.fillText(why,bx+7*K,by+22*K);const zk=(isRes?"r":"s")+Math.round(z.lo*1e4)/1e4;const op=ZD.k===zk;c.fillStyle=`rgb(${col})`;c.font=`800 ${10*K}px -apple-system,Segoe UI,sans-serif`;c.textAlign="right";c.fillText(op?"▴":"▾",bx+w-4*K,by+10*K);c.restore();try{CFH.set("mz|"+zk,{x:bx,y:by,w,h:bh,kind:"mz",zk,z,isRes});if(op&&!ZD.free)zdPlace(bx,by+bh+2,by)}catch(e){}};
   if(P.mres!==false)m.res.forEach((z,i)=>one(z,true,i));if(P.msup!==false)m.sup.forEach((z,i)=>one(z,false,i));try{const L=localZones();if(L){const ov=(z,A)=>A.some(q=>z.lo<=q.hi&&z.hi>=q.lo);const tag=S.tf+" ";if(P.lres!==false)L.res.forEach(z=>{if(!ov(z,m.res))one(Object.assign({},z,{lab:tag+"MAJOR RESISTANCE "}),true,0)});if(P.lsup!==false)L.sup.forEach(z=>{if(!ov(z,m.sup))one(Object.assign({},z,{lab:tag+"MAJOR SUPPORT "}),false,0)})}}catch(e){}}catch(e){}}
 {const op=paintInds;paintInds=function(){const r=op.apply(this,arguments);majorDraw();return r}}
@@ -9111,7 +9134,7 @@ function cfCheck(lo,hi){const Z=cfSrc();if(!Z||!bars.length)return null;const la
   const names=[...new Set(hit.map(x=>x.name))];if(sc<2.2)return null;
   const res=(lo+hi)/2>last,lab=(sc>=9?"Very strong ":sc>=5.5?"Strong ":"Good ")+(res?"resistance":"support");return{lo,hi,res,sc:+sc.toFixed(1),names,lab}}
 function cfTag(id,r,x,y,what){if(!(y>8&&y<PH-8))return;const c=octx;c.save();c.font="800 10px -apple-system,Segoe UI,sans-serif";const t=r.lab,w=c.measureText(t).width+26,h=17,bx=x<0?-x:x-w-4,by=y-h/2,col=r.res?"242,54,69":"34,227,155";
-  c.fillStyle="rgba(10,12,20,.9)";c.strokeStyle=`rgba(${col},${r.sc>=9?1:.75})`;c.lineWidth=r.sc>=9?1.4:1;c.beginPath();c.roundRect?c.roundRect(bx,by,w,h,8):c.rect(bx,by,w,h);c.fill();c.stroke();
+  c.fillStyle="rgba(14,20,34,.66)";c.strokeStyle=`rgba(${col},${r.sc>=9?1:.75})`;c.lineWidth=r.sc>=9?1.4:1;c.beginPath();c.roundRect?c.roundRect(bx,by,w,h,8):c.rect(bx,by,w,h);c.fill();c.stroke();
   c.fillStyle=`rgb(${col})`;c.textBaseline="middle";c.textAlign="left";c.fillText(t,bx+7,by+h/2+.5);
   c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.beginPath();c.arc(bx+w-10,by+h/2,5,0,7);c.stroke();c.fillStyle="#fff";c.font="800 8px Georgia,serif";c.textAlign="center";c.fillText("i",bx+w-10,by+h/2+.5);c.restore();
   CFH.set(id,{x:bx,y:by,w,h,r,what})}
@@ -9438,7 +9461,7 @@ let FZP=[];function fzDraw(){FZP=[];if(!S.alFocus||S.cand||BCL.contains("mh")||!
     let bx=8;try{const lx=L2X(bars.length-1);if(lx!=null)bx=(lx-w-46+(ZOFF["F"+(z.isRes?"r":"s")+Math.round(z.lo*1e4)]||ZOFF["F"+(z.isRes?"R":"S")]||0))}catch(e){}
     let by=z.isRes?yt-bh-3:yt+h+3;if(by<60)by=Math.max(60,yt+h+3);if(by>PH-bh-4)by=yt-bh-3;
     for(let g=0;g<6&&FZP.some(q=>bx<q[0]+q[2]+4&&bx+w>q[0]-4&&by<q[1]+q[3]+2&&by+bh>q[1]-2);g++){by+=z.isRes?-(bh+4):(bh+4)}FZP.push([bx,by,w,bh]);
-    c.fillStyle="rgba(10,12,20,.92)";c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
+    c.fillStyle="rgba(14,20,34,.66)";c.strokeStyle=`rgba(${col},.95)`;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(bx,by,w,bh,7):c.rect(bx,by,w,bh);c.fill();c.stroke();
     c.fillStyle=`rgb(${col})`;c.font=`800 ${11*K}px -apple-system,Segoe UI,sans-serif`;c.textBaseline="middle";c.textAlign="left";c.fillText(lab,bx+7*K,by+10*K);
     /* rating bar */const rx=bx+7*K+w1+6*K;for(let i=0;i<10;i++){c.fillStyle=i<z.r?`rgb(${col})`:"rgba(255,255,255,.15)";c.fillRect(rx+i*3.2*K,by+6*K,2.2*K,8*K)}
     c.fillStyle="#c9ccd6";c.font=`600 ${9.5*K}px -apple-system,Segoe UI,sans-serif`;c.fillText(sub,bx+7*K,by+22*K);
@@ -9542,6 +9565,8 @@ setTimeout(()=>{if(!S.cand){if(S.fx===false)S.fx=true;if(S.fx2a===false)S.fx2a=t
 /* formation lines: AI blue with a soft shimmering glow so they stand out from the candles */
 {const orr=render;render=function(d){if(!d||!d.fm)return orr.apply(this,arguments);const c0=d.c,sb=octx.shadowBlur,sc=octx.shadowColor;if(c0==="#ffffff"||c0==="#fff")d.c="#38c8ff";const ph=(performance.now()/650)%(Math.PI*2);octx.shadowColor="rgba(56,200,255,.95)";octx.shadowBlur=(PERF&&PERF.lv>=2?4:7)+4*Math.sin(ph);try{return orr.apply(this,arguments)}finally{d.c=c0;octx.shadowBlur=sb;octx.shadowColor=sc}}}
 setInterval(()=>{try{if(!document.hidden&&!(PERF&&PERF.lv>=2)&&!(typeof FSD!=="undefined"&&FSD.down)&&dl().some(x=>x.fm))drawOv()}catch(e){}},180);
+
+setTimeout(()=>{const b=$("chartBox");if(b&&!$("cwVig")){const v=document.createElement("div");v.id="cwVig";b.appendChild(v)}},1200);
 
 }
 </script>

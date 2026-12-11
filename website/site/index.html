@@ -2203,6 +2203,15 @@ body.mh #favTab,body.mh #favbar{display:none!important}
 .puC .capNo,.puC em:empty{position:relative;overflow:hidden}
 .puC .capNo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(120,200,255,.12) 50%,transparent 70%);background-size:220% 100%;animation:cwBarSheen 1.6s linear infinite}
 @media (prefers-reduced-motion:reduce){#cdown,#zDet.on,#fmCard.on,#mzCard.on,#cbdCard.on,#dvP.on,#fmP.on,.modal.on>div{animation:none}}
+#mhList .mr.sig{box-shadow:inset 3px 0 0 rgba(56,200,255,.9),inset 0 0 22px rgba(56,200,255,.08)}#mhList .mr.sig.on{box-shadow:inset 3px 0 0 var(--cw-gold),inset 0 0 26px rgba(56,200,255,.1)}
+[data-p].fUp{animation:cwFU .7s ease-out}[data-p].fDn{animation:cwFD .7s ease-out}
+@keyframes cwFU{0%{color:#22e39b;text-shadow:0 0 10px rgba(34,227,155,.8)}100%{text-shadow:none}}@keyframes cwFD{0%{color:#ff4d6a;text-shadow:0 0 10px rgba(255,77,106,.8)}100%{text-shadow:none}}
+/* Pulse tiles: one layout language */
+.puC h3{display:flex!important;align-items:center;gap:8px;font:800 12.5px/1.2 -apple-system,Segoe UI,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;color:#cfe4ff!important;margin:0 0 10px!important}
+.puC h3 em{margin-left:auto;font:600 11px -apple-system,sans-serif!important;letter-spacing:0!important;text-transform:none;color:#8a9bb5!important;font-style:normal}
+.puC b.big,.puC .big{font:800 26px/1.1 -apple-system,Segoe UI,sans-serif;letter-spacing:-.02em}
+.puC p,.puC span{line-height:1.45}
+.puC{padding:14px 16px!important;border-radius:18px!important;background:linear-gradient(180deg,rgba(20,30,52,.62),rgba(10,15,28,.7))!important}
 </style>
 </head>
 <body>
@@ -3776,12 +3785,12 @@ const BCL=document.body.classList;let BW=box.clientWidth,BH=box.clientHeight;try
 /* the overlay (levels, drawings, indicator fills) is painted INSIDE the chart's own paint, so it can never lag the candles
    (the chart applies fling momentum and auto-scale during its paint; drawing before that left the overlay a frame behind) */
 function frame(){requestAnimationFrame(frame);if(performance.now()-hookAt<60)return;drawOv()}
-function drawOv(){DPN=0;if(!main||BCL.contains("mh"))return;const bw=BW,bh=BH;try{cdown(bw)}catch(e){}
+function drawOv(){DPN=0;NBR=[];if(!main||BCL.contains("mh"))return;const bw=BW,bh=BH;try{cdown(bw)}catch(e){}
   const sig=frameSig(bw,bh);if(sig===lastSig){return}lastSig=sig;const dpr=hdScale(bw,bh);
   if(ov.width!==Math.round(bw*dpr)||ov.height!==Math.round(bh*dpr)){ov.width=Math.round(bw*dpr);ov.height=Math.round(bh*dpr);ov.style.width=bw+"px";ov.style.height=bh+"px"}
   octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,bw,bh);posPlegs();
   try{PW=ts().width()}catch(e){PW=0}if(!PW)PW=Math.max(50,bw-70);try{PH=chart.panes()[0].getHeight()}catch(e){PH=0}if(!PH)PH=Math.max(50,bh-30);
-  const tops=paneTops();posWm();paintInds(tops);try{indNotes(tops)}catch(e){}if(maxP&&maxP!=="main"){for(const C of SECS)try{secFrame(C)}catch(e){}return}try{octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();aiLvDraw();octx.restore()}catch(e){octx.restore()}
+  try{rcDraw()}catch(e){}const tops=paneTops();posWm();paintInds(tops);try{indNotes(tops)}catch(e){}if(maxP&&maxP!=="main"){for(const C of SECS)try{secFrame(C)}catch(e){}return}try{octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();aiLvDraw();octx.restore()}catch(e){octx.restore()}
   octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();RECS.clear();
   if(!S.hide)for(const d of dl())if(!d.pn&&!d.hidden&&!offView(d)&&d.k!=="aitag"&&d.k!=="aiplan")render(d,d.id===sel?"sel":d.id===hot?"hot":"");
   if(!S.hide){const sub=dl().filter(d=>d.pn&&!d.hidden&&!offView(d));if(sub.length){octx.restore();const T=paneTops();for(const d of sub){const t=T[d.pn];if(!t)continue;DPN=d.pn;octx.save();octx.beginPath();octx.rect(0,t[0],PW,t[1]);octx.clip();try{render(d,d.id===sel?"sel":d.id===hot?"hot":"")}catch(e){}octx.restore()}DPN=0;octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip()}}
@@ -5803,7 +5812,8 @@ setTimeout(function(){try{const app=document.body.classList.contains("mapp");con
   el.addEventListener("click",go);el.addEventListener("touchend",e=>{e.preventDefault();go()},{passive:false});
   setTimeout(()=>{if(document.body.contains(el)&&!el.classList.contains("out")){el.classList.add("out");setTimeout(()=>el.remove(),550)}},desk?3600:8000);if(desk)addEventListener("keydown",function k(){removeEventListener("keydown",k);go()})}catch(e){}},0);
 /* ================= text on any drawing / indicator ================= */
-function noteBox(t,x,y,col,fs,align){if(!(y>-2&&y<PH+2))return;const c=C2();c.save();c.font=`600 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(t).width+10,h=fs+8;let x0=align==="center"?x-w/2:align==="right"?x-w:x;x0=Math.max(2,Math.min(PW-w-2,x0));const y0=Math.max(2,Math.min(PH-h-2,y-h/2));
+let NBR=[];
+function noteBox(t,x,y,col,fs,align){if(!(y>-2&&y<PH+2))return;const c=C2();c.save();c.font=`600 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(t).width+10,h=fs+8;let x0=align==="center"?x-w/2:align==="right"?x-w:x;x0=Math.max(2,Math.min(PW-w-2,x0));let y0=Math.max(2,Math.min(PH-h-2,y-h/2));{const hit=yy=>NBR.some(q=>x0<q.x+q.w&&x0+w>q.x&&yy<q.y+q.h+1&&yy+h+1>q.y);if(hit(y0)){let best=y0;for(let k=1;k<10;k++){const dn=y0+k*(h+2),upv=y0-k*(h+2);if(dn<PH-h&&!hit(dn)){best=dn;break}if(upv>2&&!hit(upv)){best=upv;break}}y0=best}NBR.push({x:x0,y:y0,w,h})}
   c.fillStyle=S.theme==="light"?"rgba(255,255,255,.82)":"rgba(0,0,0,.62)";c.beginPath();c.roundRect?c.roundRect(x0,y0,w,h,4):c.rect(x0,y0,w,h);c.fill();c.fillStyle=col;c.textBaseline="middle";c.textAlign="left";c.fillText(t,x0+5,y0+h/2);c.restore();REC&&REC.push({r:[x0,y0,x0+w,y0+h]})}
 function noteDraw(d,P,c){const fs=+d.noteFs||13,col=d.noteC||c,pos=d.notePos||"Above",gap=fs*.9+6;let a=P[0],b=P[1]||P[0];
   if(d.k==="hline"||d.k==="hray"){b={x:Math.min(PW-4,d.k==="hline"?PW-80:Math.max(a.x+120,PW*.6)),y:a.y};a=d.k==="hline"?{x:PW*.5,y:a.y}:a}
@@ -9564,9 +9574,32 @@ setTimeout(()=>{if(!S.cand){if(S.fx===false)S.fx=true;if(S.fx2a===false)S.fx2a=t
 
 /* formation lines: AI blue with a soft shimmering glow so they stand out from the candles */
 {const orr=render;render=function(d){if(!d||!d.fm)return orr.apply(this,arguments);const c0=d.c,sb=octx.shadowBlur,sc=octx.shadowColor;if(c0==="#ffffff"||c0==="#fff")d.c="#38c8ff";const ph=(performance.now()/650)%(Math.PI*2);octx.shadowColor="rgba(56,200,255,.95)";octx.shadowBlur=(PERF&&PERF.lv>=2?4:7)+4*Math.sin(ph);try{return orr.apply(this,arguments)}finally{d.c=c0;octx.shadowBlur=sb;octx.shadowColor=sc}}}
-setInterval(()=>{try{if(!document.hidden&&!(PERF&&PERF.lv>=2)&&!(typeof FSD!=="undefined"&&FSD.down)&&dl().some(x=>x.fm))drawOv()}catch(e){}},180);
+setInterval(()=>{try{if(!document.hidden&&!(PERF&&PERF.lv>=2)&&!(typeof FSD!=="undefined"&&FSD.down)&&dl().some(x=>x.fm)){lastSig="";drawOv()}}catch(e){}},180);
 
 setTimeout(()=>{const b=$("chartBox");if(b&&!$("cwVig")){const v=document.createElement("div");v.id="cwVig";b.appendChild(v)}},1200);
+
+/* ===== rounded candles: the chart's own candles are made invisible and redrawn on the overlay with rounded bodies and soft wicks ===== */
+const RC={m:null,o:null};
+function rcWant(){return S.roundC!==false&&main&&(!S.type||S.type==="candles"||S.type==="candle")&&!BCL.contains("mh")}
+function rcSync(){try{const want=rcWant();if(want&&RC.m!==main){const o=main.options();RC.o={upColor:o.upColor,downColor:o.downColor,borderUpColor:o.borderUpColor,borderDownColor:o.borderDownColor,wickUpColor:o.wickUpColor,wickDownColor:o.wickDownColor};const T="rgba(0,0,0,0)";main.applyOptions({upColor:T,downColor:T,borderUpColor:T,borderDownColor:T,wickUpColor:T,wickDownColor:T});RC.m=main;lastSig="";try{drawOv()}catch(e){}}
+  else if(!want&&RC.m){if(RC.m===main&&RC.o)try{main.applyOptions(RC.o)}catch(e){}RC.m=null;RC.o=null}}catch(e){}}
+setInterval(rcSync,700);setTimeout(rcSync,1500);
+function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6,w=Math.max(1,bs*.7),o=RC.o;
+  const a=Math.max(0,Math.floor(lr.from)-1),b=Math.min(bars.length-1,Math.ceil(lr.to)+1);c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
+  for(let i=a;i<=b;i++){const k=bars[i];if(!k)continue;const x=ts().logicalToCoordinate(i);if(x==null)continue;const yo=main.priceToCoordinate(k.open),yc=main.priceToCoordinate(k.close),yh=main.priceToCoordinate(k.high),yl=main.priceToCoordinate(k.low);if(yo==null||yc==null)continue;
+    const up=k.close>=k.open,body=k.color||(up?o.upColor:o.downColor),edge=k.borderColor||(up?o.borderUpColor:o.borderDownColor),wick=k.wickColor||(up?o.wickUpColor:o.wickDownColor);
+    if(yh!=null&&yl!=null&&bs>=2){c.globalAlpha=.85;c.strokeStyle=wick;c.lineWidth=Math.max(1,Math.min(1.6,bs*.12));c.beginPath();c.moveTo(Math.round(x)+.5,yh);c.lineTo(Math.round(x)+.5,yl);c.stroke();c.globalAlpha=1}
+    const top=Math.min(yo,yc),h=Math.max(1,Math.abs(yc-yo)),r=Math.min(w/2,h/2,bs>=6?3:1),x0=x-w/2;c.beginPath();if(c.roundRect)c.roundRect(x0,top,w,h,r);else c.rect(x0,top,w,h);
+    if(body&&body!=="rgba(0,0,0,0)"&&body!=="transparent"){c.fillStyle=body;c.fill()}if(edge&&(bs>=4||body==="rgba(0,0,0,0)")){c.strokeStyle=edge;c.lineWidth=1;c.stroke()}}
+  c.restore()}
+
+/* matched colours for the bot's own auto levels: VWAPs = AI blue, MAs/EMAs/fibs = gold, support = green, resistance = red, everything else = soft steel */
+function palFor(t){t=String(t||"");if(/VWAP/i.test(t))return"#38c8ff";if(/EMA|SMA|\bMA\b|fib|golden|GP\b/i.test(t))return"#e8c25a";if(/resist/i.test(t))return"#f23645";if(/support/i.test(t))return"#22e39b";return"#9fb3c8"}
+{const orr=render;render=function(d){if(!d||!d.auto||S.matchCol===false)return orr.apply(this,arguments);const c0=d.c;d.c=palFor(d.txt);try{return orr.apply(this,arguments)}finally{d.c=c0}}}
+/* watchlist: glow on coins with a live signal + price flash on every tick */
+const WLP={};
+setInterval(()=>{try{const L=$("mhList")||document;for(const r of L.querySelectorAll(".mr[data-s]")){const sy=r.dataset.s,d=CWS.d&&CWS.d[sy];r.classList.toggle("sig",!!(d&&((d.divs||[]).length||(d.forms||[]).some(f=>f.strong))));
+  const t=TK[sy];if(!t||t.last==null)continue;const pv=WLP[sy];WLP[sy]=t.last;if(pv!=null&&pv!==t.last){const e=r.querySelector("[data-p]");if(e){e.classList.remove("fUp","fDn");void e.offsetWidth;e.classList.add(t.last>pv?"fUp":"fDn")}}}}catch(e){}},700);
 
 }
 </script>

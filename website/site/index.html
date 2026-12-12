@@ -9590,8 +9590,8 @@ function rcSync(){try{const want=rcWant();if(want&&RC.m!==main){const o=main.opt
   else if(!want&&RC.m){if(RC.m===main&&RC.o)try{if(RC.pl)main.removePriceLine(RC.pl);main.applyOptions(Object.assign({},RC.o,{lastValueVisible:true,priceLineVisible:true}))}catch(e){}RC.m=null;RC.o=null;RC.pl=null}}catch(e){}}
 setInterval(()=>{try{if(RC.pl&&RC.m===main&&bars.length){const k=bars[bars.length-1],up=k.close>=k.open;RC.pl.applyOptions({price:k.close,color:up?RC.o.upColor:RC.o.downColor,axisLabelColor:up?RC.o.upColor:RC.o.downColor,axisLabelTextColor:up?"#04140c":"#ffffff"})}}catch(e){}},250);
 setInterval(rcSync,700);setTimeout(rcSync,1500);
-const CXD={vol:0,conv:0,wick:1,pat:1,live:1,ghost:1,ring:1,talk:1};function cxOn(k){const v=(S.cx||{})[k];return v==null?!!CXD[k]:!!v}
-function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6,o=RC.o,st=csNow();
+const CXD={vol:0,conv:0,wick:1,pat:1,live:0,ghost:0,ring:0,talk:1};function cxOn(k){const v=(S.cx||{})[k];return v==null?!!CXD[k]:!!v}
+function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;let bars_=bars;try{const D=main.data();if(D&&D.length)bars_=D}catch(e){}const bars=bars_;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6,o=RC.o,st=csNow();
   const a=Math.max(0,Math.floor(lr.from)-1),b=Math.min(bars.length-1,Math.ceil(lr.to)+1);let av=0,n=0;for(let i=a;i<=b;i++){av+=bars[i].volume||0;n++}av=n?av/n:0;
   c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
   for(let i=a;i<=b;i++){const k=bars[i];if(!k)continue;const x=ts().logicalToCoordinate(i);if(x==null)continue;const yo=main.priceToCoordinate(k.open),yc=main.priceToCoordinate(k.close),yh=main.priceToCoordinate(k.high),yl=main.priceToCoordinate(k.low);if(yo==null||yc==null)continue;
@@ -9668,6 +9668,8 @@ let CWLAST=0;["pointerdown","pointermove","wheel","touchmove"].forEach(ev=>addEv
 function cwIdle(){return performance.now()-CWLAST>700&&!(typeof FSD!=="undefined"&&FSD.down)}
 
 setTimeout(()=>{try{if(!S._cx2){S.cx=S.cx||{};S.cx.vol=false;S.cx.conv=false;S._cx2=1;save();lastSig="";drawOv()}}catch(e){}},900);
+
+setTimeout(()=>{try{if(!S._cx3){S.cx=S.cx||{};S.cx.live=false;S.cx.ghost=false;S.cx.ring=false;S._cx3=1;save();lastSig="";drawOv()}}catch(e){}},950);
 
 }
 </script>

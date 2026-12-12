@@ -9656,9 +9656,9 @@ setInterval(()=>{try{if(!cxOn("talk")||!bars.length||BCL.contains("mh"))return;c
   if(k.time!==CXL.t){CXL.t=k.time;CXL.vs=0;const r=cxRead(L-1);if(r)CXT.push({t:bars[L-1].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000})}
   else if(!CXL.vs){let av=0;const n=Math.min(20,L);for(let j=L-n;j<L;j++)av+=bars[j].volume||0;av/=n;if(av&&(k.volume||0)>av*2.2){CXL.vs=1;CXT.push({t:k.time,txt:`Volume surge ${((k.volume||0)/av).toFixed(1)}× coming in`,bull:k.close>=k.open,at:performance.now(),life:5000})}}
   CXT=CXT.filter(x=>performance.now()-x.at<x.life)}catch(e){}},800);
-function cxTalkDraw(c){if(!CXT.length)return;const now=performance.now();for(const x of CXT){const age=now-x.at,a=Math.max(0,Math.min(1,age/250,(x.life-age)/600));if(a<=0)continue;
+function cxTalkDraw(c){if(!CXT.length)return;const now=performance.now();for(const x of CXT){const age=now-x.at,a=Math.max(0,Math.min(1,age/150,(x.life-age)/350));if(a<=0)continue;
   const i=bars.findIndex(b=>b.time===x.t);if(i<0)continue;const X=ts().logicalToCoordinate(i);if(X==null)continue;const k=bars[i],y0=main.priceToCoordinate(x.bull?k.low:k.high);if(y0==null)continue;
-  const fs=12;c.font=`700 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(x.txt).width+16,h=fs+10,lift=(1-Math.min(1,age/400))*8;let bx=Math.max(4,Math.min(PW-w-4,X-w/2)),by=x.bull?y0+14+lift:y0-h-14-lift;by=Math.max(4,Math.min(PH-h-4,by));
+  const fs=12;c.font=`700 ${fs}px -apple-system,Segoe UI,sans-serif`;const w=c.measureText(x.txt).width+16,h=fs+10,lift=(1-Math.min(1,age/150))*6;let bx=Math.max(4,Math.min(PW-w-4,X-w/2)),by=x.bull?y0+14+lift:y0-h-14-lift;by=Math.max(4,Math.min(PH-h-4,by));
   const col=x.bull?"34,227,155":"242,54,69";c.save();c.globalAlpha=a;c.fillStyle="rgba(12,18,32,.88)";c.strokeStyle=`rgba(${col},.9)`;c.lineWidth=1.2;c.shadowColor=`rgba(${col},.6)`;c.shadowBlur=10;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,h/2);else c.rect(bx,by,w,h);c.fill();c.shadowBlur=0;c.stroke();
   c.beginPath();c.moveTo(X,x.bull?by:by+h);c.lineTo(X,y0+(x.bull?4:-4));c.stroke();c.fillStyle=`rgb(${col})`;c.textBaseline="middle";c.fillText(x.txt,bx+8,by+h/2+.5);c.restore()}}
 
@@ -9679,9 +9679,14 @@ setTimeout(()=>{try{if(!S._cx3){S.cx=S.cx||{};S.cx.live=false;S.cx.ghost=false;S
     let D=bars;try{const q=main.data();if(q&&q.length)D=q}catch(_){}const lr=ts().getVisibleLogicalRange();if(!lr)return;let best=null;
     for(let i=Math.max(1,Math.floor(lr.from));i<=Math.min(D.length-2,Math.ceil(lr.to));i++){const x=ts().logicalToCoordinate(i);if(x==null||Math.abs(x-px)>18)continue;const k=D[i];
       for(const y of[main.priceToCoordinate(k.low)+8,main.priceToCoordinate(k.high)-8,main.priceToCoordinate(k.low),main.priceToCoordinate(k.high)]){if(y==null)continue;const dd=Math.hypot(x-px,y-py);if(dd<18&&(!best||dd<best.d))best={i,d:dd}}}
-    if(!best)return;const r=cxRead(best.i);if(!r)return;e.stopPropagation();try{eatTap()}catch(_){}
-    CXT=CXT.filter(x=>x.t!==D[best.i].time);CXT.push({t:D[best.i].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000});lastSig="";drawOv()}catch(_){}},{capture:true});
+    if(!best){if(CXT.length){CXT=[];lastSig="";drawOv()}return}const r=cxRead(best.i);if(!r)return;e.stopPropagation();try{eatTap()}catch(_){}
+    CXT=CXT.filter(x=>x.t!==D[best.i].time);CXT.push({t:D[best.i].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000});cxKick()}catch(_){}},{capture:true});
 })();
+
+/* smooth, instant note animation: redraw every frame only while a note is fading in or out */
+let CXR=0,CXTO=0;function cxKick(){if(CXR)return;const step=()=>{CXR=0;const now=performance.now();CXT=CXT.filter(x=>now-x.at<x.life);lastSig="";try{drawOv()}catch(e){}if(!CXT.length)return;
+  const fading=CXT.some(x=>{const a=now-x.at;return a<160||x.life-a<360});if(fading)CXR=requestAnimationFrame(step);else{const nx=Math.min(...CXT.map(x=>x.life-360-(now-x.at)));clearTimeout(CXTO);CXTO=setTimeout(()=>{if(!CXR)CXR=requestAnimationFrame(step)},Math.max(16,nx))}};CXR=requestAnimationFrame(step)}
+{const P=Array.prototype.push;setInterval(()=>{try{if(CXT.length&&!CXR)cxKick()}catch(e){}},300)}
 
 }
 </script>

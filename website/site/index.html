@@ -9680,7 +9680,7 @@ setTimeout(()=>{try{if(!S._cx3){S.cx=S.cx||{};S.cx.live=false;S.cx.ghost=false;S
     for(let i=Math.max(1,Math.floor(lr.from));i<=Math.min(D.length-2,Math.ceil(lr.to));i++){const x=ts().logicalToCoordinate(i);if(x==null||Math.abs(x-px)>18)continue;const k=D[i];
       for(const y of[main.priceToCoordinate(k.low)+8,main.priceToCoordinate(k.high)-8,main.priceToCoordinate(k.low),main.priceToCoordinate(k.high)]){if(y==null)continue;const dd=Math.hypot(x-px,y-py);if(dd<18&&(!best||dd<best.d))best={i,d:dd}}}
     if(!best){if(CXT.length){CXT=[];lastSig="";drawOv()}return}const r=cxRead(best.i);if(!r)return;e.stopPropagation();try{eatTap()}catch(_){}
-    CXT=CXT.filter(x=>x.t!==D[best.i].time);CXT.push({t:D[best.i].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000});cxKick()}catch(_){}},{capture:true});
+    CXT=CXT.filter(x=>x.t!==D[best.i].time);CXT.push({t:D[best.i].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000});cxKick();try{const m0=chart.options().crosshair.mode;chart.applyOptions({crosshair:{mode:2}});setTimeout(()=>{try{chart.applyOptions({crosshair:{mode:m0}})}catch(_){}},60)}catch(_){}const cc=()=>{try{chart.clearCrosshairPosition()}catch(_){}try{if(typeof xhLock!=="undefined")xhLock=null}catch(_){}};cc();setTimeout(cc,30);setTimeout(cc,120);setTimeout(cc,300)}catch(_){}},{capture:true});
 })();
 
 /* smooth, instant note animation: redraw every frame only while a note is fading in or out */

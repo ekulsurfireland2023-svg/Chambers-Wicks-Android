@@ -3804,7 +3804,7 @@ function drawOv(){DPN=0;NBR=[];if(!main||BCL.contains("mh"))return;const bw=BW,b
   if(draft){if(draft.pn){const T=paneTops(),t=T[draft.pn];if(t){octx.restore();DPN=draft.pn;octx.save();octx.beginPath();octx.rect(0,t[0],PW,t[1]);octx.clip();try{render(draft,"draft")}catch(_){}octx.restore();DPN=0;octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip()}}else if(draft.k==="smart"&&PEN.drawing&&PEN.pred){try{octx.save();octx.globalAlpha=.35;render(draft,"draft");octx.restore()}catch(_){}render(PEN.pred,"sel")}else render(draft,"draft")};
   if(cur&&isDraw(tool)&&lastTouch){const q=aim(cur,TOOLS[tool].n===0),y=Y(q.p)??cur.y,x=X(q.t)??cur.x;octx.strokeStyle="#9598a1";octx.lineWidth=1;octx.setLineDash([4,4]);octx.beginPath();octx.moveTo(x,0);octx.lineTo(x,PH);octx.moveTo(0,y);octx.lineTo(PW,y);octx.stroke();octx.setLineDash([]);
     octx.beginPath();octx.arc(x,y,4,0,7);octx.fillStyle="#2962ff";octx.fill();lbl(fp(q.p),PW-2,y,"#2962ff")}
-  octx.restore();for(const C of SECS)try{secFrame(C)}catch(e){}try{if(typeof CXT!=="undefined"&&CXT.length&&cxOn("talk")){octx.save();cxTalkDraw(octx);octx.restore()}}catch(e){}}
+  octx.restore();for(const C of SECS)try{secFrame(C)}catch(e){}try{if(typeof CXT!=="undefined"&&CXT.length){octx.save();cxTalkDraw(octx);octx.restore()}}catch(e){}}
 requestAnimationFrame(frame);
 function barEnd(t){const k=S.tf;if(k==="1M"){const d=new Date(t*1000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/1000}return t+tf().s}
 function cdFmt(r){r=Math.max(0,Math.floor(r));const d=Math.floor(r/86400),h=Math.floor(r%86400/3600),m=Math.floor(r%3600/60),s_=r%60,p=n=>String(n).padStart(2,"0");return d?`${d}d ${p(h)}:${p(m)}`:h?`${p(h)}:${p(m)}:${p(s_)}`:`${p(m)}:${p(s_)}`}
@@ -9670,6 +9670,18 @@ function cwIdle(){return performance.now()-CWLAST>700&&!(typeof FSD!=="undefined
 setTimeout(()=>{try{if(!S._cx2){S.cx=S.cx||{};S.cx.vol=false;S.cx.conv=false;S._cx2=1;save();lastSig="";drawOv()}}catch(e){}},900);
 
 setTimeout(()=>{try{if(!S._cx3){S.cx=S.cx||{};S.cx.live=false;S.cx.ghost=false;S.cx.ring=false;S._cx3=1;save();lastSig="";drawOv()}}catch(e){}},950);
+
+/* tap a candle's dot (pattern dot or wick-glow tip) to see what that candle was */
+(function(){let d0=null;const box=()=>octx&&octx.canvas;
+  addEventListener("pointerdown",e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true});
+  addEventListener("pointerup",e=>{try{if(!d0||!cxOn("talk")&&!cxOn("pat")&&!cxOn("wick"))return;if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10||performance.now()-d0.t>600)return;if((tool&&tool!=="cursor")||BCL.contains("mh"))return;
+    const cv=box();if(!cv)return;const R=cv.getBoundingClientRect(),px=e.clientX-R.left,py=e.clientY-R.top;if(px<0||py<0||px>PW||py>PH)return;
+    let D=bars;try{const q=main.data();if(q&&q.length)D=q}catch(_){}const lr=ts().getVisibleLogicalRange();if(!lr)return;let best=null;
+    for(let i=Math.max(1,Math.floor(lr.from));i<=Math.min(D.length-2,Math.ceil(lr.to));i++){const x=ts().logicalToCoordinate(i);if(x==null||Math.abs(x-px)>18)continue;const k=D[i];
+      for(const y of[main.priceToCoordinate(k.low)+8,main.priceToCoordinate(k.high)-8,main.priceToCoordinate(k.low),main.priceToCoordinate(k.high)]){if(y==null)continue;const dd=Math.hypot(x-px,y-py);if(dd<18&&(!best||dd<best.d))best={i,d:dd}}}
+    if(!best)return;const r=cxRead(best.i);if(!r)return;e.stopPropagation();try{eatTap()}catch(_){}
+    CXT=CXT.filter(x=>x.t!==D[best.i].time);CXT.push({t:D[best.i].time,txt:r.txt,bull:r.bull,at:performance.now(),life:6000});lastSig="";drawOv()}catch(_){}},{capture:true});
+})();
 
 }
 </script>

@@ -3795,7 +3795,7 @@ function drawOv(){DPN=0;NBR=[];if(!main||BCL.contains("mh"))return;const bw=BW,b
   if(ov.width!==Math.round(bw*dpr)||ov.height!==Math.round(bh*dpr)){ov.width=Math.round(bw*dpr);ov.height=Math.round(bh*dpr);ov.style.width=bw+"px";ov.style.height=bh+"px"}
   octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,bw,bh);posPlegs();
   try{PW=ts().width()}catch(e){PW=0}if(!PW)PW=Math.max(50,bw-70);try{PH=chart.panes()[0].getHeight()}catch(e){PH=0}if(!PH)PH=Math.max(50,bh-30);
-  try{rcDraw()}catch(e){}try{cxDraw()}catch(e){}const tops=paneTops();posWm();paintInds(tops);try{indNotes(tops)}catch(e){}if(maxP&&maxP!=="main"){for(const C of SECS)try{secFrame(C)}catch(e){}return}try{octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();aiLvDraw();octx.restore()}catch(e){octx.restore()}
+  try{rcDraw()}catch(e){RC.fail=1;try{rcSync()}catch(_){}}try{cxDraw()}catch(e){}const tops=paneTops();posWm();paintInds(tops);try{indNotes(tops)}catch(e){}if(maxP&&maxP!=="main"){for(const C of SECS)try{secFrame(C)}catch(e){}return}try{octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();aiLvDraw();octx.restore()}catch(e){octx.restore()}
   octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip();RECS.clear();
   if(!S.hide)for(const d of dl())if(!d.pn&&!d.hidden&&!offView(d)&&d.k!=="aitag"&&d.k!=="aiplan")render(d,d.id===sel?"sel":d.id===hot?"hot":"");
   if(!S.hide){const sub=dl().filter(d=>d.pn&&!d.hidden&&!offView(d));if(sub.length){octx.restore();const T=paneTops();for(const d of sub){const t=T[d.pn];if(!t)continue;DPN=d.pn;octx.save();octx.beginPath();octx.rect(0,t[0],PW,t[1]);octx.clip();try{render(d,d.id===sel?"sel":d.id===hot?"hot":"")}catch(e){}octx.restore()}DPN=0;octx.save();octx.beginPath();octx.rect(0,0,PW,PH);octx.clip()}}
@@ -9586,17 +9586,17 @@ setTimeout(()=>{const b=$("chartBox");if(b&&!$("cwVig")){const v=document.create
 /* ===== rounded candles: the chart's own candles are made invisible and redrawn on the overlay with rounded bodies and soft wicks ===== */
 const RC={m:null,o:null};
 function csNow(){return S.cStyle||(S.roundC===false?"sharp":"rounded")}
-function rcWant(){return csNow()!=="sharp"&&main&&(!S.type||S.type==="candles"||S.type==="candle")&&!BCL.contains("mh")}
+function rcWant(){return !RC.fail&&csNow()!=="sharp"&&main&&(!S.type||S.type==="candles"||S.type==="candle")&&!BCL.contains("mh")}
 function rcSync(){try{const want=rcWant();if(want&&RC.m!==main){const o=main.options();RC.o={upColor:o.upColor,downColor:o.downColor,borderUpColor:o.borderUpColor,borderDownColor:o.borderDownColor,wickUpColor:o.wickUpColor,wickDownColor:o.wickDownColor};const T="rgba(0,0,0,0)";main.applyOptions({upColor:T,downColor:T,borderUpColor:T,borderDownColor:T,wickUpColor:T,wickDownColor:T,lastValueVisible:false,priceLineVisible:false});RC.m=main;try{RC.pl=main.createPriceLine({price:bars.length?bars[bars.length-1].close:0,color:RC.o.upColor,lineVisible:true,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:""})}catch(e){}lastSig="";try{drawOv()}catch(e){}}
   else if(!want&&RC.m){if(RC.m===main&&RC.o)try{if(RC.pl)main.removePriceLine(RC.pl);main.applyOptions(Object.assign({},RC.o,{lastValueVisible:true,priceLineVisible:true}))}catch(e){}RC.m=null;RC.o=null;RC.pl=null}}catch(e){}}
 setInterval(()=>{try{if(RC.pl&&RC.m===main&&bars.length){const k=bars[bars.length-1],up=k.close>=k.open;RC.pl.applyOptions({price:k.close,color:up?RC.o.upColor:RC.o.downColor,axisLabelColor:up?RC.o.upColor:RC.o.downColor,axisLabelTextColor:up?"#04140c":"#ffffff"})}}catch(e){}},250);
 setInterval(rcSync,700);setTimeout(rcSync,1500);
 const CXD={vol:0,conv:0,wick:1,pat:1,live:0,ghost:0,ring:0,talk:1};function cxOn(k){const v=(S.cx||{})[k];return v==null?!!CXD[k]:!!v}
-function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;let bars_=bars;try{const D=main.data();if(D&&D.length)bars_=D}catch(e){}const bars=bars_;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6,o=RC.o,st=csNow();
-  const a=Math.max(0,Math.floor(lr.from)-1),b=Math.min(bars.length-1,Math.ceil(lr.to)+1);let av=0,n=0;for(let i=a;i<=b;i++){av+=bars[i].volume||0;n++}av=n?av/n:0;
+function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;let BB=bars;try{const D=main.data();if(D&&D.length&&D[D.length-1]&&D[D.length-1].open!=null)BB=D}catch(e){}let drawn=0;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6,o=RC.o,st=csNow();
+  const a=Math.max(0,Math.floor(lr.from)-1),b=Math.min(BB.length-1,Math.ceil(lr.to)+1);let av=0,n=0;for(let i=a;i<=b;i++){av+=BB[i].volume||0;n++}av=n?av/n:0;
   c.save();c.beginPath();c.rect(0,0,PW,PH);c.clip();
-  for(let i=a;i<=b;i++){const k=bars[i];if(!k)continue;const x=ts().logicalToCoordinate(i);if(x==null)continue;const yo=main.priceToCoordinate(k.open),yc=main.priceToCoordinate(k.close),yh=main.priceToCoordinate(k.high),yl=main.priceToCoordinate(k.low);if(yo==null||yc==null)continue;
-    const up=k.close>=k.open,body=k.color||(up?o.upColor:o.downColor),edge=k.borderColor||(up?o.borderUpColor:o.borderDownColor),wick=k.wickColor||(up?o.wickUpColor:o.wickDownColor);
+  for(let i=a;i<=b;i++){const k=BB[i];if(!k)continue;const x=ts().logicalToCoordinate(i);if(x==null)continue;const yo=main.priceToCoordinate(k.open),yc=main.priceToCoordinate(k.close),yh=main.priceToCoordinate(k.high),yl=main.priceToCoordinate(k.low);if(yo==null||yc==null)continue;
+    drawn++;const up=k.close>=k.open,body=k.color||(up?o.upColor:o.downColor),edge=k.borderColor||(up?o.borderUpColor:o.borderDownColor),wick=k.wickColor||(up?o.wickUpColor:o.wickDownColor);
     let vf=1,va=1;if(cxOn("vol")&&av>0){const q=Math.max(.2,Math.min(3,(k.volume||0)/av));vf=Math.max(.7,Math.min(1.25,.75+q*.25));va=Math.max(.55,Math.min(1,.5+q*.3))}
     const w=Math.max(1,bs*.7*vf);c.globalAlpha=va;
     if(yh!=null&&yl!=null&&bs>=2){c.save();c.globalAlpha=va*.85;c.strokeStyle=wick;c.lineWidth=Math.max(1,Math.min(1.6,bs*.12));if(st==="neon"&&cwIdle()){c.shadowColor=wick;c.shadowBlur=6}c.beginPath();c.moveTo(Math.round(x)+.5,yh);c.lineTo(Math.round(x)+.5,yl);c.stroke();c.restore()}
@@ -9610,7 +9610,7 @@ function rcDraw(){if(!RC.m||RC.m!==main||!RC.o||!bars.length)return;let bars_=ba
       else{path();if(solid){c.fillStyle=fill;c.fill()}}
       if(edge&&(bs>=4||!solid)){path();c.strokeStyle=edge;c.lineWidth=1;c.stroke()}}
     c.globalAlpha=1}
-  c.restore()}
+  c.restore();if(!drawn&&b>=a){RC.miss=(RC.miss||0)+1;if(RC.miss>3){RC.fail=1;rcSync()}}else RC.miss=0;c.save();c.restore()}
 /* candle extras: drawn on top in every candle style (sharp too) */
 function cxDraw(){if(!main||!bars.length||S.type&&S.type!=="candles"&&S.type!=="candle")return;const c=octx,lr=ts().getVisibleLogicalRange();if(!lr)return;const bs=(ts().options().barSpacing)||6;
   const a=Math.max(1,Math.floor(lr.from)-1),b=Math.min(bars.length-1,Math.ceil(lr.to)+1),Y=p=>main.priceToCoordinate(p),X=i=>ts().logicalToCoordinate(i),UP=(RC.o&&RC.o.upColor)||"#22e39b",DN=(RC.o&&RC.o.downColor)||"#f23645";
